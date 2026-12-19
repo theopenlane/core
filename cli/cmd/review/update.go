@@ -48,12 +48,12 @@ func updateValidation() (id string, input graphclient.UpdateReviewInput, err err
 
 	state := cmd.Config.String("state")
 	if state != "" {
-		input.State = &state
+		input.ReviewStateName = &state
 	}
 
 	category := cmd.Config.String("category")
 	if category != "" {
-		input.Category = &category
+		input.ReviewKindName = &category
 	}
 
 	summary := cmd.Config.String("summary")

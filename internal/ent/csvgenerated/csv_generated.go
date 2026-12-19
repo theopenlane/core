@@ -1933,14 +1933,6 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 				CreateIfMissing: false,
 			},
 			{
-				SourceColumn:    "RiskDelegateGroupName",
-				TargetField:     "DelegateID",
-				TargetEntity:    "Group",
-				MatchField:      "name",
-				IsSlice:         false,
-				CreateIfMissing: false,
-			},
-			{
 				SourceColumn:    "StakeholderGroupName",
 				TargetField:     "StakeholderGroupID",
 				TargetEntity:    "Group",
@@ -3778,7 +3770,6 @@ type RiskCSVInput struct {
 	DelegateUserEmail              string   `csv:"DelegateUserEmail"`
 	EntityNames                    []string `csv:"EntityNames"`
 	PlatformNames                  []string `csv:"PlatformNames"`
-	RiskDelegateGroupName          string   `csv:"RiskDelegateGroupName"`
 	StakeholderGroupName           string   `csv:"StakeholderGroupName"`
 	StakeholderIdentityHolderEmail string   `csv:"StakeholderIdentityHolderEmail"`
 	StakeholderUserEmail           string   `csv:"StakeholderUserEmail"`
@@ -3807,7 +3798,6 @@ type RiskCSVUpdateInput struct {
 	DelegateUserEmail              string   `csv:"DelegateUserEmail"`
 	EntityNames                    []string `csv:"EntityNames"`
 	PlatformNames                  []string `csv:"PlatformNames"`
-	RiskDelegateGroupName          string   `csv:"RiskDelegateGroupName"`
 	StakeholderGroupName           string   `csv:"StakeholderGroupName"`
 	StakeholderIdentityHolderEmail string   `csv:"StakeholderIdentityHolderEmail"`
 	StakeholderUserEmail           string   `csv:"StakeholderUserEmail"`

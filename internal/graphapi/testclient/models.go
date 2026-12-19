@@ -5504,8 +5504,6 @@ type Control struct {
 	PublicRepresentation *string `json:"publicRepresentation,omitempty"`
 	// source of the control, e.g. framework, template, custom, etc.
 	Source *enums.ControlSource `json:"source,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName *string `json:"sourceName,omitempty"`
 	// the reference framework for the control if it came from a standard, empty if not associated with a standard
 	ReferenceFramework *string `json:"referenceFramework,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
@@ -5655,35 +5653,6 @@ type ControlBulkUpdatePayload struct {
 	Error *string `json:"error,omitempty"`
 }
 
-type ControlCategory struct {
-	Name               string  `json:"name"`
-	ReferenceFramework *string `json:"referenceFramework,omitempty"`
-}
-
-// A connection to a list of items.
-type ControlCategoryConnection struct {
-	// A list of edges.
-	Edges []*ControlCategoryEdge `json:"edges,omitempty"`
-	// Information to aid in pagination.
-	PageInfo *PageInfo `json:"pageInfo"`
-	// Identifies the total count of items in the connection.
-	TotalCount int64 `json:"totalCount"`
-}
-
-// An edge in a connection.
-type ControlCategoryEdge struct {
-	// The item at the end of the edge.
-	Node *ControlCategory `json:"node"`
-}
-
-// Ordering options for ControlCategory connections
-type ControlCategoryOrder struct {
-	// The ordering direction.
-	Direction OrderDirection `json:"direction"`
-	// The field by which to order ControlCategories.
-	Field ControlCategoryOrderField `json:"field"`
-}
-
 // ControlChange describes the diffs for a single control identified by refCode
 type ControlChange struct {
 	// The ref_code of the control
@@ -5771,20 +5740,6 @@ type ControlFieldDiff struct {
 	NewValue any `json:"newValue,omitempty"`
 	// Unified diff text when applicable
 	Diff *string `json:"diff,omitempty"`
-}
-
-type ControlGroup struct {
-	Category string             `json:"category"`
-	Controls *ControlConnection `json:"controls"`
-}
-
-type ControlGroupConnection struct {
-	Edges []*ControlGroupEdge `json:"edges"`
-}
-
-type ControlGroupEdge struct {
-	PageInfo *PageInfo     `json:"pageInfo"`
-	Node     *ControlGroup `json:"node"`
 }
 
 type ControlImplementation struct {
@@ -7210,18 +7165,6 @@ type ControlWhereInput struct {
 	SourceNotIn  []enums.ControlSource `json:"sourceNotIn,omitempty"`
 	SourceIsNil  *bool                 `json:"sourceIsNil,omitempty"`
 	SourceNotNil *bool                 `json:"sourceNotNil,omitempty"`
-	// source_name field predicates
-	SourceName             *string  `json:"sourceName,omitempty"`
-	SourceNameNeq          *string  `json:"sourceNameNEQ,omitempty"`
-	SourceNameIn           []string `json:"sourceNameIn,omitempty"`
-	SourceNameNotIn        []string `json:"sourceNameNotIn,omitempty"`
-	SourceNameContains     *string  `json:"sourceNameContains,omitempty"`
-	SourceNameHasPrefix    *string  `json:"sourceNameHasPrefix,omitempty"`
-	SourceNameHasSuffix    *string  `json:"sourceNameHasSuffix,omitempty"`
-	SourceNameIsNil        *bool    `json:"sourceNameIsNil,omitempty"`
-	SourceNameNotNil       *bool    `json:"sourceNameNotNil,omitempty"`
-	SourceNameEqualFold    *string  `json:"sourceNameEqualFold,omitempty"`
-	SourceNameContainsFold *string  `json:"sourceNameContainsFold,omitempty"`
 	// reference_framework field predicates
 	ReferenceFramework             *string  `json:"referenceFramework,omitempty"`
 	ReferenceFrameworkNeq          *string  `json:"referenceFrameworkNEQ,omitempty"`
@@ -8198,8 +8141,6 @@ type CreateControlInput struct {
 	PublicRepresentation *string `json:"publicRepresentation,omitempty"`
 	// source of the control, e.g. framework, template, custom, etc.
 	Source *enums.ControlSource `json:"source,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName *string `json:"sourceName,omitempty"`
 	// the reference framework for the control if it came from a standard, empty if not associated with a standard
 	ReferenceFramework *string `json:"referenceFramework,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
@@ -9312,14 +9253,10 @@ type CreateIdentityHolderInput struct {
 	FullName string `json:"fullName"`
 	// the email address of the identity holder
 	Email string `json:"email"`
-	// alternate email address for the identity holder
-	AlternateEmail *string `json:"alternateEmail,omitempty"`
 	// alternate email address for the identity holder in an array
 	EmailAliases []string `json:"emailAliases,omitempty"`
 	// phone number for the identity holder
 	PhoneNumber *string `json:"phoneNumber,omitempty"`
-	// whether the identity holder record is linked to an Openlane user account
-	IsOpenlaneUser *bool `json:"isOpenlaneUser,omitempty"`
 	// the classification of identity holders, such as employee or contractor
 	IdentityHolderType *enums.IdentityHolderType `json:"identityHolderType,omitempty"`
 	// the status of the identity holder record
@@ -10414,20 +10351,12 @@ type CreateReviewInput struct {
 	ExternalOwnerID *string `json:"externalOwnerID,omitempty"`
 	// title of the review
 	Title string `json:"title"`
-	// state of the review
-	State *string `json:"state,omitempty"`
 	// status of the review
 	Status *enums.ReviewStatus `json:"status,omitempty"`
-	// category for the review record
-	Category *string `json:"category,omitempty"`
-	// classification or sensitivity of the review record
-	Classification *string `json:"classification,omitempty"`
 	// summary text for the review
 	Summary *string `json:"summary,omitempty"`
 	// detailed notes captured during the review
 	Details *string `json:"details,omitempty"`
-	// person or system that created the review
-	Reporter *string `json:"reporter,omitempty"`
 	// true when the review has been approved
 	Approved *bool `json:"approved,omitempty"`
 	// timestamp when the review was completed
@@ -10474,7 +10403,6 @@ type CreateReviewInput struct {
 	AssetIDs                      []string       `json:"assetIDs,omitempty"`
 	EntityIDs                     []string       `json:"entityIDs,omitempty"`
 	TaskIDs                       []string       `json:"taskIDs,omitempty"`
-	ReviewerID                    *string        `json:"reviewerID,omitempty"`
 	CommentIDs                    []string       `json:"commentIDs,omitempty"`
 	FileIDs                       []string       `json:"fileIDs,omitempty"`
 	PlatformIDs                   []string       `json:"platformIDs,omitempty"`
@@ -10575,10 +10503,7 @@ type CreateRiskInput struct {
 	TaskIDs                     []string            `json:"taskIDs,omitempty"`
 	AssetIDs                    []string            `json:"assetIDs,omitempty"`
 	EntityIDs                   []string            `json:"entityIDs,omitempty"`
-	LegacyEntityIDs             []string            `json:"legacyEntityIDs,omitempty"`
 	ScanIDs                     []string            `json:"scanIDs,omitempty"`
-	StakeholderID               *string             `json:"stakeholderID,omitempty"`
-	DelegateID                  *string             `json:"delegateID,omitempty"`
 	CommentIDs                  []string            `json:"commentIDs,omitempty"`
 	DiscussionIDs               []string            `json:"discussionIDs,omitempty"`
 	ReviewIDs                   []string            `json:"reviewIDs,omitempty"`
@@ -10763,8 +10688,6 @@ type CreateSubcontrolInput struct {
 	PublicRepresentation *string `json:"publicRepresentation,omitempty"`
 	// source of the control, e.g. framework, template, custom, etc.
 	Source *enums.ControlSource `json:"source,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName *string `json:"sourceName,omitempty"`
 	// the reference framework for the control if it came from a standard, empty if not associated with a standard
 	ReferenceFramework *string `json:"referenceFramework,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
@@ -20887,8 +20810,6 @@ type IdentityHolder struct {
 	FullName string `json:"fullName"`
 	// the email address of the identity holder
 	Email string `json:"email"`
-	// alternate email address for the identity holder
-	AlternateEmail *string `json:"alternateEmail,omitempty"`
 	// alternate email address for the identity holder in an array
 	EmailAliases []string `json:"emailAliases,omitempty"`
 	// phone number for the identity holder
@@ -21329,18 +21250,6 @@ type IdentityHolderWhereInput struct {
 	EmailHasSuffix    *string  `json:"emailHasSuffix,omitempty"`
 	EmailEqualFold    *string  `json:"emailEqualFold,omitempty"`
 	EmailContainsFold *string  `json:"emailContainsFold,omitempty"`
-	// alternate_email field predicates
-	AlternateEmail             *string  `json:"alternateEmail,omitempty"`
-	AlternateEmailNeq          *string  `json:"alternateEmailNEQ,omitempty"`
-	AlternateEmailIn           []string `json:"alternateEmailIn,omitempty"`
-	AlternateEmailNotIn        []string `json:"alternateEmailNotIn,omitempty"`
-	AlternateEmailContains     *string  `json:"alternateEmailContains,omitempty"`
-	AlternateEmailHasPrefix    *string  `json:"alternateEmailHasPrefix,omitempty"`
-	AlternateEmailHasSuffix    *string  `json:"alternateEmailHasSuffix,omitempty"`
-	AlternateEmailIsNil        *bool    `json:"alternateEmailIsNil,omitempty"`
-	AlternateEmailNotNil       *bool    `json:"alternateEmailNotNil,omitempty"`
-	AlternateEmailEqualFold    *string  `json:"alternateEmailEqualFold,omitempty"`
-	AlternateEmailContainsFold *string  `json:"alternateEmailContainsFold,omitempty"`
 	// phone_number field predicates
 	PhoneNumber             *string  `json:"phoneNumber,omitempty"`
 	PhoneNumberNeq          *string  `json:"phoneNumberNEQ,omitempty"`
@@ -31746,20 +31655,12 @@ type Review struct {
 	ExternalOwnerID *string `json:"externalOwnerID,omitempty"`
 	// title of the review
 	Title string `json:"title"`
-	// state of the review
-	State *string `json:"state,omitempty"`
 	// status of the review
 	Status *enums.ReviewStatus `json:"status,omitempty"`
-	// category for the review record
-	Category *string `json:"category,omitempty"`
-	// classification or sensitivity of the review record
-	Classification *string `json:"classification,omitempty"`
 	// summary text for the review
 	Summary *string `json:"summary,omitempty"`
 	// detailed notes captured during the review
 	Details *string `json:"details,omitempty"`
-	// person or system that created the review
-	Reporter *string `json:"reporter,omitempty"`
 	// true when the review has been approved
 	Approved *bool `json:"approved,omitempty"`
 	// timestamp when the review was completed
@@ -31768,8 +31669,6 @@ type Review struct {
 	ReportedAt *models.DateTime `json:"reportedAt,omitempty"`
 	// timestamp when the review was approved
 	ApprovedAt *models.DateTime `json:"approvedAt,omitempty"`
-	// identifier for the user primarily responsible for the review
-	ReviewerID *string `json:"reviewerID,omitempty"`
 	// system that produced the review record
 	Source *string `json:"source,omitempty"`
 	// link to the review in the source system
@@ -31808,13 +31707,11 @@ type Review struct {
 	Assets                      *AssetConnection          `json:"assets"`
 	Entities                    *EntityConnection         `json:"entities"`
 	Tasks                       *TaskConnection           `json:"tasks"`
-	// primary reviewer responsible for the record
-	Reviewer         *User                     `json:"reviewer,omitempty"`
-	Comments         *NoteConnection           `json:"comments"`
-	Files            *FileConnection           `json:"files"`
-	Platforms        *PlatformConnection       `json:"platforms"`
-	SystemDetails    *SystemDetailConnection   `json:"systemDetails"`
-	InternalPolicies *InternalPolicyConnection `json:"internalPolicies"`
+	Comments                    *NoteConnection           `json:"comments"`
+	Files                       *FileConnection           `json:"files"`
+	Platforms                   *PlatformConnection       `json:"platforms"`
+	SystemDetails               *SystemDetailConnection   `json:"systemDetails"`
+	InternalPolicies            *InternalPolicyConnection `json:"internalPolicies"`
 }
 
 func (Review) IsNode() {}
@@ -32367,18 +32264,6 @@ type ReviewWhereInput struct {
 	TitleHasSuffix    *string  `json:"titleHasSuffix,omitempty"`
 	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
 	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
-	// state field predicates
-	State             *string  `json:"state,omitempty"`
-	StateNeq          *string  `json:"stateNEQ,omitempty"`
-	StateIn           []string `json:"stateIn,omitempty"`
-	StateNotIn        []string `json:"stateNotIn,omitempty"`
-	StateContains     *string  `json:"stateContains,omitempty"`
-	StateHasPrefix    *string  `json:"stateHasPrefix,omitempty"`
-	StateHasSuffix    *string  `json:"stateHasSuffix,omitempty"`
-	StateIsNil        *bool    `json:"stateIsNil,omitempty"`
-	StateNotNil       *bool    `json:"stateNotNil,omitempty"`
-	StateEqualFold    *string  `json:"stateEqualFold,omitempty"`
-	StateContainsFold *string  `json:"stateContainsFold,omitempty"`
 	// status field predicates
 	Status       *enums.ReviewStatus  `json:"status,omitempty"`
 	StatusNeq    *enums.ReviewStatus  `json:"statusNEQ,omitempty"`
@@ -32386,30 +32271,6 @@ type ReviewWhereInput struct {
 	StatusNotIn  []enums.ReviewStatus `json:"statusNotIn,omitempty"`
 	StatusIsNil  *bool                `json:"statusIsNil,omitempty"`
 	StatusNotNil *bool                `json:"statusNotNil,omitempty"`
-	// category field predicates
-	Category             *string  `json:"category,omitempty"`
-	CategoryNeq          *string  `json:"categoryNEQ,omitempty"`
-	CategoryIn           []string `json:"categoryIn,omitempty"`
-	CategoryNotIn        []string `json:"categoryNotIn,omitempty"`
-	CategoryContains     *string  `json:"categoryContains,omitempty"`
-	CategoryHasPrefix    *string  `json:"categoryHasPrefix,omitempty"`
-	CategoryHasSuffix    *string  `json:"categoryHasSuffix,omitempty"`
-	CategoryIsNil        *bool    `json:"categoryIsNil,omitempty"`
-	CategoryNotNil       *bool    `json:"categoryNotNil,omitempty"`
-	CategoryEqualFold    *string  `json:"categoryEqualFold,omitempty"`
-	CategoryContainsFold *string  `json:"categoryContainsFold,omitempty"`
-	// classification field predicates
-	Classification             *string  `json:"classification,omitempty"`
-	ClassificationNeq          *string  `json:"classificationNEQ,omitempty"`
-	ClassificationIn           []string `json:"classificationIn,omitempty"`
-	ClassificationNotIn        []string `json:"classificationNotIn,omitempty"`
-	ClassificationContains     *string  `json:"classificationContains,omitempty"`
-	ClassificationHasPrefix    *string  `json:"classificationHasPrefix,omitempty"`
-	ClassificationHasSuffix    *string  `json:"classificationHasSuffix,omitempty"`
-	ClassificationIsNil        *bool    `json:"classificationIsNil,omitempty"`
-	ClassificationNotNil       *bool    `json:"classificationNotNil,omitempty"`
-	ClassificationEqualFold    *string  `json:"classificationEqualFold,omitempty"`
-	ClassificationContainsFold *string  `json:"classificationContainsFold,omitempty"`
 	// summary field predicates
 	Summary             *string  `json:"summary,omitempty"`
 	SummaryNeq          *string  `json:"summaryNEQ,omitempty"`
@@ -32434,18 +32295,6 @@ type ReviewWhereInput struct {
 	DetailsNotNil       *bool    `json:"detailsNotNil,omitempty"`
 	DetailsEqualFold    *string  `json:"detailsEqualFold,omitempty"`
 	DetailsContainsFold *string  `json:"detailsContainsFold,omitempty"`
-	// reporter field predicates
-	Reporter             *string  `json:"reporter,omitempty"`
-	ReporterNeq          *string  `json:"reporterNEQ,omitempty"`
-	ReporterIn           []string `json:"reporterIn,omitempty"`
-	ReporterNotIn        []string `json:"reporterNotIn,omitempty"`
-	ReporterContains     *string  `json:"reporterContains,omitempty"`
-	ReporterHasPrefix    *string  `json:"reporterHasPrefix,omitempty"`
-	ReporterHasSuffix    *string  `json:"reporterHasSuffix,omitempty"`
-	ReporterIsNil        *bool    `json:"reporterIsNil,omitempty"`
-	ReporterNotNil       *bool    `json:"reporterNotNil,omitempty"`
-	ReporterEqualFold    *string  `json:"reporterEqualFold,omitempty"`
-	ReporterContainsFold *string  `json:"reporterContainsFold,omitempty"`
 	// approved field predicates
 	Approved       *bool `json:"approved,omitempty"`
 	ApprovedNeq    *bool `json:"approvedNEQ,omitempty"`
@@ -32475,18 +32324,6 @@ type ReviewWhereInput struct {
 	ApprovedAtLte    *models.DateTime `json:"approvedAtLTE,omitempty"`
 	ApprovedAtIsNil  *bool            `json:"approvedAtIsNil,omitempty"`
 	ApprovedAtNotNil *bool            `json:"approvedAtNotNil,omitempty"`
-	// reviewer_id field predicates
-	ReviewerID             *string  `json:"reviewerID,omitempty"`
-	ReviewerIdneq          *string  `json:"reviewerIDNEQ,omitempty"`
-	ReviewerIDIn           []string `json:"reviewerIDIn,omitempty"`
-	ReviewerIDNotIn        []string `json:"reviewerIDNotIn,omitempty"`
-	ReviewerIDContains     *string  `json:"reviewerIDContains,omitempty"`
-	ReviewerIDHasPrefix    *string  `json:"reviewerIDHasPrefix,omitempty"`
-	ReviewerIDHasSuffix    *string  `json:"reviewerIDHasSuffix,omitempty"`
-	ReviewerIDIsNil        *bool    `json:"reviewerIDIsNil,omitempty"`
-	ReviewerIDNotNil       *bool    `json:"reviewerIDNotNil,omitempty"`
-	ReviewerIDEqualFold    *string  `json:"reviewerIDEqualFold,omitempty"`
-	ReviewerIDContainsFold *string  `json:"reviewerIDContainsFold,omitempty"`
 	// source field predicates
 	Source             *string  `json:"source,omitempty"`
 	SourceNeq          *string  `json:"sourceNEQ,omitempty"`
@@ -32601,9 +32438,6 @@ type ReviewWhereInput struct {
 	// tasks edge predicates
 	HasTasks     *bool             `json:"hasTasks,omitempty"`
 	HasTasksWith []*TaskWhereInput `json:"hasTasksWith,omitempty"`
-	// reviewer edge predicates
-	HasReviewer     *bool             `json:"hasReviewer,omitempty"`
-	HasReviewerWith []*UserWhereInput `json:"hasReviewerWith,omitempty"`
 	// comments edge predicates
 	HasComments     *bool             `json:"hasComments,omitempty"`
 	HasCommentsWith []*NoteWhereInput `json:"hasCommentsWith,omitempty"`
@@ -32713,10 +32547,6 @@ type Risk struct {
 	BusinessCosts *string `json:"businessCosts,omitempty"`
 	// structured details of the business costs in JSON format
 	BusinessCostsJSON []any `json:"businessCostsJSON,omitempty"`
-	// the id of the group responsible for risk oversight
-	StakeholderID *string `json:"stakeholderID,omitempty"`
-	// the id of the group responsible for risk oversight on behalf of the stakeholder
-	DelegateID *string `json:"delegateID,omitempty"`
 	// the time when the risk was mitigated
 	MitigatedAt *models.DateTime `json:"mitigatedAt,omitempty"`
 	// indicates if a periodic review is required for the risk
@@ -32735,45 +32565,40 @@ type Risk struct {
 	// likelihood of the risk occurring after mitigation
 	ResidualLikelihood *enums.RiskLikelihood `json:"residualLikelihood,omitempty"`
 	// the decision made for the risk - accept, transfer, avoid, mitigate, or none
-	RiskDecision              *enums.RiskDecision       `json:"riskDecision,omitempty"`
-	IntegrationRuns           *IntegrationRunConnection `json:"integrationRuns"`
-	Owner                     *Organization             `json:"owner,omitempty"`
-	BlockedGroups             *GroupConnection          `json:"blockedGroups"`
-	Editors                   *GroupConnection          `json:"editors"`
-	Viewers                   *GroupConnection          `json:"viewers"`
-	StakeholderUser           *User                     `json:"stakeholderUser,omitempty"`
-	StakeholderGroup          *Group                    `json:"stakeholderGroup,omitempty"`
-	StakeholderIdentityHolder *IdentityHolder           `json:"stakeholderIdentityHolder,omitempty"`
-	DelegateUser              *User                     `json:"delegateUser,omitempty"`
-	DelegateGroup             *Group                    `json:"delegateGroup,omitempty"`
-	DelegateIdentityHolder    *IdentityHolder           `json:"delegateIdentityHolder,omitempty"`
-	RiskKind                  *CustomTypeEnum           `json:"riskKind,omitempty"`
-	RiskCategory              *CustomTypeEnum           `json:"riskCategory,omitempty"`
-	Environment               *CustomTypeEnum           `json:"environment,omitempty"`
-	Scope                     *CustomTypeEnum           `json:"scope,omitempty"`
-	Controls                  *ControlConnection        `json:"controls"`
-	Subcontrols               *SubcontrolConnection     `json:"subcontrols"`
-	Procedures                *ProcedureConnection      `json:"procedures"`
-	InternalPolicies          *InternalPolicyConnection `json:"internalPolicies"`
-	Programs                  *ProgramConnection        `json:"programs"`
-	Platforms                 *PlatformConnection       `json:"platforms"`
-	ActionPlans               *ActionPlanConnection     `json:"actionPlans"`
-	Tasks                     *TaskConnection           `json:"tasks"`
-	Assets                    *AssetConnection          `json:"assets"`
-	Entities                  *EntityConnection         `json:"entities"`
-	LegacyEntities            *EntityConnection         `json:"legacyEntities"`
-	Scans                     *ScanConnection           `json:"scans"`
-	// the group of users who are responsible for risk oversight
-	Stakeholder *Group `json:"stakeholder,omitempty"`
-	// temporary delegates for the risk, used for temporary ownership
-	Delegate           *Group                       `json:"delegate,omitempty"`
-	Comments           *NoteConnection              `json:"comments"`
-	Discussions        *DiscussionConnection        `json:"discussions"`
-	Reviews            *ReviewConnection            `json:"reviews"`
-	Remediations       *RemediationConnection       `json:"remediations"`
-	Vulnerabilities    *VulnerabilityConnection     `json:"vulnerabilities"`
-	Findings           *FindingConnection           `json:"findings"`
-	WorkflowObjectRefs *WorkflowObjectRefConnection `json:"workflowObjectRefs"`
+	RiskDecision              *enums.RiskDecision          `json:"riskDecision,omitempty"`
+	IntegrationRuns           *IntegrationRunConnection    `json:"integrationRuns"`
+	Owner                     *Organization                `json:"owner,omitempty"`
+	BlockedGroups             *GroupConnection             `json:"blockedGroups"`
+	Editors                   *GroupConnection             `json:"editors"`
+	Viewers                   *GroupConnection             `json:"viewers"`
+	StakeholderUser           *User                        `json:"stakeholderUser,omitempty"`
+	StakeholderGroup          *Group                       `json:"stakeholderGroup,omitempty"`
+	StakeholderIdentityHolder *IdentityHolder              `json:"stakeholderIdentityHolder,omitempty"`
+	DelegateUser              *User                        `json:"delegateUser,omitempty"`
+	DelegateGroup             *Group                       `json:"delegateGroup,omitempty"`
+	DelegateIdentityHolder    *IdentityHolder              `json:"delegateIdentityHolder,omitempty"`
+	RiskKind                  *CustomTypeEnum              `json:"riskKind,omitempty"`
+	RiskCategory              *CustomTypeEnum              `json:"riskCategory,omitempty"`
+	Environment               *CustomTypeEnum              `json:"environment,omitempty"`
+	Scope                     *CustomTypeEnum              `json:"scope,omitempty"`
+	Controls                  *ControlConnection           `json:"controls"`
+	Subcontrols               *SubcontrolConnection        `json:"subcontrols"`
+	Procedures                *ProcedureConnection         `json:"procedures"`
+	InternalPolicies          *InternalPolicyConnection    `json:"internalPolicies"`
+	Programs                  *ProgramConnection           `json:"programs"`
+	Platforms                 *PlatformConnection          `json:"platforms"`
+	ActionPlans               *ActionPlanConnection        `json:"actionPlans"`
+	Tasks                     *TaskConnection              `json:"tasks"`
+	Assets                    *AssetConnection             `json:"assets"`
+	Entities                  *EntityConnection            `json:"entities"`
+	Scans                     *ScanConnection              `json:"scans"`
+	Comments                  *NoteConnection              `json:"comments"`
+	Discussions               *DiscussionConnection        `json:"discussions"`
+	Reviews                   *ReviewConnection            `json:"reviews"`
+	Remediations              *RemediationConnection       `json:"remediations"`
+	Vulnerabilities           *VulnerabilityConnection     `json:"vulnerabilities"`
+	Findings                  *FindingConnection           `json:"findings"`
+	WorkflowObjectRefs        *WorkflowObjectRefConnection `json:"workflowObjectRefs"`
 	// Indicates if this risk has pending changes awaiting workflow approval
 	HasPendingWorkflow bool `json:"hasPendingWorkflow"`
 	// Indicates if this risk has any workflow history (completed or failed instances)
@@ -33336,30 +33161,6 @@ type RiskWhereInput struct {
 	BusinessCostsNotNil       *bool    `json:"businessCostsNotNil,omitempty"`
 	BusinessCostsEqualFold    *string  `json:"businessCostsEqualFold,omitempty"`
 	BusinessCostsContainsFold *string  `json:"businessCostsContainsFold,omitempty"`
-	// stakeholder_id field predicates
-	StakeholderID             *string  `json:"stakeholderID,omitempty"`
-	StakeholderIdneq          *string  `json:"stakeholderIDNEQ,omitempty"`
-	StakeholderIDIn           []string `json:"stakeholderIDIn,omitempty"`
-	StakeholderIDNotIn        []string `json:"stakeholderIDNotIn,omitempty"`
-	StakeholderIDContains     *string  `json:"stakeholderIDContains,omitempty"`
-	StakeholderIDHasPrefix    *string  `json:"stakeholderIDHasPrefix,omitempty"`
-	StakeholderIDHasSuffix    *string  `json:"stakeholderIDHasSuffix,omitempty"`
-	StakeholderIDIsNil        *bool    `json:"stakeholderIDIsNil,omitempty"`
-	StakeholderIDNotNil       *bool    `json:"stakeholderIDNotNil,omitempty"`
-	StakeholderIDEqualFold    *string  `json:"stakeholderIDEqualFold,omitempty"`
-	StakeholderIDContainsFold *string  `json:"stakeholderIDContainsFold,omitempty"`
-	// delegate_id field predicates
-	DelegateID             *string  `json:"delegateID,omitempty"`
-	DelegateIdneq          *string  `json:"delegateIDNEQ,omitempty"`
-	DelegateIDIn           []string `json:"delegateIDIn,omitempty"`
-	DelegateIDNotIn        []string `json:"delegateIDNotIn,omitempty"`
-	DelegateIDContains     *string  `json:"delegateIDContains,omitempty"`
-	DelegateIDHasPrefix    *string  `json:"delegateIDHasPrefix,omitempty"`
-	DelegateIDHasSuffix    *string  `json:"delegateIDHasSuffix,omitempty"`
-	DelegateIDIsNil        *bool    `json:"delegateIDIsNil,omitempty"`
-	DelegateIDNotNil       *bool    `json:"delegateIDNotNil,omitempty"`
-	DelegateIDEqualFold    *string  `json:"delegateIDEqualFold,omitempty"`
-	DelegateIDContainsFold *string  `json:"delegateIDContainsFold,omitempty"`
 	// mitigated_at field predicates
 	MitigatedAt       *models.DateTime `json:"mitigatedAt,omitempty"`
 	MitigatedAtGt     *models.DateTime `json:"mitigatedAtGT,omitempty"`
@@ -33511,18 +33312,9 @@ type RiskWhereInput struct {
 	// entities edge predicates
 	HasEntities     *bool               `json:"hasEntities,omitempty"`
 	HasEntitiesWith []*EntityWhereInput `json:"hasEntitiesWith,omitempty"`
-	// legacy_entities edge predicates
-	HasLegacyEntities     *bool               `json:"hasLegacyEntities,omitempty"`
-	HasLegacyEntitiesWith []*EntityWhereInput `json:"hasLegacyEntitiesWith,omitempty"`
 	// scans edge predicates
 	HasScans     *bool             `json:"hasScans,omitempty"`
 	HasScansWith []*ScanWhereInput `json:"hasScansWith,omitempty"`
-	// stakeholder edge predicates
-	HasStakeholder     *bool              `json:"hasStakeholder,omitempty"`
-	HasStakeholderWith []*GroupWhereInput `json:"hasStakeholderWith,omitempty"`
-	// delegate edge predicates
-	HasDelegate     *bool              `json:"hasDelegate,omitempty"`
-	HasDelegateWith []*GroupWhereInput `json:"hasDelegateWith,omitempty"`
 	// comments edge predicates
 	HasComments     *bool             `json:"hasComments,omitempty"`
 	HasCommentsWith []*NoteWhereInput `json:"hasCommentsWith,omitempty"`
@@ -34532,8 +34324,6 @@ type SeedDemoDataPayload struct {
 type SendCampaignTestEmailInput struct {
 	// ID of the campaign
 	CampaignID string `json:"campaignID"`
-	// List of recipient emails to send the test to
-	Emails []string `json:"emails,omitempty"`
 	// Recipients to send the test to with optional name overrides, when a name is
 	// omitted the matching organization member's name is used
 	Recipients []*CampaignTestRecipientInput `json:"recipients,omitempty"`
@@ -35379,8 +35169,6 @@ type Subcontrol struct {
 	PublicRepresentation *string `json:"publicRepresentation,omitempty"`
 	// source of the control, e.g. framework, template, custom, etc.
 	Source *enums.ControlSource `json:"source,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName *string `json:"sourceName,omitempty"`
 	// the reference framework for the control if it came from a standard, empty if not associated with a standard
 	ReferenceFramework *string `json:"referenceFramework,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
@@ -35828,18 +35616,6 @@ type SubcontrolWhereInput struct {
 	SourceNotIn  []enums.ControlSource `json:"sourceNotIn,omitempty"`
 	SourceIsNil  *bool                 `json:"sourceIsNil,omitempty"`
 	SourceNotNil *bool                 `json:"sourceNotNil,omitempty"`
-	// source_name field predicates
-	SourceName             *string  `json:"sourceName,omitempty"`
-	SourceNameNeq          *string  `json:"sourceNameNEQ,omitempty"`
-	SourceNameIn           []string `json:"sourceNameIn,omitempty"`
-	SourceNameNotIn        []string `json:"sourceNameNotIn,omitempty"`
-	SourceNameContains     *string  `json:"sourceNameContains,omitempty"`
-	SourceNameHasPrefix    *string  `json:"sourceNameHasPrefix,omitempty"`
-	SourceNameHasSuffix    *string  `json:"sourceNameHasSuffix,omitempty"`
-	SourceNameIsNil        *bool    `json:"sourceNameIsNil,omitempty"`
-	SourceNameNotNil       *bool    `json:"sourceNameNotNil,omitempty"`
-	SourceNameEqualFold    *string  `json:"sourceNameEqualFold,omitempty"`
-	SourceNameContainsFold *string  `json:"sourceNameContainsFold,omitempty"`
 	// reference_framework field predicates
 	ReferenceFramework             *string  `json:"referenceFramework,omitempty"`
 	ReferenceFrameworkNeq          *string  `json:"referenceFrameworkNEQ,omitempty"`
@@ -42336,9 +42112,6 @@ type UpdateControlInput struct {
 	// source of the control, e.g. framework, template, custom, etc.
 	Source      *enums.ControlSource `json:"source,omitempty"`
 	ClearSource *bool                `json:"clearSource,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName      *string `json:"sourceName,omitempty"`
-	ClearSourceName *bool   `json:"clearSourceName,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
 	ReferenceFrameworkRevision      *string `json:"referenceFrameworkRevision,omitempty"`
 	ClearReferenceFrameworkRevision *bool   `json:"clearReferenceFrameworkRevision,omitempty"`
@@ -44240,9 +44013,6 @@ type UpdateIdentityHolderInput struct {
 	FullName *string `json:"fullName,omitempty"`
 	// the email address of the identity holder
 	Email *string `json:"email,omitempty"`
-	// alternate email address for the identity holder
-	AlternateEmail      *string `json:"alternateEmail,omitempty"`
-	ClearAlternateEmail *bool   `json:"clearAlternateEmail,omitempty"`
 	// alternate email address for the identity holder in an array
 	EmailAliases       []string `json:"emailAliases,omitempty"`
 	AppendEmailAliases []string `json:"appendEmailAliases,omitempty"`
@@ -44250,9 +44020,6 @@ type UpdateIdentityHolderInput struct {
 	// phone number for the identity holder
 	PhoneNumber      *string `json:"phoneNumber,omitempty"`
 	ClearPhoneNumber *bool   `json:"clearPhoneNumber,omitempty"`
-	// whether the identity holder record is linked to an Openlane user account
-	IsOpenlaneUser      *bool `json:"isOpenlaneUser,omitempty"`
-	ClearIsOpenlaneUser *bool `json:"clearIsOpenlaneUser,omitempty"`
 	// the classification of identity holders, such as employee or contractor
 	IdentityHolderType *enums.IdentityHolderType `json:"identityHolderType,omitempty"`
 	// the status of the identity holder record
@@ -46117,27 +45884,15 @@ type UpdateReviewInput struct {
 	ClearExternalOwnerID *bool   `json:"clearExternalOwnerID,omitempty"`
 	// title of the review
 	Title *string `json:"title,omitempty"`
-	// state of the review
-	State      *string `json:"state,omitempty"`
-	ClearState *bool   `json:"clearState,omitempty"`
 	// status of the review
 	Status      *enums.ReviewStatus `json:"status,omitempty"`
 	ClearStatus *bool               `json:"clearStatus,omitempty"`
-	// category for the review record
-	Category      *string `json:"category,omitempty"`
-	ClearCategory *bool   `json:"clearCategory,omitempty"`
-	// classification or sensitivity of the review record
-	Classification      *string `json:"classification,omitempty"`
-	ClearClassification *bool   `json:"clearClassification,omitempty"`
 	// summary text for the review
 	Summary      *string `json:"summary,omitempty"`
 	ClearSummary *bool   `json:"clearSummary,omitempty"`
 	// detailed notes captured during the review
 	Details      *string `json:"details,omitempty"`
 	ClearDetails *bool   `json:"clearDetails,omitempty"`
-	// person or system that created the review
-	Reporter      *string `json:"reporter,omitempty"`
-	ClearReporter *bool   `json:"clearReporter,omitempty"`
 	// true when the review has been approved
 	Approved      *bool `json:"approved,omitempty"`
 	ClearApproved *bool `json:"clearApproved,omitempty"`
@@ -46235,8 +45990,6 @@ type UpdateReviewInput struct {
 	AddTaskIDs                       []string         `json:"addTaskIDs,omitempty"`
 	RemoveTaskIDs                    []string         `json:"removeTaskIDs,omitempty"`
 	ClearTasks                       *bool            `json:"clearTasks,omitempty"`
-	ReviewerID                       *string          `json:"reviewerID,omitempty"`
-	ClearReviewer                    *bool            `json:"clearReviewer,omitempty"`
 	AddCommentIDs                    []string         `json:"addCommentIDs,omitempty"`
 	RemoveCommentIDs                 []string         `json:"removeCommentIDs,omitempty"`
 	ClearComments                    *bool            `json:"clearComments,omitempty"`
@@ -46422,16 +46175,9 @@ type UpdateRiskInput struct {
 	AddEntityIDs                   []string                `json:"addEntityIDs,omitempty"`
 	RemoveEntityIDs                []string                `json:"removeEntityIDs,omitempty"`
 	ClearEntities                  *bool                   `json:"clearEntities,omitempty"`
-	AddLegacyEntityIDs             []string                `json:"addLegacyEntityIDs,omitempty"`
-	RemoveLegacyEntityIDs          []string                `json:"removeLegacyEntityIDs,omitempty"`
-	ClearLegacyEntities            *bool                   `json:"clearLegacyEntities,omitempty"`
 	AddScanIDs                     []string                `json:"addScanIDs,omitempty"`
 	RemoveScanIDs                  []string                `json:"removeScanIDs,omitempty"`
 	ClearScans                     *bool                   `json:"clearScans,omitempty"`
-	StakeholderID                  *string                 `json:"stakeholderID,omitempty"`
-	ClearStakeholder               *bool                   `json:"clearStakeholder,omitempty"`
-	DelegateID                     *string                 `json:"delegateID,omitempty"`
-	ClearDelegate                  *bool                   `json:"clearDelegate,omitempty"`
 	AddCommentIDs                  []string                `json:"addCommentIDs,omitempty"`
 	RemoveCommentIDs               []string                `json:"removeCommentIDs,omitempty"`
 	ClearComments                  *bool                   `json:"clearComments,omitempty"`
@@ -46739,9 +46485,6 @@ type UpdateSubcontrolInput struct {
 	// source of the control, e.g. framework, template, custom, etc.
 	Source      *enums.ControlSource `json:"source,omitempty"`
 	ClearSource *bool                `json:"clearSource,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName      *string `json:"sourceName,omitempty"`
-	ClearSourceName *bool   `json:"clearSourceName,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
 	ReferenceFrameworkRevision      *string `json:"referenceFrameworkRevision,omitempty"`
 	ClearReferenceFrameworkRevision *bool   `json:"clearReferenceFrameworkRevision,omitempty"`
@@ -49701,26 +49444,6 @@ type VulnerabilityResolvePayload struct {
 	Vulnerability *Vulnerability `json:"vulnerability"`
 	// Review record created for the resolution, if requested
 	Review *Review `json:"review,omitempty"`
-}
-
-// Aggregated vulnerability summary for dashboards.
-type VulnerabilitySummary struct {
-	// Total vulnerabilities matching the filter.
-	Total int64 `json:"total"`
-	// Counts grouped by severity.
-	BySeverity []*VulnerabilitySummaryBucket `json:"bySeverity"`
-	// Counts grouped by source.
-	BySource []*VulnerabilitySummaryBucket `json:"bySource"`
-	// Counts grouped by status.
-	ByStatus []*VulnerabilitySummaryBucket `json:"byStatus"`
-}
-
-// Summary bucket for vulnerability groupings.
-type VulnerabilitySummaryBucket struct {
-	// Bucket label such as severity or source.
-	Key string `json:"key"`
-	// Count of vulnerabilities in this bucket.
-	Count int64 `json:"count"`
 }
 
 // Return response for updateVulnerability mutation
@@ -53841,62 +53564,6 @@ func (e ContactOrderField) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
-// Properties by which ControlCategory connections can be ordered.
-type ControlCategoryOrderField string
-
-const (
-	ControlCategoryOrderFieldCategory           ControlCategoryOrderField = "category"
-	ControlCategoryOrderFieldReferenceFramework ControlCategoryOrderField = "referenceFramework"
-)
-
-var AllControlCategoryOrderField = []ControlCategoryOrderField{
-	ControlCategoryOrderFieldCategory,
-	ControlCategoryOrderFieldReferenceFramework,
-}
-
-func (e ControlCategoryOrderField) IsValid() bool {
-	switch e {
-	case ControlCategoryOrderFieldCategory, ControlCategoryOrderFieldReferenceFramework:
-		return true
-	}
-	return false
-}
-
-func (e ControlCategoryOrderField) String() string {
-	return string(e)
-}
-
-func (e *ControlCategoryOrderField) UnmarshalGQL(v any) error {
-	str, ok := v.(string)
-	if !ok {
-		return fmt.Errorf("enums must be strings")
-	}
-
-	*e = ControlCategoryOrderField(str)
-	if !e.IsValid() {
-		return fmt.Errorf("%s is not a valid ControlCategoryOrderField", str)
-	}
-	return nil
-}
-
-func (e ControlCategoryOrderField) MarshalGQL(w io.Writer) {
-	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
-}
-
-func (e *ControlCategoryOrderField) UnmarshalJSON(b []byte) error {
-	s, err := strconv.Unquote(string(b))
-	if err != nil {
-		return err
-	}
-	return e.UnmarshalGQL(s)
-}
-
-func (e ControlCategoryOrderField) MarshalJSON() ([]byte, error) {
-	var buf bytes.Buffer
-	e.MarshalGQL(&buf)
-	return buf.Bytes(), nil
-}
-
 // ControlGroupByField are the Control fields that can be grouped on
 type ControlGroupByField string
 
@@ -55812,7 +55479,6 @@ const (
 	IdentityHolderOrderFieldInternalOwner       IdentityHolderOrderField = "internal_owner"
 	IdentityHolderOrderFieldFullName            IdentityHolderOrderField = "full_name"
 	IdentityHolderOrderFieldEmail               IdentityHolderOrderField = "email"
-	IdentityHolderOrderFieldAlternateEmail      IdentityHolderOrderField = "alternate_email"
 	IdentityHolderOrderFieldIsOpenlaneUser      IdentityHolderOrderField = "is_openlane_user"
 	IdentityHolderOrderFieldIdentityHolderType  IdentityHolderOrderField = "IDENTITY_HOLDER_TYPE"
 	IdentityHolderOrderFieldStatus              IdentityHolderOrderField = "STATUS"
@@ -55834,7 +55500,6 @@ var AllIdentityHolderOrderField = []IdentityHolderOrderField{
 	IdentityHolderOrderFieldInternalOwner,
 	IdentityHolderOrderFieldFullName,
 	IdentityHolderOrderFieldEmail,
-	IdentityHolderOrderFieldAlternateEmail,
 	IdentityHolderOrderFieldIsOpenlaneUser,
 	IdentityHolderOrderFieldIdentityHolderType,
 	IdentityHolderOrderFieldStatus,
@@ -55851,7 +55516,7 @@ var AllIdentityHolderOrderField = []IdentityHolderOrderField{
 
 func (e IdentityHolderOrderField) IsValid() bool {
 	switch e {
-	case IdentityHolderOrderFieldCreatedAt, IdentityHolderOrderFieldUpdatedAt, IdentityHolderOrderFieldExternalID, IdentityHolderOrderFieldInternalOwner, IdentityHolderOrderFieldFullName, IdentityHolderOrderFieldEmail, IdentityHolderOrderFieldAlternateEmail, IdentityHolderOrderFieldIsOpenlaneUser, IdentityHolderOrderFieldIdentityHolderType, IdentityHolderOrderFieldStatus, IdentityHolderOrderFieldIsActive, IdentityHolderOrderFieldTitle, IdentityHolderOrderFieldDepartment, IdentityHolderOrderFieldTeam, IdentityHolderOrderFieldLocation, IdentityHolderOrderFieldStartDate, IdentityHolderOrderFieldEndDate, IdentityHolderOrderFieldExternalUserID, IdentityHolderOrderFieldExternalReferenceID:
+	case IdentityHolderOrderFieldCreatedAt, IdentityHolderOrderFieldUpdatedAt, IdentityHolderOrderFieldExternalID, IdentityHolderOrderFieldInternalOwner, IdentityHolderOrderFieldFullName, IdentityHolderOrderFieldEmail, IdentityHolderOrderFieldIsOpenlaneUser, IdentityHolderOrderFieldIdentityHolderType, IdentityHolderOrderFieldStatus, IdentityHolderOrderFieldIsActive, IdentityHolderOrderFieldTitle, IdentityHolderOrderFieldDepartment, IdentityHolderOrderFieldTeam, IdentityHolderOrderFieldLocation, IdentityHolderOrderFieldStartDate, IdentityHolderOrderFieldEndDate, IdentityHolderOrderFieldExternalUserID, IdentityHolderOrderFieldExternalReferenceID:
 		return true
 	}
 	return false
@@ -57625,7 +57290,6 @@ const (
 	ReviewOrderFieldDelegateName    ReviewOrderField = "delegate_name"
 	ReviewOrderFieldExternalOwnerID ReviewOrderField = "external_owner_id"
 	ReviewOrderFieldTitle           ReviewOrderField = "title"
-	ReviewOrderFieldState           ReviewOrderField = "state"
 )
 
 var AllReviewOrderField = []ReviewOrderField{
@@ -57636,12 +57300,11 @@ var AllReviewOrderField = []ReviewOrderField{
 	ReviewOrderFieldDelegateName,
 	ReviewOrderFieldExternalOwnerID,
 	ReviewOrderFieldTitle,
-	ReviewOrderFieldState,
 }
 
 func (e ReviewOrderField) IsValid() bool {
 	switch e {
-	case ReviewOrderFieldCreatedAt, ReviewOrderFieldUpdatedAt, ReviewOrderFieldExternalID, ReviewOrderFieldInternalOwner, ReviewOrderFieldDelegateName, ReviewOrderFieldExternalOwnerID, ReviewOrderFieldTitle, ReviewOrderFieldState:
+	case ReviewOrderFieldCreatedAt, ReviewOrderFieldUpdatedAt, ReviewOrderFieldExternalID, ReviewOrderFieldInternalOwner, ReviewOrderFieldDelegateName, ReviewOrderFieldExternalOwnerID, ReviewOrderFieldTitle:
 		return true
 	}
 	return false

@@ -20,7 +20,7 @@ type SubcontrolToCreate struct {
 	NewControlID string
 	RefControl   *generated.Control
 	isTemplate   bool
-	sourceName   *string
+	originName   *string
 }
 
 // ControlToUpdate is used to track existing controls that need to be updated due to changes
@@ -92,7 +92,7 @@ func CloneControls(ctx context.Context, client *generated.Client, controlsToClon
 					NewControlID: newControlID,
 					RefControl:   c,
 					isTemplate:   IsOpenlaneBaseControl(c),
-					sourceName:   getSourceNameOfTemplateToClone(c),
+					originName:   getTemplateOriginName(c),
 				})
 			}
 
@@ -138,13 +138,13 @@ func IsOpenlaneBaseControl(c *generated.Control) bool {
 	return strings.HasPrefix(refCode, openlaneBaseRefCodePrefix)
 }
 
-func getSourceNameOfTemplateToClone(c *generated.Control) *string {
+func getTemplateOriginName(c *generated.Control) *string {
 	if c == nil {
 		return nil
 	}
 
-	if c.SourceName != nil && strings.TrimSpace(*c.SourceName) != "" {
-		return c.SourceName
+	if strings.TrimSpace(c.ControlOriginName) != "" {
+		return &c.ControlOriginName
 	}
 
 	if c.Edges.Standard != nil && strings.TrimSpace(c.Edges.Standard.Name) != "" {
@@ -161,12 +161,12 @@ func CreateCloneControlInput(c *generated.Control, programID *string, orgID stri
 	source := c.Source
 	status := enums.ControlStatusNotImplemented
 
-	var sourceName *string
+	var originName *string
 
 	if IsOpenlaneBaseControl(c) {
 		source = enums.ControlSourceTemplate
 		status = enums.ControlStatusDraft
-		sourceName = getSourceNameOfTemplateToClone(c)
+		originName = getTemplateOriginName(c)
 	}
 
 	controlInput := generated.CreateControlInput{
@@ -176,7 +176,7 @@ func CreateCloneControlInput(c *generated.Control, programID *string, orgID stri
 		Aliases:                c.Aliases,
 		Description:            &c.Description,
 		Source:                 &source,
-		SourceName:             sourceName,
+		ControlOriginName:      originName,
 		Category:               &c.Category,
 		CategoryID:             &c.CategoryID,
 		Subcategory:            &c.Subcategory,
@@ -228,14 +228,18 @@ func cloneStandardID(c *generated.Control) *string {
 func CreateCloneSubcontrolInput(subcontrol *generated.Subcontrol, orgID string, clone SubcontrolToCreate) *generated.CreateSubcontrolInput {
 	source := subcontrol.Source
 	status := enums.ControlStatusNotImplemented
-	sourceName := subcontrol.SourceName
+	var originName *string
+	if subcontrol.ControlOriginName != "" {
+		originName = &subcontrol.ControlOriginName
+	}
+
 	refFramework := subcontrol.ReferenceFramework
 	refFrameworkRevision := subcontrol.ReferenceFrameworkRevision
 
 	if clone.isTemplate {
 		source = enums.ControlSourceTemplate
 		status = enums.ControlStatusDraft
-		sourceName = clone.sourceName
+		originName = clone.originName
 		refFramework = nil
 		refFrameworkRevision = nil
 
@@ -250,7 +254,7 @@ func CreateCloneSubcontrolInput(subcontrol *generated.Subcontrol, orgID string, 
 		Title:                      &subcontrol.Title,
 		Description:                &subcontrol.Description,
 		Source:                     &source,
-		SourceName:                 sourceName,
+		ControlOriginName:          originName,
 		ControlID:                  subcontrol.ControlID,
 		Category:                   &subcontrol.Category,
 		CategoryID:                 &subcontrol.CategoryID,

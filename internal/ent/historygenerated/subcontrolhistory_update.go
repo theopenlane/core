@@ -157,9 +157,6 @@ func (_u *SubcontrolHistoryUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(subcontrolhistory.FieldSource, field.TypeEnum)
 	}
-	if _u.mutation.SourceNameCleared() {
-		_spec.ClearField(subcontrolhistory.FieldSourceName, field.TypeString)
-	}
 	if _u.mutation.ReferenceFrameworkCleared() {
 		_spec.ClearField(subcontrolhistory.FieldReferenceFramework, field.TypeString)
 	}
@@ -412,9 +409,6 @@ func (_u *SubcontrolHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Subco
 	}
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(subcontrolhistory.FieldSource, field.TypeEnum)
-	}
-	if _u.mutation.SourceNameCleared() {
-		_spec.ClearField(subcontrolhistory.FieldSourceName, field.TypeString)
 	}
 	if _u.mutation.ReferenceFrameworkCleared() {
 		_spec.ClearField(subcontrolhistory.FieldReferenceFramework, field.TypeString)

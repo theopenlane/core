@@ -684,7 +684,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			control.FieldImplementationDescription:  {Type: field.TypeString, Column: control.FieldImplementationDescription},
 			control.FieldPublicRepresentation:       {Type: field.TypeString, Column: control.FieldPublicRepresentation},
 			control.FieldSource:                     {Type: field.TypeEnum, Column: control.FieldSource},
-			control.FieldSourceName:                 {Type: field.TypeString, Column: control.FieldSourceName},
 			control.FieldReferenceFramework:         {Type: field.TypeString, Column: control.FieldReferenceFramework},
 			control.FieldReferenceFrameworkRevision: {Type: field.TypeString, Column: control.FieldReferenceFrameworkRevision},
 			control.FieldCategory:                   {Type: field.TypeString, Column: control.FieldCategory},
@@ -1759,7 +1758,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			identityholder.FieldWorkflowEligibleMarker:        {Type: field.TypeBool, Column: identityholder.FieldWorkflowEligibleMarker},
 			identityholder.FieldFullName:                      {Type: field.TypeString, Column: identityholder.FieldFullName},
 			identityholder.FieldEmail:                         {Type: field.TypeString, Column: identityholder.FieldEmail},
-			identityholder.FieldAlternateEmail:                {Type: field.TypeString, Column: identityholder.FieldAlternateEmail},
 			identityholder.FieldEmailAliases:                  {Type: field.TypeJSON, Column: identityholder.FieldEmailAliases},
 			identityholder.FieldPhoneNumber:                   {Type: field.TypeString, Column: identityholder.FieldPhoneNumber},
 			identityholder.FieldIsOpenlaneUser:                {Type: field.TypeBool, Column: identityholder.FieldIsOpenlaneUser},
@@ -3051,18 +3049,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			review.FieldScopeID:                       {Type: field.TypeString, Column: review.FieldScopeID},
 			review.FieldExternalOwnerID:               {Type: field.TypeString, Column: review.FieldExternalOwnerID},
 			review.FieldTitle:                         {Type: field.TypeString, Column: review.FieldTitle},
-			review.FieldState:                         {Type: field.TypeString, Column: review.FieldState},
 			review.FieldStatus:                        {Type: field.TypeEnum, Column: review.FieldStatus},
-			review.FieldCategory:                      {Type: field.TypeString, Column: review.FieldCategory},
-			review.FieldClassification:                {Type: field.TypeString, Column: review.FieldClassification},
 			review.FieldSummary:                       {Type: field.TypeString, Column: review.FieldSummary},
 			review.FieldDetails:                       {Type: field.TypeString, Column: review.FieldDetails},
-			review.FieldReporter:                      {Type: field.TypeString, Column: review.FieldReporter},
 			review.FieldApproved:                      {Type: field.TypeBool, Column: review.FieldApproved},
 			review.FieldReviewedAt:                    {Type: field.TypeTime, Column: review.FieldReviewedAt},
 			review.FieldReportedAt:                    {Type: field.TypeTime, Column: review.FieldReportedAt},
 			review.FieldApprovedAt:                    {Type: field.TypeTime, Column: review.FieldApprovedAt},
-			review.FieldReviewerID:                    {Type: field.TypeString, Column: review.FieldReviewerID},
 			review.FieldSource:                        {Type: field.TypeString, Column: review.FieldSource},
 			review.FieldExternalURI:                   {Type: field.TypeString, Column: review.FieldExternalURI},
 			review.FieldMetadata:                      {Type: field.TypeJSON, Column: review.FieldMetadata},
@@ -3128,8 +3121,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			risk.FieldDetailsJSON:                 {Type: field.TypeJSON, Column: risk.FieldDetailsJSON},
 			risk.FieldBusinessCosts:               {Type: field.TypeString, Column: risk.FieldBusinessCosts},
 			risk.FieldBusinessCostsJSON:           {Type: field.TypeJSON, Column: risk.FieldBusinessCostsJSON},
-			risk.FieldStakeholderID:               {Type: field.TypeString, Column: risk.FieldStakeholderID},
-			risk.FieldDelegateID:                  {Type: field.TypeString, Column: risk.FieldDelegateID},
 			risk.FieldMitigatedAt:                 {Type: field.TypeTime, Column: risk.FieldMitigatedAt},
 			risk.FieldReviewRequired:              {Type: field.TypeBool, Column: risk.FieldReviewRequired},
 			risk.FieldLastReviewedAt:              {Type: field.TypeTime, Column: risk.FieldLastReviewedAt},
@@ -3362,7 +3353,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subcontrol.FieldImplementationDescription:  {Type: field.TypeString, Column: subcontrol.FieldImplementationDescription},
 			subcontrol.FieldPublicRepresentation:       {Type: field.TypeString, Column: subcontrol.FieldPublicRepresentation},
 			subcontrol.FieldSource:                     {Type: field.TypeEnum, Column: subcontrol.FieldSource},
-			subcontrol.FieldSourceName:                 {Type: field.TypeString, Column: subcontrol.FieldSourceName},
 			subcontrol.FieldReferenceFramework:         {Type: field.TypeString, Column: subcontrol.FieldReferenceFramework},
 			subcontrol.FieldReferenceFrameworkRevision: {Type: field.TypeString, Column: subcontrol.FieldReferenceFrameworkRevision},
 			subcontrol.FieldCategory:                   {Type: field.TypeString, Column: subcontrol.FieldCategory},
@@ -16691,18 +16681,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Task",
 	)
 	graph.MustAddE(
-		"reviewer",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   review.ReviewerTable,
-			Columns: []string{review.ReviewerColumn},
-			Bidi:    false,
-		},
-		"Review",
-		"User",
-	)
-	graph.MustAddE(
 		"comments",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -17063,18 +17041,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 		"Entity",
 	)
 	graph.MustAddE(
-		"legacy_entities",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   risk.LegacyEntitiesTable,
-			Columns: []string{risk.LegacyEntitiesColumn},
-			Bidi:    false,
-		},
-		"Risk",
-		"Entity",
-	)
-	graph.MustAddE(
 		"scans",
 		&sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -17085,30 +17051,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"Risk",
 		"Scan",
-	)
-	graph.MustAddE(
-		"stakeholder",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.StakeholderTable,
-			Columns: []string{risk.StakeholderColumn},
-			Bidi:    false,
-		},
-		"Risk",
-		"Group",
-	)
-	graph.MustAddE(
-		"delegate",
-		&sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: false,
-			Table:   risk.DelegateTable,
-			Columns: []string{risk.DelegateColumn},
-			Bidi:    false,
-		},
-		"Risk",
-		"Group",
 	)
 	graph.MustAddE(
 		"comments",
@@ -25706,11 +25648,6 @@ func (f *ControlFilter) WherePublicRepresentation(p entql.StringP) {
 // WhereSource applies the entql string predicate on the source field.
 func (f *ControlFilter) WhereSource(p entql.StringP) {
 	f.Where(p.Field(control.FieldSource))
-}
-
-// WhereSourceName applies the entql string predicate on the source_name field.
-func (f *ControlFilter) WhereSourceName(p entql.StringP) {
-	f.Where(p.Field(control.FieldSourceName))
 }
 
 // WhereReferenceFramework applies the entql string predicate on the reference_framework field.
@@ -35499,11 +35436,6 @@ func (f *IdentityHolderFilter) WhereFullName(p entql.StringP) {
 // WhereEmail applies the entql string predicate on the email field.
 func (f *IdentityHolderFilter) WhereEmail(p entql.StringP) {
 	f.Where(p.Field(identityholder.FieldEmail))
-}
-
-// WhereAlternateEmail applies the entql string predicate on the alternate_email field.
-func (f *IdentityHolderFilter) WhereAlternateEmail(p entql.StringP) {
-	f.Where(p.Field(identityholder.FieldAlternateEmail))
 }
 
 // WhereEmailAliases applies the entql json.RawMessage predicate on the email_aliases field.
@@ -47957,24 +47889,9 @@ func (f *ReviewFilter) WhereTitle(p entql.StringP) {
 	f.Where(p.Field(review.FieldTitle))
 }
 
-// WhereState applies the entql string predicate on the state field.
-func (f *ReviewFilter) WhereState(p entql.StringP) {
-	f.Where(p.Field(review.FieldState))
-}
-
 // WhereStatus applies the entql string predicate on the status field.
 func (f *ReviewFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(review.FieldStatus))
-}
-
-// WhereCategory applies the entql string predicate on the category field.
-func (f *ReviewFilter) WhereCategory(p entql.StringP) {
-	f.Where(p.Field(review.FieldCategory))
-}
-
-// WhereClassification applies the entql string predicate on the classification field.
-func (f *ReviewFilter) WhereClassification(p entql.StringP) {
-	f.Where(p.Field(review.FieldClassification))
 }
 
 // WhereSummary applies the entql string predicate on the summary field.
@@ -47985,11 +47902,6 @@ func (f *ReviewFilter) WhereSummary(p entql.StringP) {
 // WhereDetails applies the entql string predicate on the details field.
 func (f *ReviewFilter) WhereDetails(p entql.StringP) {
 	f.Where(p.Field(review.FieldDetails))
-}
-
-// WhereReporter applies the entql string predicate on the reporter field.
-func (f *ReviewFilter) WhereReporter(p entql.StringP) {
-	f.Where(p.Field(review.FieldReporter))
 }
 
 // WhereApproved applies the entql bool predicate on the approved field.
@@ -48010,11 +47922,6 @@ func (f *ReviewFilter) WhereReportedAt(p entql.TimeP) {
 // WhereApprovedAt applies the entql time.Time predicate on the approved_at field.
 func (f *ReviewFilter) WhereApprovedAt(p entql.TimeP) {
 	f.Where(p.Field(review.FieldApprovedAt))
-}
-
-// WhereReviewerID applies the entql string predicate on the reviewer_id field.
-func (f *ReviewFilter) WhereReviewerID(p entql.StringP) {
-	f.Where(p.Field(review.FieldReviewerID))
 }
 
 // WhereSource applies the entql string predicate on the source field.
@@ -48457,20 +48364,6 @@ func (f *ReviewFilter) WhereHasTasksWith(preds ...predicate.Task) {
 	})))
 }
 
-// WhereHasReviewer applies a predicate to check if query has an edge reviewer.
-func (f *ReviewFilter) WhereHasReviewer() {
-	f.Where(entql.HasEdge("reviewer"))
-}
-
-// WhereHasReviewerWith applies a predicate to check if query has an edge reviewer with a given conditions (other predicates).
-func (f *ReviewFilter) WhereHasReviewerWith(preds ...predicate.User) {
-	f.Where(entql.HasEdgeWith("reviewer", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
 // WhereHasComments applies a predicate to check if query has an edge comments.
 func (f *ReviewFilter) WhereHasComments() {
 	f.Where(entql.HasEdge("comments"))
@@ -48819,16 +48712,6 @@ func (f *RiskFilter) WhereBusinessCosts(p entql.StringP) {
 // WhereBusinessCostsJSON applies the entql json.RawMessage predicate on the business_costs_json field.
 func (f *RiskFilter) WhereBusinessCostsJSON(p entql.BytesP) {
 	f.Where(p.Field(risk.FieldBusinessCostsJSON))
-}
-
-// WhereStakeholderID applies the entql string predicate on the stakeholder_id field.
-func (f *RiskFilter) WhereStakeholderID(p entql.StringP) {
-	f.Where(p.Field(risk.FieldStakeholderID))
-}
-
-// WhereDelegateID applies the entql string predicate on the delegate_id field.
-func (f *RiskFilter) WhereDelegateID(p entql.StringP) {
-	f.Where(p.Field(risk.FieldDelegateID))
 }
 
 // WhereMitigatedAt applies the entql time.Time predicate on the mitigated_at field.
@@ -49231,20 +49114,6 @@ func (f *RiskFilter) WhereHasEntitiesWith(preds ...predicate.Entity) {
 	})))
 }
 
-// WhereHasLegacyEntities applies a predicate to check if query has an edge legacy_entities.
-func (f *RiskFilter) WhereHasLegacyEntities() {
-	f.Where(entql.HasEdge("legacy_entities"))
-}
-
-// WhereHasLegacyEntitiesWith applies a predicate to check if query has an edge legacy_entities with a given conditions (other predicates).
-func (f *RiskFilter) WhereHasLegacyEntitiesWith(preds ...predicate.Entity) {
-	f.Where(entql.HasEdgeWith("legacy_entities", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
 // WhereHasScans applies a predicate to check if query has an edge scans.
 func (f *RiskFilter) WhereHasScans() {
 	f.Where(entql.HasEdge("scans"))
@@ -49253,34 +49122,6 @@ func (f *RiskFilter) WhereHasScans() {
 // WhereHasScansWith applies a predicate to check if query has an edge scans with a given conditions (other predicates).
 func (f *RiskFilter) WhereHasScansWith(preds ...predicate.Scan) {
 	f.Where(entql.HasEdgeWith("scans", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// WhereHasStakeholder applies a predicate to check if query has an edge stakeholder.
-func (f *RiskFilter) WhereHasStakeholder() {
-	f.Where(entql.HasEdge("stakeholder"))
-}
-
-// WhereHasStakeholderWith applies a predicate to check if query has an edge stakeholder with a given conditions (other predicates).
-func (f *RiskFilter) WhereHasStakeholderWith(preds ...predicate.Group) {
-	f.Where(entql.HasEdgeWith("stakeholder", sqlgraph.WrapFunc(func(s *sql.Selector) {
-		for _, p := range preds {
-			p(s)
-		}
-	})))
-}
-
-// WhereHasDelegate applies a predicate to check if query has an edge delegate.
-func (f *RiskFilter) WhereHasDelegate() {
-	f.Where(entql.HasEdge("delegate"))
-}
-
-// WhereHasDelegateWith applies a predicate to check if query has an edge delegate with a given conditions (other predicates).
-func (f *RiskFilter) WhereHasDelegateWith(preds ...predicate.Group) {
-	f.Where(entql.HasEdgeWith("delegate", sqlgraph.WrapFunc(func(s *sql.Selector) {
 		for _, p := range preds {
 			p(s)
 		}
@@ -50917,11 +50758,6 @@ func (f *SubcontrolFilter) WherePublicRepresentation(p entql.StringP) {
 // WhereSource applies the entql string predicate on the source field.
 func (f *SubcontrolFilter) WhereSource(p entql.StringP) {
 	f.Where(p.Field(subcontrol.FieldSource))
-}
-
-// WhereSourceName applies the entql string predicate on the source_name field.
-func (f *SubcontrolFilter) WhereSourceName(p entql.StringP) {
-	f.Where(p.Field(subcontrol.FieldSourceName))
 }
 
 // WhereReferenceFramework applies the entql string predicate on the reference_framework field.

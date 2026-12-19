@@ -50,7 +50,7 @@ func updateValidation() (id string, input graphclient.UpdateIdentityHolderInput,
 
 	alternateEmail := cmd.Config.String("alternate-email")
 	if alternateEmail != "" {
-		input.AlternateEmail = &alternateEmail
+		input.AppendEmailAliases = []string{alternateEmail}
 	}
 
 	phoneNumber := cmd.Config.String("phone-number")

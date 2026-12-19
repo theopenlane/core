@@ -563,26 +563,6 @@ func (_u *SubcontrolUpdate) ClearSource() *SubcontrolUpdate {
 	return _u
 }
 
-// SetSourceName sets the "source_name" field.
-func (_u *SubcontrolUpdate) SetSourceName(v string) *SubcontrolUpdate {
-	_u.mutation.SetSourceName(v)
-	return _u
-}
-
-// SetNillableSourceName sets the "source_name" field if the given value is not nil.
-func (_u *SubcontrolUpdate) SetNillableSourceName(v *string) *SubcontrolUpdate {
-	if v != nil {
-		_u.SetSourceName(*v)
-	}
-	return _u
-}
-
-// ClearSourceName clears the value of the "source_name" field.
-func (_u *SubcontrolUpdate) ClearSourceName() *SubcontrolUpdate {
-	_u.mutation.ClearSourceName()
-	return _u
-}
-
 // SetReferenceFramework sets the "reference_framework" field.
 func (_u *SubcontrolUpdate) SetReferenceFramework(v string) *SubcontrolUpdate {
 	_u.mutation.SetReferenceFramework(v)
@@ -2220,12 +2200,6 @@ func (_u *SubcontrolUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(subcontrol.FieldSource, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.SourceName(); ok {
-		_spec.SetField(subcontrol.FieldSourceName, field.TypeString, value)
-	}
-	if _u.mutation.SourceNameCleared() {
-		_spec.ClearField(subcontrol.FieldSourceName, field.TypeString)
 	}
 	if value, ok := _u.mutation.ReferenceFramework(); ok {
 		_spec.SetField(subcontrol.FieldReferenceFramework, field.TypeString, value)
@@ -4129,26 +4103,6 @@ func (_u *SubcontrolUpdateOne) ClearSource() *SubcontrolUpdateOne {
 	return _u
 }
 
-// SetSourceName sets the "source_name" field.
-func (_u *SubcontrolUpdateOne) SetSourceName(v string) *SubcontrolUpdateOne {
-	_u.mutation.SetSourceName(v)
-	return _u
-}
-
-// SetNillableSourceName sets the "source_name" field if the given value is not nil.
-func (_u *SubcontrolUpdateOne) SetNillableSourceName(v *string) *SubcontrolUpdateOne {
-	if v != nil {
-		_u.SetSourceName(*v)
-	}
-	return _u
-}
-
-// ClearSourceName clears the value of the "source_name" field.
-func (_u *SubcontrolUpdateOne) ClearSourceName() *SubcontrolUpdateOne {
-	_u.mutation.ClearSourceName()
-	return _u
-}
-
 // SetReferenceFramework sets the "reference_framework" field.
 func (_u *SubcontrolUpdateOne) SetReferenceFramework(v string) *SubcontrolUpdateOne {
 	_u.mutation.SetReferenceFramework(v)
@@ -5816,12 +5770,6 @@ func (_u *SubcontrolUpdateOne) sqlSave(ctx context.Context) (_node *Subcontrol, 
 	}
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(subcontrol.FieldSource, field.TypeEnum)
-	}
-	if value, ok := _u.mutation.SourceName(); ok {
-		_spec.SetField(subcontrol.FieldSourceName, field.TypeString, value)
-	}
-	if _u.mutation.SourceNameCleared() {
-		_spec.ClearField(subcontrol.FieldSourceName, field.TypeString)
 	}
 	if value, ok := _u.mutation.ReferenceFramework(); ok {
 		_spec.SetField(subcontrol.FieldReferenceFramework, field.TypeString, value)

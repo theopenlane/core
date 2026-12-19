@@ -13298,20 +13298,6 @@ var (
 			}
 		},
 	}
-	// IdentityHolderHistoryOrderFieldAlternateEmail orders IdentityHolderHistory by alternate_email.
-	IdentityHolderHistoryOrderFieldAlternateEmail = &IdentityHolderHistoryOrderField{
-		Value: func(_m *IdentityHolderHistory) (ent.Value, error) {
-			return _m.AlternateEmail, nil
-		},
-		column: identityholderhistory.FieldAlternateEmail,
-		toTerm: identityholderhistory.ByAlternateEmail,
-		toCursor: func(_m *IdentityHolderHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.AlternateEmail,
-			}
-		},
-	}
 	// IdentityHolderHistoryOrderFieldIsOpenlaneUser orders IdentityHolderHistory by is_openlane_user.
 	IdentityHolderHistoryOrderFieldIsOpenlaneUser = &IdentityHolderHistoryOrderField{
 		Value: func(_m *IdentityHolderHistory) (ent.Value, error) {
@@ -13526,8 +13512,6 @@ func (f IdentityHolderHistoryOrderField) String() string {
 		str = "full_name"
 	case IdentityHolderHistoryOrderFieldEmail.column:
 		str = "email"
-	case IdentityHolderHistoryOrderFieldAlternateEmail.column:
-		str = "alternate_email"
 	case IdentityHolderHistoryOrderFieldIsOpenlaneUser.column:
 		str = "is_openlane_user"
 	case IdentityHolderHistoryOrderFieldIdentityHolderType.column:
@@ -13582,8 +13566,6 @@ func (f *IdentityHolderHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *IdentityHolderHistoryOrderFieldFullName
 	case "email":
 		*f = *IdentityHolderHistoryOrderFieldEmail
-	case "alternate_email":
-		*f = *IdentityHolderHistoryOrderFieldAlternateEmail
 	case "is_openlane_user":
 		*f = *IdentityHolderHistoryOrderFieldIsOpenlaneUser
 	case "IDENTITY_HOLDER_TYPE":
@@ -21507,20 +21489,6 @@ var (
 			}
 		},
 	}
-	// ReviewHistoryOrderFieldState orders ReviewHistory by state.
-	ReviewHistoryOrderFieldState = &ReviewHistoryOrderField{
-		Value: func(_m *ReviewHistory) (ent.Value, error) {
-			return _m.State, nil
-		},
-		column: reviewhistory.FieldState,
-		toTerm: reviewhistory.ByState,
-		toCursor: func(_m *ReviewHistory) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.State,
-			}
-		},
-	}
 )
 
 // String implement fmt.Stringer interface.
@@ -21543,8 +21511,6 @@ func (f ReviewHistoryOrderField) String() string {
 		str = "external_owner_id"
 	case ReviewHistoryOrderFieldTitle.column:
 		str = "title"
-	case ReviewHistoryOrderFieldState.column:
-		str = "state"
 	}
 	return str
 }
@@ -21577,8 +21543,6 @@ func (f *ReviewHistoryOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ReviewHistoryOrderFieldExternalOwnerID
 	case "title":
 		*f = *ReviewHistoryOrderFieldTitle
-	case "state":
-		*f = *ReviewHistoryOrderFieldState
 	default:
 		return fmt.Errorf("%s is not a valid ReviewHistoryOrderField", str)
 	}

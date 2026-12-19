@@ -10248,10 +10248,6 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
 	"""
 	source: ControlControlSource @externalSource(source: FRAMEWORK)
 	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String @deprecated(reason: "use control_origin_name instead")
-	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
 	referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -11368,56 +11364,6 @@ type ControlBulkUpdatePayload {
 	"""
 	error: String
 }
-type ControlCategory {
-	name: String!
-	referenceFramework: String
-}
-"""
-A connection to a list of items.
-"""
-type ControlCategoryConnection {
-	"""
-	A list of edges.
-	"""
-	edges: [ControlCategoryEdge]
-	"""
-	Information to aid in pagination.
-	"""
-	pageInfo: PageInfo!
-	"""
-	Identifies the total count of items in the connection.
-	"""
-	totalCount: Int!
-}
-"""
-An edge in a connection.
-"""
-type ControlCategoryEdge {
-	"""
-	The item at the end of the edge.
-	"""
-	node: ControlCategory!
-}
-"""
-Ordering options for ControlCategory connections
-"""
-input ControlCategoryOrder {
-	"""
-	The ordering direction.
-	"""
-	direction: OrderDirection! = ASC
-	"""
-	The field by which to order ControlCategories.
-	"""
-	field: ControlCategoryOrderField!
-}
-"""
-Properties by which ControlCategory connections can be ordered.
-"""
-enum ControlCategoryOrderField {
-	category
-	referenceFramework
-}
 """
 ControlChange describes the diffs for a single control identified by refCode
 """
@@ -11600,10 +11546,6 @@ type ControlFieldDiff {
 	"""
 	diff: String
 }
-type ControlGroup {
-	category: String!
-	controls: ControlConnection!
-}
 """
 ControlGroupByBucket is a group of controls sharing the same value for the grouped field
 """
@@ -11657,13 +11599,6 @@ ControlGroupByField are the Control fields that can be grouped on
 enum ControlGroupByField {
 	CATEGORY
 	SUBCATEGORY
-}
-type ControlGroupConnection {
-	edges: [ControlGroupEdge!]!
-}
-type ControlGroupEdge {
-	pageInfo: PageInfo!
-	node: ControlGroup!
 }
 type ControlImplementation implements Node @modules(names: ["compliance_module"]) {
 	id: ID!
@@ -14430,20 +14365,6 @@ input ControlWhereInput {
 	sourceIsNil: Boolean
 	sourceNotNil: Boolean
 	"""
-	source_name field predicates
-	"""
-	sourceName: String
-	sourceNameNEQ: String
-	sourceNameIn: [String!]
-	sourceNameNotIn: [String!]
-	sourceNameContains: String
-	sourceNameHasPrefix: String
-	sourceNameHasSuffix: String
-	sourceNameIsNil: Boolean
-	sourceNameNotNil: Boolean
-	sourceNameEqualFold: String
-	sourceNameContainsFold: String
-	"""
 	reference_framework field predicates
 	"""
 	referenceFramework: String
@@ -15933,10 +15854,6 @@ input CreateControlInput {
 	source of the control, e.g. framework, template, custom, etc.
 	"""
 	source: ControlControlSource @externalReadOnly(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
 	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
@@ -17725,10 +17642,6 @@ input CreateIdentityHolderInput {
 	"""
 	email: String!
 	"""
-	alternate email address for the identity holder
-	"""
-	alternateEmail: String
-	"""
 	alternate email address for the identity holder in an array
 	"""
 	emailAliases: [String!]
@@ -17736,10 +17649,6 @@ input CreateIdentityHolderInput {
 	phone number for the identity holder
 	"""
 	phoneNumber: String
-	"""
-	whether the identity holder record is linked to an Openlane user account
-	"""
-	isOpenlaneUser: Boolean
 	"""
 	the classification of identity holders, such as employee or contractor
 	"""
@@ -19481,21 +19390,9 @@ input CreateReviewInput {
 	"""
 	title: String!
 	"""
-	state of the review
-	"""
-	state: String
-	"""
 	status of the review
 	"""
 	status: ReviewReviewStatus
-	"""
-	category for the review record
-	"""
-	category: String
-	"""
-	classification or sensitivity of the review record
-	"""
-	classification: String
 	"""
 	summary text for the review
 	"""
@@ -19504,10 +19401,6 @@ input CreateReviewInput {
 	detailed notes captured during the review
 	"""
 	details: String
-	"""
-	person or system that created the review
-	"""
-	reporter: String
 	"""
 	true when the review has been approved
 	"""
@@ -19570,7 +19463,6 @@ input CreateReviewInput {
 	assetIDs: [ID!]
 	entityIDs: [ID!]
 	taskIDs: [ID!]
-	reviewerID: ID
 	commentIDs: [ID!]
 	fileIDs: [ID!]
 	platformIDs: [ID!]
@@ -19736,10 +19628,7 @@ input CreateRiskInput {
 	taskIDs: [ID!]
 	assetIDs: [ID!]
 	entityIDs: [ID!]
-	legacyEntityIDs: [ID!]
 	scanIDs: [ID!]
-	stakeholderID: ID
-	delegateID: ID
 	commentIDs: [ID!]
 	discussionIDs: [ID!]
 	reviewIDs: [ID!]
@@ -20043,10 +19932,6 @@ input CreateSubcontrolInput {
 	source of the control, e.g. framework, template, custom, etc.
 	"""
 	source: SubcontrolControlSource @externalReadOnly(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
 	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
@@ -40265,10 +40150,6 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
 	"""
 	email: String!
 	"""
-	alternate email address for the identity holder
-	"""
-	alternateEmail: String @deprecated(reason: "use email_aliases instead")
-	"""
 	alternate email address for the identity holder in an array
 	"""
 	emailAliases: [String!]
@@ -40279,7 +40160,7 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
 	"""
 	whether the identity holder record is linked to an Openlane user account
 	"""
-	isOpenlaneUser: Boolean @deprecated(reason: "is_openlane_user will be automatically set if it matches an existing user in the org")
+	isOpenlaneUser: Boolean
 	"""
 	the user id associated with the identity holder record
 	"""
@@ -41114,7 +40995,6 @@ enum IdentityHolderOrderField {
 	internal_owner
 	full_name
 	email
-	alternate_email
 	is_openlane_user
 	IDENTITY_HOLDER_TYPE
 	STATUS
@@ -41494,20 +41374,6 @@ input IdentityHolderWhereInput {
 	emailHasSuffix: String
 	emailEqualFold: String
 	emailContainsFold: String
-	"""
-	alternate_email field predicates
-	"""
-	alternateEmail: String
-	alternateEmailNEQ: String
-	alternateEmailIn: [String!]
-	alternateEmailNotIn: [String!]
-	alternateEmailContains: String
-	alternateEmailHasPrefix: String
-	alternateEmailHasSuffix: String
-	alternateEmailIsNil: Boolean
-	alternateEmailNotNil: Boolean
-	alternateEmailEqualFold: String
-	alternateEmailContainsFold: String
 	"""
 	phone_number field predicates
 	"""
@@ -71383,81 +71249,6 @@ type Query {
 	"""
 	controlDiff(input: ControlDiffInput!): ControlDiffPayload!
 	"""
-	All existing categories or domains used in the organization @deprecated
-	"""
-	controlCategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: CATEGORY")
-	"""
-	All existing subcategories or domains used in the organization @deprecated
-	"""
-	controlSubcategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: SUBCATEGORY")
-	"""
-	Existing categories or domains for controls used in the organization
-	"""
-	controlCategoriesByFramework(
-		"""
-		Ordering options for APITokens returned from the connection.
-		"""
-		orderBy: [ControlCategoryOrder!]
-
-		"""
-		Filtering options for APITokens returned from the connection.
-		"""
-		where: ControlWhereInput
-	): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
-	"""
-	Existing subcategories or subdomains for controls used in the organization
-	"""
-	controlSubcategoriesByFramework(
-		"""
-		Ordering options for APITokens returned from the connection.
-		"""
-		orderBy: [ControlCategoryOrder!]
-
-		"""
-		Filtering options for APITokens returned from the connection.
-		"""
-		where: ControlWhereInput
-	): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: SUBCATEGORY")
-	"""
-	Get controls grouped by category
-	"""
-	controlsGroupByCategory(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Control returned from the connection.
-		"""
-		orderBy: [ControlOrder!]
-
-		"""
-		Filtering options for Controls returned from the connection.
-		"""
-		where: ControlWhereInput
-
-		"""
-		Filter by category, used for paginated requests to pull more data per category
-		"""
-		category: String
-	): ControlGroupConnection! @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
-	"""
 	Look up controlImplementation by ID
 	"""
 	controlImplementation(
@@ -73717,15 +73508,6 @@ type Query {
 		"""
 		id: ID!
 	): Vulnerability!
-	"""
-	Aggregate vulnerability counts for dashboards.
-	"""
-	vulnerabilitySummary(
-		"""
-		Filtering options for vulnerabilities included in the summary.
-		"""
-		where: VulnerabilityWhereInput
-	): VulnerabilitySummary! @deprecated(reason: "use vulnerabilitiesGroupBy with field: SEVERITY, SOURCE, or VULNERABILITY_STATUS_NAME")
 	"""
 	Look up workflowAssignment by ID
 	"""
@@ -76460,21 +76242,9 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 	"""
 	title: String!
 	"""
-	state of the review
-	"""
-	state: String @deprecated(reason: "use review_state_name instead")
-	"""
 	status of the review
 	"""
 	status: ReviewReviewStatus
-	"""
-	category for the review record
-	"""
-	category: String @deprecated(reason: "use review_kind_name instead")
-	"""
-	classification or sensitivity of the review record
-	"""
-	classification: String @deprecated(reason: "use review_classification_name instead")
 	"""
 	summary text for the review
 	"""
@@ -76483,10 +76253,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 	detailed notes captured during the review
 	"""
 	details: String
-	"""
-	person or system that created the review
-	"""
-	reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
 	"""
 	true when the review has been approved
 	"""
@@ -76503,10 +76269,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 	timestamp when the review was approved
 	"""
 	approvedAt: DateTime
-	"""
-	identifier for the user primarily responsible for the review
-	"""
-	reviewerID: ID @deprecated(reason: "use reviewed_by_user_id instead")
 	"""
 	system that produced the review record
 	"""
@@ -77003,10 +76765,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 		"""
 		where: TaskWhereInput
 	): TaskConnection!
-	"""
-	primary reviewer responsible for the record
-	"""
-	reviewer: User @deprecated(reason: "use reviewed_by_user instead")
 	comments(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -77336,7 +77094,6 @@ enum ReviewOrderField {
 	delegate_name
 	external_owner_id
 	title
-	state
 }
 """
 ReviewReviewStatus is enum for the field status
@@ -77918,20 +77675,6 @@ input ReviewWhereInput {
 	titleEqualFold: String
 	titleContainsFold: String
 	"""
-	state field predicates
-	"""
-	state: String
-	stateNEQ: String
-	stateIn: [String!]
-	stateNotIn: [String!]
-	stateContains: String
-	stateHasPrefix: String
-	stateHasSuffix: String
-	stateIsNil: Boolean
-	stateNotNil: Boolean
-	stateEqualFold: String
-	stateContainsFold: String
-	"""
 	status field predicates
 	"""
 	status: ReviewReviewStatus
@@ -77940,34 +77683,6 @@ input ReviewWhereInput {
 	statusNotIn: [ReviewReviewStatus!]
 	statusIsNil: Boolean
 	statusNotNil: Boolean
-	"""
-	category field predicates
-	"""
-	category: String
-	categoryNEQ: String
-	categoryIn: [String!]
-	categoryNotIn: [String!]
-	categoryContains: String
-	categoryHasPrefix: String
-	categoryHasSuffix: String
-	categoryIsNil: Boolean
-	categoryNotNil: Boolean
-	categoryEqualFold: String
-	categoryContainsFold: String
-	"""
-	classification field predicates
-	"""
-	classification: String
-	classificationNEQ: String
-	classificationIn: [String!]
-	classificationNotIn: [String!]
-	classificationContains: String
-	classificationHasPrefix: String
-	classificationHasSuffix: String
-	classificationIsNil: Boolean
-	classificationNotNil: Boolean
-	classificationEqualFold: String
-	classificationContainsFold: String
 	"""
 	summary field predicates
 	"""
@@ -77996,20 +77711,6 @@ input ReviewWhereInput {
 	detailsNotNil: Boolean
 	detailsEqualFold: String
 	detailsContainsFold: String
-	"""
-	reporter field predicates
-	"""
-	reporter: String
-	reporterNEQ: String
-	reporterIn: [String!]
-	reporterNotIn: [String!]
-	reporterContains: String
-	reporterHasPrefix: String
-	reporterHasSuffix: String
-	reporterIsNil: Boolean
-	reporterNotNil: Boolean
-	reporterEqualFold: String
-	reporterContainsFold: String
 	"""
 	approved field predicates
 	"""
@@ -78047,20 +77748,6 @@ input ReviewWhereInput {
 	approvedAtLTE: DateTime
 	approvedAtIsNil: Boolean
 	approvedAtNotNil: Boolean
-	"""
-	reviewer_id field predicates
-	"""
-	reviewerID: ID
-	reviewerIDNEQ: ID
-	reviewerIDIn: [ID!]
-	reviewerIDNotIn: [ID!]
-	reviewerIDContains: ID
-	reviewerIDHasPrefix: ID
-	reviewerIDHasSuffix: ID
-	reviewerIDIsNil: Boolean
-	reviewerIDNotNil: Boolean
-	reviewerIDEqualFold: ID
-	reviewerIDContainsFold: ID
 	"""
 	source field predicates
 	"""
@@ -78239,11 +77926,6 @@ input ReviewWhereInput {
 	"""
 	hasTasks: Boolean
 	hasTasksWith: [TaskWhereInput!]
-	"""
-	reviewer edge predicates
-	"""
-	hasReviewer: Boolean
-	hasReviewerWith: [UserWhereInput!]
 	"""
 	comments edge predicates
 	"""
@@ -78448,14 +78130,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
 	structured details of the business costs in JSON format
 	"""
 	businessCostsJSON: [Any!]
-	"""
-	the id of the group responsible for risk oversight
-	"""
-	stakeholderID: ID @deprecated(reason: "use stakeholder_group_id instead")
-	"""
-	the id of the group responsible for risk oversight on behalf of the stakeholder
-	"""
-	delegateID: ID @deprecated(reason: "use delegate_group_id instead")
 	"""
 	the time when the risk was mitigated
 	"""
@@ -78938,37 +78612,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
 		"""
 		where: EntityWhereInput
 	): EntityConnection!
-	legacyEntities(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Entities returned from the connection.
-		"""
-		orderBy: [EntityOrder!]
-
-		"""
-		Filtering options for Entities returned from the connection.
-		"""
-		where: EntityWhereInput
-	): EntityConnection! @deprecated(reason: "use entities instead")
 	scans(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -79000,14 +78643,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
 		"""
 		where: ScanWhereInput
 	): ScanConnection!
-	"""
-	the group of users who are responsible for risk oversight
-	"""
-	stakeholder: Group @deprecated(reason: "use stakeholder_group instead")
-	"""
-	temporary delegates for the risk, used for temporary ownership
-	"""
-	delegate: Group @deprecated(reason: "use delegate_group instead")
 	comments(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -80070,34 +79705,6 @@ input RiskWhereInput {
 	businessCostsEqualFold: String
 	businessCostsContainsFold: String
 	"""
-	stakeholder_id field predicates
-	"""
-	stakeholderID: ID
-	stakeholderIDNEQ: ID
-	stakeholderIDIn: [ID!]
-	stakeholderIDNotIn: [ID!]
-	stakeholderIDContains: ID
-	stakeholderIDHasPrefix: ID
-	stakeholderIDHasSuffix: ID
-	stakeholderIDIsNil: Boolean
-	stakeholderIDNotNil: Boolean
-	stakeholderIDEqualFold: ID
-	stakeholderIDContainsFold: ID
-	"""
-	delegate_id field predicates
-	"""
-	delegateID: ID
-	delegateIDNEQ: ID
-	delegateIDIn: [ID!]
-	delegateIDNotIn: [ID!]
-	delegateIDContains: ID
-	delegateIDHasPrefix: ID
-	delegateIDHasSuffix: ID
-	delegateIDIsNil: Boolean
-	delegateIDNotNil: Boolean
-	delegateIDEqualFold: ID
-	delegateIDContainsFold: ID
-	"""
 	mitigated_at field predicates
 	"""
 	mitigatedAt: DateTime
@@ -80319,25 +79926,10 @@ input RiskWhereInput {
 	hasEntities: Boolean
 	hasEntitiesWith: [EntityWhereInput!]
 	"""
-	legacy_entities edge predicates
-	"""
-	hasLegacyEntities: Boolean
-	hasLegacyEntitiesWith: [EntityWhereInput!]
-	"""
 	scans edge predicates
 	"""
 	hasScans: Boolean
 	hasScansWith: [ScanWhereInput!]
-	"""
-	stakeholder edge predicates
-	"""
-	hasStakeholder: Boolean
-	hasStakeholderWith: [GroupWhereInput!]
-	"""
-	delegate edge predicates
-	"""
-	hasDelegate: Boolean
-	hasDelegateWith: [GroupWhereInput!]
 	"""
 	comments edge predicates
 	"""
@@ -82290,10 +81882,6 @@ input SendCampaignTestEmailInput {
 	"""
 	campaignID: ID!
 	"""
-	List of recipient emails to send the test to
-	"""
-	emails: [String!] @deprecated(reason: "Use recipients")
-	"""
 	Recipients to send the test to with optional name overrides, when a name is
 	omitted the matching organization member's name is used
 	"""
@@ -83674,10 +83262,6 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
 	"""
 	source: SubcontrolControlSource @externalSource(source: FRAMEWORK)
 	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String @deprecated(reason: "use control_origin_name instead")
-	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
 	referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -85022,20 +84606,6 @@ input SubcontrolWhereInput {
 	sourceNotIn: [SubcontrolControlSource!]
 	sourceIsNil: Boolean
 	sourceNotNil: Boolean
-	"""
-	source_name field predicates
-	"""
-	sourceName: String
-	sourceNameNEQ: String
-	sourceNameIn: [String!]
-	sourceNameNotIn: [String!]
-	sourceNameContains: String
-	sourceNameHasPrefix: String
-	sourceNameHasSuffix: String
-	sourceNameIsNil: Boolean
-	sourceNameNotNil: Boolean
-	sourceNameEqualFold: String
-	sourceNameContainsFold: String
 	"""
 	reference_framework field predicates
 	"""
@@ -96211,11 +95781,6 @@ input UpdateControlInput {
 	source: ControlControlSource @externalReadOnly(source: FRAMEWORK)
 	clearSource: Boolean @externalReadOnly(source: FRAMEWORK)
 	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
-	clearSourceName: Boolean
-	"""
 	the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
 	"""
 	referenceFrameworkRevision: String @externalReadOnly(source: FRAMEWORK)
@@ -98765,11 +98330,6 @@ input UpdateIdentityHolderInput {
 	"""
 	email: String
 	"""
-	alternate email address for the identity holder
-	"""
-	alternateEmail: String
-	clearAlternateEmail: Boolean
-	"""
 	alternate email address for the identity holder in an array
 	"""
 	emailAliases: [String!]
@@ -98780,11 +98340,6 @@ input UpdateIdentityHolderInput {
 	"""
 	phoneNumber: String
 	clearPhoneNumber: Boolean
-	"""
-	whether the identity holder record is linked to an Openlane user account
-	"""
-	isOpenlaneUser: Boolean
-	clearIsOpenlaneUser: Boolean
 	"""
 	the classification of identity holders, such as employee or contractor
 	"""
@@ -101241,25 +100796,10 @@ input UpdateReviewInput {
 	"""
 	title: String
 	"""
-	state of the review
-	"""
-	state: String
-	clearState: Boolean
-	"""
 	status of the review
 	"""
 	status: ReviewReviewStatus
 	clearStatus: Boolean
-	"""
-	category for the review record
-	"""
-	category: String
-	clearCategory: Boolean
-	"""
-	classification or sensitivity of the review record
-	"""
-	classification: String
-	clearClassification: Boolean
 	"""
 	summary text for the review
 	"""
@@ -101270,11 +100810,6 @@ input UpdateReviewInput {
 	"""
 	details: String
 	clearDetails: Boolean
-	"""
-	person or system that created the review
-	"""
-	reporter: String
-	clearReporter: Boolean
 	"""
 	true when the review has been approved
 	"""
@@ -101388,8 +100923,6 @@ input UpdateReviewInput {
 	addTaskIDs: [ID!]
 	removeTaskIDs: [ID!]
 	clearTasks: Boolean
-	reviewerID: ID
-	clearReviewer: Boolean
 	addCommentIDs: [ID!]
 	removeCommentIDs: [ID!]
 	clearComments: Boolean
@@ -101640,16 +101173,9 @@ input UpdateRiskInput {
 	addEntityIDs: [ID!]
 	removeEntityIDs: [ID!]
 	clearEntities: Boolean
-	addLegacyEntityIDs: [ID!]
-	removeLegacyEntityIDs: [ID!]
-	clearLegacyEntities: Boolean
 	addScanIDs: [ID!]
 	removeScanIDs: [ID!]
 	clearScans: Boolean
-	stakeholderID: ID
-	clearStakeholder: Boolean
-	delegateID: ID
-	clearDelegate: Boolean
 	addCommentIDs: [ID!]
 	removeCommentIDs: [ID!]
 	clearComments: Boolean
@@ -102068,11 +101594,6 @@ input UpdateSubcontrolInput {
 	"""
 	source: SubcontrolControlSource @externalReadOnly(source: FRAMEWORK)
 	clearSource: Boolean @externalReadOnly(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
-	clearSourceName: Boolean
 	"""
 	the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
 	"""
@@ -107802,40 +107323,6 @@ enum VulnerabilitySecurityLevel @goModel(model: "github.com/theopenlane/core/com
 	MEDIUM
 	HIGH
 	CRITICAL
-}
-"""
-Aggregated vulnerability summary for dashboards.
-"""
-type VulnerabilitySummary {
-	"""
-	Total vulnerabilities matching the filter.
-	"""
-	total: Int!
-	"""
-	Counts grouped by severity.
-	"""
-	bySeverity: [VulnerabilitySummaryBucket!]!
-	"""
-	Counts grouped by source.
-	"""
-	bySource: [VulnerabilitySummaryBucket!]!
-	"""
-	Counts grouped by status.
-	"""
-	byStatus: [VulnerabilitySummaryBucket!]!
-}
-"""
-Summary bucket for vulnerability groupings.
-"""
-type VulnerabilitySummaryBucket {
-	"""
-	Bucket label such as severity or source.
-	"""
-	key: String!
-	"""
-	Count of vulnerabilities in this bucket.
-	"""
-	count: Int!
 }
 """
 Return response for updateVulnerability mutation

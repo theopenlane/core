@@ -265,17 +265,17 @@ func TestMutationCreateRisk(t *testing.T) {
 		{
 			name: "happy path, all input",
 			request: testclient.CreateRiskInput{
-				Name:          "Another Risk",
-				Details:       new("details of the Risk"),
-				Status:        &enums.RiskMitigated,
-				BusinessCosts: new("much money"),
-				Impact:        &enums.RiskImpactLow,
-				Likelihood:    &enums.RiskLikelihoodHigh,
-				Mitigation:    new("did the thing"),
-				Score:         new(float64(5)),
-				ProgramIDs:    []string{program1.ID, program2.ID}, // multiple programs
-				StakeholderID: &stakeholderGroup.ID,
-				DelegateID:    &delegateGroup.ID,
+				Name:               "Another Risk",
+				Details:            new("details of the Risk"),
+				Status:             &enums.RiskMitigated,
+				BusinessCosts:      new("much money"),
+				Impact:             &enums.RiskImpactLow,
+				Likelihood:         &enums.RiskLikelihoodHigh,
+				Mitigation:         new("did the thing"),
+				Score:              new(float64(5)),
+				ProgramIDs:         []string{program1.ID, program2.ID}, // multiple programs
+				StakeholderGroupID: &stakeholderGroup.ID,
+				DelegateGroupID:    &delegateGroup.ID,
 			},
 			client:        suite.Client.API,
 			ctx:           th.SharedTestUser1.UserCtx,
@@ -539,16 +539,16 @@ func TestMutationCreateRisk(t *testing.T) {
 				}
 			}
 
-			if tc.request.StakeholderID != nil {
-				assert.Check(t, is.Equal(*tc.request.StakeholderID, resp.CreateRisk.Risk.Stakeholder.ID))
+			if tc.request.StakeholderGroupID != nil {
+				assert.Check(t, is.Equal(*tc.request.StakeholderGroupID, resp.CreateRisk.Risk.StakeholderGroup.ID))
 			} else {
-				assert.Check(t, is.Nil(resp.CreateRisk.Risk.Stakeholder))
+				assert.Check(t, is.Nil(resp.CreateRisk.Risk.StakeholderGroup))
 			}
 
-			if tc.request.DelegateID != nil {
-				assert.Check(t, is.Equal(*tc.request.DelegateID, resp.CreateRisk.Risk.Delegate.ID))
+			if tc.request.DelegateGroupID != nil {
+				assert.Check(t, is.Equal(*tc.request.DelegateGroupID, resp.CreateRisk.Risk.DelegateGroup.ID))
 			} else {
-				assert.Check(t, is.Nil(resp.CreateRisk.Risk.Delegate))
+				assert.Check(t, is.Nil(resp.CreateRisk.Risk.DelegateGroup))
 			}
 
 			// check due date based on the sla config, which should be 60 days from now for a risk with low impact
@@ -630,11 +630,11 @@ func TestMutationUpdateRisk(t *testing.T) {
 		{
 			name: "happy path, update field",
 			request: testclient.UpdateRiskInput{
-				Details:       new("Updated details"),
-				AddViewerIDs:  []string{groupMember.GroupID},
-				StakeholderID: &stakeholderGroup.ID,
-				DelegateID:    &delegateGroup.ID,
-				Status:        &enums.RiskOpen,
+				Details:            new("Updated details"),
+				AddViewerIDs:       []string{groupMember.GroupID},
+				StakeholderGroupID: &stakeholderGroup.ID,
+				DelegateGroupID:    &delegateGroup.ID,
+				Status:             &enums.RiskOpen,
 			},
 			client: suite.Client.API,
 			ctx:    th.SharedTestUser1.UserCtx,
@@ -650,13 +650,13 @@ func TestMutationUpdateRisk(t *testing.T) {
 		{
 			name: "happy path, update multiple fields",
 			request: testclient.UpdateRiskInput{
-				Tags:              []string{"tag1", "tag2"},
-				Mitigation:        new("Updated mitigation"),
-				Impact:            &enums.RiskImpactModerate,
-				Likelihood:        &enums.RiskLikelihoodLow,
-				StakeholderID:     &anotherStakeholderGroup.ID,
-				RiskDecision:      &enums.RiskDecisionTransfer,
-				AddRemediationIDs: []string{createRemediation.CreateRemediation.Remediation.ID},
+				Tags:               []string{"tag1", "tag2"},
+				Mitigation:         new("Updated mitigation"),
+				Impact:             &enums.RiskImpactModerate,
+				Likelihood:         &enums.RiskLikelihoodLow,
+				StakeholderGroupID: &anotherStakeholderGroup.ID,
+				RiskDecision:       &enums.RiskDecisionTransfer,
+				AddRemediationIDs:  []string{createRemediation.CreateRemediation.Remediation.ID},
 			},
 			client:        suite.Client.APIWithPAT,
 			ctx:           context.Background(),
@@ -1123,14 +1123,14 @@ func TestMutationUpdateBulkRisk(t *testing.T) {
 					assert.Check(t, is.Equal(*tc.input.Score, *responseRisk.Score))
 				}
 
-				if tc.input.StakeholderID != nil {
-					assert.Check(t, responseRisk.Stakeholder != nil)
-					assert.Check(t, is.Equal(*tc.input.StakeholderID, responseRisk.Stakeholder.ID))
+				if tc.input.StakeholderGroupID != nil {
+					assert.Check(t, responseRisk.StakeholderGroup != nil)
+					assert.Check(t, is.Equal(*tc.input.StakeholderGroupID, responseRisk.StakeholderGroup.ID))
 				}
 
-				if tc.input.DelegateID != nil {
-					assert.Check(t, responseRisk.Delegate != nil)
-					assert.Check(t, is.Equal(*tc.input.DelegateID, responseRisk.Delegate.ID))
+				if tc.input.DelegateGroupID != nil {
+					assert.Check(t, responseRisk.DelegateGroup != nil)
+					assert.Check(t, is.Equal(*tc.input.DelegateGroupID, responseRisk.DelegateGroup.ID))
 				}
 			}
 

@@ -211,12 +211,6 @@ func (_u *RiskHistoryUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.BusinessCostsJSONCleared() {
 		_spec.ClearField(riskhistory.FieldBusinessCostsJSON, field.TypeJSON)
 	}
-	if _u.mutation.StakeholderIDCleared() {
-		_spec.ClearField(riskhistory.FieldStakeholderID, field.TypeString)
-	}
-	if _u.mutation.DelegateIDCleared() {
-		_spec.ClearField(riskhistory.FieldDelegateID, field.TypeString)
-	}
 	if _u.mutation.MitigatedAtCleared() {
 		_spec.ClearField(riskhistory.FieldMitigatedAt, field.TypeTime)
 	}
@@ -478,12 +472,6 @@ func (_u *RiskHistoryUpdateOne) sqlSave(ctx context.Context) (_node *RiskHistory
 	}
 	if _u.mutation.BusinessCostsJSONCleared() {
 		_spec.ClearField(riskhistory.FieldBusinessCostsJSON, field.TypeJSON)
-	}
-	if _u.mutation.StakeholderIDCleared() {
-		_spec.ClearField(riskhistory.FieldStakeholderID, field.TypeString)
-	}
-	if _u.mutation.DelegateIDCleared() {
-		_spec.ClearField(riskhistory.FieldDelegateID, field.TypeString)
 	}
 	if _u.mutation.MitigatedAtCleared() {
 		_spec.ClearField(riskhistory.FieldMitigatedAt, field.TypeTime)

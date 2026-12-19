@@ -435,7 +435,6 @@ type ControlProjection struct {
 	SourceDefinitionVersion    string                             `json:"source_definition_version,omitempty"`
 	SourceInstanceID           string                             `json:"source_instance_id,omitempty"`
 	SourceKey                  string                             `json:"source_key,omitempty"`
-	SourceName                 string                             `json:"source_name,omitempty"`
 	StandardID                 string                             `json:"standard_id,omitempty"`
 	Status                     enums.ControlStatus                `json:"status,omitempty"`
 	Subcategory                string                             `json:"subcategory,omitempty"`
@@ -1173,7 +1172,6 @@ type GroupSettingProjection struct {
 type IdentityHolderProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                            string                   `json:"id,omitempty"`
-	AlternateEmail                string                   `json:"alternate_email,omitempty"`
 	AvatarRemoteURL               string                   `json:"avatar_remote_url,omitempty"`
 	CreatedAt                     time.Time                `json:"created_at,omitempty"`
 	CreatedBy                     string                   `json:"created_by,omitempty"`
@@ -1795,8 +1793,6 @@ type ReviewProjection struct {
 	ID                            string                 `json:"id,omitempty"`
 	Approved                      bool                   `json:"approved,omitempty"`
 	ApprovedAt                    models.DateTime        `json:"approved_at,omitempty"`
-	Category                      string                 `json:"category,omitempty"`
-	Classification                string                 `json:"classification,omitempty"`
 	CreatedAt                     time.Time              `json:"created_at,omitempty"`
 	CreatedBy                     string                 `json:"created_by,omitempty"`
 	DelegateGroupID               string                 `json:"delegate_group_id,omitempty"`
@@ -1820,7 +1816,6 @@ type ReviewProjection struct {
 	OwnerID                       string                 `json:"owner_id,omitempty"`
 	RawPayload                    map[string]interface{} `json:"raw_payload,omitempty"`
 	ReportedAt                    models.DateTime        `json:"reported_at,omitempty"`
-	Reporter                      string                 `json:"reporter,omitempty"`
 	ReviewClassificationID        string                 `json:"review_classification_id,omitempty"`
 	ReviewClassificationName      string                 `json:"review_classification_name,omitempty"`
 	ReviewKindID                  string                 `json:"review_kind_id,omitempty"`
@@ -1832,7 +1827,6 @@ type ReviewProjection struct {
 	ReviewedByGroupID             string                 `json:"reviewed_by_group_id,omitempty"`
 	ReviewedByIdentityHolderID    string                 `json:"reviewed_by_identity_holder_id,omitempty"`
 	ReviewedByUserID              string                 `json:"reviewed_by_user_id,omitempty"`
-	ReviewerID                    string                 `json:"reviewer_id,omitempty"`
 	ScopeID                       string                 `json:"scope_id,omitempty"`
 	ScopeName                     string                 `json:"scope_name,omitempty"`
 	Source                        string                 `json:"source,omitempty"`
@@ -1840,7 +1834,6 @@ type ReviewProjection struct {
 	SourceDefinitionVersion       string                 `json:"source_definition_version,omitempty"`
 	SourceInstanceID              string                 `json:"source_instance_id,omitempty"`
 	SourceKey                     string                 `json:"source_key,omitempty"`
-	State                         string                 `json:"state,omitempty"`
 	Status                        enums.ReviewStatus     `json:"status,omitempty"`
 	Summary                       string                 `json:"summary,omitempty"`
 	SystemInternalID              string                 `json:"system_internal_id,omitempty"`
@@ -1864,7 +1857,6 @@ type RiskProjection struct {
 	CreatedAt                   time.Time            `json:"created_at,omitempty"`
 	CreatedBy                   string               `json:"created_by,omitempty"`
 	DelegateGroupID             string               `json:"delegate_group_id,omitempty"`
-	DelegateID                  string               `json:"delegate_id,omitempty"`
 	DelegateIdentityHolderID    string               `json:"delegate_identity_holder_id,omitempty"`
 	DelegateName                string               `json:"delegate_name,omitempty"`
 	DelegateUserID              string               `json:"delegate_user_id,omitempty"`
@@ -1907,7 +1899,6 @@ type RiskProjection struct {
 	SourceInstanceID            string               `json:"source_instance_id,omitempty"`
 	SourceKey                   string               `json:"source_key,omitempty"`
 	StakeholderGroupID          string               `json:"stakeholder_group_id,omitempty"`
-	StakeholderID               string               `json:"stakeholder_id,omitempty"`
 	StakeholderIdentityHolderID string               `json:"stakeholder_identity_holder_id,omitempty"`
 	StakeholderName             string               `json:"stakeholder_name,omitempty"`
 	StakeholderUserID           string               `json:"stakeholder_user_id,omitempty"`
@@ -2051,7 +2042,6 @@ type SubcontrolProjection struct {
 	SourceDefinitionVersion    string                            `json:"source_definition_version,omitempty"`
 	SourceInstanceID           string                            `json:"source_instance_id,omitempty"`
 	SourceKey                  string                            `json:"source_key,omitempty"`
-	SourceName                 string                            `json:"source_name,omitempty"`
 	Status                     enums.ControlStatus               `json:"status,omitempty"`
 	Subcategory                string                            `json:"subcategory,omitempty"`
 	SubcontrolKindID           string                            `json:"subcontrol_kind_id,omitempty"`

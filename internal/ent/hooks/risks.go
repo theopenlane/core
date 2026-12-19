@@ -2,7 +2,6 @@ package hooks
 
 import (
 	"context"
-	"fmt"
 	"slices"
 	"strings"
 	"time"
@@ -32,10 +31,6 @@ func HookRisks() ent.Hook {
 			// skip if delete op, we don't care about setting any fields
 			if isDeleteOp(ctx, m) {
 				return next.Mutate(ctx, m)
-			}
-
-			if len(m.LegacyEntitiesIDs()) > 0 || len(m.RemovedLegacyEntitiesIDs()) > 0 || m.LegacyEntitiesCleared() {
-				return nil, fmt.Errorf("%w: legacy_entities is deprecated; use entities instead", ErrInvalidInput) //nolint:err113
 			}
 
 			// set last reviewed at timestamp if a completed review is added

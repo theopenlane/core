@@ -121,10 +121,6 @@ type Risk struct {
 	BusinessCosts string `json:"business_costs,omitempty"`
 	// structured details of the business costs in JSON format
 	BusinessCostsJSON []interface{} `json:"business_costs_json,omitempty"`
-	// the id of the group responsible for risk oversight
-	StakeholderID string `json:"stakeholder_id,omitempty"`
-	// the id of the group responsible for risk oversight on behalf of the stakeholder
-	DelegateID string `json:"delegate_id,omitempty"`
 	// the time when the risk was mitigated
 	MitigatedAt *models.DateTime `json:"mitigated_at,omitempty"`
 	// indicates if a periodic review is required for the risk
@@ -206,14 +202,8 @@ type RiskEdges struct {
 	Assets []*Asset `json:"assets,omitempty"`
 	// Entities holds the value of the entities edge.
 	Entities []*Entity `json:"entities,omitempty"`
-	// LegacyEntities holds the value of the legacy_entities edge.
-	LegacyEntities []*Entity `json:"legacy_entities,omitempty"`
 	// Scans holds the value of the scans edge.
 	Scans []*Scan `json:"scans,omitempty"`
-	// the group of users who are responsible for risk oversight
-	Stakeholder *Group `json:"stakeholder,omitempty"`
-	// temporary delegates for the risk, used for temporary ownership
-	Delegate *Group `json:"delegate,omitempty"`
 	// conversations related to the risk
 	Comments []*Note `json:"comments,omitempty"`
 	// discussions related to the risk
@@ -230,9 +220,9 @@ type RiskEdges struct {
 	WorkflowObjectRefs []*WorkflowObjectRef `json:"workflow_object_refs,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [36]bool
+	loadedTypes [33]bool
 	// totalCount holds the count of the edges above.
-	totalCount [36]map[string]int
+	totalCount [33]map[string]int
 
 	namedIntegrationRuns    map[string][]*IntegrationRun
 	namedBlockedGroups      map[string][]*Group
@@ -248,7 +238,6 @@ type RiskEdges struct {
 	namedTasks              map[string][]*Task
 	namedAssets             map[string][]*Asset
 	namedEntities           map[string][]*Entity
-	namedLegacyEntities     map[string][]*Entity
 	namedScans              map[string][]*Scan
 	namedComments           map[string][]*Note
 	namedDiscussions        map[string][]*Discussion
@@ -506,50 +495,19 @@ func (e RiskEdges) EntitiesOrErr() ([]*Entity, error) {
 	return nil, &NotLoadedError{edge: "entities"}
 }
 
-// LegacyEntitiesOrErr returns the LegacyEntities value or an error if the edge
-// was not loaded in eager-loading.
-func (e RiskEdges) LegacyEntitiesOrErr() ([]*Entity, error) {
-	if e.loadedTypes[25] {
-		return e.LegacyEntities, nil
-	}
-	return nil, &NotLoadedError{edge: "legacy_entities"}
-}
-
 // ScansOrErr returns the Scans value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) ScansOrErr() ([]*Scan, error) {
-	if e.loadedTypes[26] {
+	if e.loadedTypes[25] {
 		return e.Scans, nil
 	}
 	return nil, &NotLoadedError{edge: "scans"}
 }
 
-// StakeholderOrErr returns the Stakeholder value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RiskEdges) StakeholderOrErr() (*Group, error) {
-	if e.Stakeholder != nil {
-		return e.Stakeholder, nil
-	} else if e.loadedTypes[27] {
-		return nil, &NotFoundError{label: group.Label}
-	}
-	return nil, &NotLoadedError{edge: "stakeholder"}
-}
-
-// DelegateOrErr returns the Delegate value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e RiskEdges) DelegateOrErr() (*Group, error) {
-	if e.Delegate != nil {
-		return e.Delegate, nil
-	} else if e.loadedTypes[28] {
-		return nil, &NotFoundError{label: group.Label}
-	}
-	return nil, &NotLoadedError{edge: "delegate"}
-}
-
 // CommentsOrErr returns the Comments value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) CommentsOrErr() ([]*Note, error) {
-	if e.loadedTypes[29] {
+	if e.loadedTypes[26] {
 		return e.Comments, nil
 	}
 	return nil, &NotLoadedError{edge: "comments"}
@@ -558,7 +516,7 @@ func (e RiskEdges) CommentsOrErr() ([]*Note, error) {
 // DiscussionsOrErr returns the Discussions value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) DiscussionsOrErr() ([]*Discussion, error) {
-	if e.loadedTypes[30] {
+	if e.loadedTypes[27] {
 		return e.Discussions, nil
 	}
 	return nil, &NotLoadedError{edge: "discussions"}
@@ -567,7 +525,7 @@ func (e RiskEdges) DiscussionsOrErr() ([]*Discussion, error) {
 // ReviewsOrErr returns the Reviews value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) ReviewsOrErr() ([]*Review, error) {
-	if e.loadedTypes[31] {
+	if e.loadedTypes[28] {
 		return e.Reviews, nil
 	}
 	return nil, &NotLoadedError{edge: "reviews"}
@@ -576,7 +534,7 @@ func (e RiskEdges) ReviewsOrErr() ([]*Review, error) {
 // RemediationsOrErr returns the Remediations value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) RemediationsOrErr() ([]*Remediation, error) {
-	if e.loadedTypes[32] {
+	if e.loadedTypes[29] {
 		return e.Remediations, nil
 	}
 	return nil, &NotLoadedError{edge: "remediations"}
@@ -585,7 +543,7 @@ func (e RiskEdges) RemediationsOrErr() ([]*Remediation, error) {
 // VulnerabilitiesOrErr returns the Vulnerabilities value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) VulnerabilitiesOrErr() ([]*Vulnerability, error) {
-	if e.loadedTypes[33] {
+	if e.loadedTypes[30] {
 		return e.Vulnerabilities, nil
 	}
 	return nil, &NotLoadedError{edge: "vulnerabilities"}
@@ -594,7 +552,7 @@ func (e RiskEdges) VulnerabilitiesOrErr() ([]*Vulnerability, error) {
 // FindingsOrErr returns the Findings value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) FindingsOrErr() ([]*Finding, error) {
-	if e.loadedTypes[34] {
+	if e.loadedTypes[31] {
 		return e.Findings, nil
 	}
 	return nil, &NotLoadedError{edge: "findings"}
@@ -603,7 +561,7 @@ func (e RiskEdges) FindingsOrErr() ([]*Finding, error) {
 // WorkflowObjectRefsOrErr returns the WorkflowObjectRefs value or an error if the edge
 // was not loaded in eager-loading.
 func (e RiskEdges) WorkflowObjectRefsOrErr() ([]*WorkflowObjectRef, error) {
-	if e.loadedTypes[35] {
+	if e.loadedTypes[32] {
 		return e.WorkflowObjectRefs, nil
 	}
 	return nil, &NotLoadedError{edge: "workflow_object_refs"}
@@ -622,7 +580,7 @@ func (*Risk) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case risk.FieldScore, risk.FieldResidualScore:
 			values[i] = new(sql.NullFloat64)
-		case risk.FieldID, risk.FieldCreatedBy, risk.FieldUpdatedBy, risk.FieldUpdatedByImpersonator, risk.FieldDeletedBy, risk.FieldDisplayID, risk.FieldSourceDefinitionID, risk.FieldSourceDefinitionVersion, risk.FieldSourceInstanceID, risk.FieldManagedBy, risk.FieldIntegrationRunID, risk.FieldSourceKey, risk.FieldExternalID, risk.FieldOwnerID, risk.FieldStakeholderName, risk.FieldStakeholderUserID, risk.FieldStakeholderGroupID, risk.FieldStakeholderIdentityHolderID, risk.FieldDelegateName, risk.FieldDelegateUserID, risk.FieldDelegateGroupID, risk.FieldDelegateIdentityHolderID, risk.FieldRiskKindName, risk.FieldRiskKindID, risk.FieldRiskCategoryName, risk.FieldRiskCategoryID, risk.FieldEnvironmentName, risk.FieldEnvironmentID, risk.FieldScopeName, risk.FieldScopeID, risk.FieldIntegrationID, risk.FieldExternalUUID, risk.FieldName, risk.FieldStatus, risk.FieldImpact, risk.FieldLikelihood, risk.FieldMitigation, risk.FieldDetails, risk.FieldBusinessCosts, risk.FieldStakeholderID, risk.FieldDelegateID, risk.FieldReviewFrequency, risk.FieldResidualImpact, risk.FieldResidualLikelihood, risk.FieldRiskDecision:
+		case risk.FieldID, risk.FieldCreatedBy, risk.FieldUpdatedBy, risk.FieldUpdatedByImpersonator, risk.FieldDeletedBy, risk.FieldDisplayID, risk.FieldSourceDefinitionID, risk.FieldSourceDefinitionVersion, risk.FieldSourceInstanceID, risk.FieldManagedBy, risk.FieldIntegrationRunID, risk.FieldSourceKey, risk.FieldExternalID, risk.FieldOwnerID, risk.FieldStakeholderName, risk.FieldStakeholderUserID, risk.FieldStakeholderGroupID, risk.FieldStakeholderIdentityHolderID, risk.FieldDelegateName, risk.FieldDelegateUserID, risk.FieldDelegateGroupID, risk.FieldDelegateIdentityHolderID, risk.FieldRiskKindName, risk.FieldRiskKindID, risk.FieldRiskCategoryName, risk.FieldRiskCategoryID, risk.FieldEnvironmentName, risk.FieldEnvironmentID, risk.FieldScopeName, risk.FieldScopeID, risk.FieldIntegrationID, risk.FieldExternalUUID, risk.FieldName, risk.FieldStatus, risk.FieldImpact, risk.FieldLikelihood, risk.FieldMitigation, risk.FieldDetails, risk.FieldBusinessCosts, risk.FieldReviewFrequency, risk.FieldResidualImpact, risk.FieldResidualLikelihood, risk.FieldRiskDecision:
 			values[i] = new(sql.NullString)
 		case risk.FieldCreatedAt, risk.FieldUpdatedAt, risk.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -952,18 +910,6 @@ func (_m *Risk) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field business_costs_json: %w", err)
 				}
 			}
-		case risk.FieldStakeholderID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field stakeholder_id", values[i])
-			} else if value.Valid {
-				_m.StakeholderID = value.String
-			}
-		case risk.FieldDelegateID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field delegate_id", values[i])
-			} else if value.Valid {
-				_m.DelegateID = value.String
-			}
 		case risk.FieldMitigatedAt:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field mitigated_at", values[i])
@@ -1190,24 +1136,9 @@ func (_m *Risk) QueryEntities() *EntityQuery {
 	return NewRiskClient(_m.config).QueryEntities(_m)
 }
 
-// QueryLegacyEntities queries the "legacy_entities" edge of the Risk entity.
-func (_m *Risk) QueryLegacyEntities() *EntityQuery {
-	return NewRiskClient(_m.config).QueryLegacyEntities(_m)
-}
-
 // QueryScans queries the "scans" edge of the Risk entity.
 func (_m *Risk) QueryScans() *ScanQuery {
 	return NewRiskClient(_m.config).QueryScans(_m)
-}
-
-// QueryStakeholder queries the "stakeholder" edge of the Risk entity.
-func (_m *Risk) QueryStakeholder() *GroupQuery {
-	return NewRiskClient(_m.config).QueryStakeholder(_m)
-}
-
-// QueryDelegate queries the "delegate" edge of the Risk entity.
-func (_m *Risk) QueryDelegate() *GroupQuery {
-	return NewRiskClient(_m.config).QueryDelegate(_m)
 }
 
 // QueryComments queries the "comments" edge of the Risk entity.
@@ -1417,12 +1348,6 @@ func (_m *Risk) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("business_costs_json=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BusinessCostsJSON))
-	builder.WriteString(", ")
-	builder.WriteString("stakeholder_id=")
-	builder.WriteString(_m.StakeholderID)
-	builder.WriteString(", ")
-	builder.WriteString("delegate_id=")
-	builder.WriteString(_m.DelegateID)
 	builder.WriteString(", ")
 	if v := _m.MitigatedAt; v != nil {
 		builder.WriteString("mitigated_at=")
@@ -1804,30 +1729,6 @@ func (_m *Risk) appendNamedEntities(name string, edges ...*Entity) {
 		_m.Edges.namedEntities[name] = []*Entity{}
 	} else {
 		_m.Edges.namedEntities[name] = append(_m.Edges.namedEntities[name], edges...)
-	}
-}
-
-// NamedLegacyEntities returns the LegacyEntities named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *Risk) NamedLegacyEntities(name string) ([]*Entity, error) {
-	if _m.Edges.namedLegacyEntities == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedLegacyEntities[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *Risk) appendNamedLegacyEntities(name string, edges ...*Entity) {
-	if _m.Edges.namedLegacyEntities == nil {
-		_m.Edges.namedLegacyEntities = make(map[string][]*Entity)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedLegacyEntities[name] = []*Entity{}
-	} else {
-		_m.Edges.namedLegacyEntities[name] = append(_m.Edges.namedLegacyEntities[name], edges...)
 	}
 }
 

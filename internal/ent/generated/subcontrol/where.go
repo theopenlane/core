@@ -181,11 +181,6 @@ func PublicRepresentation(v string) predicate.Subcontrol {
 	return predicate.Subcontrol(sql.FieldEQ(FieldPublicRepresentation, v))
 }
 
-// SourceName applies equality check predicate on the "source_name" field. It's identical to SourceNameEQ.
-func SourceName(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldEQ(FieldSourceName, v))
-}
-
 // ReferenceFramework applies equality check predicate on the "reference_framework" field. It's identical to ReferenceFrameworkEQ.
 func ReferenceFramework(v string) predicate.Subcontrol {
 	return predicate.Subcontrol(sql.FieldEQ(FieldReferenceFramework, v))
@@ -2064,81 +2059,6 @@ func SourceIsNil() predicate.Subcontrol {
 // SourceNotNil applies the NotNil predicate on the "source" field.
 func SourceNotNil() predicate.Subcontrol {
 	return predicate.Subcontrol(sql.FieldNotNull(FieldSource))
-}
-
-// SourceNameEQ applies the EQ predicate on the "source_name" field.
-func SourceNameEQ(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldEQ(FieldSourceName, v))
-}
-
-// SourceNameNEQ applies the NEQ predicate on the "source_name" field.
-func SourceNameNEQ(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldNEQ(FieldSourceName, v))
-}
-
-// SourceNameIn applies the In predicate on the "source_name" field.
-func SourceNameIn(vs ...string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldIn(FieldSourceName, vs...))
-}
-
-// SourceNameNotIn applies the NotIn predicate on the "source_name" field.
-func SourceNameNotIn(vs ...string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldNotIn(FieldSourceName, vs...))
-}
-
-// SourceNameGT applies the GT predicate on the "source_name" field.
-func SourceNameGT(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldGT(FieldSourceName, v))
-}
-
-// SourceNameGTE applies the GTE predicate on the "source_name" field.
-func SourceNameGTE(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldGTE(FieldSourceName, v))
-}
-
-// SourceNameLT applies the LT predicate on the "source_name" field.
-func SourceNameLT(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldLT(FieldSourceName, v))
-}
-
-// SourceNameLTE applies the LTE predicate on the "source_name" field.
-func SourceNameLTE(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldLTE(FieldSourceName, v))
-}
-
-// SourceNameContains applies the Contains predicate on the "source_name" field.
-func SourceNameContains(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldContains(FieldSourceName, v))
-}
-
-// SourceNameHasPrefix applies the HasPrefix predicate on the "source_name" field.
-func SourceNameHasPrefix(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldHasPrefix(FieldSourceName, v))
-}
-
-// SourceNameHasSuffix applies the HasSuffix predicate on the "source_name" field.
-func SourceNameHasSuffix(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldHasSuffix(FieldSourceName, v))
-}
-
-// SourceNameIsNil applies the IsNil predicate on the "source_name" field.
-func SourceNameIsNil() predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldIsNull(FieldSourceName))
-}
-
-// SourceNameNotNil applies the NotNil predicate on the "source_name" field.
-func SourceNameNotNil() predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldNotNull(FieldSourceName))
-}
-
-// SourceNameEqualFold applies the EqualFold predicate on the "source_name" field.
-func SourceNameEqualFold(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldEqualFold(FieldSourceName, v))
-}
-
-// SourceNameContainsFold applies the ContainsFold predicate on the "source_name" field.
-func SourceNameContainsFold(v string) predicate.Subcontrol {
-	return predicate.Subcontrol(sql.FieldContainsFold(FieldSourceName, v))
 }
 
 // ReferenceFrameworkEQ applies the EQ predicate on the "reference_framework" field.

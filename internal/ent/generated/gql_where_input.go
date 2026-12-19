@@ -17311,19 +17311,6 @@ type ControlWhereInput struct {
 	SourceIsNil  bool                  `json:"sourceIsNil,omitempty"`
 	SourceNotNil bool                  `json:"sourceNotNil,omitempty"`
 
-	// "source_name" field predicates.
-	SourceName             *string  `json:"sourceName,omitempty"`
-	SourceNameNEQ          *string  `json:"sourceNameNEQ,omitempty"`
-	SourceNameIn           []string `json:"sourceNameIn,omitempty"`
-	SourceNameNotIn        []string `json:"sourceNameNotIn,omitempty"`
-	SourceNameContains     *string  `json:"sourceNameContains,omitempty"`
-	SourceNameHasPrefix    *string  `json:"sourceNameHasPrefix,omitempty"`
-	SourceNameHasSuffix    *string  `json:"sourceNameHasSuffix,omitempty"`
-	SourceNameIsNil        bool     `json:"sourceNameIsNil,omitempty"`
-	SourceNameNotNil       bool     `json:"sourceNameNotNil,omitempty"`
-	SourceNameEqualFold    *string  `json:"sourceNameEqualFold,omitempty"`
-	SourceNameContainsFold *string  `json:"sourceNameContainsFold,omitempty"`
-
 	// "reference_framework" field predicates.
 	ReferenceFramework             *string  `json:"referenceFramework,omitempty"`
 	ReferenceFrameworkNEQ          *string  `json:"referenceFrameworkNEQ,omitempty"`
@@ -18578,39 +18565,6 @@ func (i *ControlWhereInput) P() (predicate.Control, error) {
 	}
 	if i.SourceNotNil {
 		predicates = append(predicates, control.SourceNotNil())
-	}
-	if i.SourceName != nil {
-		predicates = append(predicates, control.SourceNameEQ(*i.SourceName))
-	}
-	if i.SourceNameNEQ != nil {
-		predicates = append(predicates, control.SourceNameNEQ(*i.SourceNameNEQ))
-	}
-	if len(i.SourceNameIn) > 0 {
-		predicates = append(predicates, control.SourceNameIn(i.SourceNameIn...))
-	}
-	if len(i.SourceNameNotIn) > 0 {
-		predicates = append(predicates, control.SourceNameNotIn(i.SourceNameNotIn...))
-	}
-	if i.SourceNameContains != nil {
-		predicates = append(predicates, control.SourceNameContains(*i.SourceNameContains))
-	}
-	if i.SourceNameHasPrefix != nil {
-		predicates = append(predicates, control.SourceNameHasPrefix(*i.SourceNameHasPrefix))
-	}
-	if i.SourceNameHasSuffix != nil {
-		predicates = append(predicates, control.SourceNameHasSuffix(*i.SourceNameHasSuffix))
-	}
-	if i.SourceNameIsNil {
-		predicates = append(predicates, control.SourceNameIsNil())
-	}
-	if i.SourceNameNotNil {
-		predicates = append(predicates, control.SourceNameNotNil())
-	}
-	if i.SourceNameEqualFold != nil {
-		predicates = append(predicates, control.SourceNameEqualFold(*i.SourceNameEqualFold))
-	}
-	if i.SourceNameContainsFold != nil {
-		predicates = append(predicates, control.SourceNameContainsFold(*i.SourceNameContainsFold))
 	}
 	if i.ReferenceFramework != nil {
 		predicates = append(predicates, control.ReferenceFrameworkEQ(*i.ReferenceFramework))
@@ -52796,19 +52750,6 @@ type IdentityHolderWhereInput struct {
 	EmailEqualFold    *string  `json:"emailEqualFold,omitempty"`
 	EmailContainsFold *string  `json:"emailContainsFold,omitempty"`
 
-	// "alternate_email" field predicates.
-	AlternateEmail             *string  `json:"alternateEmail,omitempty"`
-	AlternateEmailNEQ          *string  `json:"alternateEmailNEQ,omitempty"`
-	AlternateEmailIn           []string `json:"alternateEmailIn,omitempty"`
-	AlternateEmailNotIn        []string `json:"alternateEmailNotIn,omitempty"`
-	AlternateEmailContains     *string  `json:"alternateEmailContains,omitempty"`
-	AlternateEmailHasPrefix    *string  `json:"alternateEmailHasPrefix,omitempty"`
-	AlternateEmailHasSuffix    *string  `json:"alternateEmailHasSuffix,omitempty"`
-	AlternateEmailIsNil        bool     `json:"alternateEmailIsNil,omitempty"`
-	AlternateEmailNotNil       bool     `json:"alternateEmailNotNil,omitempty"`
-	AlternateEmailEqualFold    *string  `json:"alternateEmailEqualFold,omitempty"`
-	AlternateEmailContainsFold *string  `json:"alternateEmailContainsFold,omitempty"`
-
 	// "phone_number" field predicates.
 	PhoneNumber             *string  `json:"phoneNumber,omitempty"`
 	PhoneNumberNEQ          *string  `json:"phoneNumberNEQ,omitempty"`
@@ -53948,39 +53889,6 @@ func (i *IdentityHolderWhereInput) P() (predicate.IdentityHolder, error) {
 	}
 	if i.EmailContainsFold != nil {
 		predicates = append(predicates, identityholder.EmailContainsFold(*i.EmailContainsFold))
-	}
-	if i.AlternateEmail != nil {
-		predicates = append(predicates, identityholder.AlternateEmailEQ(*i.AlternateEmail))
-	}
-	if i.AlternateEmailNEQ != nil {
-		predicates = append(predicates, identityholder.AlternateEmailNEQ(*i.AlternateEmailNEQ))
-	}
-	if len(i.AlternateEmailIn) > 0 {
-		predicates = append(predicates, identityholder.AlternateEmailIn(i.AlternateEmailIn...))
-	}
-	if len(i.AlternateEmailNotIn) > 0 {
-		predicates = append(predicates, identityholder.AlternateEmailNotIn(i.AlternateEmailNotIn...))
-	}
-	if i.AlternateEmailContains != nil {
-		predicates = append(predicates, identityholder.AlternateEmailContains(*i.AlternateEmailContains))
-	}
-	if i.AlternateEmailHasPrefix != nil {
-		predicates = append(predicates, identityholder.AlternateEmailHasPrefix(*i.AlternateEmailHasPrefix))
-	}
-	if i.AlternateEmailHasSuffix != nil {
-		predicates = append(predicates, identityholder.AlternateEmailHasSuffix(*i.AlternateEmailHasSuffix))
-	}
-	if i.AlternateEmailIsNil {
-		predicates = append(predicates, identityholder.AlternateEmailIsNil())
-	}
-	if i.AlternateEmailNotNil {
-		predicates = append(predicates, identityholder.AlternateEmailNotNil())
-	}
-	if i.AlternateEmailEqualFold != nil {
-		predicates = append(predicates, identityholder.AlternateEmailEqualFold(*i.AlternateEmailEqualFold))
-	}
-	if i.AlternateEmailContainsFold != nil {
-		predicates = append(predicates, identityholder.AlternateEmailContainsFold(*i.AlternateEmailContainsFold))
 	}
 	if i.PhoneNumber != nil {
 		predicates = append(predicates, identityholder.PhoneNumberEQ(*i.PhoneNumber))
@@ -87282,19 +87190,6 @@ type ReviewWhereInput struct {
 	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
 	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
 
-	// "state" field predicates.
-	State             *string  `json:"state,omitempty"`
-	StateNEQ          *string  `json:"stateNEQ,omitempty"`
-	StateIn           []string `json:"stateIn,omitempty"`
-	StateNotIn        []string `json:"stateNotIn,omitempty"`
-	StateContains     *string  `json:"stateContains,omitempty"`
-	StateHasPrefix    *string  `json:"stateHasPrefix,omitempty"`
-	StateHasSuffix    *string  `json:"stateHasSuffix,omitempty"`
-	StateIsNil        bool     `json:"stateIsNil,omitempty"`
-	StateNotNil       bool     `json:"stateNotNil,omitempty"`
-	StateEqualFold    *string  `json:"stateEqualFold,omitempty"`
-	StateContainsFold *string  `json:"stateContainsFold,omitempty"`
-
 	// "status" field predicates.
 	Status       *enums.ReviewStatus  `json:"status,omitempty"`
 	StatusNEQ    *enums.ReviewStatus  `json:"statusNEQ,omitempty"`
@@ -87302,32 +87197,6 @@ type ReviewWhereInput struct {
 	StatusNotIn  []enums.ReviewStatus `json:"statusNotIn,omitempty"`
 	StatusIsNil  bool                 `json:"statusIsNil,omitempty"`
 	StatusNotNil bool                 `json:"statusNotNil,omitempty"`
-
-	// "category" field predicates.
-	Category             *string  `json:"category,omitempty"`
-	CategoryNEQ          *string  `json:"categoryNEQ,omitempty"`
-	CategoryIn           []string `json:"categoryIn,omitempty"`
-	CategoryNotIn        []string `json:"categoryNotIn,omitempty"`
-	CategoryContains     *string  `json:"categoryContains,omitempty"`
-	CategoryHasPrefix    *string  `json:"categoryHasPrefix,omitempty"`
-	CategoryHasSuffix    *string  `json:"categoryHasSuffix,omitempty"`
-	CategoryIsNil        bool     `json:"categoryIsNil,omitempty"`
-	CategoryNotNil       bool     `json:"categoryNotNil,omitempty"`
-	CategoryEqualFold    *string  `json:"categoryEqualFold,omitempty"`
-	CategoryContainsFold *string  `json:"categoryContainsFold,omitempty"`
-
-	// "classification" field predicates.
-	Classification             *string  `json:"classification,omitempty"`
-	ClassificationNEQ          *string  `json:"classificationNEQ,omitempty"`
-	ClassificationIn           []string `json:"classificationIn,omitempty"`
-	ClassificationNotIn        []string `json:"classificationNotIn,omitempty"`
-	ClassificationContains     *string  `json:"classificationContains,omitempty"`
-	ClassificationHasPrefix    *string  `json:"classificationHasPrefix,omitempty"`
-	ClassificationHasSuffix    *string  `json:"classificationHasSuffix,omitempty"`
-	ClassificationIsNil        bool     `json:"classificationIsNil,omitempty"`
-	ClassificationNotNil       bool     `json:"classificationNotNil,omitempty"`
-	ClassificationEqualFold    *string  `json:"classificationEqualFold,omitempty"`
-	ClassificationContainsFold *string  `json:"classificationContainsFold,omitempty"`
 
 	// "summary" field predicates.
 	Summary             *string  `json:"summary,omitempty"`
@@ -87354,19 +87223,6 @@ type ReviewWhereInput struct {
 	DetailsNotNil       bool     `json:"detailsNotNil,omitempty"`
 	DetailsEqualFold    *string  `json:"detailsEqualFold,omitempty"`
 	DetailsContainsFold *string  `json:"detailsContainsFold,omitempty"`
-
-	// "reporter" field predicates.
-	Reporter             *string  `json:"reporter,omitempty"`
-	ReporterNEQ          *string  `json:"reporterNEQ,omitempty"`
-	ReporterIn           []string `json:"reporterIn,omitempty"`
-	ReporterNotIn        []string `json:"reporterNotIn,omitempty"`
-	ReporterContains     *string  `json:"reporterContains,omitempty"`
-	ReporterHasPrefix    *string  `json:"reporterHasPrefix,omitempty"`
-	ReporterHasSuffix    *string  `json:"reporterHasSuffix,omitempty"`
-	ReporterIsNil        bool     `json:"reporterIsNil,omitempty"`
-	ReporterNotNil       bool     `json:"reporterNotNil,omitempty"`
-	ReporterEqualFold    *string  `json:"reporterEqualFold,omitempty"`
-	ReporterContainsFold *string  `json:"reporterContainsFold,omitempty"`
 
 	// "approved" field predicates.
 	Approved       *bool `json:"approved,omitempty"`
@@ -87400,19 +87256,6 @@ type ReviewWhereInput struct {
 	ApprovedAtLTE    *models.DateTime `json:"approvedAtLTE,omitempty"`
 	ApprovedAtIsNil  bool             `json:"approvedAtIsNil,omitempty"`
 	ApprovedAtNotNil bool             `json:"approvedAtNotNil,omitempty"`
-
-	// "reviewer_id" field predicates.
-	ReviewerID             *string  `json:"reviewerID,omitempty"`
-	ReviewerIDNEQ          *string  `json:"reviewerIDNEQ,omitempty"`
-	ReviewerIDIn           []string `json:"reviewerIDIn,omitempty"`
-	ReviewerIDNotIn        []string `json:"reviewerIDNotIn,omitempty"`
-	ReviewerIDContains     *string  `json:"reviewerIDContains,omitempty"`
-	ReviewerIDHasPrefix    *string  `json:"reviewerIDHasPrefix,omitempty"`
-	ReviewerIDHasSuffix    *string  `json:"reviewerIDHasSuffix,omitempty"`
-	ReviewerIDIsNil        bool     `json:"reviewerIDIsNil,omitempty"`
-	ReviewerIDNotNil       bool     `json:"reviewerIDNotNil,omitempty"`
-	ReviewerIDEqualFold    *string  `json:"reviewerIDEqualFold,omitempty"`
-	ReviewerIDContainsFold *string  `json:"reviewerIDContainsFold,omitempty"`
 
 	// "source" field predicates.
 	Source             *string  `json:"source,omitempty"`
@@ -87562,10 +87405,6 @@ type ReviewWhereInput struct {
 	// "tasks" edge predicates.
 	HasTasks     *bool             `json:"hasTasks,omitempty"`
 	HasTasksWith []*TaskWhereInput `json:"hasTasksWith,omitempty"`
-
-	// "reviewer" edge predicates.
-	HasReviewer     *bool             `json:"hasReviewer,omitempty"`
-	HasReviewerWith []*UserWhereInput `json:"hasReviewerWith,omitempty"`
 
 	// "comments" edge predicates.
 	HasComments     *bool             `json:"hasComments,omitempty"`
@@ -88946,39 +88785,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	if i.TitleContainsFold != nil {
 		predicates = append(predicates, review.TitleContainsFold(*i.TitleContainsFold))
 	}
-	if i.State != nil {
-		predicates = append(predicates, review.StateEQ(*i.State))
-	}
-	if i.StateNEQ != nil {
-		predicates = append(predicates, review.StateNEQ(*i.StateNEQ))
-	}
-	if len(i.StateIn) > 0 {
-		predicates = append(predicates, review.StateIn(i.StateIn...))
-	}
-	if len(i.StateNotIn) > 0 {
-		predicates = append(predicates, review.StateNotIn(i.StateNotIn...))
-	}
-	if i.StateContains != nil {
-		predicates = append(predicates, review.StateContains(*i.StateContains))
-	}
-	if i.StateHasPrefix != nil {
-		predicates = append(predicates, review.StateHasPrefix(*i.StateHasPrefix))
-	}
-	if i.StateHasSuffix != nil {
-		predicates = append(predicates, review.StateHasSuffix(*i.StateHasSuffix))
-	}
-	if i.StateIsNil {
-		predicates = append(predicates, review.StateIsNil())
-	}
-	if i.StateNotNil {
-		predicates = append(predicates, review.StateNotNil())
-	}
-	if i.StateEqualFold != nil {
-		predicates = append(predicates, review.StateEqualFold(*i.StateEqualFold))
-	}
-	if i.StateContainsFold != nil {
-		predicates = append(predicates, review.StateContainsFold(*i.StateContainsFold))
-	}
 	if i.Status != nil {
 		predicates = append(predicates, review.StatusEQ(*i.Status))
 	}
@@ -88996,72 +88802,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	}
 	if i.StatusNotNil {
 		predicates = append(predicates, review.StatusNotNil())
-	}
-	if i.Category != nil {
-		predicates = append(predicates, review.CategoryEQ(*i.Category))
-	}
-	if i.CategoryNEQ != nil {
-		predicates = append(predicates, review.CategoryNEQ(*i.CategoryNEQ))
-	}
-	if len(i.CategoryIn) > 0 {
-		predicates = append(predicates, review.CategoryIn(i.CategoryIn...))
-	}
-	if len(i.CategoryNotIn) > 0 {
-		predicates = append(predicates, review.CategoryNotIn(i.CategoryNotIn...))
-	}
-	if i.CategoryContains != nil {
-		predicates = append(predicates, review.CategoryContains(*i.CategoryContains))
-	}
-	if i.CategoryHasPrefix != nil {
-		predicates = append(predicates, review.CategoryHasPrefix(*i.CategoryHasPrefix))
-	}
-	if i.CategoryHasSuffix != nil {
-		predicates = append(predicates, review.CategoryHasSuffix(*i.CategoryHasSuffix))
-	}
-	if i.CategoryIsNil {
-		predicates = append(predicates, review.CategoryIsNil())
-	}
-	if i.CategoryNotNil {
-		predicates = append(predicates, review.CategoryNotNil())
-	}
-	if i.CategoryEqualFold != nil {
-		predicates = append(predicates, review.CategoryEqualFold(*i.CategoryEqualFold))
-	}
-	if i.CategoryContainsFold != nil {
-		predicates = append(predicates, review.CategoryContainsFold(*i.CategoryContainsFold))
-	}
-	if i.Classification != nil {
-		predicates = append(predicates, review.ClassificationEQ(*i.Classification))
-	}
-	if i.ClassificationNEQ != nil {
-		predicates = append(predicates, review.ClassificationNEQ(*i.ClassificationNEQ))
-	}
-	if len(i.ClassificationIn) > 0 {
-		predicates = append(predicates, review.ClassificationIn(i.ClassificationIn...))
-	}
-	if len(i.ClassificationNotIn) > 0 {
-		predicates = append(predicates, review.ClassificationNotIn(i.ClassificationNotIn...))
-	}
-	if i.ClassificationContains != nil {
-		predicates = append(predicates, review.ClassificationContains(*i.ClassificationContains))
-	}
-	if i.ClassificationHasPrefix != nil {
-		predicates = append(predicates, review.ClassificationHasPrefix(*i.ClassificationHasPrefix))
-	}
-	if i.ClassificationHasSuffix != nil {
-		predicates = append(predicates, review.ClassificationHasSuffix(*i.ClassificationHasSuffix))
-	}
-	if i.ClassificationIsNil {
-		predicates = append(predicates, review.ClassificationIsNil())
-	}
-	if i.ClassificationNotNil {
-		predicates = append(predicates, review.ClassificationNotNil())
-	}
-	if i.ClassificationEqualFold != nil {
-		predicates = append(predicates, review.ClassificationEqualFold(*i.ClassificationEqualFold))
-	}
-	if i.ClassificationContainsFold != nil {
-		predicates = append(predicates, review.ClassificationContainsFold(*i.ClassificationContainsFold))
 	}
 	if i.Summary != nil {
 		predicates = append(predicates, review.SummaryEQ(*i.Summary))
@@ -89128,39 +88868,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	}
 	if i.DetailsContainsFold != nil {
 		predicates = append(predicates, review.DetailsContainsFold(*i.DetailsContainsFold))
-	}
-	if i.Reporter != nil {
-		predicates = append(predicates, review.ReporterEQ(*i.Reporter))
-	}
-	if i.ReporterNEQ != nil {
-		predicates = append(predicates, review.ReporterNEQ(*i.ReporterNEQ))
-	}
-	if len(i.ReporterIn) > 0 {
-		predicates = append(predicates, review.ReporterIn(i.ReporterIn...))
-	}
-	if len(i.ReporterNotIn) > 0 {
-		predicates = append(predicates, review.ReporterNotIn(i.ReporterNotIn...))
-	}
-	if i.ReporterContains != nil {
-		predicates = append(predicates, review.ReporterContains(*i.ReporterContains))
-	}
-	if i.ReporterHasPrefix != nil {
-		predicates = append(predicates, review.ReporterHasPrefix(*i.ReporterHasPrefix))
-	}
-	if i.ReporterHasSuffix != nil {
-		predicates = append(predicates, review.ReporterHasSuffix(*i.ReporterHasSuffix))
-	}
-	if i.ReporterIsNil {
-		predicates = append(predicates, review.ReporterIsNil())
-	}
-	if i.ReporterNotNil {
-		predicates = append(predicates, review.ReporterNotNil())
-	}
-	if i.ReporterEqualFold != nil {
-		predicates = append(predicates, review.ReporterEqualFold(*i.ReporterEqualFold))
-	}
-	if i.ReporterContainsFold != nil {
-		predicates = append(predicates, review.ReporterContainsFold(*i.ReporterContainsFold))
 	}
 	if i.Approved != nil {
 		predicates = append(predicates, review.ApprovedEQ(*i.Approved))
@@ -89236,39 +88943,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	}
 	if i.ApprovedAtNotNil {
 		predicates = append(predicates, review.ApprovedAtNotNil())
-	}
-	if i.ReviewerID != nil {
-		predicates = append(predicates, review.ReviewerIDEQ(*i.ReviewerID))
-	}
-	if i.ReviewerIDNEQ != nil {
-		predicates = append(predicates, review.ReviewerIDNEQ(*i.ReviewerIDNEQ))
-	}
-	if len(i.ReviewerIDIn) > 0 {
-		predicates = append(predicates, review.ReviewerIDIn(i.ReviewerIDIn...))
-	}
-	if len(i.ReviewerIDNotIn) > 0 {
-		predicates = append(predicates, review.ReviewerIDNotIn(i.ReviewerIDNotIn...))
-	}
-	if i.ReviewerIDContains != nil {
-		predicates = append(predicates, review.ReviewerIDContains(*i.ReviewerIDContains))
-	}
-	if i.ReviewerIDHasPrefix != nil {
-		predicates = append(predicates, review.ReviewerIDHasPrefix(*i.ReviewerIDHasPrefix))
-	}
-	if i.ReviewerIDHasSuffix != nil {
-		predicates = append(predicates, review.ReviewerIDHasSuffix(*i.ReviewerIDHasSuffix))
-	}
-	if i.ReviewerIDIsNil {
-		predicates = append(predicates, review.ReviewerIDIsNil())
-	}
-	if i.ReviewerIDNotNil {
-		predicates = append(predicates, review.ReviewerIDNotNil())
-	}
-	if i.ReviewerIDEqualFold != nil {
-		predicates = append(predicates, review.ReviewerIDEqualFold(*i.ReviewerIDEqualFold))
-	}
-	if i.ReviewerIDContainsFold != nil {
-		predicates = append(predicates, review.ReviewerIDContainsFold(*i.ReviewerIDContainsFold))
 	}
 	if i.Source != nil {
 		predicates = append(predicates, review.SourceEQ(*i.Source))
@@ -89914,25 +89588,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 		}
 		predicates = append(predicates, review.HasTasksWith(with...))
 	}
-	if i.HasReviewer != nil {
-		p := review.HasReviewer()
-		if !*i.HasReviewer {
-			p = review.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasReviewerWith) > 0 {
-		with := make([]predicate.User, 0, len(i.HasReviewerWith))
-		with = append(with, user.DeletedAtIsNil())
-		for _, w := range i.HasReviewerWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasReviewerWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, review.HasReviewerWith(with...))
-	}
 	if i.HasComments != nil {
 		p := review.HasComments()
 		if !*i.HasComments {
@@ -90560,32 +90215,6 @@ type RiskWhereInput struct {
 	BusinessCostsEqualFold    *string  `json:"businessCostsEqualFold,omitempty"`
 	BusinessCostsContainsFold *string  `json:"businessCostsContainsFold,omitempty"`
 
-	// "stakeholder_id" field predicates.
-	StakeholderID             *string  `json:"stakeholderID,omitempty"`
-	StakeholderIDNEQ          *string  `json:"stakeholderIDNEQ,omitempty"`
-	StakeholderIDIn           []string `json:"stakeholderIDIn,omitempty"`
-	StakeholderIDNotIn        []string `json:"stakeholderIDNotIn,omitempty"`
-	StakeholderIDContains     *string  `json:"stakeholderIDContains,omitempty"`
-	StakeholderIDHasPrefix    *string  `json:"stakeholderIDHasPrefix,omitempty"`
-	StakeholderIDHasSuffix    *string  `json:"stakeholderIDHasSuffix,omitempty"`
-	StakeholderIDIsNil        bool     `json:"stakeholderIDIsNil,omitempty"`
-	StakeholderIDNotNil       bool     `json:"stakeholderIDNotNil,omitempty"`
-	StakeholderIDEqualFold    *string  `json:"stakeholderIDEqualFold,omitempty"`
-	StakeholderIDContainsFold *string  `json:"stakeholderIDContainsFold,omitempty"`
-
-	// "delegate_id" field predicates.
-	DelegateID             *string  `json:"delegateID,omitempty"`
-	DelegateIDNEQ          *string  `json:"delegateIDNEQ,omitempty"`
-	DelegateIDIn           []string `json:"delegateIDIn,omitempty"`
-	DelegateIDNotIn        []string `json:"delegateIDNotIn,omitempty"`
-	DelegateIDContains     *string  `json:"delegateIDContains,omitempty"`
-	DelegateIDHasPrefix    *string  `json:"delegateIDHasPrefix,omitempty"`
-	DelegateIDHasSuffix    *string  `json:"delegateIDHasSuffix,omitempty"`
-	DelegateIDIsNil        bool     `json:"delegateIDIsNil,omitempty"`
-	DelegateIDNotNil       bool     `json:"delegateIDNotNil,omitempty"`
-	DelegateIDEqualFold    *string  `json:"delegateIDEqualFold,omitempty"`
-	DelegateIDContainsFold *string  `json:"delegateIDContainsFold,omitempty"`
-
 	// "mitigated_at" field predicates.
 	MitigatedAt       *models.DateTime `json:"mitigatedAt,omitempty"`
 	MitigatedAtGT     *models.DateTime `json:"mitigatedAtGT,omitempty"`
@@ -90775,21 +90404,9 @@ type RiskWhereInput struct {
 	HasEntities     *bool               `json:"hasEntities,omitempty"`
 	HasEntitiesWith []*EntityWhereInput `json:"hasEntitiesWith,omitempty"`
 
-	// "legacy_entities" edge predicates.
-	HasLegacyEntities     *bool               `json:"hasLegacyEntities,omitempty"`
-	HasLegacyEntitiesWith []*EntityWhereInput `json:"hasLegacyEntitiesWith,omitempty"`
-
 	// "scans" edge predicates.
 	HasScans     *bool             `json:"hasScans,omitempty"`
 	HasScansWith []*ScanWhereInput `json:"hasScansWith,omitempty"`
-
-	// "stakeholder" edge predicates.
-	HasStakeholder     *bool              `json:"hasStakeholder,omitempty"`
-	HasStakeholderWith []*GroupWhereInput `json:"hasStakeholderWith,omitempty"`
-
-	// "delegate" edge predicates.
-	HasDelegate     *bool              `json:"hasDelegate,omitempty"`
-	HasDelegateWith []*GroupWhereInput `json:"hasDelegateWith,omitempty"`
 
 	// "comments" edge predicates.
 	HasComments     *bool             `json:"hasComments,omitempty"`
@@ -92178,72 +91795,6 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 	if i.BusinessCostsContainsFold != nil {
 		predicates = append(predicates, risk.BusinessCostsContainsFold(*i.BusinessCostsContainsFold))
 	}
-	if i.StakeholderID != nil {
-		predicates = append(predicates, risk.StakeholderIDEQ(*i.StakeholderID))
-	}
-	if i.StakeholderIDNEQ != nil {
-		predicates = append(predicates, risk.StakeholderIDNEQ(*i.StakeholderIDNEQ))
-	}
-	if len(i.StakeholderIDIn) > 0 {
-		predicates = append(predicates, risk.StakeholderIDIn(i.StakeholderIDIn...))
-	}
-	if len(i.StakeholderIDNotIn) > 0 {
-		predicates = append(predicates, risk.StakeholderIDNotIn(i.StakeholderIDNotIn...))
-	}
-	if i.StakeholderIDContains != nil {
-		predicates = append(predicates, risk.StakeholderIDContains(*i.StakeholderIDContains))
-	}
-	if i.StakeholderIDHasPrefix != nil {
-		predicates = append(predicates, risk.StakeholderIDHasPrefix(*i.StakeholderIDHasPrefix))
-	}
-	if i.StakeholderIDHasSuffix != nil {
-		predicates = append(predicates, risk.StakeholderIDHasSuffix(*i.StakeholderIDHasSuffix))
-	}
-	if i.StakeholderIDIsNil {
-		predicates = append(predicates, risk.StakeholderIDIsNil())
-	}
-	if i.StakeholderIDNotNil {
-		predicates = append(predicates, risk.StakeholderIDNotNil())
-	}
-	if i.StakeholderIDEqualFold != nil {
-		predicates = append(predicates, risk.StakeholderIDEqualFold(*i.StakeholderIDEqualFold))
-	}
-	if i.StakeholderIDContainsFold != nil {
-		predicates = append(predicates, risk.StakeholderIDContainsFold(*i.StakeholderIDContainsFold))
-	}
-	if i.DelegateID != nil {
-		predicates = append(predicates, risk.DelegateIDEQ(*i.DelegateID))
-	}
-	if i.DelegateIDNEQ != nil {
-		predicates = append(predicates, risk.DelegateIDNEQ(*i.DelegateIDNEQ))
-	}
-	if len(i.DelegateIDIn) > 0 {
-		predicates = append(predicates, risk.DelegateIDIn(i.DelegateIDIn...))
-	}
-	if len(i.DelegateIDNotIn) > 0 {
-		predicates = append(predicates, risk.DelegateIDNotIn(i.DelegateIDNotIn...))
-	}
-	if i.DelegateIDContains != nil {
-		predicates = append(predicates, risk.DelegateIDContains(*i.DelegateIDContains))
-	}
-	if i.DelegateIDHasPrefix != nil {
-		predicates = append(predicates, risk.DelegateIDHasPrefix(*i.DelegateIDHasPrefix))
-	}
-	if i.DelegateIDHasSuffix != nil {
-		predicates = append(predicates, risk.DelegateIDHasSuffix(*i.DelegateIDHasSuffix))
-	}
-	if i.DelegateIDIsNil {
-		predicates = append(predicates, risk.DelegateIDIsNil())
-	}
-	if i.DelegateIDNotNil {
-		predicates = append(predicates, risk.DelegateIDNotNil())
-	}
-	if i.DelegateIDEqualFold != nil {
-		predicates = append(predicates, risk.DelegateIDEqualFold(*i.DelegateIDEqualFold))
-	}
-	if i.DelegateIDContainsFold != nil {
-		predicates = append(predicates, risk.DelegateIDContainsFold(*i.DelegateIDContainsFold))
-	}
 	if i.MitigatedAt != nil {
 		predicates = append(predicates, risk.MitigatedAtEQ(*i.MitigatedAt))
 	}
@@ -92925,25 +92476,6 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 		}
 		predicates = append(predicates, risk.HasEntitiesWith(with...))
 	}
-	if i.HasLegacyEntities != nil {
-		p := risk.HasLegacyEntities()
-		if !*i.HasLegacyEntities {
-			p = risk.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasLegacyEntitiesWith) > 0 {
-		with := make([]predicate.Entity, 0, len(i.HasLegacyEntitiesWith))
-		with = append(with, entity.DeletedAtIsNil())
-		for _, w := range i.HasLegacyEntitiesWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasLegacyEntitiesWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, risk.HasLegacyEntitiesWith(with...))
-	}
 	if i.HasScans != nil {
 		p := risk.HasScans()
 		if !*i.HasScans {
@@ -92962,44 +92494,6 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, risk.HasScansWith(with...))
-	}
-	if i.HasStakeholder != nil {
-		p := risk.HasStakeholder()
-		if !*i.HasStakeholder {
-			p = risk.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasStakeholderWith) > 0 {
-		with := make([]predicate.Group, 0, len(i.HasStakeholderWith))
-		with = append(with, group.DeletedAtIsNil())
-		for _, w := range i.HasStakeholderWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasStakeholderWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, risk.HasStakeholderWith(with...))
-	}
-	if i.HasDelegate != nil {
-		p := risk.HasDelegate()
-		if !*i.HasDelegate {
-			p = risk.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasDelegateWith) > 0 {
-		with := make([]predicate.Group, 0, len(i.HasDelegateWith))
-		with = append(with, group.DeletedAtIsNil())
-		for _, w := range i.HasDelegateWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasDelegateWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, risk.HasDelegateWith(with...))
 	}
 	if i.HasComments != nil {
 		p := risk.HasComments()
@@ -98678,19 +98172,6 @@ type SubcontrolWhereInput struct {
 	SourceIsNil  bool                  `json:"sourceIsNil,omitempty"`
 	SourceNotNil bool                  `json:"sourceNotNil,omitempty"`
 
-	// "source_name" field predicates.
-	SourceName             *string  `json:"sourceName,omitempty"`
-	SourceNameNEQ          *string  `json:"sourceNameNEQ,omitempty"`
-	SourceNameIn           []string `json:"sourceNameIn,omitempty"`
-	SourceNameNotIn        []string `json:"sourceNameNotIn,omitempty"`
-	SourceNameContains     *string  `json:"sourceNameContains,omitempty"`
-	SourceNameHasPrefix    *string  `json:"sourceNameHasPrefix,omitempty"`
-	SourceNameHasSuffix    *string  `json:"sourceNameHasSuffix,omitempty"`
-	SourceNameIsNil        bool     `json:"sourceNameIsNil,omitempty"`
-	SourceNameNotNil       bool     `json:"sourceNameNotNil,omitempty"`
-	SourceNameEqualFold    *string  `json:"sourceNameEqualFold,omitempty"`
-	SourceNameContainsFold *string  `json:"sourceNameContainsFold,omitempty"`
-
 	// "reference_framework" field predicates.
 	ReferenceFramework             *string  `json:"referenceFramework,omitempty"`
 	ReferenceFrameworkNEQ          *string  `json:"referenceFrameworkNEQ,omitempty"`
@@ -99837,39 +99318,6 @@ func (i *SubcontrolWhereInput) P() (predicate.Subcontrol, error) {
 	}
 	if i.SourceNotNil {
 		predicates = append(predicates, subcontrol.SourceNotNil())
-	}
-	if i.SourceName != nil {
-		predicates = append(predicates, subcontrol.SourceNameEQ(*i.SourceName))
-	}
-	if i.SourceNameNEQ != nil {
-		predicates = append(predicates, subcontrol.SourceNameNEQ(*i.SourceNameNEQ))
-	}
-	if len(i.SourceNameIn) > 0 {
-		predicates = append(predicates, subcontrol.SourceNameIn(i.SourceNameIn...))
-	}
-	if len(i.SourceNameNotIn) > 0 {
-		predicates = append(predicates, subcontrol.SourceNameNotIn(i.SourceNameNotIn...))
-	}
-	if i.SourceNameContains != nil {
-		predicates = append(predicates, subcontrol.SourceNameContains(*i.SourceNameContains))
-	}
-	if i.SourceNameHasPrefix != nil {
-		predicates = append(predicates, subcontrol.SourceNameHasPrefix(*i.SourceNameHasPrefix))
-	}
-	if i.SourceNameHasSuffix != nil {
-		predicates = append(predicates, subcontrol.SourceNameHasSuffix(*i.SourceNameHasSuffix))
-	}
-	if i.SourceNameIsNil {
-		predicates = append(predicates, subcontrol.SourceNameIsNil())
-	}
-	if i.SourceNameNotNil {
-		predicates = append(predicates, subcontrol.SourceNameNotNil())
-	}
-	if i.SourceNameEqualFold != nil {
-		predicates = append(predicates, subcontrol.SourceNameEqualFold(*i.SourceNameEqualFold))
-	}
-	if i.SourceNameContainsFold != nil {
-		predicates = append(predicates, subcontrol.SourceNameContainsFold(*i.SourceNameContainsFold))
 	}
 	if i.ReferenceFramework != nil {
 		predicates = append(predicates, subcontrol.ReferenceFrameworkEQ(*i.ReferenceFramework))

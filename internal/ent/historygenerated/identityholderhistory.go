@@ -85,8 +85,6 @@ type IdentityHolderHistory struct {
 	FullName string `json:"full_name,omitempty"`
 	// the email address of the identity holder
 	Email string `json:"email,omitempty"`
-	// alternate email address for the identity holder
-	AlternateEmail string `json:"alternate_email,omitempty"`
 	// alternate email address for the identity holder in an array
 	EmailAliases []string `json:"email_aliases,omitempty"`
 	// phone number for the identity holder
@@ -139,7 +137,7 @@ func (*IdentityHolderHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(history.OpType)
 		case identityholderhistory.FieldWorkflowEligibleMarker, identityholderhistory.FieldIsOpenlaneUser, identityholderhistory.FieldIsActive:
 			values[i] = new(sql.NullBool)
-		case identityholderhistory.FieldID, identityholderhistory.FieldRef, identityholderhistory.FieldCreatedBy, identityholderhistory.FieldUpdatedBy, identityholderhistory.FieldUpdatedByImpersonator, identityholderhistory.FieldDeletedBy, identityholderhistory.FieldDisplayID, identityholderhistory.FieldSourceDefinitionID, identityholderhistory.FieldSourceDefinitionVersion, identityholderhistory.FieldSourceInstanceID, identityholderhistory.FieldManagedBy, identityholderhistory.FieldIntegrationRunID, identityholderhistory.FieldSourceKey, identityholderhistory.FieldExternalID, identityholderhistory.FieldOwnerID, identityholderhistory.FieldInternalOwner, identityholderhistory.FieldInternalOwnerUserID, identityholderhistory.FieldInternalOwnerGroupID, identityholderhistory.FieldInternalOwnerIdentityHolderID, identityholderhistory.FieldEnvironmentName, identityholderhistory.FieldEnvironmentID, identityholderhistory.FieldScopeName, identityholderhistory.FieldScopeID, identityholderhistory.FieldFullName, identityholderhistory.FieldEmail, identityholderhistory.FieldAlternateEmail, identityholderhistory.FieldPhoneNumber, identityholderhistory.FieldUserID, identityholderhistory.FieldIdentityHolderType, identityholderhistory.FieldStatus, identityholderhistory.FieldTitle, identityholderhistory.FieldDepartment, identityholderhistory.FieldTeam, identityholderhistory.FieldLocation, identityholderhistory.FieldEmployerEntityID, identityholderhistory.FieldExternalUserID, identityholderhistory.FieldExternalReferenceID, identityholderhistory.FieldAvatarRemoteURL:
+		case identityholderhistory.FieldID, identityholderhistory.FieldRef, identityholderhistory.FieldCreatedBy, identityholderhistory.FieldUpdatedBy, identityholderhistory.FieldUpdatedByImpersonator, identityholderhistory.FieldDeletedBy, identityholderhistory.FieldDisplayID, identityholderhistory.FieldSourceDefinitionID, identityholderhistory.FieldSourceDefinitionVersion, identityholderhistory.FieldSourceInstanceID, identityholderhistory.FieldManagedBy, identityholderhistory.FieldIntegrationRunID, identityholderhistory.FieldSourceKey, identityholderhistory.FieldExternalID, identityholderhistory.FieldOwnerID, identityholderhistory.FieldInternalOwner, identityholderhistory.FieldInternalOwnerUserID, identityholderhistory.FieldInternalOwnerGroupID, identityholderhistory.FieldInternalOwnerIdentityHolderID, identityholderhistory.FieldEnvironmentName, identityholderhistory.FieldEnvironmentID, identityholderhistory.FieldScopeName, identityholderhistory.FieldScopeID, identityholderhistory.FieldFullName, identityholderhistory.FieldEmail, identityholderhistory.FieldPhoneNumber, identityholderhistory.FieldUserID, identityholderhistory.FieldIdentityHolderType, identityholderhistory.FieldStatus, identityholderhistory.FieldTitle, identityholderhistory.FieldDepartment, identityholderhistory.FieldTeam, identityholderhistory.FieldLocation, identityholderhistory.FieldEmployerEntityID, identityholderhistory.FieldExternalUserID, identityholderhistory.FieldExternalReferenceID, identityholderhistory.FieldAvatarRemoteURL:
 			values[i] = new(sql.NullString)
 		case identityholderhistory.FieldHistoryTime, identityholderhistory.FieldCreatedAt, identityholderhistory.FieldUpdatedAt, identityholderhistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -352,12 +350,6 @@ func (_m *IdentityHolderHistory) assignValues(columns []string, values []any) er
 				return fmt.Errorf("unexpected type %T for field email", values[i])
 			} else if value.Valid {
 				_m.Email = value.String
-			}
-		case identityholderhistory.FieldAlternateEmail:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field alternate_email", values[i])
-			} else if value.Valid {
-				_m.AlternateEmail = value.String
 			}
 		case identityholderhistory.FieldEmailAliases:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -604,9 +596,6 @@ func (_m *IdentityHolderHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("email=")
 	builder.WriteString(_m.Email)
-	builder.WriteString(", ")
-	builder.WriteString("alternate_email=")
-	builder.WriteString(_m.AlternateEmail)
 	builder.WriteString(", ")
 	builder.WriteString("email_aliases=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EmailAliases))

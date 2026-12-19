@@ -157,9 +157,6 @@ func (_u *ControlHistoryUpdate) sqlSave(ctx context.Context) (_node int, err err
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(controlhistory.FieldSource, field.TypeEnum)
 	}
-	if _u.mutation.SourceNameCleared() {
-		_spec.ClearField(controlhistory.FieldSourceName, field.TypeString)
-	}
 	if _u.mutation.ReferenceFrameworkCleared() {
 		_spec.ClearField(controlhistory.FieldReferenceFramework, field.TypeString)
 	}
@@ -433,9 +430,6 @@ func (_u *ControlHistoryUpdateOne) sqlSave(ctx context.Context) (_node *ControlH
 	}
 	if _u.mutation.SourceCleared() {
 		_spec.ClearField(controlhistory.FieldSource, field.TypeEnum)
-	}
-	if _u.mutation.SourceNameCleared() {
-		_spec.ClearField(controlhistory.FieldSourceName, field.TypeString)
 	}
 	if _u.mutation.ReferenceFrameworkCleared() {
 		_spec.ClearField(controlhistory.FieldReferenceFramework, field.TypeString)

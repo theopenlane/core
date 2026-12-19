@@ -4818,10 +4818,6 @@ func (m *ControlMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetSource(source)
 	}
 
-	if sourceName, exists := m.SourceName(); exists {
-		create = create.SetNillableSourceName(&sourceName)
-	}
-
 	if referenceFramework, exists := m.ReferenceFramework(); exists {
 		create = create.SetNillableReferenceFramework(&referenceFramework)
 	}
@@ -5162,12 +5158,6 @@ func (m *ControlMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetSource(control.Source)
 		}
 
-		if sourceName, exists := m.SourceName(); exists {
-			create = create.SetNillableSourceName(&sourceName)
-		} else {
-			create = create.SetNillableSourceName(control.SourceName)
-		}
-
 		if referenceFramework, exists := m.ReferenceFramework(); exists {
 			create = create.SetNillableReferenceFramework(&referenceFramework)
 		} else {
@@ -5433,7 +5423,6 @@ func (m *ControlMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetImplementationDescription(control.ImplementationDescription).
 			SetPublicRepresentation(control.PublicRepresentation).
 			SetSource(control.Source).
-			SetNillableSourceName(control.SourceName).
 			SetNillableReferenceFramework(control.ReferenceFramework).
 			SetNillableReferenceFrameworkRevision(control.ReferenceFrameworkRevision).
 			SetCategory(control.Category).
@@ -12558,10 +12547,6 @@ func (m *IdentityHolderMutation) CreateHistoryFromCreate(ctx context.Context) er
 		create = create.SetEmail(email)
 	}
 
-	if alternateEmail, exists := m.AlternateEmail(); exists {
-		create = create.SetAlternateEmail(alternateEmail)
-	}
-
 	if emailAliases, exists := m.EmailAliases(); exists {
 		create = create.SetEmailAliases(emailAliases)
 	}
@@ -12836,12 +12821,6 @@ func (m *IdentityHolderMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetEmail(identityholder.Email)
 		}
 
-		if alternateEmail, exists := m.AlternateEmail(); exists {
-			create = create.SetAlternateEmail(alternateEmail)
-		} else {
-			create = create.SetAlternateEmail(identityholder.AlternateEmail)
-		}
-
 		if emailAliases, exists := m.EmailAliases(); exists {
 			create = create.SetEmailAliases(emailAliases)
 		} else {
@@ -13016,7 +12995,6 @@ func (m *IdentityHolderMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetWorkflowEligibleMarker(identityholder.WorkflowEligibleMarker).
 			SetFullName(identityholder.FullName).
 			SetEmail(identityholder.Email).
-			SetAlternateEmail(identityholder.AlternateEmail).
 			SetEmailAliases(identityholder.EmailAliases).
 			SetPhoneNumber(identityholder.PhoneNumber).
 			SetIsOpenlaneUser(identityholder.IsOpenlaneUser).
@@ -20813,20 +20791,8 @@ func (m *ReviewMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetTitle(title)
 	}
 
-	if state, exists := m.State(); exists {
-		create = create.SetState(state)
-	}
-
 	if status, exists := m.Status(); exists {
 		create = create.SetStatus(status)
-	}
-
-	if category, exists := m.Category(); exists {
-		create = create.SetCategory(category)
-	}
-
-	if classification, exists := m.Classification(); exists {
-		create = create.SetClassification(classification)
 	}
 
 	if summary, exists := m.Summary(); exists {
@@ -20835,10 +20801,6 @@ func (m *ReviewMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if details, exists := m.Details(); exists {
 		create = create.SetDetails(details)
-	}
-
-	if reporter, exists := m.Reporter(); exists {
-		create = create.SetReporter(reporter)
 	}
 
 	if approved, exists := m.Approved(); exists {
@@ -20855,10 +20817,6 @@ func (m *ReviewMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if approvedAt, exists := m.ApprovedAt(); exists {
 		create = create.SetNillableApprovedAt(&approvedAt)
-	}
-
-	if reviewerID, exists := m.ReviewerID(); exists {
-		create = create.SetReviewerID(reviewerID)
 	}
 
 	if source, exists := m.Source(); exists {
@@ -21169,28 +21127,10 @@ func (m *ReviewMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetTitle(review.Title)
 		}
 
-		if state, exists := m.State(); exists {
-			create = create.SetState(state)
-		} else {
-			create = create.SetState(review.State)
-		}
-
 		if status, exists := m.Status(); exists {
 			create = create.SetStatus(status)
 		} else {
 			create = create.SetStatus(review.Status)
-		}
-
-		if category, exists := m.Category(); exists {
-			create = create.SetCategory(category)
-		} else {
-			create = create.SetCategory(review.Category)
-		}
-
-		if classification, exists := m.Classification(); exists {
-			create = create.SetClassification(classification)
-		} else {
-			create = create.SetClassification(review.Classification)
 		}
 
 		if summary, exists := m.Summary(); exists {
@@ -21203,12 +21143,6 @@ func (m *ReviewMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetDetails(details)
 		} else {
 			create = create.SetDetails(review.Details)
-		}
-
-		if reporter, exists := m.Reporter(); exists {
-			create = create.SetReporter(reporter)
-		} else {
-			create = create.SetReporter(review.Reporter)
 		}
 
 		if approved, exists := m.Approved(); exists {
@@ -21233,12 +21167,6 @@ func (m *ReviewMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNillableApprovedAt(&approvedAt)
 		} else {
 			create = create.SetNillableApprovedAt(review.ApprovedAt)
-		}
-
-		if reviewerID, exists := m.ReviewerID(); exists {
-			create = create.SetReviewerID(reviewerID)
-		} else {
-			create = create.SetReviewerID(review.ReviewerID)
 		}
 
 		if source, exists := m.Source(); exists {
@@ -21346,18 +21274,13 @@ func (m *ReviewMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetScopeID(review.ScopeID).
 			SetExternalOwnerID(review.ExternalOwnerID).
 			SetTitle(review.Title).
-			SetState(review.State).
 			SetStatus(review.Status).
-			SetCategory(review.Category).
-			SetClassification(review.Classification).
 			SetSummary(review.Summary).
 			SetDetails(review.Details).
-			SetReporter(review.Reporter).
 			SetApproved(review.Approved).
 			SetNillableReviewedAt(review.ReviewedAt).
 			SetNillableReportedAt(review.ReportedAt).
 			SetNillableApprovedAt(review.ApprovedAt).
-			SetReviewerID(review.ReviewerID).
 			SetSource(review.Source).
 			SetExternalURI(review.ExternalURI).
 			SetMetadata(review.Metadata).
@@ -21590,14 +21513,6 @@ func (m *RiskMutation) CreateHistoryFromCreate(ctx context.Context) error {
 
 	if businessCostsJSON, exists := m.BusinessCostsJSON(); exists {
 		create = create.SetBusinessCostsJSON(businessCostsJSON)
-	}
-
-	if stakeholderID, exists := m.StakeholderID(); exists {
-		create = create.SetStakeholderID(stakeholderID)
-	}
-
-	if delegateID, exists := m.DelegateID(); exists {
-		create = create.SetDelegateID(delegateID)
 	}
 
 	if mitigatedAt, exists := m.MitigatedAt(); exists {
@@ -21962,18 +21877,6 @@ func (m *RiskMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetBusinessCostsJSON(risk.BusinessCostsJSON)
 		}
 
-		if stakeholderID, exists := m.StakeholderID(); exists {
-			create = create.SetStakeholderID(stakeholderID)
-		} else {
-			create = create.SetStakeholderID(risk.StakeholderID)
-		}
-
-		if delegateID, exists := m.DelegateID(); exists {
-			create = create.SetDelegateID(delegateID)
-		} else {
-			create = create.SetDelegateID(risk.DelegateID)
-		}
-
 		if mitigatedAt, exists := m.MitigatedAt(); exists {
 			create = create.SetNillableMitigatedAt(&mitigatedAt)
 		} else {
@@ -22120,8 +22023,6 @@ func (m *RiskMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetDetailsJSON(risk.DetailsJSON).
 			SetBusinessCosts(risk.BusinessCosts).
 			SetBusinessCostsJSON(risk.BusinessCostsJSON).
-			SetStakeholderID(risk.StakeholderID).
-			SetDelegateID(risk.DelegateID).
 			SetNillableMitigatedAt(risk.MitigatedAt).
 			SetReviewRequired(risk.ReviewRequired).
 			SetNillableLastReviewedAt(risk.LastReviewedAt).
@@ -22935,10 +22836,6 @@ func (m *SubcontrolMutation) CreateHistoryFromCreate(ctx context.Context) error 
 		create = create.SetSource(source)
 	}
 
-	if sourceName, exists := m.SourceName(); exists {
-		create = create.SetNillableSourceName(&sourceName)
-	}
-
 	if referenceFramework, exists := m.ReferenceFramework(); exists {
 		create = create.SetNillableReferenceFramework(&referenceFramework)
 	}
@@ -23255,12 +23152,6 @@ func (m *SubcontrolMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetSource(subcontrol.Source)
 		}
 
-		if sourceName, exists := m.SourceName(); exists {
-			create = create.SetNillableSourceName(&sourceName)
-		} else {
-			create = create.SetNillableSourceName(subcontrol.SourceName)
-		}
-
 		if referenceFramework, exists := m.ReferenceFramework(); exists {
 			create = create.SetNillableReferenceFramework(&referenceFramework)
 		} else {
@@ -23490,7 +23381,6 @@ func (m *SubcontrolMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetImplementationDescription(subcontrol.ImplementationDescription).
 			SetPublicRepresentation(subcontrol.PublicRepresentation).
 			SetSource(subcontrol.Source).
-			SetNillableSourceName(subcontrol.SourceName).
 			SetNillableReferenceFramework(subcontrol.ReferenceFramework).
 			SetNillableReferenceFrameworkRevision(subcontrol.ReferenceFrameworkRevision).
 			SetCategory(subcontrol.Category).

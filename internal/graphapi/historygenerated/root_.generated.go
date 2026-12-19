@@ -574,7 +574,6 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion    func(childComplexity int) int
 		SourceInstanceID           func(childComplexity int) int
 		SourceKey                  func(childComplexity int) int
-		SourceName                 func(childComplexity int) int
 		StandardID                 func(childComplexity int) int
 		Status                     func(childComplexity int) int
 		Subcategory                func(childComplexity int) int
@@ -1323,7 +1322,6 @@ type ComplexityRoot struct {
 	}
 
 	IdentityHolderHistory struct {
-		AlternateEmail                func(childComplexity int) int
 		AvatarRemoteURL               func(childComplexity int) int
 		CreatedAt                     func(childComplexity int) int
 		CreatedBy                     func(childComplexity int) int
@@ -2272,8 +2270,6 @@ type ComplexityRoot struct {
 	ReviewHistory struct {
 		Approved                      func(childComplexity int) int
 		ApprovedAt                    func(childComplexity int) int
-		Category                      func(childComplexity int) int
-		Classification                func(childComplexity int) int
 		CreatedAt                     func(childComplexity int) int
 		CreatedBy                     func(childComplexity int) int
 		DelegateGroupID               func(childComplexity int) int
@@ -2301,7 +2297,6 @@ type ComplexityRoot struct {
 		RawPayload                    func(childComplexity int) int
 		Ref                           func(childComplexity int) int
 		ReportedAt                    func(childComplexity int) int
-		Reporter                      func(childComplexity int) int
 		ReviewClassificationID        func(childComplexity int) int
 		ReviewClassificationName      func(childComplexity int) int
 		ReviewKindID                  func(childComplexity int) int
@@ -2313,7 +2308,6 @@ type ComplexityRoot struct {
 		ReviewedByGroupID             func(childComplexity int) int
 		ReviewedByIdentityHolderID    func(childComplexity int) int
 		ReviewedByUserID              func(childComplexity int) int
-		ReviewerID                    func(childComplexity int) int
 		ScopeID                       func(childComplexity int) int
 		ScopeName                     func(childComplexity int) int
 		Source                        func(childComplexity int) int
@@ -2321,7 +2315,6 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
 		SourceKey                     func(childComplexity int) int
-		State                         func(childComplexity int) int
 		Status                        func(childComplexity int) int
 		Summary                       func(childComplexity int) int
 		SystemInternalID              func(childComplexity int) int
@@ -2350,7 +2343,6 @@ type ComplexityRoot struct {
 		CreatedAt                   func(childComplexity int) int
 		CreatedBy                   func(childComplexity int) int
 		DelegateGroupID             func(childComplexity int) int
-		DelegateID                  func(childComplexity int) int
 		DelegateIdentityHolderID    func(childComplexity int) int
 		DelegateName                func(childComplexity int) int
 		DelegateUserID              func(childComplexity int) int
@@ -2397,7 +2389,6 @@ type ComplexityRoot struct {
 		SourceInstanceID            func(childComplexity int) int
 		SourceKey                   func(childComplexity int) int
 		StakeholderGroupID          func(childComplexity int) int
-		StakeholderID               func(childComplexity int) int
 		StakeholderIdentityHolderID func(childComplexity int) int
 		StakeholderName             func(childComplexity int) int
 		StakeholderUserID           func(childComplexity int) int
@@ -2537,7 +2528,6 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion    func(childComplexity int) int
 		SourceInstanceID           func(childComplexity int) int
 		SourceKey                  func(childComplexity int) int
-		SourceName                 func(childComplexity int) int
 		Status                     func(childComplexity int) int
 		Subcategory                func(childComplexity int) int
 		SubcontrolKindID           func(childComplexity int) int
@@ -6138,12 +6128,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlHistory.SourceKey(childComplexity), true
-	case "ControlHistory.sourceName":
-		if e.ComplexityRoot.ControlHistory.SourceName == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ControlHistory.SourceName(childComplexity), true
 	case "ControlHistory.standardID":
 		if e.ComplexityRoot.ControlHistory.StandardID == nil {
 			break
@@ -9765,12 +9749,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.HushHistoryEdge.Node(childComplexity), true
 
-	case "IdentityHolderHistory.alternateEmail":
-		if e.ComplexityRoot.IdentityHolderHistory.AlternateEmail == nil {
-			break
-		}
-
-		return e.ComplexityRoot.IdentityHolderHistory.AlternateEmail(childComplexity), true
 	case "IdentityHolderHistory.avatarRemoteURL":
 		if e.ComplexityRoot.IdentityHolderHistory.AvatarRemoteURL == nil {
 			break
@@ -14827,18 +14805,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.ApprovedAt(childComplexity), true
-	case "ReviewHistory.category":
-		if e.ComplexityRoot.ReviewHistory.Category == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ReviewHistory.Category(childComplexity), true
-	case "ReviewHistory.classification":
-		if e.ComplexityRoot.ReviewHistory.Classification == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ReviewHistory.Classification(childComplexity), true
 	case "ReviewHistory.createdAt":
 		if e.ComplexityRoot.ReviewHistory.CreatedAt == nil {
 			break
@@ -15001,12 +14967,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.ReportedAt(childComplexity), true
-	case "ReviewHistory.reporter":
-		if e.ComplexityRoot.ReviewHistory.Reporter == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ReviewHistory.Reporter(childComplexity), true
 	case "ReviewHistory.reviewClassificationID":
 		if e.ComplexityRoot.ReviewHistory.ReviewClassificationID == nil {
 			break
@@ -15073,12 +15033,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.ReviewedByUserID(childComplexity), true
-	case "ReviewHistory.reviewerID":
-		if e.ComplexityRoot.ReviewHistory.ReviewerID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ReviewHistory.ReviewerID(childComplexity), true
 	case "ReviewHistory.scopeID":
 		if e.ComplexityRoot.ReviewHistory.ScopeID == nil {
 			break
@@ -15121,12 +15075,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReviewHistory.SourceKey(childComplexity), true
-	case "ReviewHistory.state":
-		if e.ComplexityRoot.ReviewHistory.State == nil {
-			break
-		}
-
-		return e.ComplexityRoot.ReviewHistory.State(childComplexity), true
 	case "ReviewHistory.status":
 		if e.ComplexityRoot.ReviewHistory.Status == nil {
 			break
@@ -15244,12 +15192,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskHistory.DelegateGroupID(childComplexity), true
-	case "RiskHistory.delegateID":
-		if e.ComplexityRoot.RiskHistory.DelegateID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.RiskHistory.DelegateID(childComplexity), true
 	case "RiskHistory.delegateIdentityHolderID":
 		if e.ComplexityRoot.RiskHistory.DelegateIdentityHolderID == nil {
 			break
@@ -15526,12 +15468,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.RiskHistory.StakeholderGroupID(childComplexity), true
-	case "RiskHistory.stakeholderID":
-		if e.ComplexityRoot.RiskHistory.StakeholderID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.RiskHistory.StakeholderID(childComplexity), true
 	case "RiskHistory.stakeholderIdentityHolderID":
 		if e.ComplexityRoot.RiskHistory.StakeholderIdentityHolderID == nil {
 			break
@@ -16213,12 +16149,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SubcontrolHistory.SourceKey(childComplexity), true
-	case "SubcontrolHistory.sourceName":
-		if e.ComplexityRoot.SubcontrolHistory.SourceName == nil {
-			break
-		}
-
-		return e.ComplexityRoot.SubcontrolHistory.SourceName(childComplexity), true
 	case "SubcontrolHistory.status":
 		if e.ComplexityRoot.SubcontrolHistory.Status == nil {
 			break
@@ -24072,10 +24002,6 @@ type ControlHistory implements Node {
   """
   source: ControlHistoryControlSource @externalSource(source: FRAMEWORK)
   """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String @deprecated(reason: "use control_origin_name instead")
-  """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
   referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -29291,10 +29217,6 @@ type IdentityHolderHistory implements Node {
   """
   email: String!
   """
-  alternate email address for the identity holder
-  """
-  alternateEmail: String @deprecated(reason: "use email_aliases instead")
-  """
   alternate email address for the identity holder in an array
   """
   emailAliases: [String!]
@@ -29305,7 +29227,7 @@ type IdentityHolderHistory implements Node {
   """
   whether the identity holder record is linked to an Openlane user account
   """
-  isOpenlaneUser: Boolean @deprecated(reason: "is_openlane_user will be automatically set if it matches an existing user in the org")
+  isOpenlaneUser: Boolean
   """
   the user id associated with the identity holder record
   """
@@ -29440,7 +29362,6 @@ enum IdentityHolderHistoryOrderField {
   internal_owner
   full_name
   email
-  alternate_email
   is_openlane_user
   IDENTITY_HOLDER_TYPE
   STATUS
@@ -37341,21 +37262,9 @@ type ReviewHistory implements Node {
   """
   title: String!
   """
-  state of the review
-  """
-  state: String @deprecated(reason: "use review_state_name instead")
-  """
   status of the review
   """
   status: ReviewHistoryReviewStatus
-  """
-  category for the review record
-  """
-  category: String @deprecated(reason: "use review_kind_name instead")
-  """
-  classification or sensitivity of the review record
-  """
-  classification: String @deprecated(reason: "use review_classification_name instead")
   """
   summary text for the review
   """
@@ -37364,10 +37273,6 @@ type ReviewHistory implements Node {
   detailed notes captured during the review
   """
   details: String
-  """
-  person or system that created the review
-  """
-  reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
   """
   true when the review has been approved
   """
@@ -37384,10 +37289,6 @@ type ReviewHistory implements Node {
   timestamp when the review was approved
   """
   approvedAt: DateTime
-  """
-  identifier for the user primarily responsible for the review
-  """
-  reviewerID: String @deprecated(reason: "use reviewed_by_user_id instead")
   """
   system that produced the review record
   """
@@ -37468,7 +37369,6 @@ enum ReviewHistoryOrderField {
   delegate_name
   external_owner_id
   title
-  state
 }
 """
 ReviewHistoryReviewStatus is enum for the field status
@@ -37780,14 +37680,6 @@ type RiskHistory implements Node {
   structured details of the business costs in JSON format
   """
   businessCostsJSON: [Any!]
-  """
-  the id of the group responsible for risk oversight
-  """
-  stakeholderID: String @deprecated(reason: "use stakeholder_group_id instead")
-  """
-  the id of the group responsible for risk oversight on behalf of the stakeholder
-  """
-  delegateID: String @deprecated(reason: "use delegate_group_id instead")
   """
   the time when the risk was mitigated
   """
@@ -38717,10 +38609,6 @@ type SubcontrolHistory implements Node {
   source of the control, e.g. framework, template, custom, etc.
   """
   source: SubcontrolHistoryControlSource @externalSource(source: FRAMEWORK)
-  """
-  name of the source of the controls if not directly from a standard
-  """
-  sourceName: String @deprecated(reason: "use control_origin_name instead")
   """
   the reference framework for the control if it came from a standard, empty if not associated with a standard
   """
@@ -45807,8 +45695,6 @@ func (ec *executionContext) childFields_ControlHistory(ctx context.Context, fiel
 		return ec.fieldContext_ControlHistory_publicRepresentation(ctx, field)
 	case "source":
 		return ec.fieldContext_ControlHistory_source(ctx, field)
-	case "sourceName":
-		return ec.fieldContext_ControlHistory_sourceName(ctx, field)
 	case "referenceFramework":
 		return ec.fieldContext_ControlHistory_referenceFramework(ctx, field)
 	case "referenceFrameworkRevision":
@@ -47405,8 +47291,6 @@ func (ec *executionContext) childFields_IdentityHolderHistory(ctx context.Contex
 		return ec.fieldContext_IdentityHolderHistory_fullName(ctx, field)
 	case "email":
 		return ec.fieldContext_IdentityHolderHistory_email(ctx, field)
-	case "alternateEmail":
-		return ec.fieldContext_IdentityHolderHistory_alternateEmail(ctx, field)
 	case "emailAliases":
 		return ec.fieldContext_IdentityHolderHistory_emailAliases(ctx, field)
 	case "phoneNumber":
@@ -49175,20 +49059,12 @@ func (ec *executionContext) childFields_ReviewHistory(ctx context.Context, field
 		return ec.fieldContext_ReviewHistory_externalOwnerID(ctx, field)
 	case "title":
 		return ec.fieldContext_ReviewHistory_title(ctx, field)
-	case "state":
-		return ec.fieldContext_ReviewHistory_state(ctx, field)
 	case "status":
 		return ec.fieldContext_ReviewHistory_status(ctx, field)
-	case "category":
-		return ec.fieldContext_ReviewHistory_category(ctx, field)
-	case "classification":
-		return ec.fieldContext_ReviewHistory_classification(ctx, field)
 	case "summary":
 		return ec.fieldContext_ReviewHistory_summary(ctx, field)
 	case "details":
 		return ec.fieldContext_ReviewHistory_details(ctx, field)
-	case "reporter":
-		return ec.fieldContext_ReviewHistory_reporter(ctx, field)
 	case "approved":
 		return ec.fieldContext_ReviewHistory_approved(ctx, field)
 	case "reviewedAt":
@@ -49197,8 +49073,6 @@ func (ec *executionContext) childFields_ReviewHistory(ctx context.Context, field
 		return ec.fieldContext_ReviewHistory_reportedAt(ctx, field)
 	case "approvedAt":
 		return ec.fieldContext_ReviewHistory_approvedAt(ctx, field)
-	case "reviewerID":
-		return ec.fieldContext_ReviewHistory_reviewerID(ctx, field)
 	case "source":
 		return ec.fieldContext_ReviewHistory_source(ctx, field)
 	case "externalURI":
@@ -49335,10 +49209,6 @@ func (ec *executionContext) childFields_RiskHistory(ctx context.Context, field g
 		return ec.fieldContext_RiskHistory_businessCosts(ctx, field)
 	case "businessCostsJSON":
 		return ec.fieldContext_RiskHistory_businessCostsJSON(ctx, field)
-	case "stakeholderID":
-		return ec.fieldContext_RiskHistory_stakeholderID(ctx, field)
-	case "delegateID":
-		return ec.fieldContext_RiskHistory_delegateID(ctx, field)
 	case "mitigatedAt":
 		return ec.fieldContext_RiskHistory_mitigatedAt(ctx, field)
 	case "reviewRequired":
@@ -49591,8 +49461,6 @@ func (ec *executionContext) childFields_SubcontrolHistory(ctx context.Context, f
 		return ec.fieldContext_SubcontrolHistory_publicRepresentation(ctx, field)
 	case "source":
 		return ec.fieldContext_SubcontrolHistory_source(ctx, field)
-	case "sourceName":
-		return ec.fieldContext_SubcontrolHistory_sourceName(ctx, field)
 	case "referenceFramework":
 		return ec.fieldContext_SubcontrolHistory_referenceFramework(ctx, field)
 	case "referenceFrameworkRevision":

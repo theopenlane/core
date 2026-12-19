@@ -2774,11 +2774,6 @@ func (_q *ControlHistoryQuery) collectField(ctx context.Context, oneNode bool, o
 				selectedFields = append(selectedFields, controlhistory.FieldSource)
 				fieldSeen[controlhistory.FieldSource] = struct{}{}
 			}
-		case "sourceName":
-			if _, ok := fieldSeen[controlhistory.FieldSourceName]; !ok {
-				selectedFields = append(selectedFields, controlhistory.FieldSourceName)
-				fieldSeen[controlhistory.FieldSourceName] = struct{}{}
-			}
 		case "referenceFramework":
 			if _, ok := fieldSeen[controlhistory.FieldReferenceFramework]; !ok {
 				selectedFields = append(selectedFields, controlhistory.FieldReferenceFramework)
@@ -6921,11 +6916,6 @@ func (_q *IdentityHolderHistoryQuery) collectField(ctx context.Context, oneNode 
 			if _, ok := fieldSeen[identityholderhistory.FieldEmail]; !ok {
 				selectedFields = append(selectedFields, identityholderhistory.FieldEmail)
 				fieldSeen[identityholderhistory.FieldEmail] = struct{}{}
-			}
-		case "alternateEmail":
-			if _, ok := fieldSeen[identityholderhistory.FieldAlternateEmail]; !ok {
-				selectedFields = append(selectedFields, identityholderhistory.FieldAlternateEmail)
-				fieldSeen[identityholderhistory.FieldAlternateEmail] = struct{}{}
 			}
 		case "emailAliases":
 			if _, ok := fieldSeen[identityholderhistory.FieldEmailAliases]; !ok {
@@ -11483,25 +11473,10 @@ func (_q *ReviewHistoryQuery) collectField(ctx context.Context, oneNode bool, op
 				selectedFields = append(selectedFields, reviewhistory.FieldTitle)
 				fieldSeen[reviewhistory.FieldTitle] = struct{}{}
 			}
-		case "state":
-			if _, ok := fieldSeen[reviewhistory.FieldState]; !ok {
-				selectedFields = append(selectedFields, reviewhistory.FieldState)
-				fieldSeen[reviewhistory.FieldState] = struct{}{}
-			}
 		case "status":
 			if _, ok := fieldSeen[reviewhistory.FieldStatus]; !ok {
 				selectedFields = append(selectedFields, reviewhistory.FieldStatus)
 				fieldSeen[reviewhistory.FieldStatus] = struct{}{}
-			}
-		case "category":
-			if _, ok := fieldSeen[reviewhistory.FieldCategory]; !ok {
-				selectedFields = append(selectedFields, reviewhistory.FieldCategory)
-				fieldSeen[reviewhistory.FieldCategory] = struct{}{}
-			}
-		case "classification":
-			if _, ok := fieldSeen[reviewhistory.FieldClassification]; !ok {
-				selectedFields = append(selectedFields, reviewhistory.FieldClassification)
-				fieldSeen[reviewhistory.FieldClassification] = struct{}{}
 			}
 		case "summary":
 			if _, ok := fieldSeen[reviewhistory.FieldSummary]; !ok {
@@ -11512,11 +11487,6 @@ func (_q *ReviewHistoryQuery) collectField(ctx context.Context, oneNode bool, op
 			if _, ok := fieldSeen[reviewhistory.FieldDetails]; !ok {
 				selectedFields = append(selectedFields, reviewhistory.FieldDetails)
 				fieldSeen[reviewhistory.FieldDetails] = struct{}{}
-			}
-		case "reporter":
-			if _, ok := fieldSeen[reviewhistory.FieldReporter]; !ok {
-				selectedFields = append(selectedFields, reviewhistory.FieldReporter)
-				fieldSeen[reviewhistory.FieldReporter] = struct{}{}
 			}
 		case "approved":
 			if _, ok := fieldSeen[reviewhistory.FieldApproved]; !ok {
@@ -11537,11 +11507,6 @@ func (_q *ReviewHistoryQuery) collectField(ctx context.Context, oneNode bool, op
 			if _, ok := fieldSeen[reviewhistory.FieldApprovedAt]; !ok {
 				selectedFields = append(selectedFields, reviewhistory.FieldApprovedAt)
 				fieldSeen[reviewhistory.FieldApprovedAt] = struct{}{}
-			}
-		case "reviewerID":
-			if _, ok := fieldSeen[reviewhistory.FieldReviewerID]; !ok {
-				selectedFields = append(selectedFields, reviewhistory.FieldReviewerID)
-				fieldSeen[reviewhistory.FieldReviewerID] = struct{}{}
 			}
 		case "source":
 			if _, ok := fieldSeen[reviewhistory.FieldSource]; !ok {
@@ -11891,16 +11856,6 @@ func (_q *RiskHistoryQuery) collectField(ctx context.Context, oneNode bool, opCt
 			if _, ok := fieldSeen[riskhistory.FieldBusinessCostsJSON]; !ok {
 				selectedFields = append(selectedFields, riskhistory.FieldBusinessCostsJSON)
 				fieldSeen[riskhistory.FieldBusinessCostsJSON] = struct{}{}
-			}
-		case "stakeholderID":
-			if _, ok := fieldSeen[riskhistory.FieldStakeholderID]; !ok {
-				selectedFields = append(selectedFields, riskhistory.FieldStakeholderID)
-				fieldSeen[riskhistory.FieldStakeholderID] = struct{}{}
-			}
-		case "delegateID":
-			if _, ok := fieldSeen[riskhistory.FieldDelegateID]; !ok {
-				selectedFields = append(selectedFields, riskhistory.FieldDelegateID)
-				fieldSeen[riskhistory.FieldDelegateID] = struct{}{}
 			}
 		case "mitigatedAt":
 			if _, ok := fieldSeen[riskhistory.FieldMitigatedAt]; !ok {
@@ -12558,11 +12513,6 @@ func (_q *SubcontrolHistoryQuery) collectField(ctx context.Context, oneNode bool
 			if _, ok := fieldSeen[subcontrolhistory.FieldSource]; !ok {
 				selectedFields = append(selectedFields, subcontrolhistory.FieldSource)
 				fieldSeen[subcontrolhistory.FieldSource] = struct{}{}
-			}
-		case "sourceName":
-			if _, ok := fieldSeen[subcontrolhistory.FieldSourceName]; !ok {
-				selectedFields = append(selectedFields, subcontrolhistory.FieldSourceName)
-				fieldSeen[subcontrolhistory.FieldSourceName] = struct{}{}
 			}
 		case "referenceFramework":
 			if _, ok := fieldSeen[subcontrolhistory.FieldReferenceFramework]; !ok {

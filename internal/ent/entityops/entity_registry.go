@@ -8964,7 +8964,6 @@ func init() {
 		{Name: "source_definition_version", Label: "SourceDefinitionVersion", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
 		{Name: "standard_id", Label: "StandardID", Type: "string", MatchKey: true, InputKey: "standard_id", Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
 		{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
@@ -9705,7 +9704,6 @@ func init() {
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaIdentityHolder.Fields = []FieldDescriptor{
-		{Name: "alternate_email", Label: "AlternateEmail", Type: "string", MatchKey: true, InputKey: "alternate_email", Clearable: true},
 		{Name: "avatar_remote_url", Label: "AvatarRemoteURL", Type: "string", MatchKey: true, InputKey: "avatar_remote_url", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -9730,7 +9728,7 @@ func init() {
 		{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
 		{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 		{Name: "is_active", Label: "IsActive", Type: "bool", WorkflowEligible: true, InputKey: "is_active"},
-		{Name: "is_openlane_user", Label: "IsOpenlaneUser", Type: "bool", InputKey: "is_openlane_user", Clearable: true},
+		{Name: "is_openlane_user", Label: "IsOpenlaneUser", Type: "bool", Clearable: true},
 		{Name: "location", Label: "Location", Type: "string", MatchKey: true, InputKey: "location", Clearable: true},
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
@@ -10610,8 +10608,6 @@ func init() {
 	SchemaReview.Fields = []FieldDescriptor{
 		{Name: "approved", Label: "Approved", Type: "bool", InputKey: "approved", Clearable: true},
 		{Name: "approved_at", Label: "ApprovedAt", Type: "models.DateTime", InputKey: "approved_at", Clearable: true},
-		{Name: "category", Label: "Category", Type: "string", MatchKey: true, InputKey: "category", Clearable: true},
-		{Name: "classification", Label: "Classification", Type: "string", MatchKey: true, InputKey: "classification", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
@@ -10637,7 +10633,6 @@ func init() {
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "raw_payload", Label: "RawPayload", Type: "map[string]interface {}", InputKey: "raw_payload", Clearable: true},
 		{Name: "reported_at", Label: "ReportedAt", Type: "models.DateTime", InputKey: "reported_at", Clearable: true},
-		{Name: "reporter", Label: "Reporter", Type: "string", MatchKey: true, InputKey: "reporter", Clearable: true},
 		{Name: "review_classification_id", Label: "ReviewClassificationID", Type: "string", MatchKey: true, InputKey: "review_classification_id", Clearable: true},
 		{Name: "review_classification_name", Label: "ReviewClassificationName", Type: "string", MatchKey: true, InputKey: "review_classification_name", Clearable: true, CaseInsensitive: true},
 		{Name: "review_kind_id", Label: "ReviewKindID", Type: "string", MatchKey: true, InputKey: "review_kind_id", Clearable: true},
@@ -10649,7 +10644,6 @@ func init() {
 		{Name: "reviewed_by_group_id", Label: "ReviewedByGroupID", Type: "string", MatchKey: true, InputKey: "reviewed_by_group_id", Clearable: true},
 		{Name: "reviewed_by_identity_holder_id", Label: "ReviewedByIdentityHolderID", Type: "string", MatchKey: true, InputKey: "reviewed_by_identity_holder_id", Clearable: true},
 		{Name: "reviewed_by_user_id", Label: "ReviewedByUserID", Type: "string", MatchKey: true, InputKey: "reviewed_by_user_id", Clearable: true},
-		{Name: "reviewer_id", Label: "ReviewerID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 		{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
 		{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
@@ -10657,7 +10651,6 @@ func init() {
 		{Name: "source_definition_version", Label: "SourceDefinitionVersion", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "state", Label: "State", Type: "string", MatchKey: true, InputKey: "state", Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.ReviewStatus", InputKey: "status", Clearable: true},
 		{Name: "summary", Label: "Summary", Type: "string", MatchKey: true, InputKey: "summary", Clearable: true},
 		{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
@@ -10674,7 +10667,6 @@ func init() {
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
-		{Name: "delegate_id", Label: "DelegateID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
 		{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
 		{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
@@ -10719,7 +10711,6 @@ func init() {
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "stakeholder_group_id", Label: "StakeholderGroupID", Type: "string", MatchKey: true, InputKey: "stakeholder_group_id", Clearable: true},
-		{Name: "stakeholder_id", Label: "StakeholderID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "stakeholder_identity_holder_id", Label: "StakeholderIdentityHolderID", Type: "string", MatchKey: true, InputKey: "stakeholder_identity_holder_id", Clearable: true},
 		{Name: "stakeholder_name", Label: "StakeholderName", Type: "string", MatchKey: true, InputKey: "stakeholder_name", Clearable: true},
 		{Name: "stakeholder_user_id", Label: "StakeholderUserID", Type: "string", MatchKey: true, InputKey: "stakeholder_user_id", Clearable: true},
@@ -10899,7 +10890,6 @@ func init() {
 		{Name: "source_definition_version", Label: "SourceDefinitionVersion", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
 		{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
 		{Name: "subcontrol_kind_id", Label: "SubcontrolKindID", Type: "string", MatchKey: true, InputKey: "subcontrol_kind_id", Clearable: true},
@@ -25959,15 +25949,6 @@ func init() {
 			Field:       "reviewed_by_user_id",
 		},
 		{
-			Name:        "reviewer",
-			Label:       "Reviewer",
-			Target:      SchemaUser,
-			TargetType:  "User",
-			Unique:      true,
-			CreateField: "reviewer_id",
-			Field:       "reviewer_id",
-		},
-		{
 			Name:        "risks",
 			Label:       "Risks",
 			Target:      SchemaRisk,
@@ -26136,15 +26117,6 @@ func init() {
 			},
 		},
 		{
-			Name:        "delegate",
-			Label:       "Delegate",
-			Target:      SchemaGroup,
-			TargetType:  "Group",
-			Unique:      true,
-			CreateField: "delegate_id",
-			Field:       "delegate_id",
-		},
-		{
 			Name:        "delegate_group",
 			Label:       "DelegateGroup",
 			Target:      SchemaGroup,
@@ -26272,21 +26244,6 @@ func init() {
 					Where(predicate.Risk(sql.FieldEQ("id", sourceID))).
 					QueryInternalPolicies().
 					Where(predicate.InternalPolicy(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
-		},
-		{
-			Name:        "legacy_entities",
-			Label:       "LegacyEntities",
-			Target:      SchemaEntity,
-			TargetType:  "Entity",
-			CreateField: "legacy_entity_ids",
-			AddField:    "add_legacy_entity_ids",
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.Risk.Query().
-					Where(predicate.Risk(sql.FieldEQ("id", sourceID))).
-					QueryLegacyEntities().
-					Where(predicate.Entity(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},
@@ -26420,15 +26377,6 @@ func init() {
 			Unique:      true,
 			CreateField: "scope_id",
 			Field:       "scope_id",
-		},
-		{
-			Name:        "stakeholder",
-			Label:       "Stakeholder",
-			Target:      SchemaGroup,
-			TargetType:  "Group",
-			Unique:      true,
-			CreateField: "stakeholder_id",
-			Field:       "stakeholder_id",
 		},
 		{
 			Name:        "stakeholder_group",
@@ -33246,13 +33194,6 @@ func init() {
 		input, err := jsonx.Decode[generated.CreateIdentityHolderInput](payload)
 		if err != nil {
 			return nil, logError(ctx, ref, ErrDecodeFailed, err)
-		}
-
-		if input.AlternateEmail != nil {
-			if err := identityholder.AlternateEmailValidator(*input.AlternateEmail); err != nil {
-				logSanitizedIngestField(ctx, "identity_holder", "alternate_email", err)
-				input.AlternateEmail = nil
-			}
 		}
 
 		if input.AvatarRemoteURL != nil {

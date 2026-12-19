@@ -5,7 +5,6 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
-	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/gertd/go-pluralize"
@@ -163,21 +162,6 @@ func (Risk) Fields() []ent.Field {
 				entgql.Type("[Any!]"),
 			).
 			Comment("structured details of the business costs in JSON format"),
-		field.String("stakeholder_id").
-			Optional().
-			Unique().
-			Annotations(
-				entgql.Directives(entgql.Deprecated("use stakeholder_group_id instead")),
-			).
-			Comment("the id of the group responsible for risk oversight"),
-		field.String("delegate_id").
-			Optional().
-			Unique().
-			Annotations(
-				entx.CSVRef().FromColumn("RiskDelegateGroupName").MatchOn("name"),
-				entgql.Directives(entgql.Deprecated("use delegate_group_id instead")),
-			).
-			Comment("the id of the group responsible for risk oversight on behalf of the stakeholder"),
 		field.Time("mitigated_at").
 			GoType(models.DateTime{}).
 			Optional().
@@ -325,36 +309,7 @@ func (r Risk) Edges() []ent.Edge {
 				accessmap.EdgeViewCheck(Entity{}.Name()),
 			},
 		}),
-		edge.To("legacy_entities", Entity.Type).
-			StorageKey(edge.Column("risk_entities"), edge.Symbol("entities_risks_entities")).
-			Annotations(
-				entgql.RelayConnection(),
-				accessmap.EdgeViewCheck(Entity{}.Name()),
-				entgql.Directives(entgql.Deprecated("use entities instead")),
-			),
 		defaultEdgeToWithPagination(r, Scan{}),
-		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: r,
-			name:       "stakeholder",
-			t:          Group.Type,
-			field:      "stakeholder_id",
-			comment:    "the group of users who are responsible for risk oversight",
-			annotations: []schema.Annotation{
-				accessmap.EdgeViewCheck(Group{}.Name()),
-				entgql.Directives(entgql.Deprecated("use stakeholder_group instead")),
-			},
-		}),
-		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: r,
-			name:       "delegate",
-			t:          Group.Type,
-			field:      "delegate_id",
-			comment:    "temporary delegates for the risk, used for temporary ownership",
-			annotations: []schema.Annotation{
-				accessmap.EdgeViewCheck(Group{}.Name()),
-				entgql.Directives(entgql.Deprecated("use delegate_group instead")),
-			},
-		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: r,
 			name:       "comments",
@@ -484,8 +439,7 @@ func (r Risk) Annotations() []schema.Annotation {
 			oscalgen.WithOSCALAssembly("risk"),
 		),
 		entx.IntegrationMappingSchema().
-			StockPersist().
-			Exclude("stakeholder_id", "delegate_id"),
+			StockPersist(),
 	}
 }
 

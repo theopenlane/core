@@ -148,9 +148,6 @@ func (_u *IdentityHolderHistoryUpdate) sqlSave(ctx context.Context) (_node int, 
 	if _u.mutation.WorkflowEligibleMarkerCleared() {
 		_spec.ClearField(identityholderhistory.FieldWorkflowEligibleMarker, field.TypeBool)
 	}
-	if _u.mutation.AlternateEmailCleared() {
-		_spec.ClearField(identityholderhistory.FieldAlternateEmail, field.TypeString)
-	}
 	if _u.mutation.EmailAliasesCleared() {
 		_spec.ClearField(identityholderhistory.FieldEmailAliases, field.TypeJSON)
 	}
@@ -364,9 +361,6 @@ func (_u *IdentityHolderHistoryUpdateOne) sqlSave(ctx context.Context) (_node *I
 	}
 	if _u.mutation.WorkflowEligibleMarkerCleared() {
 		_spec.ClearField(identityholderhistory.FieldWorkflowEligibleMarker, field.TypeBool)
-	}
-	if _u.mutation.AlternateEmailCleared() {
-		_spec.ClearField(identityholderhistory.FieldAlternateEmail, field.TypeString)
 	}
 	if _u.mutation.EmailAliasesCleared() {
 		_spec.ClearField(identityholderhistory.FieldEmailAliases, field.TypeJSON)

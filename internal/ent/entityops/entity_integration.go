@@ -549,8 +549,6 @@ var ControlFields = struct {
 	ScopeName FieldDescriptor
 	// Source is the source field
 	Source FieldDescriptor
-	// SourceName is the source_name field
-	SourceName FieldDescriptor
 	// StandardID is the standard_id field
 	StandardID FieldDescriptor
 	// Status is the status field
@@ -603,7 +601,6 @@ var ControlFields = struct {
 	ScopeID:                    FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 	ScopeName:                  FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
 	Source:                     FieldDescriptor{Name: "source", Label: "Source", Type: "enums.ControlSource", InputKey: "source", Clearable: true},
-	SourceName:                 FieldDescriptor{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
 	StandardID:                 FieldDescriptor{Name: "standard_id", Label: "StandardID", Type: "string", MatchKey: true, InputKey: "standard_id", Clearable: true},
 	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
 	Subcategory:                FieldDescriptor{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
@@ -1475,8 +1472,6 @@ var GroupFields = struct {
 
 // IdentityHolderFields indexes the provider-mappable fields of IdentityHolder
 var IdentityHolderFields = struct {
-	// AlternateEmail is the alternate_email field
-	AlternateEmail FieldDescriptor
 	// AvatarRemoteURL is the avatar_remote_url field
 	AvatarRemoteURL FieldDescriptor
 	// Department is the department field
@@ -1513,8 +1508,6 @@ var IdentityHolderFields = struct {
 	InternalOwnerUserID FieldDescriptor
 	// IsActive is the is_active field
 	IsActive FieldDescriptor
-	// IsOpenlaneUser is the is_openlane_user field
-	IsOpenlaneUser FieldDescriptor
 	// Location is the location field
 	Location FieldDescriptor
 	// Metadata is the metadata field
@@ -1538,7 +1531,6 @@ var IdentityHolderFields = struct {
 	// UserID is the user_id field
 	UserID FieldDescriptor
 }{
-	AlternateEmail:                FieldDescriptor{Name: "alternate_email", Label: "AlternateEmail", Type: "string", MatchKey: true, InputKey: "alternate_email", Clearable: true},
 	AvatarRemoteURL:               FieldDescriptor{Name: "avatar_remote_url", Label: "AvatarRemoteURL", Type: "string", MatchKey: true, InputKey: "avatar_remote_url", Clearable: true},
 	Department:                    FieldDescriptor{Name: "department", Label: "Department", Type: "string", MatchKey: true, InputKey: "department", Clearable: true},
 	Email:                         FieldDescriptor{Name: "email", Label: "Email", Type: "string", MatchKey: true, InputKey: "email", CaseInsensitive: true, MatchAlternatives: []string{"email_aliases"}},
@@ -1557,7 +1549,6 @@ var IdentityHolderFields = struct {
 	InternalOwnerIdentityHolderID: FieldDescriptor{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
 	InternalOwnerUserID:           FieldDescriptor{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 	IsActive:                      FieldDescriptor{Name: "is_active", Label: "IsActive", Type: "bool", WorkflowEligible: true, InputKey: "is_active"},
-	IsOpenlaneUser:                FieldDescriptor{Name: "is_openlane_user", Label: "IsOpenlaneUser", Type: "bool", InputKey: "is_openlane_user", Clearable: true},
 	Location:                      FieldDescriptor{Name: "location", Label: "Location", Type: "string", MatchKey: true, InputKey: "location", Clearable: true},
 	Metadata:                      FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
 	PhoneNumber:                   FieldDescriptor{Name: "phone_number", Label: "PhoneNumber", Type: "string", MatchKey: true, InputKey: "phone_number", Clearable: true},
@@ -2137,10 +2128,6 @@ var ReviewFields = struct {
 	Approved FieldDescriptor
 	// ApprovedAt is the approved_at field
 	ApprovedAt FieldDescriptor
-	// Category is the category field
-	Category FieldDescriptor
-	// Classification is the classification field
-	Classification FieldDescriptor
 	// DelegateGroupID is the delegate_group_id field
 	DelegateGroupID FieldDescriptor
 	// DelegateIdentityHolderID is the delegate_identity_holder_id field
@@ -2177,8 +2164,6 @@ var ReviewFields = struct {
 	RawPayload FieldDescriptor
 	// ReportedAt is the reported_at field
 	ReportedAt FieldDescriptor
-	// Reporter is the reporter field
-	Reporter FieldDescriptor
 	// ReviewClassificationID is the review_classification_id field
 	ReviewClassificationID FieldDescriptor
 	// ReviewClassificationName is the review_classification_name field
@@ -2207,8 +2192,6 @@ var ReviewFields = struct {
 	ScopeName FieldDescriptor
 	// Source is the source field
 	Source FieldDescriptor
-	// State is the state field
-	State FieldDescriptor
 	// Status is the status field
 	Status FieldDescriptor
 	// Summary is the summary field
@@ -2222,8 +2205,6 @@ var ReviewFields = struct {
 }{
 	Approved:                      FieldDescriptor{Name: "approved", Label: "Approved", Type: "bool", InputKey: "approved", Clearable: true},
 	ApprovedAt:                    FieldDescriptor{Name: "approved_at", Label: "ApprovedAt", Type: "models.DateTime", InputKey: "approved_at", Clearable: true},
-	Category:                      FieldDescriptor{Name: "category", Label: "Category", Type: "string", MatchKey: true, InputKey: "category", Clearable: true},
-	Classification:                FieldDescriptor{Name: "classification", Label: "Classification", Type: "string", MatchKey: true, InputKey: "classification", Clearable: true},
 	DelegateGroupID:               FieldDescriptor{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
 	DelegateIdentityHolderID:      FieldDescriptor{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
 	DelegateName:                  FieldDescriptor{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
@@ -2242,7 +2223,6 @@ var ReviewFields = struct {
 	Metadata:                      FieldDescriptor{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
 	RawPayload:                    FieldDescriptor{Name: "raw_payload", Label: "RawPayload", Type: "map[string]interface {}", InputKey: "raw_payload", Clearable: true},
 	ReportedAt:                    FieldDescriptor{Name: "reported_at", Label: "ReportedAt", Type: "models.DateTime", InputKey: "reported_at", Clearable: true},
-	Reporter:                      FieldDescriptor{Name: "reporter", Label: "Reporter", Type: "string", MatchKey: true, InputKey: "reporter", Clearable: true},
 	ReviewClassificationID:        FieldDescriptor{Name: "review_classification_id", Label: "ReviewClassificationID", Type: "string", MatchKey: true, InputKey: "review_classification_id", Clearable: true},
 	ReviewClassificationName:      FieldDescriptor{Name: "review_classification_name", Label: "ReviewClassificationName", Type: "string", MatchKey: true, InputKey: "review_classification_name", Clearable: true, CaseInsensitive: true},
 	ReviewKindID:                  FieldDescriptor{Name: "review_kind_id", Label: "ReviewKindID", Type: "string", MatchKey: true, InputKey: "review_kind_id", Clearable: true},
@@ -2257,7 +2237,6 @@ var ReviewFields = struct {
 	ScopeID:                       FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 	ScopeName:                     FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
 	Source:                        FieldDescriptor{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
-	State:                         FieldDescriptor{Name: "state", Label: "State", Type: "string", MatchKey: true, InputKey: "state", Clearable: true},
 	Status:                        FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ReviewStatus", InputKey: "status", Clearable: true},
 	Summary:                       FieldDescriptor{Name: "summary", Label: "Summary", Type: "string", MatchKey: true, InputKey: "summary", Clearable: true},
 	SystemInternalID:              FieldDescriptor{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
@@ -2541,8 +2520,6 @@ var SubcontrolFields = struct {
 	ResponsiblePartyID FieldDescriptor
 	// Source is the source field
 	Source FieldDescriptor
-	// SourceName is the source_name field
-	SourceName FieldDescriptor
 	// Status is the status field
 	Status FieldDescriptor
 	// Subcategory is the subcategory field
@@ -2590,7 +2567,6 @@ var SubcontrolFields = struct {
 	References:                 FieldDescriptor{Name: "references", Label: "References", Type: "[]models.Reference", InputKey: "references", Clearable: true},
 	ResponsiblePartyID:         FieldDescriptor{Name: "responsible_party_id", Label: "ResponsiblePartyID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "responsible_party_id", Clearable: true},
 	Source:                     FieldDescriptor{Name: "source", Label: "Source", Type: "enums.ControlSource", InputKey: "source", Clearable: true},
-	SourceName:                 FieldDescriptor{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
 	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
 	Subcategory:                FieldDescriptor{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
 	SubcontrolKindID:           FieldDescriptor{Name: "subcontrol_kind_id", Label: "SubcontrolKindID", Type: "string", MatchKey: true, InputKey: "subcontrol_kind_id", Clearable: true},

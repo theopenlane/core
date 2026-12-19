@@ -17686,20 +17686,6 @@ var (
 			}
 		},
 	}
-	// IdentityHolderOrderFieldAlternateEmail orders IdentityHolder by alternate_email.
-	IdentityHolderOrderFieldAlternateEmail = &IdentityHolderOrderField{
-		Value: func(_m *IdentityHolder) (ent.Value, error) {
-			return _m.AlternateEmail, nil
-		},
-		column: identityholder.FieldAlternateEmail,
-		toTerm: identityholder.ByAlternateEmail,
-		toCursor: func(_m *IdentityHolder) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.AlternateEmail,
-			}
-		},
-	}
 	// IdentityHolderOrderFieldIsOpenlaneUser orders IdentityHolder by is_openlane_user.
 	IdentityHolderOrderFieldIsOpenlaneUser = &IdentityHolderOrderField{
 		Value: func(_m *IdentityHolder) (ent.Value, error) {
@@ -17912,8 +17898,6 @@ func (f IdentityHolderOrderField) String() string {
 		str = "full_name"
 	case IdentityHolderOrderFieldEmail.column:
 		str = "email"
-	case IdentityHolderOrderFieldAlternateEmail.column:
-		str = "alternate_email"
 	case IdentityHolderOrderFieldIsOpenlaneUser.column:
 		str = "is_openlane_user"
 	case IdentityHolderOrderFieldIdentityHolderType.column:
@@ -17966,8 +17950,6 @@ func (f *IdentityHolderOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *IdentityHolderOrderFieldFullName
 	case "email":
 		*f = *IdentityHolderOrderFieldEmail
-	case "alternate_email":
-		*f = *IdentityHolderOrderFieldAlternateEmail
 	case "is_openlane_user":
 		*f = *IdentityHolderOrderFieldIsOpenlaneUser
 	case "IDENTITY_HOLDER_TYPE":
@@ -29547,20 +29529,6 @@ var (
 			}
 		},
 	}
-	// ReviewOrderFieldState orders Review by state.
-	ReviewOrderFieldState = &ReviewOrderField{
-		Value: func(_m *Review) (ent.Value, error) {
-			return _m.State, nil
-		},
-		column: review.FieldState,
-		toTerm: review.ByState,
-		toCursor: func(_m *Review) Cursor {
-			return Cursor{
-				ID:    _m.ID,
-				Value: _m.State,
-			}
-		},
-	}
 )
 
 // String implement fmt.Stringer interface.
@@ -29581,8 +29549,6 @@ func (f ReviewOrderField) String() string {
 		str = "external_owner_id"
 	case ReviewOrderFieldTitle.column:
 		str = "title"
-	case ReviewOrderFieldState.column:
-		str = "state"
 	}
 	return str
 }
@@ -29613,8 +29579,6 @@ func (f *ReviewOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ReviewOrderFieldExternalOwnerID
 	case "title":
 		*f = *ReviewOrderFieldTitle
-	case "state":
-		*f = *ReviewOrderFieldState
 	default:
 		return fmt.Errorf("%s is not a valid ReviewOrderField", str)
 	}
@@ -50550,7 +50514,6 @@ func (_q *ReviewQuery) clonePage() *ReviewQuery {
 			c.withNamedTasks[name] = q.clonePage()
 		}
 	}
-	c.withReviewer = _q.withReviewer.clonePage()
 	c.withComments = _q.withComments.clonePage()
 	if _q.withNamedComments != nil {
 		c.withNamedComments = make(map[string]*NoteQuery, len(_q.withNamedComments))
@@ -50705,13 +50668,6 @@ func (_q *RiskQuery) clonePage() *RiskQuery {
 			c.withNamedEntities[name] = q.clonePage()
 		}
 	}
-	c.withLegacyEntities = _q.withLegacyEntities.clonePage()
-	if _q.withNamedLegacyEntities != nil {
-		c.withNamedLegacyEntities = make(map[string]*EntityQuery, len(_q.withNamedLegacyEntities))
-		for name, q := range _q.withNamedLegacyEntities {
-			c.withNamedLegacyEntities[name] = q.clonePage()
-		}
-	}
 	c.withScans = _q.withScans.clonePage()
 	if _q.withNamedScans != nil {
 		c.withNamedScans = make(map[string]*ScanQuery, len(_q.withNamedScans))
@@ -50719,8 +50675,6 @@ func (_q *RiskQuery) clonePage() *RiskQuery {
 			c.withNamedScans[name] = q.clonePage()
 		}
 	}
-	c.withStakeholder = _q.withStakeholder.clonePage()
-	c.withDelegate = _q.withDelegate.clonePage()
 	c.withComments = _q.withComments.clonePage()
 	if _q.withNamedComments != nil {
 		c.withNamedComments = make(map[string]*NoteQuery, len(_q.withNamedComments))

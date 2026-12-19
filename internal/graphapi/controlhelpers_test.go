@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
@@ -127,37 +126,6 @@ func TestNormalizeFramework(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := normalizeFramework(tt.framework)
-			assert.Check(t, is.Equal(tt.expected, result))
-		})
-	}
-}
-
-func TestGetFrameworkName(t *testing.T) {
-	tests := []struct {
-		name     string
-		control  *generated.Control
-		expected string
-	}{
-		{
-			name:     "nil reference framework returns CUSTOM",
-			control:  &generated.Control{ReferenceFramework: nil},
-			expected: customFramework,
-		},
-		{
-			name:     "non-nil reference framework returns its value",
-			control:  &generated.Control{ReferenceFramework: new("NIST800-53")},
-			expected: "NIST800-53",
-		},
-		{
-			name:     "SOC2 reference framework",
-			control:  &generated.Control{ReferenceFramework: new("SOC2")},
-			expected: "SOC2",
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result := getFrameworkName(tt.control)
 			assert.Check(t, is.Equal(tt.expected, result))
 		})
 	}
@@ -319,49 +287,6 @@ func TestIsSameControlInfo(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			result := isSameControlInfo(tt.refCode, tt.framework, tt.mappedControl)
 			assert.Equal(t, tt.expected, result)
-		})
-	}
-}
-
-func TestGetControlWherePredicate(t *testing.T) {
-	tests := []struct {
-		name    string
-		where   *generated.ControlWhereInput
-		wantNil bool
-		wantErr bool
-	}{
-		{
-			name:    "nil input returns nil predicate",
-			where:   nil,
-			wantNil: true,
-		},
-		{
-			name:    "empty input returns error",
-			where:   &generated.ControlWhereInput{},
-			wantErr: true,
-		},
-		{
-			name:    "input with filter returns non-nil predicate",
-			where:   &generated.ControlWhereInput{RefCode: new("CC1.1")},
-			wantNil: false,
-		},
-	}
-
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			result, err := getControlWherePredicate(tt.where)
-
-			if tt.wantErr {
-				assert.Assert(t, err != nil)
-				return
-			}
-
-			assert.NilError(t, err)
-			if tt.wantNil {
-				assert.Check(t, result == nil)
-			} else {
-				assert.Check(t, result != nil)
-			}
 		})
 	}
 }

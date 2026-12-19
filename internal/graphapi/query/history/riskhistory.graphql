@@ -12,7 +12,6 @@ query GetAllRiskHistories {
 				businessCosts
 				createdAt
 				createdBy
-				delegateID
 				details
 				displayID
 				historyTime
@@ -29,7 +28,6 @@ query GetAllRiskHistories {
 				riskKindID
 				riskKindName
 				score
-				stakeholderID
 				status
 				tags
 				updatedAt
@@ -52,7 +50,6 @@ query GetRiskHistories ($first: Int, $last: Int, $where: RiskHistoryWhereInput) 
 				businessCosts
 				createdAt
 				createdBy
-				delegateID
 				details
 				displayID
 				historyTime
@@ -69,7 +66,6 @@ query GetRiskHistories ($first: Int, $last: Int, $where: RiskHistoryWhereInput) 
 				riskKindID
 				riskKindName
 				score
-				stakeholderID
 				status
 				tags
 				updatedAt

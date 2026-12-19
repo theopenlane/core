@@ -14291,29 +14291,6 @@ func (ec *executionContext) fieldContext_ControlHistory_source(_ context.Context
 	return graphql.NewScalarFieldContext("ControlHistory", field, false, false, "ControlHistoryControlSource")
 }
 
-func (ec *executionContext) _ControlHistory_sourceName(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ControlHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_ControlHistory_sourceName(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.SourceName, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
-			return ec.marshalOString2ᚖstring(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_ControlHistory_sourceName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ControlHistory", field, false, false, "String")
-}
-
 func (ec *executionContext) _ControlHistory_referenceFramework(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ControlHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -30177,29 +30154,6 @@ func (ec *executionContext) _IdentityHolderHistory_email(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_IdentityHolderHistory_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("IdentityHolderHistory", field, false, false, "String")
-}
-
-func (ec *executionContext) _IdentityHolderHistory_alternateEmail(ctx context.Context, field graphql.CollectedField, obj *historygenerated.IdentityHolderHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_IdentityHolderHistory_alternateEmail(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AlternateEmail, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_IdentityHolderHistory_alternateEmail(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("IdentityHolderHistory", field, false, false, "String")
 }
 
@@ -50630,29 +50584,6 @@ func (ec *executionContext) fieldContext_ReviewHistory_title(_ context.Context, 
 	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
 }
 
-func (ec *executionContext) _ReviewHistory_state(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_ReviewHistory_state(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.State, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_ReviewHistory_state(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
-}
-
 func (ec *executionContext) _ReviewHistory_status(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -50674,52 +50605,6 @@ func (ec *executionContext) _ReviewHistory_status(ctx context.Context, field gra
 }
 func (ec *executionContext) fieldContext_ReviewHistory_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "ReviewHistoryReviewStatus")
-}
-
-func (ec *executionContext) _ReviewHistory_category(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_ReviewHistory_category(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Category, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_ReviewHistory_category(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
-}
-
-func (ec *executionContext) _ReviewHistory_classification(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_ReviewHistory_classification(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Classification, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_ReviewHistory_classification(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
 }
 
 func (ec *executionContext) _ReviewHistory_summary(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
@@ -50765,29 +50650,6 @@ func (ec *executionContext) _ReviewHistory_details(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_ReviewHistory_details(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
-}
-
-func (ec *executionContext) _ReviewHistory_reporter(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_ReviewHistory_reporter(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Reporter, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_ReviewHistory_reporter(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
 }
 
@@ -50881,29 +50743,6 @@ func (ec *executionContext) _ReviewHistory_approvedAt(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_ReviewHistory_approvedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "DateTime")
-}
-
-func (ec *executionContext) _ReviewHistory_reviewerID(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_ReviewHistory_reviewerID(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.ReviewerID, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_ReviewHistory_reviewerID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReviewHistory", field, false, false, "String")
 }
 
 func (ec *executionContext) _ReviewHistory_source(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ReviewHistory) (ret graphql.Marshaler) {
@@ -52288,52 +52127,6 @@ func (ec *executionContext) _RiskHistory_businessCostsJSON(ctx context.Context, 
 }
 func (ec *executionContext) fieldContext_RiskHistory_businessCostsJSON(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "Any")
-}
-
-func (ec *executionContext) _RiskHistory_stakeholderID(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_RiskHistory_stakeholderID(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.StakeholderID, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_RiskHistory_stakeholderID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "String")
-}
-
-func (ec *executionContext) _RiskHistory_delegateID(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_RiskHistory_delegateID(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.DelegateID, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_RiskHistory_delegateID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RiskHistory", field, false, false, "String")
 }
 
 func (ec *executionContext) _RiskHistory_mitigatedAt(ctx context.Context, field graphql.CollectedField, obj *historygenerated.RiskHistory) (ret graphql.Marshaler) {
@@ -54818,29 +54611,6 @@ func (ec *executionContext) _SubcontrolHistory_source(ctx context.Context, field
 }
 func (ec *executionContext) fieldContext_SubcontrolHistory_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("SubcontrolHistory", field, false, false, "SubcontrolHistoryControlSource")
-}
-
-func (ec *executionContext) _SubcontrolHistory_sourceName(ctx context.Context, field graphql.CollectedField, obj *historygenerated.SubcontrolHistory) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_SubcontrolHistory_sourceName(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.SourceName, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
-			return ec.marshalOString2ᚖstring(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_SubcontrolHistory_sourceName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SubcontrolHistory", field, false, false, "String")
 }
 
 func (ec *executionContext) _SubcontrolHistory_referenceFramework(ctx context.Context, field graphql.CollectedField, obj *historygenerated.SubcontrolHistory) (ret graphql.Marshaler) {
@@ -124186,11 +123956,6 @@ func (ec *executionContext) _ControlHistory(ctx context.Context, sel ast.Selecti
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
-		case "sourceName":
-			out.Values[i] = ec._ControlHistory_sourceName(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
 		case "referenceFramework":
 			out.Values[i] = ec._ControlHistory_referenceFramework(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -128842,11 +128607,6 @@ func (ec *executionContext) _IdentityHolderHistory(ctx context.Context, sel ast.
 		case "email":
 			out.Values[i] = ec._IdentityHolderHistory_email(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "alternateEmail":
-			out.Values[i] = ec._IdentityHolderHistory_alternateEmail(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
 		case "emailAliases":
@@ -134517,23 +134277,8 @@ func (ec *executionContext) _ReviewHistory(ctx context.Context, sel ast.Selectio
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "state":
-			out.Values[i] = ec._ReviewHistory_state(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
 		case "status":
 			out.Values[i] = ec._ReviewHistory_status(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "category":
-			out.Values[i] = ec._ReviewHistory_category(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "classification":
-			out.Values[i] = ec._ReviewHistory_classification(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -134544,11 +134289,6 @@ func (ec *executionContext) _ReviewHistory(ctx context.Context, sel ast.Selectio
 			}
 		case "details":
 			out.Values[i] = ec._ReviewHistory_details(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "reporter":
-			out.Values[i] = ec._ReviewHistory_reporter(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -134569,11 +134309,6 @@ func (ec *executionContext) _ReviewHistory(ctx context.Context, sel ast.Selectio
 			}
 		case "approvedAt":
 			out.Values[i] = ec._ReviewHistory_approvedAt(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "reviewerID":
-			out.Values[i] = ec._ReviewHistory_reviewerID(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -134953,16 +134688,6 @@ func (ec *executionContext) _RiskHistory(ctx context.Context, sel ast.SelectionS
 			}
 		case "businessCostsJSON":
 			out.Values[i] = ec._RiskHistory_businessCostsJSON(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "stakeholderID":
-			out.Values[i] = ec._RiskHistory_stakeholderID(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "delegateID":
-			out.Values[i] = ec._RiskHistory_delegateID(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -135710,11 +135435,6 @@ func (ec *executionContext) _SubcontrolHistory(ctx context.Context, sel ast.Sele
 			}
 		case "source":
 			out.Values[i] = ec._SubcontrolHistory_source(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		case "sourceName":
-			out.Values[i] = ec._SubcontrolHistory_sourceName(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}

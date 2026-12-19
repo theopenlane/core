@@ -115,20 +115,12 @@ type ReviewHistory struct {
 	ExternalOwnerID string `json:"external_owner_id,omitempty"`
 	// title of the review
 	Title string `json:"title,omitempty"`
-	// state of the review
-	State string `json:"state,omitempty"`
 	// status of the review
 	Status enums.ReviewStatus `json:"status,omitempty"`
-	// category for the review record
-	Category string `json:"category,omitempty"`
-	// classification or sensitivity of the review record
-	Classification string `json:"classification,omitempty"`
 	// summary text for the review
 	Summary string `json:"summary,omitempty"`
 	// detailed notes captured during the review
 	Details string `json:"details,omitempty"`
-	// person or system that created the review
-	Reporter string `json:"reporter,omitempty"`
 	// true when the review has been approved
 	Approved bool `json:"approved,omitempty"`
 	// timestamp when the review was completed
@@ -137,8 +129,6 @@ type ReviewHistory struct {
 	ReportedAt *models.DateTime `json:"reported_at,omitempty"`
 	// timestamp when the review was approved
 	ApprovedAt *models.DateTime `json:"approved_at,omitempty"`
-	// identifier for the user primarily responsible for the review
-	ReviewerID string `json:"reviewer_id,omitempty"`
 	// system that produced the review record
 	Source string `json:"source,omitempty"`
 	// link to the review in the source system
@@ -163,7 +153,7 @@ func (*ReviewHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(history.OpType)
 		case reviewhistory.FieldSystemOwned, reviewhistory.FieldApproved:
 			values[i] = new(sql.NullBool)
-		case reviewhistory.FieldID, reviewhistory.FieldRef, reviewhistory.FieldCreatedBy, reviewhistory.FieldUpdatedBy, reviewhistory.FieldUpdatedByImpersonator, reviewhistory.FieldDeletedBy, reviewhistory.FieldSourceDefinitionID, reviewhistory.FieldSourceDefinitionVersion, reviewhistory.FieldSourceInstanceID, reviewhistory.FieldManagedBy, reviewhistory.FieldIntegrationRunID, reviewhistory.FieldSourceKey, reviewhistory.FieldExternalID, reviewhistory.FieldOwnerID, reviewhistory.FieldInternalOwner, reviewhistory.FieldInternalOwnerUserID, reviewhistory.FieldInternalOwnerGroupID, reviewhistory.FieldInternalOwnerIdentityHolderID, reviewhistory.FieldReviewedBy, reviewhistory.FieldReviewedByUserID, reviewhistory.FieldReviewedByGroupID, reviewhistory.FieldReviewedByIdentityHolderID, reviewhistory.FieldDelegateName, reviewhistory.FieldDelegateUserID, reviewhistory.FieldDelegateGroupID, reviewhistory.FieldDelegateIdentityHolderID, reviewhistory.FieldInternalNotes, reviewhistory.FieldSystemInternalID, reviewhistory.FieldReviewKindName, reviewhistory.FieldReviewKindID, reviewhistory.FieldReviewClassificationName, reviewhistory.FieldReviewClassificationID, reviewhistory.FieldReviewStateName, reviewhistory.FieldReviewStateID, reviewhistory.FieldEnvironmentName, reviewhistory.FieldEnvironmentID, reviewhistory.FieldScopeName, reviewhistory.FieldScopeID, reviewhistory.FieldExternalOwnerID, reviewhistory.FieldTitle, reviewhistory.FieldState, reviewhistory.FieldStatus, reviewhistory.FieldCategory, reviewhistory.FieldClassification, reviewhistory.FieldSummary, reviewhistory.FieldDetails, reviewhistory.FieldReporter, reviewhistory.FieldReviewerID, reviewhistory.FieldSource, reviewhistory.FieldExternalURI:
+		case reviewhistory.FieldID, reviewhistory.FieldRef, reviewhistory.FieldCreatedBy, reviewhistory.FieldUpdatedBy, reviewhistory.FieldUpdatedByImpersonator, reviewhistory.FieldDeletedBy, reviewhistory.FieldSourceDefinitionID, reviewhistory.FieldSourceDefinitionVersion, reviewhistory.FieldSourceInstanceID, reviewhistory.FieldManagedBy, reviewhistory.FieldIntegrationRunID, reviewhistory.FieldSourceKey, reviewhistory.FieldExternalID, reviewhistory.FieldOwnerID, reviewhistory.FieldInternalOwner, reviewhistory.FieldInternalOwnerUserID, reviewhistory.FieldInternalOwnerGroupID, reviewhistory.FieldInternalOwnerIdentityHolderID, reviewhistory.FieldReviewedBy, reviewhistory.FieldReviewedByUserID, reviewhistory.FieldReviewedByGroupID, reviewhistory.FieldReviewedByIdentityHolderID, reviewhistory.FieldDelegateName, reviewhistory.FieldDelegateUserID, reviewhistory.FieldDelegateGroupID, reviewhistory.FieldDelegateIdentityHolderID, reviewhistory.FieldInternalNotes, reviewhistory.FieldSystemInternalID, reviewhistory.FieldReviewKindName, reviewhistory.FieldReviewKindID, reviewhistory.FieldReviewClassificationName, reviewhistory.FieldReviewClassificationID, reviewhistory.FieldReviewStateName, reviewhistory.FieldReviewStateID, reviewhistory.FieldEnvironmentName, reviewhistory.FieldEnvironmentID, reviewhistory.FieldScopeName, reviewhistory.FieldScopeID, reviewhistory.FieldExternalOwnerID, reviewhistory.FieldTitle, reviewhistory.FieldStatus, reviewhistory.FieldSummary, reviewhistory.FieldDetails, reviewhistory.FieldSource, reviewhistory.FieldExternalURI:
 			values[i] = new(sql.NullString)
 		case reviewhistory.FieldHistoryTime, reviewhistory.FieldCreatedAt, reviewhistory.FieldUpdatedAt, reviewhistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -469,29 +459,11 @@ func (_m *ReviewHistory) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Title = value.String
 			}
-		case reviewhistory.FieldState:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field state", values[i])
-			} else if value.Valid {
-				_m.State = value.String
-			}
 		case reviewhistory.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = enums.ReviewStatus(value.String)
-			}
-		case reviewhistory.FieldCategory:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field category", values[i])
-			} else if value.Valid {
-				_m.Category = value.String
-			}
-		case reviewhistory.FieldClassification:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field classification", values[i])
-			} else if value.Valid {
-				_m.Classification = value.String
 			}
 		case reviewhistory.FieldSummary:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -504,12 +476,6 @@ func (_m *ReviewHistory) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field details", values[i])
 			} else if value.Valid {
 				_m.Details = value.String
-			}
-		case reviewhistory.FieldReporter:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field reporter", values[i])
-			} else if value.Valid {
-				_m.Reporter = value.String
 			}
 		case reviewhistory.FieldApproved:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -537,12 +503,6 @@ func (_m *ReviewHistory) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.ApprovedAt = new(models.DateTime)
 				*_m.ApprovedAt = *value.S.(*models.DateTime)
-			}
-		case reviewhistory.FieldReviewerID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field reviewer_id", values[i])
-			} else if value.Valid {
-				_m.ReviewerID = value.String
 			}
 		case reviewhistory.FieldSource:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -752,26 +712,14 @@ func (_m *ReviewHistory) String() string {
 	builder.WriteString("title=")
 	builder.WriteString(_m.Title)
 	builder.WriteString(", ")
-	builder.WriteString("state=")
-	builder.WriteString(_m.State)
-	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
-	builder.WriteString(", ")
-	builder.WriteString("category=")
-	builder.WriteString(_m.Category)
-	builder.WriteString(", ")
-	builder.WriteString("classification=")
-	builder.WriteString(_m.Classification)
 	builder.WriteString(", ")
 	builder.WriteString("summary=")
 	builder.WriteString(_m.Summary)
 	builder.WriteString(", ")
 	builder.WriteString("details=")
 	builder.WriteString(_m.Details)
-	builder.WriteString(", ")
-	builder.WriteString("reporter=")
-	builder.WriteString(_m.Reporter)
 	builder.WriteString(", ")
 	builder.WriteString("approved=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Approved))
@@ -790,9 +738,6 @@ func (_m *ReviewHistory) String() string {
 		builder.WriteString("approved_at=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
-	builder.WriteString(", ")
-	builder.WriteString("reviewer_id=")
-	builder.WriteString(_m.ReviewerID)
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(_m.Source)
