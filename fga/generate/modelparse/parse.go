@@ -6,6 +6,8 @@ import (
 	"strings"
 
 	"github.com/samber/lo"
+
+	"github.com/theopenlane/core/common/fgascopes"
 )
 
 type RoleInfo struct {
@@ -13,13 +15,7 @@ type RoleInfo struct {
 	CrudRoles         map[string][]string
 	InheritRoles      map[string][]string
 	CreateRoles       map[string][]string
-	OrganizationRoles []OrganizationRole
-}
-
-type OrganizationRole struct {
-	ID          string
-	Name        string
-	Description string
+	OrganizationRoles []fgascopes.OrganizationRole
 }
 
 const (
@@ -47,7 +43,7 @@ func ParseRoleAnnotationsData(data []byte) (*RoleInfo, error) {
 	viewMap := make(map[string][]string)
 	inheritMap := make(map[string][]string)
 	createMap := make(map[string][]string)
-	organizationRoles := []OrganizationRole{}
+	organizationRoles := []fgascopes.OrganizationRole{}
 
 	var pendingCrud, pendingView, pendingInherit, pendingCreate []string
 	var pendingRoleName, pendingRoleDescription string
@@ -105,7 +101,7 @@ func ParseRoleAnnotationsData(data []byte) (*RoleInfo, error) {
 				inheritMap[role] = append(inheritMap[role], pendingInherit...)
 
 				if pendingRoleName != "" {
-					organizationRoles = append(organizationRoles, OrganizationRole{
+					organizationRoles = append(organizationRoles, fgascopes.OrganizationRole{
 						ID:          role,
 						Name:        pendingRoleName,
 						Description: pendingRoleDescription,
