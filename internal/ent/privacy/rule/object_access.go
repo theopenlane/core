@@ -54,6 +54,10 @@ func validateObjectAccess(parent *entityops.Schema, deleteRelation string) priva
 		}
 
 		ids, err := objectIDsForCheck(ctx, m, schema, field)
+		if generated.IsNotFound(err) {
+			return err
+		}
+
 		if err != nil || len(ids) == 0 {
 			return generated.ErrPermissionDenied
 		}
