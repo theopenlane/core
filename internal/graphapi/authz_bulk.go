@@ -9,7 +9,7 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
-	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/logx"
 )
 
@@ -20,7 +20,8 @@ func (r *mutationResolver) filterAuthorizedIDs(ctx context.Context, ids []string
 		return ids
 	}
 
-	if !generated.IsSelfAccessType(string(objectType)) {
+	schema, ok := entityops.LookupSchema(string(objectType))
+	if !ok || !schema.SelfAccess {
 		return ids
 	}
 

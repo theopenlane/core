@@ -206,7 +206,7 @@ func (AccessGrant) Policy() ent.Policy {
 		policy.WithMutationRules(
 			rule.AllowIfTrustCenterEditor(),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAndDeleteAccess[*generated.AccessGrantMutation](),
+			rule.CheckObjectEditAndDeleteAccess(),
 		),
 	)
 }

@@ -133,8 +133,7 @@ github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWD
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
 github.com/theopenlane/echox v0.4.1/go.mod h1:gWLMT8AP2ne9kMc2+X2V0/O5/LyyEcVh+BaytBzv6y0=
-github.com/theopenlane/entx v0.39.2 h1:pHEatf7hrM7ckrBawcMYwo42O6kQ13w60p1bWgSb1Dc=
-github.com/theopenlane/entx v0.39.2/go.mod h1:m9AW0rpCm/TIxiO3V5hY5voShKQvLZGt13fqifHPYPg=
+github.com/theopenlane/entx v0.39.3 h1:pMQZBp5OuHMpQDp5nA8uJxOIbHwWmxFW4UThHVe0GWc=
 github.com/theopenlane/utils v0.7.6 h1:pt4FQ0axTqJc4nQqcmxqHt6lTWJla9Ll+N3+nRwsnVk=
 github.com/theopenlane/utils v0.7.6/go.mod h1:hyxvhVl+Rt9Lsm0DiwzxyHkoQvCT+KC78gBRaXORO3c=
 github.com/tidwall/gjson v1.20.7 h1:gD5awu3KIaG52afpLBeHqeepkCT1ZsUrUQlQQNX9npk=

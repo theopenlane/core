@@ -22,7 +22,7 @@ require (
 	github.com/theopenlane/core/v2 v2.23.0
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/httpsling v0.3.0
-	github.com/theopenlane/iam v0.43.5
+	github.com/theopenlane/iam v0.43.6
 	github.com/theopenlane/utils v0.7.6
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/term v0.49.0
