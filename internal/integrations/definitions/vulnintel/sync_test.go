@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/theopenlane/httpsling"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 )
@@ -92,12 +93,13 @@ func testArchive(t *testing.T, records map[string]string) []byte {
 	return buf.Bytes()
 }
 
-func testSyncer(t *testing.T, bucket *osvBucket, store *mirrorTestStore, maxPerRun int) *osvSyncer {
+func testSyncer(t *testing.T, bucket *osvBucket, store *mirrorTestStore, maxRecords int) *osvSyncer {
 	t.Helper()
 
 	server := bucket.server(t)
-	syncer := newOSVSyncer(osvMirror{store: store}, maxPerRun)
-	syncer.client = server.Client()
+	syncer, err := newOSVSyncer(osvMirror{store: store}, maxRecords, httpsling.WithDoer(server.Client()))
+	assert.NilError(t, err)
+
 	syncer.baseURL = server.URL + "/"
 
 	return syncer

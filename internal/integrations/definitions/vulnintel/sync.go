@@ -3,17 +3,20 @@ package vulnintel
 import (
 	"bufio"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"slices"
 	"strings"
 	"time"
 
+	"github.com/theopenlane/httpsling"
+	"github.com/theopenlane/httpsling/httpclient"
 	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/jsonx"
+
+	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
 const (
@@ -21,8 +24,8 @@ const (
 	osvBucketURL = "https://storage.googleapis.com/osv-vulnerabilities/"
 	// osvModifiedIndex lists every record as modified time and path, newest first
 	osvModifiedIndex = "modified_id.csv"
-	// defaultMaxPerRun caps the records one sync cycle writes, the rest are picked up by the next cycle
-	defaultMaxPerRun = 5000
+	// defaultMaxRecords caps the records one sync cycle writes, the rest are picked up by the next cycle
+	defaultMaxRecords = 5000
 	// maxRecordBytes bounds one OSV record read from the bucket
 	maxRecordBytes = 4 << 20
 )
@@ -52,26 +55,37 @@ type osvRecordHeader struct {
 type osvSyncer struct {
 	// mirror holds the mirrored records and the sync position
 	mirror osvMirror
-	// client requests the OSV bucket, bounded by the operation context
-	client *http.Client
+	// requester requests the OSV bucket, bounded by the operation context
+	requester *httpsling.Requester
 	// baseURL is the OSV bucket root, overridden in tests
 	baseURL string
-	// maxPerRun caps the records one cycle writes
-	maxPerRun int
+	// maxRecords caps the records one cycle writes
+	maxRecords int
 }
 
-// newOSVSyncer returns a syncer reading the public OSV bucket
-func newOSVSyncer(mirror osvMirror, maxPerRun int) *osvSyncer {
-	if maxPerRun <= 0 {
-		maxPerRun = defaultMaxPerRun
+// newOSVSyncer returns a syncer reading the public OSV bucket, with opts applied to its requester
+func newOSVSyncer(mirror osvMirror, maxRecords int, opts ...httpsling.Option) (*osvSyncer, error) {
+	if maxRecords <= 0 {
+		maxRecords = defaultMaxRecords
+	}
+
+	// archive downloads outlast any fixed timeout, so only the operation context bounds them
+	client, err := urlx.NewHTTPClient(httpclient.Timeout(0))
+	if err != nil {
+		return nil, err
+	}
+
+	requester, err := urlx.NewRequester(append([]httpsling.Option{httpsling.WithDoer(client)}, opts...)...)
+	if err != nil {
+		return nil, err
 	}
 
 	return &osvSyncer{
 		mirror:    mirror,
-		client:    &http.Client{},
+		requester: requester,
 		baseURL:   osvBucketURL,
-		maxPerRun: maxPerRun,
-	}
+		maxRecords: maxRecords,
+	}, nil
 }
 
 // run runs one sync cycle, seeding until the seed finishes and applying the modified index after, and returns the
@@ -100,7 +114,7 @@ func (s *osvSyncer) applyChanges(ctx context.Context, since time.Time) (int, err
 	// the index is newest first, apply oldest first so the position only moves past applied changes
 	slices.Reverse(changes)
 
-	changes = capChanges(changes, s.maxPerRun)
+	changes = capChanges(changes, s.maxRecords)
 
 	written := 0
 	position := since
@@ -180,14 +194,14 @@ func (c *changeCollector) visit(change osvChange) bool {
 
 // scanIndex calls visit for each mirrored row of the OSV modified index, newest first, until visit returns false
 func (s *osvSyncer) scanIndex(ctx context.Context, visit func(osvChange) bool) error {
-	body, err := s.get(ctx, osvModifiedIndex)
+	resp, err := s.get(ctx, osvModifiedIndex)
 	if err != nil {
 		return err
 	}
 
-	defer body.Close()
+	defer resp.Body.Close()
 
-	scanner := bufio.NewScanner(body)
+	scanner := bufio.NewScanner(resp.Body)
 
 	for scanner.Scan() {
 		change, ok := parseOSVChange(scanner.Text())
@@ -209,7 +223,7 @@ func (s *osvSyncer) scanIndex(ctx context.Context, visit func(osvChange) bool) e
 
 // refresh stores OSV's current record for the change, false when OSV no longer has it
 func (s *osvSyncer) refresh(ctx context.Context, change osvChange) (bool, error) {
-	body, err := s.get(ctx, url.PathEscape(change.ecosystem)+"/"+url.PathEscape(change.id)+jsonSuffix)
+	resp, err := s.get(ctx, objectPath(change.ecosystem, change.id+jsonSuffix))
 	if err != nil {
 		if errors.Is(err, ErrOSVObjectNotFound) {
 			return false, nil
@@ -218,11 +232,13 @@ func (s *osvSyncer) refresh(ctx context.Context, change osvChange) (bool, error)
 		return false, err
 	}
 
-	defer body.Close()
-
-	document, err := readRecord(body, change.id, ErrOSVBucketRequest)
+	document, err := urlx.ReadBody(resp, urlx.MaxSizeValidator(maxRecordBytes))
 	if err != nil {
-		return false, err
+		if errors.Is(err, urlx.ErrSizeLimitExceeded) {
+			return false, fmt.Errorf("%w: %s: %w", ErrOSVRecordInvalid, change.id, err)
+		}
+
+		return false, fmt.Errorf("%w: %s: %w", ErrOSVBucketRequest, change.id, err)
 	}
 
 	aliases := map[string][]string{}
@@ -234,24 +250,10 @@ func (s *osvSyncer) refresh(ctx context.Context, change osvChange) (bool, error)
 	return true, s.mirror.addAliases(ctx, aliases)
 }
 
-// readRecord reads one OSV record, wrapping a read failure in readFailure and rejecting an oversized record as invalid
-func readRecord(body io.Reader, name string, readFailure error) ([]byte, error) {
-	document, err := io.ReadAll(io.LimitReader(body, maxRecordBytes+1))
-	if err != nil {
-		return nil, fmt.Errorf("%w: %s: %w", readFailure, name, err)
-	}
-
-	if len(document) > maxRecordBytes {
-		return nil, fmt.Errorf("%w: %s exceeds %d bytes", ErrOSVRecordInvalid, name, maxRecordBytes)
-	}
-
-	return document, nil
-}
-
 // storeRecord validates an OSV record, stores it under its OSV id and collects its aliases, returning the id
 func (s *osvSyncer) storeRecord(ctx context.Context, fallbackID string, document []byte, aliases map[string][]string) (string, error) {
-	var header osvRecordHeader
-	if err := json.Unmarshal(document, &header); err != nil {
+	header, err := jsonx.Decode[osvRecordHeader](document)
+	if err != nil {
 		return "", fmt.Errorf("%w: %s: %w", ErrOSVRecordInvalid, fallbackID, err)
 	}
 
@@ -274,29 +276,28 @@ func (s *osvSyncer) storeRecord(ctx context.Context, fallbackID string, document
 }
 
 // get requests one object from the OSV bucket
-func (s *osvSyncer) get(ctx context.Context, path string) (io.ReadCloser, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, s.baseURL+path, nil)
+func (s *osvSyncer) get(ctx context.Context, path string) (*http.Response, error) {
+	resp, err := s.requester.SendWithContext(ctx, httpsling.Get(), httpsling.URL(s.baseURL+path))
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrOSVBucketRequest, err)
 	}
 
-	resp, err := s.client.Do(req)
-	if err != nil {
-		return nil, fmt.Errorf("%w: %w", ErrOSVBucketRequest, err)
+	if resp.StatusCode == http.StatusOK {
+		return resp, nil
 	}
 
-	switch resp.StatusCode {
-	case http.StatusOK:
-		return resp.Body, nil
-	case http.StatusNotFound:
-		resp.Body.Close()
+	resp.Body.Close()
 
+	if resp.StatusCode == http.StatusNotFound {
 		return nil, fmt.Errorf("%w: %s", ErrOSVObjectNotFound, path)
-	default:
-		resp.Body.Close()
-
-		return nil, fmt.Errorf("%w: %s returned %d", ErrOSVBucketRequest, path, resp.StatusCode)
 	}
+
+	return nil, fmt.Errorf("%w: %s returned %d", ErrOSVBucketRequest, path, resp.StatusCode)
+}
+
+// objectPath returns the bucket path of an object in an ecosystem directory
+func objectPath(ecosystem, name string) string {
+	return url.PathEscape(ecosystem) + "/" + url.PathEscape(name)
 }
 
 // parseOSVChange parses one modified index row such as 2024-08-15T00:00:00Z,PyPI/PYSEC-2021-123
@@ -311,17 +312,12 @@ func parseOSVChange(line string) (osvChange, bool) {
 		return osvChange{}, false
 	}
 
-	slash := strings.LastIndex(path, "/")
-	if slash <= 0 {
+	ecosystem, rawID, ok := strings.Cut(path, "/")
+	if !ok || ecosystem == "" || ecosystem == "." || ecosystem == ".." {
 		return osvChange{}, false
 	}
 
-	ecosystem := path[:slash]
-	if strings.Contains(ecosystem, "/") || ecosystem == "." || ecosystem == ".." {
-		return osvChange{}, false
-	}
-
-	id, ok := advisoryID(path[slash+1:])
+	id, ok := advisoryID(rawID)
 	if !ok {
 		return osvChange{}, false
 	}

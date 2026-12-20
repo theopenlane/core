@@ -12,6 +12,11 @@ var DefinitionID = types.NewDefinitionRef("def_01K0VULNINTEL0000000000001")
 // vulnerability ingests from other definitions and enriches them from the public OSV database
 func Builder(cfg Config) registry.Builder {
 	return registry.Builder(func() (types.Definition, error) {
+		osv, err := newOSVClient()
+		if err != nil {
+			return types.Definition{}, err
+		}
+
 		return types.Definition{
 			ID:          DefinitionID.ID(),
 			Family:      "intelligence",
@@ -25,7 +30,7 @@ func Builder(cfg Config) registry.Builder {
 				OSVSyncOp.Description("Seed the OSV mirror, then apply the advisories OSV modified since the last sync").Registration(),
 			},
 			GalaListeners: []types.GalaListenerRegistration{
-				enrichmentListener(cfg),
+				enrichmentListener(cfg, osv),
 			},
 		}, nil
 	})

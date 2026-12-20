@@ -5,6 +5,10 @@ import (
 	"encoding/json"
 	"slices"
 	"time"
+
+	"github.com/samber/lo"
+	"github.com/theopenlane/utils/jsonx"
+	"github.com/theopenlane/utils/mapx"
 )
 
 const (
@@ -48,13 +52,9 @@ type mirrorSeed struct {
 
 // next returns the first ecosystem not seeded yet, false once every ecosystem is done
 func (s mirrorSeed) next() (string, bool) {
-	for _, ecosystem := range s.Ecosystems {
-		if !slices.Contains(s.Done, ecosystem) {
-			return ecosystem, true
-		}
-	}
-
-	return "", false
+	return lo.Find(s.Ecosystems, func(ecosystem string) bool {
+		return !slices.Contains(s.Done, ecosystem)
+	})
 }
 
 // osvMirror keeps a copy of the OSV database in the objectstore runtime bucket, seeded once and then kept current from
@@ -77,8 +77,8 @@ func (m osvMirror) recordDocument(ctx context.Context, key string) (json.RawMess
 		return nil, false, err
 	}
 
-	var alias mirrorAlias
-	if err := json.Unmarshal(aliasDoc, &alias); err != nil {
+	alias, err := jsonx.Decode[mirrorAlias](aliasDoc)
+	if err != nil {
 		return nil, false, nil
 	}
 
@@ -102,29 +102,19 @@ func (m osvMirror) addAliases(ctx context.Context, aliases map[string][]string) 
 	for alias, ids := range aliases {
 		key := mirrorAliasesPrefix + alias + jsonSuffix
 
-		var current mirrorAlias
-
-		document, found, err := m.store.Read(ctx, key)
+		document, _, err := m.store.Read(ctx, key)
 		if err != nil {
 			return err
 		}
 
-		if found {
-			_ = json.Unmarshal(document, &current)
-		}
+		current, _ := jsonx.Decode[mirrorAlias](document)
 
-		changed := false
-
-		for _, id := range ids {
-			if !slices.Contains(current.IDs, id) {
-				current.IDs = append(current.IDs, id)
-				changed = true
-			}
-		}
-
-		if !changed {
+		missing := lo.Without(ids, current.IDs...)
+		if len(missing) == 0 {
 			continue
 		}
+
+		current.IDs = append(current.IDs, missing...)
 
 		if err := m.store.Write(ctx, key, current); err != nil {
 			return err
@@ -141,8 +131,8 @@ func (m osvMirror) marker(ctx context.Context) (time.Time, bool, error) {
 		return time.Time{}, false, err
 	}
 
-	var marker mirrorMarker
-	if err := json.Unmarshal(doc, &marker); err != nil || marker.LastModified.IsZero() {
+	marker, err := jsonx.Decode[mirrorMarker](doc)
+	if err != nil || marker.LastModified.IsZero() {
 		return time.Time{}, false, nil
 	}
 
@@ -161,8 +151,8 @@ func (m osvMirror) seed(ctx context.Context) (mirrorSeed, bool, error) {
 		return mirrorSeed{}, false, err
 	}
 
-	var seed mirrorSeed
-	if err := json.Unmarshal(doc, &seed); err != nil || seed.StartedAt.IsZero() {
+	seed, err := jsonx.Decode[mirrorSeed](doc)
+	if err != nil || seed.StartedAt.IsZero() {
 		return mirrorSeed{}, false, nil
 	}
 
@@ -178,10 +168,10 @@ func (m osvMirror) putSeed(ctx context.Context, seed mirrorSeed) error {
 func aliasesOf(id string, aliases []string, into map[string][]string) {
 	for _, raw := range aliases {
 		alias, ok := advisoryID(raw)
-		if !ok || alias == id || slices.Contains(into[alias], id) {
+		if !ok || alias == id {
 			continue
 		}
 
-		into[alias] = append(into[alias], id)
+		mapx.AppendUnique(into, alias, id)
 	}
 }

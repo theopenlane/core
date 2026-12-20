@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
+	"github.com/theopenlane/utils/jsonx"
+
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 )
@@ -41,8 +43,8 @@ func (s objectStore) Read(ctx context.Context, key string) (json.RawMessage, boo
 		return nil, false, fmt.Errorf("%w: %s: %w", ErrMirrorRead, key, err)
 	}
 
-	var result objectstore.ReadObjectResult
-	if err := json.Unmarshal(response, &result); err != nil {
+	result, err := jsonx.Decode[objectstore.ReadObjectResult](response)
+	if err != nil {
 		return nil, false, fmt.Errorf("%w: %s: %w", ErrMirrorRead, key, err)
 	}
 

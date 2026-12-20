@@ -31,7 +31,9 @@ func newTestOSVClient(t *testing.T, handler http.Handler) *osvClient {
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
 
-	client := newOSVClient()
+	client, err := newOSVClient()
+	assert.NilError(t, err)
+
 	client.client.BaseHostURL = server.URL
 	client.client.HTTPClient = server.Client()
 	client.client.Config.MaxRetryAttempts = 1

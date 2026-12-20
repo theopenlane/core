@@ -10,8 +10,8 @@ import (
 
 // OSVSync configures one OSV mirror sync cycle
 type OSVSync struct {
-	// MaxPerRun caps the records the cycle writes, defaulting to 5000
-	MaxPerRun int `json:"maxPerRun,omitempty"`
+	// MaxRecords caps the records the cycle writes, defaulting to 5000
+	MaxRecords int `json:"maxRecords,omitempty"`
 }
 
 // OSVSyncOp is the scheduled operation that seeds the OSV mirror and then keeps it current
@@ -24,7 +24,12 @@ var OSVSyncOp = types.OperationPayloadOf[OSVSync]().
 
 // runOSVSync runs one sync cycle and encodes the refreshed count for adaptive scheduling
 func runOSVSync(ctx context.Context, req types.OperationRequest, cfg OSVSync) (json.RawMessage, error) {
-	written, err := newOSVSyncer(osvMirror{store: runtimeBucket(req.Services)}, cfg.MaxPerRun).run(ctx)
+	syncer, err := newOSVSyncer(osvMirror{store: runtimeBucket(req.Services)}, cfg.MaxRecords)
+	if err != nil {
+		return nil, err
+	}
+
+	written, err := syncer.run(ctx)
 	if err != nil {
 		return nil, err
 	}

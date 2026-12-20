@@ -11,8 +11,8 @@ var (
 	ErrOSVObjectNotFound = errors.New("vulnintel: osv bucket object not found")
 	// ErrOSVRecordInvalid indicates a mirrored or fetched OSV record could not be decoded
 	ErrOSVRecordInvalid = errors.New("vulnintel: osv record invalid")
-	// ErrOSVArchive indicates an ecosystem archive could not be saved to a temporary file
-	ErrOSVArchive = errors.New("vulnintel: osv archive save failed")
+	// ErrOSVArchive indicates an ecosystem archive could not be downloaded and buffered
+	ErrOSVArchive = errors.New("vulnintel: osv archive download failed")
 	// ErrMirrorRead indicates a document could not be read from the mirror bucket
 	ErrMirrorRead = errors.New("vulnintel: mirror read failed")
 	// ErrMirrorWrite indicates a document could not be written to the mirror bucket

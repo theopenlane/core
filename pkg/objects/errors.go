@@ -15,6 +15,8 @@ var (
 	ErrFailedToReadData = errors.New("failed to read data from reader")
 	// ErrFileSizeExceedsLimit is returned when file size exceeds the specified limit
 	ErrFileSizeExceedsLimit = errors.New("file size exceeds limit")
+	// ErrReaderNotRandomAccess is returned when a reader cannot be read at arbitrary offsets
+	ErrReaderNotRandomAccess = errors.New("reader does not support random access")
 	// ErrUnsupportedMimeType is returned when an unsupported mime type is uploaded
 	ErrUnsupportedMimeType = errors.New("unsupported mime type uploaded")
 )
