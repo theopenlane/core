@@ -18,10 +18,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
-	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
-	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
@@ -100,13 +98,6 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 		return nil
 	}
 
-	if req.Status == enums.TrustCenterNDARequestStatusRequested {
-		req, err = processApproval(inv.Context, inv.Client, req)
-		if err != nil {
-			return err
-		}
-	}
-
 	if !slices.Contains(ndaNotifyingStatuses, req.Status) {
 		return nil
 	}
@@ -123,7 +114,7 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 	}
 
 	switch req.Status {
-	// requested status is the default case and we still fall in here if auto approval is not turned on
+	// a new request is sent its link to confirm the address, a request a user approved is sent it again to sign
 	case enums.TrustCenterNDARequestStatusRequested, enums.TrustCenterNDARequestStatusApproved:
 		// a request that was signed before is approved to restore its access grant, there is nothing to sign
 		if req.SignedAt != nil {
@@ -158,7 +149,12 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 			return err
 		}
 
-		return sendNDAApprovalRequestEmails(inv.Context, inv.Client, req, tc)
+		var approverGroupID *string
+		if tc.Edges.Setting != nil {
+			approverGroupID = tc.Edges.Setting.NdaApproverGroupID
+		}
+
+		return sendNDAApprovalRequestEmails(inv.Context, inv.Client, req, tc.OwnerID, approverGroupID)
 
 	case enums.TrustCenterNDARequestStatusSigned:
 
@@ -167,7 +163,19 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 			return nil
 		}
 
-		err := sendSystemEmail(inv.Context, emaildef.TCAuthOp.Name(), emaildef.TrustCenterAuthEmail{
+		// documents can still wait for a user after the signature, the grant sends its link when the first one is approved
+		active, err := inv.Client.AccessGrant.Query().
+			Where(accessgrant.ID(*req.AccessGrantID), accessgrant.StatusEQ(enums.AccessGrantStatusActive)).
+			Exist(inv.Context)
+		if err != nil {
+			return err
+		}
+
+		if !active {
+			return nil
+		}
+
+		err = sendSystemEmail(inv.Context, emaildef.TCAuthOp.Name(), emaildef.TrustCenterAuthEmail{
 			Email:         req.Email,
 			AccessGrantID: *req.AccessGrantID,
 			TrustCenterID: req.TrustCenterID,
@@ -200,95 +208,62 @@ func ndaNotificationKey(req *generated.TrustCenterNDARequest) string {
 	return fmt.Sprintf("trustcenter:nda:%s:%s", req.ID, req.Status)
 }
 
-func processApproval(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) (*generated.TrustCenterNDARequest, error) {
-	setting, err := client.TrustCenterSetting.Query().
-		Where(
-			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
-			trustcentersetting.TrustCenterID(request.TrustCenterID),
-		).Only(ctx)
-	if err != nil {
-		return nil, err
-	}
-
-	ownerID, err := trustCenterOwnerID(ctx, client, request.TrustCenterID)
-	if err != nil {
-		return nil, err
-	}
-
-	readCtx := utils.WithOrgInternalReadCaller(ctx, ownerID)
-
-	// a document a user must approve is never released by a rule
-	restricted, err := client.TrustCenterDoc.Query().
-		Where(
-			trustcenterdoc.HasTrustCenterNdaRequestsWith(trustcenterndarequest.ID(request.ID)),
-			trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodManual),
-		).
-		Exist(readCtx)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for manual approval")
-
-		return nil, err
-	}
-
-	// a revoked person's new request is approved manually
-	if !restricted {
-		restricted, err = client.AccessGrant.Query().
-			Where(
-				accessgrant.TrustCenterID(request.TrustCenterID),
-				accessgrant.EmailEQ(strings.ToLower(request.Email)),
-				accessgrant.StatusEQ(enums.AccessGrantStatusRevoked),
-			).
-			Exist(readCtx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
-
-			return nil, err
-		}
-	}
-
-	if !setting.NdaApprovalRequired && !restricted {
-		return request, nil
-	}
-
-	rules := setting.AutoApprovalRules
-
-	ok := false
-
-	status := enums.TrustCenterNDARequestStatusNeedsApproval
-
-	if setting.EnableAutoApproval && !restricted {
-		ok, err = evaluateRules(ctx, client, request, rules)
-		if err != nil {
-			return nil, err
-		}
-
-		if ok {
-			status = enums.TrustCenterNDARequestStatusApproved
-		} else if !rules.ManualApprovalOnFailure {
-			status = enums.TrustCenterNDARequestStatusDeclined
-		}
-	}
-
-	// saving this will retrigger the listener, so be sure to skip it
+// withoutNDAApprovalNotification marks the nda request mutations made with the returned context as notified elsewhere
+func withoutNDAApprovalNotification(ctx context.Context) (context.Context, error) {
 	oc, _ := gala.OperationContextFromContext(ctx)
+
 	source, _ := gala.DecodeAttributes[ndaApprovalSource](oc)
 	source.SkipNDAApprovalNotification = true
 
 	if err := gala.SetAttributes(&oc, source); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to mark nda request mutation as notified")
+
 		return nil, err
 	}
 
-	ctx = gala.WithOperationContext(ctx, oc)
+	return gala.WithOperationContext(ctx, oc), nil
+}
 
-	return client.TrustCenterNDARequest.UpdateOneID(request.ID).
+// ndaApprovalStatus decides whether a requester may sign the agreement without a user approving them first,
+// and whether that was decided by the auto approval rules
+func ndaApprovalStatus(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting) (enums.TrustCenterNDARequestStatus, bool, error) {
+	// a revoked person's new request is approved manually
+	revoked, err := client.AccessGrant.Query().
 		Where(
-			trustcenterndarequest.StatusEQ(request.Status),
-			trustcenterndarequest.EmailEQ(request.Email),
+			accessgrant.TrustCenterID(request.TrustCenterID),
+			accessgrant.EmailEQ(strings.ToLower(request.Email)),
+			accessgrant.StatusEQ(enums.AccessGrantStatusRevoked),
 		).
-		SetStatus(status).
-		SetAutoApproved(ok).
-		ClearApprovedByUserID().
-		Save(ctx)
+		Exist(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
+
+		return "", false, err
+	}
+
+	if !setting.NdaApprovalRequired && !revoked {
+		return enums.TrustCenterNDARequestStatusApproved, true, nil
+	}
+
+	if !setting.EnableAutoApproval || revoked {
+		return enums.TrustCenterNDARequestStatusNeedsApproval, false, nil
+	}
+
+	rules := setting.AutoApprovalRules
+
+	ok, err := evaluateRules(ctx, client, request, rules)
+	if err != nil {
+		return "", false, err
+	}
+
+	switch {
+	case ok:
+		return enums.TrustCenterNDARequestStatusApproved, true, nil
+	case !rules.ManualApprovalOnFailure:
+		return enums.TrustCenterNDARequestStatusDeclined, false, nil
+	default:
+		return enums.TrustCenterNDARequestStatusNeedsApproval, false, nil
+	}
 }
 
 func evaluateRules(ctx context.Context, client *generated.Client, req *generated.TrustCenterNDARequest, rules models.TrustCenterNDARequestSetting) (bool, error) {

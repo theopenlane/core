@@ -111,6 +111,18 @@ type Control struct {
 	TestingProcedures []models.TestingProcedures `json:"testing_procedures,omitempty"`
 	// list of common evidence requests for the control
 	EvidenceRequests []models.EvidenceRequests `json:"evidence_requests,omitempty"`
+	// RFC 2119 requirement level
+	RequirementLevel *enums.RequirementLevel `json:"requirement_level,omitempty"`
+	// parties the control applies to
+	AffectedParties []string `json:"affected_parties,omitempty"`
+	// classes the control applies to
+	ApplicableClasses []string `json:"applicable_classes,omitempty"`
+	// classes where the control is mandatory
+	RequiredClasses []string `json:"required_classes,omitempty"`
+	// per-class requirements
+	ClassRequirements []models.ControlClassRequirement `json:"class_requirements,omitempty"`
+	// structured requirement details
+	RequirementDetails models.ControlRequirementDetails `json:"requirement_details,omitempty"`
 	// the id of the group that owns the control
 	ControlOwnerID *string `json:"control_owner_id,omitempty"`
 	// the id of the group that is temporarily delegated to own the control
@@ -660,11 +672,11 @@ func (*Control) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case control.FieldTags, control.FieldDescriptionJSON, control.FieldAliases, control.FieldMappedCategories, control.FieldAssessmentObjectives, control.FieldAssessmentMethods, control.FieldControlQuestions, control.FieldImplementationGuidance, control.FieldExampleEvidence, control.FieldReferences, control.FieldTestingProcedures, control.FieldEvidenceRequests:
+		case control.FieldTags, control.FieldDescriptionJSON, control.FieldAliases, control.FieldMappedCategories, control.FieldAssessmentObjectives, control.FieldAssessmentMethods, control.FieldControlQuestions, control.FieldImplementationGuidance, control.FieldExampleEvidence, control.FieldReferences, control.FieldTestingProcedures, control.FieldEvidenceRequests, control.FieldAffectedParties, control.FieldApplicableClasses, control.FieldRequiredClasses, control.FieldClassRequirements, control.FieldRequirementDetails:
 			values[i] = new([]byte)
 		case control.FieldSystemOwned, control.FieldWorkflowEligibleMarker, control.FieldIsTrustCenterControl:
 			values[i] = new(sql.NullBool)
-		case control.FieldID, control.FieldCreatedBy, control.FieldUpdatedBy, control.FieldUpdatedByImpersonator, control.FieldDeletedBy, control.FieldDisplayID, control.FieldSourceDefinitionID, control.FieldSourceDefinitionVersion, control.FieldSourceInstanceID, control.FieldManagedBy, control.FieldIntegrationRunID, control.FieldSourceKey, control.FieldExternalID, control.FieldExternalUUID, control.FieldTitle, control.FieldDescription, control.FieldReferenceID, control.FieldAuditorReferenceID, control.FieldResponsiblePartyID, control.FieldStatus, control.FieldImplementationStatus, control.FieldImplementationDescription, control.FieldPublicRepresentation, control.FieldSource, control.FieldReferenceFramework, control.FieldReferenceFrameworkRevision, control.FieldCategory, control.FieldCategoryID, control.FieldSubcategory, control.FieldControlOwnerID, control.FieldDelegateID, control.FieldOwnerID, control.FieldInternalNotes, control.FieldSystemInternalID, control.FieldControlKindName, control.FieldControlKindID, control.FieldControlOriginName, control.FieldControlOriginID, control.FieldEnvironmentName, control.FieldEnvironmentID, control.FieldScopeName, control.FieldScopeID, control.FieldRefCode, control.FieldStandardID, control.FieldTrustCenterVisibility:
+		case control.FieldID, control.FieldCreatedBy, control.FieldUpdatedBy, control.FieldUpdatedByImpersonator, control.FieldDeletedBy, control.FieldDisplayID, control.FieldSourceDefinitionID, control.FieldSourceDefinitionVersion, control.FieldSourceInstanceID, control.FieldManagedBy, control.FieldIntegrationRunID, control.FieldSourceKey, control.FieldExternalID, control.FieldExternalUUID, control.FieldTitle, control.FieldDescription, control.FieldReferenceID, control.FieldAuditorReferenceID, control.FieldResponsiblePartyID, control.FieldStatus, control.FieldImplementationStatus, control.FieldImplementationDescription, control.FieldPublicRepresentation, control.FieldSource, control.FieldReferenceFramework, control.FieldReferenceFrameworkRevision, control.FieldCategory, control.FieldCategoryID, control.FieldSubcategory, control.FieldRequirementLevel, control.FieldControlOwnerID, control.FieldDelegateID, control.FieldOwnerID, control.FieldInternalNotes, control.FieldSystemInternalID, control.FieldControlKindName, control.FieldControlKindID, control.FieldControlOriginName, control.FieldControlOriginID, control.FieldEnvironmentName, control.FieldEnvironmentID, control.FieldScopeName, control.FieldScopeID, control.FieldRefCode, control.FieldStandardID, control.FieldTrustCenterVisibility:
 			values[i] = new(sql.NullString)
 		case control.FieldCreatedAt, control.FieldUpdatedAt, control.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -975,6 +987,53 @@ func (_m *Control) assignValues(columns []string, values []any) error {
 			} else if value != nil && len(*value) > 0 {
 				if err := json.Unmarshal(*value, &_m.EvidenceRequests); err != nil {
 					return fmt.Errorf("unmarshal field evidence_requests: %w", err)
+				}
+			}
+		case control.FieldRequirementLevel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field requirement_level", values[i])
+			} else if value.Valid {
+				_m.RequirementLevel = new(enums.RequirementLevel)
+				*_m.RequirementLevel = enums.RequirementLevel(value.String)
+			}
+		case control.FieldAffectedParties:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field affected_parties", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.AffectedParties); err != nil {
+					return fmt.Errorf("unmarshal field affected_parties: %w", err)
+				}
+			}
+		case control.FieldApplicableClasses:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field applicable_classes", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ApplicableClasses); err != nil {
+					return fmt.Errorf("unmarshal field applicable_classes: %w", err)
+				}
+			}
+		case control.FieldRequiredClasses:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field required_classes", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.RequiredClasses); err != nil {
+					return fmt.Errorf("unmarshal field required_classes: %w", err)
+				}
+			}
+		case control.FieldClassRequirements:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field class_requirements", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ClassRequirements); err != nil {
+					return fmt.Errorf("unmarshal field class_requirements: %w", err)
+				}
+			}
+		case control.FieldRequirementDetails:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field requirement_details", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.RequirementDetails); err != nil {
+					return fmt.Errorf("unmarshal field requirement_details: %w", err)
 				}
 			}
 		case control.FieldControlOwnerID:
@@ -1473,6 +1532,26 @@ func (_m *Control) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("evidence_requests=")
 	builder.WriteString(fmt.Sprintf("%v", _m.EvidenceRequests))
+	builder.WriteString(", ")
+	if v := _m.RequirementLevel; v != nil {
+		builder.WriteString("requirement_level=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("affected_parties=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AffectedParties))
+	builder.WriteString(", ")
+	builder.WriteString("applicable_classes=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ApplicableClasses))
+	builder.WriteString(", ")
+	builder.WriteString("required_classes=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RequiredClasses))
+	builder.WriteString(", ")
+	builder.WriteString("class_requirements=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ClassRequirements))
+	builder.WriteString(", ")
+	builder.WriteString("requirement_details=")
+	builder.WriteString(fmt.Sprintf("%v", _m.RequirementDetails))
 	builder.WriteString(", ")
 	if v := _m.ControlOwnerID; v != nil {
 		builder.WriteString("control_owner_id=")

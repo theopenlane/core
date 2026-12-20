@@ -210,6 +210,20 @@ func (_c *AccessGrantDocumentHistoryCreate) SetNillableGrantedByUserID(v *string
 	return _c
 }
 
+// SetAccessRuleID sets the "access_rule_id" field.
+func (_c *AccessGrantDocumentHistoryCreate) SetAccessRuleID(v string) *AccessGrantDocumentHistoryCreate {
+	_c.mutation.SetAccessRuleID(v)
+	return _c
+}
+
+// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
+func (_c *AccessGrantDocumentHistoryCreate) SetNillableAccessRuleID(v *string) *AccessGrantDocumentHistoryCreate {
+	if v != nil {
+		_c.SetAccessRuleID(*v)
+	}
+	return _c
+}
+
 // SetGrantedAt sets the "granted_at" field.
 func (_c *AccessGrantDocumentHistoryCreate) SetGrantedAt(v time.Time) *AccessGrantDocumentHistoryCreate {
 	_c.mutation.SetGrantedAt(v)
@@ -474,6 +488,10 @@ func (_c *AccessGrantDocumentHistoryCreate) createSpec() (*AccessGrantDocumentHi
 	if value, ok := _c.mutation.GrantedByUserID(); ok {
 		_spec.SetField(accessgrantdocumenthistory.FieldGrantedByUserID, field.TypeString, value)
 		_node.GrantedByUserID = &value
+	}
+	if value, ok := _c.mutation.AccessRuleID(); ok {
+		_spec.SetField(accessgrantdocumenthistory.FieldAccessRuleID, field.TypeString, value)
+		_node.AccessRuleID = &value
 	}
 	if value, ok := _c.mutation.GrantedAt(); ok {
 		_spec.SetField(accessgrantdocumenthistory.FieldGrantedAt, field.TypeTime, value)

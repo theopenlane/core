@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/go-multierror"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -28,6 +29,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -99,6 +101,11 @@ var accessgranthistoryImplementors = []string{"AccessGrantHistory", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*AccessGrantHistory) IsNode() {}
+
+var accessrulehistoryImplementors = []string{"AccessRuleHistory", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*AccessRuleHistory) IsNode() {}
 
 var actionplanhistoryImplementors = []string{"ActionPlanHistory", "Node"}
 
@@ -174,6 +181,11 @@ var emailtemplatehistoryImplementors = []string{"EmailTemplateHistory", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*EmailTemplateHistory) IsNode() {}
+
+var enrichmenthistoryImplementors = []string{"EnrichmentHistory", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*EnrichmentHistory) IsNode() {}
 
 var entityhistoryImplementors = []string{"EntityHistory", "Node"}
 
@@ -526,6 +538,15 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			}
 		}
 		return query.Only(ctx)
+	case accessrulehistory.Table:
+		query := c.AccessRuleHistory.Query().
+			Where(accessrulehistory.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, accessrulehistoryImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case actionplanhistory.Table:
 		query := c.ActionPlanHistory.Query().
 			Where(actionplanhistory.ID(id))
@@ -657,6 +678,15 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			Where(emailtemplatehistory.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, emailtemplatehistoryImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case enrichmenthistory.Table:
+		query := c.EnrichmentHistory.Query().
+			Where(enrichmenthistory.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, enrichmenthistoryImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -1261,6 +1291,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 				*noder = node
 			}
 		}
+	case accessrulehistory.Table:
+		query := c.AccessRuleHistory.Query().
+			Where(accessrulehistory.IDIn(ids...))
+		query, err := query.CollectFields(ctx, accessrulehistoryImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case actionplanhistory.Table:
 		query := c.ActionPlanHistory.Query().
 			Where(actionplanhistory.IDIn(ids...))
@@ -1489,6 +1535,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		query := c.EmailTemplateHistory.Query().
 			Where(emailtemplatehistory.IDIn(ids...))
 		query, err := query.CollectFields(ctx, emailtemplatehistoryImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case enrichmenthistory.Table:
+		query := c.EnrichmentHistory.Query().
+			Where(enrichmenthistory.IDIn(ids...))
+		query, err := query.CollectFields(ctx, enrichmenthistoryImplementors...)
 		if err != nil {
 			return nil, err
 		}

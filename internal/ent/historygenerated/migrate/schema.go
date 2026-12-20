@@ -29,6 +29,7 @@ var (
 		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
 		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
 		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
+		{Name: "access_rule_id", Type: field.TypeString, Nullable: true},
 		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
@@ -64,6 +65,9 @@ var (
 		{Name: "email", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString, Nullable: true},
 		{Name: "company_name", Type: field.TypeString, Nullable: true},
+		{Name: "agency", Type: field.TypeString, Nullable: true},
+		{Name: "sub_agency", Type: field.TypeString, Nullable: true},
+		{Name: "access_rule_id", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
 		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
 		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
@@ -85,6 +89,42 @@ var (
 				Name:    "accessgranthistory_history_time",
 				Unique:  false,
 				Columns: []*schema.Column{AccessGrantHistoryColumns[1]},
+			},
+		},
+	}
+	// AccessRuleHistoryColumns holds the columns for the "access_rule_history" table.
+	AccessRuleHistoryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "history_time", Type: field.TypeTime},
+		{Name: "ref", Type: field.TypeString, Nullable: true},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "name", Type: field.TypeString},
+		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
+		{Name: "email_domains", Type: field.TypeJSON, Nullable: true},
+		{Name: "federal_domains", Type: field.TypeBool, Default: false},
+		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "MANUAL"},
+		{Name: "agreement_waived", Type: field.TypeBool, Default: false},
+		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
+	}
+	// AccessRuleHistoryTable holds the schema information for the "access_rule_history" table.
+	AccessRuleHistoryTable = &schema.Table{
+		Name:       "access_rule_history",
+		Columns:    AccessRuleHistoryColumns,
+		PrimaryKey: []*schema.Column{AccessRuleHistoryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "accessrulehistory_history_time",
+				Unique:  false,
+				Columns: []*schema.Column{AccessRuleHistoryColumns[1]},
 			},
 		},
 	}
@@ -582,6 +622,12 @@ var (
 		{Name: "references", Type: field.TypeJSON, Nullable: true},
 		{Name: "testing_procedures", Type: field.TypeJSON, Nullable: true},
 		{Name: "evidence_requests", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"MUST", "MUST_NOT", "SHOULD", "SHOULD_NOT", "MAY"}},
+		{Name: "affected_parties", Type: field.TypeJSON, Nullable: true},
+		{Name: "applicable_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "required_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "class_requirements", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_details", Type: field.TypeJSON, Nullable: true},
 		{Name: "control_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
@@ -877,6 +923,48 @@ var (
 				Name:    "emailtemplatehistory_history_time",
 				Unique:  false,
 				Columns: []*schema.Column{EmailTemplateHistoryColumns[1]},
+			},
+		},
+	}
+	// EnrichmentHistoryColumns holds the columns for the "enrichment_history" table.
+	EnrichmentHistoryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "history_time", Type: field.TypeTime},
+		{Name: "ref", Type: field.TypeString, Nullable: true},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "source", Type: field.TypeString},
+		{Name: "source_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "observed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "entity_id", Type: field.TypeString, Nullable: true},
+		{Name: "company", Type: field.TypeJSON, Nullable: true},
+		{Name: "contract", Type: field.TypeJSON, Nullable: true},
+		{Name: "security", Type: field.TypeJSON, Nullable: true},
+		{Name: "contacts", Type: field.TypeJSON, Nullable: true},
+		{Name: "products", Type: field.TypeJSON, Nullable: true},
+		{Name: "compliance", Type: field.TypeJSON, Nullable: true},
+		{Name: "documents", Type: field.TypeJSON, Nullable: true},
+		{Name: "links", Type: field.TypeJSON, Nullable: true},
+		{Name: "dependencies", Type: field.TypeJSON, Nullable: true},
+	}
+	// EnrichmentHistoryTable holds the schema information for the "enrichment_history" table.
+	EnrichmentHistoryTable = &schema.Table{
+		Name:       "enrichment_history",
+		Columns:    EnrichmentHistoryColumns,
+		PrimaryKey: []*schema.Column{EnrichmentHistoryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "enrichmenthistory_history_time",
+				Unique:  false,
+				Columns: []*schema.Column{EnrichmentHistoryColumns[1]},
 			},
 		},
 	}
@@ -2557,6 +2645,7 @@ var (
 		{Name: "free_to_use", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "standard_type", Type: field.TypeString, Nullable: true},
 		{Name: "version", Type: field.TypeString, Nullable: true},
+		{Name: "definitions", Type: field.TypeJSON, Nullable: true},
 		{Name: "logo_file_id", Type: field.TypeString, Nullable: true},
 	}
 	// StandardHistoryTable holds the schema information for the "standard_history" table.
@@ -2621,6 +2710,12 @@ var (
 		{Name: "references", Type: field.TypeJSON, Nullable: true},
 		{Name: "testing_procedures", Type: field.TypeJSON, Nullable: true},
 		{Name: "evidence_requests", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"MUST", "MUST_NOT", "SHOULD", "SHOULD_NOT", "MAY"}},
+		{Name: "affected_parties", Type: field.TypeJSON, Nullable: true},
+		{Name: "applicable_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "required_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "class_requirements", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_details", Type: field.TypeJSON, Nullable: true},
 		{Name: "control_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
@@ -3103,6 +3198,7 @@ var (
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
 		{Name: "auto_approval_rules", Type: field.TypeJSON, Nullable: true},
+		{Name: "package_overview", Type: field.TypeJSON, Nullable: true},
 		{Name: "disable_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 	}
 	// TrustCenterSettingHistoryTable holds the schema information for the "trust_center_setting_history" table.
@@ -3592,6 +3688,7 @@ var (
 	Tables = []*schema.Table{
 		AccessGrantDocumentHistoryTable,
 		AccessGrantHistoryTable,
+		AccessRuleHistoryTable,
 		ActionPlanHistoryTable,
 		AssessmentHistoryTable,
 		AssessmentPolicyHistoryTable,
@@ -3607,6 +3704,7 @@ var (
 		DiscussionHistoryTable,
 		DocumentDataHistoryTable,
 		EmailTemplateHistoryTable,
+		EnrichmentHistoryTable,
 		EntityHistoryTable,
 		EntityTypeHistoryTable,
 		EvidenceHistoryTable,
@@ -3672,6 +3770,9 @@ func init() {
 	AccessGrantHistoryTable.Annotation = &entsql.Annotation{
 		Table: "access_grant_history",
 	}
+	AccessRuleHistoryTable.Annotation = &entsql.Annotation{
+		Table: "access_rule_history",
+	}
 	ActionPlanHistoryTable.Annotation = &entsql.Annotation{
 		Table: "action_plan_history",
 	}
@@ -3716,6 +3817,9 @@ func init() {
 	}
 	EmailTemplateHistoryTable.Annotation = &entsql.Annotation{
 		Table: "email_template_history",
+	}
+	EnrichmentHistoryTable.Annotation = &entsql.Annotation{
+		Table: "enrichment_history",
 	}
 	EntityHistoryTable.Annotation = &entsql.Annotation{
 		Table: "entity_history",

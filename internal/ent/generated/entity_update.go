@@ -21,6 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
@@ -1886,6 +1887,21 @@ func (_u *EntityUpdate) AddVendorRiskScores(v ...*VendorRiskScore) *EntityUpdate
 	return _u.AddVendorRiskScoreIDs(ids...)
 }
 
+// AddEnrichmentIDs adds the "enrichments" edge to the Enrichment entity by IDs.
+func (_u *EntityUpdate) AddEnrichmentIDs(ids ...string) *EntityUpdate {
+	_u.mutation.AddEnrichmentIDs(ids...)
+	return _u
+}
+
+// AddEnrichments adds the "enrichments" edges to the Enrichment entity.
+func (_u *EntityUpdate) AddEnrichments(v ...*Enrichment) *EntityUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEnrichmentIDs(ids...)
+}
+
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (_u *EntityUpdate) AddIntegrationIDs(ids ...string) *EntityUpdate {
 	_u.mutation.AddIntegrationIDs(ids...)
@@ -2511,6 +2527,27 @@ func (_u *EntityUpdate) RemoveVendorRiskScores(v ...*VendorRiskScore) *EntityUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVendorRiskScoreIDs(ids...)
+}
+
+// ClearEnrichments clears all "enrichments" edges to the Enrichment entity.
+func (_u *EntityUpdate) ClearEnrichments() *EntityUpdate {
+	_u.mutation.ClearEnrichments()
+	return _u
+}
+
+// RemoveEnrichmentIDs removes the "enrichments" edge to Enrichment entities by IDs.
+func (_u *EntityUpdate) RemoveEnrichmentIDs(ids ...string) *EntityUpdate {
+	_u.mutation.RemoveEnrichmentIDs(ids...)
+	return _u
+}
+
+// RemoveEnrichments removes "enrichments" edges to Enrichment entities.
+func (_u *EntityUpdate) RemoveEnrichments(v ...*Enrichment) *EntityUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEnrichmentIDs(ids...)
 }
 
 // ClearIntegrations clears all "integrations" edges to the Integration entity.
@@ -4405,6 +4442,51 @@ func (_u *EntityUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(vendorriskscore.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEnrichmentsIDs(); len(nodes) > 0 && !_u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EnrichmentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -7039,6 +7121,21 @@ func (_u *EntityUpdateOne) AddVendorRiskScores(v ...*VendorRiskScore) *EntityUpd
 	return _u.AddVendorRiskScoreIDs(ids...)
 }
 
+// AddEnrichmentIDs adds the "enrichments" edge to the Enrichment entity by IDs.
+func (_u *EntityUpdateOne) AddEnrichmentIDs(ids ...string) *EntityUpdateOne {
+	_u.mutation.AddEnrichmentIDs(ids...)
+	return _u
+}
+
+// AddEnrichments adds the "enrichments" edges to the Enrichment entity.
+func (_u *EntityUpdateOne) AddEnrichments(v ...*Enrichment) *EntityUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEnrichmentIDs(ids...)
+}
+
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (_u *EntityUpdateOne) AddIntegrationIDs(ids ...string) *EntityUpdateOne {
 	_u.mutation.AddIntegrationIDs(ids...)
@@ -7664,6 +7761,27 @@ func (_u *EntityUpdateOne) RemoveVendorRiskScores(v ...*VendorRiskScore) *Entity
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveVendorRiskScoreIDs(ids...)
+}
+
+// ClearEnrichments clears all "enrichments" edges to the Enrichment entity.
+func (_u *EntityUpdateOne) ClearEnrichments() *EntityUpdateOne {
+	_u.mutation.ClearEnrichments()
+	return _u
+}
+
+// RemoveEnrichmentIDs removes the "enrichments" edge to Enrichment entities by IDs.
+func (_u *EntityUpdateOne) RemoveEnrichmentIDs(ids ...string) *EntityUpdateOne {
+	_u.mutation.RemoveEnrichmentIDs(ids...)
+	return _u
+}
+
+// RemoveEnrichments removes "enrichments" edges to Enrichment entities.
+func (_u *EntityUpdateOne) RemoveEnrichments(v ...*Enrichment) *EntityUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEnrichmentIDs(ids...)
 }
 
 // ClearIntegrations clears all "integrations" edges to the Integration entity.
@@ -9588,6 +9706,51 @@ func (_u *EntityUpdateOne) sqlSave(ctx context.Context) (_node *Entity, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(vendorriskscore.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEnrichmentsIDs(); len(nodes) > 0 && !_u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EnrichmentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

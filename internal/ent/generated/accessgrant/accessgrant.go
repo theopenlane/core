@@ -42,6 +42,12 @@ const (
 	FieldName = "name"
 	// FieldCompanyName holds the string denoting the company_name field in the database.
 	FieldCompanyName = "company_name"
+	// FieldAgency holds the string denoting the agency field in the database.
+	FieldAgency = "agency"
+	// FieldSubAgency holds the string denoting the sub_agency field in the database.
+	FieldSubAgency = "sub_agency"
+	// FieldAccessRuleID holds the string denoting the access_rule_id field in the database.
+	FieldAccessRuleID = "access_rule_id"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldScope holds the string denoting the scope field in the database.
@@ -68,6 +74,12 @@ const (
 	EdgeTrustCenter = "trust_center"
 	// EdgeTrustCenterDocs holds the string denoting the trust_center_docs edge name in mutations.
 	EdgeTrustCenterDocs = "trust_center_docs"
+	// EdgeAccessEvents holds the string denoting the access_events edge name in mutations.
+	EdgeAccessEvents = "access_events"
+	// EdgeAccessRule holds the string denoting the access_rule edge name in mutations.
+	EdgeAccessRule = "access_rule"
+	// EdgeOauthTokens holds the string denoting the oauth_tokens edge name in mutations.
+	EdgeOauthTokens = "oauth_tokens"
 	// EdgeGrantedByUser holds the string denoting the granted_by_user edge name in mutations.
 	EdgeGrantedByUser = "granted_by_user"
 	// EdgeRevokedByUser holds the string denoting the revoked_by_user edge name in mutations.
@@ -95,6 +107,27 @@ const (
 	// TrustCenterDocsInverseTable is the table name for the TrustCenterDoc entity.
 	// It exists in this package in order to avoid circular dependency with the "trustcenterdoc" package.
 	TrustCenterDocsInverseTable = "trust_center_docs"
+	// AccessEventsTable is the table that holds the access_events relation/edge.
+	AccessEventsTable = "access_events"
+	// AccessEventsInverseTable is the table name for the AccessEvent entity.
+	// It exists in this package in order to avoid circular dependency with the "accessevent" package.
+	AccessEventsInverseTable = "access_events"
+	// AccessEventsColumn is the table column denoting the access_events relation/edge.
+	AccessEventsColumn = "access_grant_id"
+	// AccessRuleTable is the table that holds the access_rule relation/edge.
+	AccessRuleTable = "access_grants"
+	// AccessRuleInverseTable is the table name for the AccessRule entity.
+	// It exists in this package in order to avoid circular dependency with the "accessrule" package.
+	AccessRuleInverseTable = "access_rules"
+	// AccessRuleColumn is the table column denoting the access_rule relation/edge.
+	AccessRuleColumn = "access_rule_id"
+	// OauthTokensTable is the table that holds the oauth_tokens relation/edge.
+	OauthTokensTable = "oauth_tokens"
+	// OauthTokensInverseTable is the table name for the OauthToken entity.
+	// It exists in this package in order to avoid circular dependency with the "oauthtoken" package.
+	OauthTokensInverseTable = "oauth_tokens"
+	// OauthTokensColumn is the table column denoting the oauth_tokens relation/edge.
+	OauthTokensColumn = "access_grant_id"
 	// GrantedByUserTable is the table that holds the granted_by_user relation/edge.
 	GrantedByUserTable = "access_grants"
 	// GrantedByUserInverseTable is the table name for the User entity.
@@ -133,6 +166,9 @@ var Columns = []string{
 	FieldEmail,
 	FieldName,
 	FieldCompanyName,
+	FieldAgency,
+	FieldSubAgency,
+	FieldAccessRuleID,
 	FieldStatus,
 	FieldScope,
 	FieldApprovalMethod,
@@ -288,6 +324,21 @@ func ByCompanyName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCompanyName, opts...).ToFunc()
 }
 
+// ByAgency orders the results by the agency field.
+func ByAgency(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgency, opts...).ToFunc()
+}
+
+// BySubAgency orders the results by the sub_agency field.
+func BySubAgency(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubAgency, opts...).ToFunc()
+}
+
+// ByAccessRuleID orders the results by the access_rule_id field.
+func ByAccessRuleID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessRuleID, opts...).ToFunc()
+}
+
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
@@ -366,6 +417,41 @@ func ByTrustCenterDocs(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByAccessEventsCount orders the results by access_events count.
+func ByAccessEventsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessEventsStep(), opts...)
+	}
+}
+
+// ByAccessEvents orders the results by access_events terms.
+func ByAccessEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAccessRuleField orders the results by access_rule field.
+func ByAccessRuleField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessRuleStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByOauthTokensCount orders the results by oauth_tokens count.
+func ByOauthTokensCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newOauthTokensStep(), opts...)
+	}
+}
+
+// ByOauthTokens orders the results by oauth_tokens terms.
+func ByOauthTokens(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOauthTokensStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByGrantedByUserField orders the results by granted_by_user field.
 func ByGrantedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -412,6 +498,27 @@ func newTrustCenterDocsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TrustCenterDocsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2M, false, TrustCenterDocsTable, TrustCenterDocsPrimaryKey...),
+	)
+}
+func newAccessEventsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessEventsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AccessEventsTable, AccessEventsColumn),
+	)
+}
+func newAccessRuleStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessRuleInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, AccessRuleTable, AccessRuleColumn),
+	)
+}
+func newOauthTokensStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OauthTokensInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OauthTokensTable, OauthTokensColumn),
 	)
 }
 func newGrantedByUserStep() *sqlgraph.Step {

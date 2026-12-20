@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
 
@@ -198,6 +199,18 @@ func NDARequestID(ctx context.Context, t *testing.T, trustCenterID, email string
 	RequireNoError(t, err)
 
 	return id
+}
+
+// ConfirmAccessRequest opens the link sent to the email of an nda request as its requester
+func ConfirmAccessRequest(ctx context.Context, t *testing.T, trustCenterID, organizationID, email string) *testclient.ConfirmAccessRequest_ConfirmAccessRequest {
+	t.Helper()
+
+	linkCtx, _ := CreateAnonymousTrustCenterContextForSubject(trustCenterID, organizationID, NDARequestID(ctx, t, trustCenterID, email), email)
+
+	resp, err := Suite.Client.API.ConfirmAccessRequest(linkCtx)
+	RequireNoError(t, err)
+
+	return &resp.ConfirmAccessRequest
 }
 
 // CreateAccessGrantContext creates a context for the anonymous trust center user of an access grant credential

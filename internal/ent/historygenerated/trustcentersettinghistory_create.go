@@ -619,6 +619,20 @@ func (_c *TrustCenterSettingHistoryCreate) SetNillableAutoApprovalRules(v *model
 	return _c
 }
 
+// SetPackageOverview sets the "package_overview" field.
+func (_c *TrustCenterSettingHistoryCreate) SetPackageOverview(v models.CertificationPackageOverview) *TrustCenterSettingHistoryCreate {
+	_c.mutation.SetPackageOverview(v)
+	return _c
+}
+
+// SetNillablePackageOverview sets the "package_overview" field if the given value is not nil.
+func (_c *TrustCenterSettingHistoryCreate) SetNillablePackageOverview(v *models.CertificationPackageOverview) *TrustCenterSettingHistoryCreate {
+	if v != nil {
+		_c.SetPackageOverview(*v)
+	}
+	return _c
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (_c *TrustCenterSettingHistoryCreate) SetDisableDefaultDomain(v bool) *TrustCenterSettingHistoryCreate {
 	_c.mutation.SetDisableDefaultDomain(v)
@@ -984,6 +998,10 @@ func (_c *TrustCenterSettingHistoryCreate) createSpec() (*TrustCenterSettingHist
 	if value, ok := _c.mutation.AutoApprovalRules(); ok {
 		_spec.SetField(trustcentersettinghistory.FieldAutoApprovalRules, field.TypeJSON, value)
 		_node.AutoApprovalRules = value
+	}
+	if value, ok := _c.mutation.PackageOverview(); ok {
+		_spec.SetField(trustcentersettinghistory.FieldPackageOverview, field.TypeJSON, value)
+		_node.PackageOverview = value
 	}
 	if value, ok := _c.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool, value)

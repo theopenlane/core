@@ -257,6 +257,134 @@ func (c *AccessGrantUpdateOne) SetInput(i UpdateAccessGrantInput) *AccessGrantUp
 	return c
 }
 
+// CreateAccessRuleInput represents a mutation input for creating accessrules.
+type CreateAccessRuleInput struct {
+	Name              string                           `json:"name,omitempty"`
+	EmailDomains      []string                         `json:"email_domains,omitempty"`
+	FederalDomains    *bool                            `json:"federal_domains,omitempty"`
+	ApprovalMethod    *enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
+	AgreementWaived   *bool                            `json:"agreement_waived,omitempty"`
+	Scope             *enums.AccessGrantScope          `json:"scope,omitempty"`
+	Enabled           *bool                            `json:"enabled,omitempty"`
+	OwnerID           *string                          `json:"owner_id,omitempty"`
+	TrustCenterID     *string                          `json:"trust_center_id,omitempty"`
+	TrustCenterDocIDs []string                         `json:"trust_center_doc_ids,omitempty"`
+}
+
+// Mutate applies the CreateAccessRuleInput on the AccessRuleMutation builder.
+func (i *CreateAccessRuleInput) Mutate(m *AccessRuleMutation) {
+	m.SetName(i.Name)
+	if v := i.EmailDomains; v != nil {
+		m.SetEmailDomains(v)
+	}
+	if v := i.FederalDomains; v != nil {
+		m.SetFederalDomains(*v)
+	}
+	if v := i.ApprovalMethod; v != nil {
+		m.SetApprovalMethod(*v)
+	}
+	if v := i.AgreementWaived; v != nil {
+		m.SetAgreementWaived(*v)
+	}
+	if v := i.Scope; v != nil {
+		m.SetScope(*v)
+	}
+	if v := i.Enabled; v != nil {
+		m.SetEnabled(*v)
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+	if v := i.TrustCenterID; v != nil {
+		m.SetTrustCenterID(*v)
+	}
+	if v := i.TrustCenterDocIDs; len(v) > 0 {
+		m.AddTrustCenterDocIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the CreateAccessRuleInput on the AccessRuleCreate builder.
+func (c *AccessRuleCreate) SetInput(i CreateAccessRuleInput) *AccessRuleCreate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// UpdateAccessRuleInput represents a mutation input for updating accessrules.
+type UpdateAccessRuleInput struct {
+	Name                    *string `json:"name,omitempty"`
+	ClearEmailDomains       bool
+	EmailDomains            []string `json:"email_domains,omitempty"`
+	AppendEmailDomains      []string
+	FederalDomains          *bool                            `json:"federal_domains,omitempty"`
+	ApprovalMethod          *enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
+	AgreementWaived         *bool                            `json:"agreement_waived,omitempty"`
+	Scope                   *enums.AccessGrantScope          `json:"scope,omitempty"`
+	Enabled                 *bool                            `json:"enabled,omitempty"`
+	ClearOwner              bool
+	OwnerID                 *string `json:"owner_id,omitempty"`
+	ClearTrustCenterDocs    bool
+	AddTrustCenterDocIDs    []string `json:"add_trust_center_doc_ids,omitempty"`
+	RemoveTrustCenterDocIDs []string `json:"remove_trust_center_doc_ids,omitempty"`
+}
+
+// Mutate applies the UpdateAccessRuleInput on the AccessRuleMutation builder.
+func (i *UpdateAccessRuleInput) Mutate(m *AccessRuleMutation) {
+	if v := i.Name; v != nil {
+		m.SetName(*v)
+	}
+	if i.ClearEmailDomains {
+		m.ClearEmailDomains()
+	}
+	if v := i.EmailDomains; v != nil {
+		m.SetEmailDomains(v)
+	}
+	if i.AppendEmailDomains != nil {
+		m.AppendEmailDomains(i.EmailDomains)
+	}
+	if v := i.FederalDomains; v != nil {
+		m.SetFederalDomains(*v)
+	}
+	if v := i.ApprovalMethod; v != nil {
+		m.SetApprovalMethod(*v)
+	}
+	if v := i.AgreementWaived; v != nil {
+		m.SetAgreementWaived(*v)
+	}
+	if v := i.Scope; v != nil {
+		m.SetScope(*v)
+	}
+	if v := i.Enabled; v != nil {
+		m.SetEnabled(*v)
+	}
+	if i.ClearOwner {
+		m.ClearOwner()
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+	if i.ClearTrustCenterDocs {
+		m.ClearTrustCenterDocs()
+	}
+	if v := i.AddTrustCenterDocIDs; len(v) > 0 {
+		m.AddTrustCenterDocIDs(v...)
+	}
+	if v := i.RemoveTrustCenterDocIDs; len(v) > 0 {
+		m.RemoveTrustCenterDocIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the UpdateAccessRuleInput on the AccessRuleUpdate builder.
+func (c *AccessRuleUpdate) SetInput(i UpdateAccessRuleInput) *AccessRuleUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateAccessRuleInput on the AccessRuleUpdateOne builder.
+func (c *AccessRuleUpdateOne) SetInput(i UpdateAccessRuleInput) *AccessRuleUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
+
 // CreateActionPlanInput represents a mutation input for creating actionplans.
 type CreateActionPlanInput struct {
 	Tags                            []string                      `json:"tags,omitempty"`
@@ -3717,6 +3845,12 @@ type CreateControlInput struct {
 	References                 []models.Reference                  `json:"references,omitempty"`
 	TestingProcedures          []models.TestingProcedures          `json:"testing_procedures,omitempty"`
 	EvidenceRequests           []models.EvidenceRequests           `json:"evidence_requests,omitempty"`
+	RequirementLevel           *enums.RequirementLevel             `json:"requirement_level,omitempty"`
+	AffectedParties            []string                            `json:"affected_parties,omitempty"`
+	ApplicableClasses          []string                            `json:"applicable_classes,omitempty"`
+	RequiredClasses            []string                            `json:"required_classes,omitempty"`
+	ClassRequirements          []models.ControlClassRequirement    `json:"class_requirements,omitempty"`
+	RequirementDetails         *models.ControlRequirementDetails   `json:"requirement_details,omitempty"`
 	InternalNotes              *string                             `json:"internal_notes,omitempty"`
 	SystemInternalID           *string                             `json:"system_internal_id,omitempty"`
 	ControlKindName            *string                             `json:"control_kind_name,omitempty"`
@@ -3849,6 +3983,24 @@ func (i *CreateControlInput) Mutate(m *ControlMutation) {
 	}
 	if v := i.EvidenceRequests; v != nil {
 		m.SetEvidenceRequests(v)
+	}
+	if v := i.RequirementLevel; v != nil {
+		m.SetRequirementLevel(*v)
+	}
+	if v := i.AffectedParties; v != nil {
+		m.SetAffectedParties(v)
+	}
+	if v := i.ApplicableClasses; v != nil {
+		m.SetApplicableClasses(v)
+	}
+	if v := i.RequiredClasses; v != nil {
+		m.SetRequiredClasses(v)
+	}
+	if v := i.ClassRequirements; v != nil {
+		m.SetClassRequirements(v)
+	}
+	if v := i.RequirementDetails; v != nil {
+		m.SetRequirementDetails(*v)
 	}
 	if v := i.InternalNotes; v != nil {
 		m.SetInternalNotes(*v)
@@ -4059,6 +4211,22 @@ type UpdateControlInput struct {
 	ClearEvidenceRequests           bool
 	EvidenceRequests                []models.EvidenceRequests `json:"evidence_requests,omitempty"`
 	AppendEvidenceRequests          []models.EvidenceRequests
+	ClearRequirementLevel           bool
+	RequirementLevel                *enums.RequirementLevel `json:"requirement_level,omitempty"`
+	ClearAffectedParties            bool
+	AffectedParties                 []string `json:"affected_parties,omitempty"`
+	AppendAffectedParties           []string
+	ClearApplicableClasses          bool
+	ApplicableClasses               []string `json:"applicable_classes,omitempty"`
+	AppendApplicableClasses         []string
+	ClearRequiredClasses            bool
+	RequiredClasses                 []string `json:"required_classes,omitempty"`
+	AppendRequiredClasses           []string
+	ClearClassRequirements          bool
+	ClassRequirements               []models.ControlClassRequirement `json:"class_requirements,omitempty"`
+	AppendClassRequirements         []models.ControlClassRequirement
+	ClearRequirementDetails         bool
+	RequirementDetails              *models.ControlRequirementDetails `json:"requirement_details,omitempty"`
 	ClearInternalNotes              bool
 	InternalNotes                   *string `json:"internal_notes,omitempty"`
 	ClearSystemInternalID           bool
@@ -4374,6 +4542,54 @@ func (i *UpdateControlInput) Mutate(m *ControlMutation) {
 	}
 	if i.AppendEvidenceRequests != nil {
 		m.AppendEvidenceRequests(i.EvidenceRequests)
+	}
+	if i.ClearRequirementLevel {
+		m.ClearRequirementLevel()
+	}
+	if v := i.RequirementLevel; v != nil {
+		m.SetRequirementLevel(*v)
+	}
+	if i.ClearAffectedParties {
+		m.ClearAffectedParties()
+	}
+	if v := i.AffectedParties; v != nil {
+		m.SetAffectedParties(v)
+	}
+	if i.AppendAffectedParties != nil {
+		m.AppendAffectedParties(i.AffectedParties)
+	}
+	if i.ClearApplicableClasses {
+		m.ClearApplicableClasses()
+	}
+	if v := i.ApplicableClasses; v != nil {
+		m.SetApplicableClasses(v)
+	}
+	if i.AppendApplicableClasses != nil {
+		m.AppendApplicableClasses(i.ApplicableClasses)
+	}
+	if i.ClearRequiredClasses {
+		m.ClearRequiredClasses()
+	}
+	if v := i.RequiredClasses; v != nil {
+		m.SetRequiredClasses(v)
+	}
+	if i.AppendRequiredClasses != nil {
+		m.AppendRequiredClasses(i.RequiredClasses)
+	}
+	if i.ClearClassRequirements {
+		m.ClearClassRequirements()
+	}
+	if v := i.ClassRequirements; v != nil {
+		m.SetClassRequirements(v)
+	}
+	if i.AppendClassRequirements != nil {
+		m.AppendClassRequirements(i.ClassRequirements)
+	}
+	if i.ClearRequirementDetails {
+		m.ClearRequirementDetails()
+	}
+	if v := i.RequirementDetails; v != nil {
+		m.SetRequirementDetails(*v)
 	}
 	if i.ClearInternalNotes {
 		m.ClearInternalNotes()
@@ -7785,6 +8001,234 @@ func (c *EmailTemplateUpdateOne) SetInput(i UpdateEmailTemplateInput) *EmailTemp
 	return c
 }
 
+// CreateEnrichmentInput represents a mutation input for creating enrichments.
+type CreateEnrichmentInput struct {
+	Tags         []string                      `json:"tags,omitempty"`
+	Source       string                        `json:"source,omitempty"`
+	SourceURL    *string                       `json:"source_url,omitempty"`
+	ObservedAt   *models.DateTime              `json:"observed_at,omitempty"`
+	Company      *models.EnrichmentCompany     `json:"company,omitempty"`
+	Contract     *models.EnrichmentContract    `json:"contract,omitempty"`
+	Security     *models.EnrichmentSecurity    `json:"security,omitempty"`
+	Contacts     []models.EnrichmentContact    `json:"contacts,omitempty"`
+	Products     []models.EnrichmentProduct    `json:"products,omitempty"`
+	Compliance   []models.EnrichmentCompliance `json:"compliance,omitempty"`
+	Documents    []models.EnrichmentDocument   `json:"documents,omitempty"`
+	Links        []models.EnrichmentLink       `json:"links,omitempty"`
+	Dependencies []models.EnrichmentDependency `json:"dependencies,omitempty"`
+	OwnerID      *string                       `json:"owner_id,omitempty"`
+	EntityID     *string                       `json:"entity_id,omitempty"`
+}
+
+// Mutate applies the CreateEnrichmentInput on the EnrichmentMutation builder.
+func (i *CreateEnrichmentInput) Mutate(m *EnrichmentMutation) {
+	if v := i.Tags; v != nil {
+		m.SetTags(v)
+	}
+	m.SetSource(i.Source)
+	if v := i.SourceURL; v != nil {
+		m.SetSourceURL(*v)
+	}
+	if v := i.ObservedAt; v != nil {
+		m.SetObservedAt(*v)
+	}
+	if v := i.Company; v != nil {
+		m.SetCompany(*v)
+	}
+	if v := i.Contract; v != nil {
+		m.SetContract(*v)
+	}
+	if v := i.Security; v != nil {
+		m.SetSecurity(*v)
+	}
+	if v := i.Contacts; v != nil {
+		m.SetContacts(v)
+	}
+	if v := i.Products; v != nil {
+		m.SetProducts(v)
+	}
+	if v := i.Compliance; v != nil {
+		m.SetCompliance(v)
+	}
+	if v := i.Documents; v != nil {
+		m.SetDocuments(v)
+	}
+	if v := i.Links; v != nil {
+		m.SetLinks(v)
+	}
+	if v := i.Dependencies; v != nil {
+		m.SetDependencies(v)
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+	if v := i.EntityID; v != nil {
+		m.SetEntityID(*v)
+	}
+}
+
+// SetInput applies the change-set in the CreateEnrichmentInput on the EnrichmentCreate builder.
+func (c *EnrichmentCreate) SetInput(i CreateEnrichmentInput) *EnrichmentCreate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// UpdateEnrichmentInput represents a mutation input for updating enrichments.
+type UpdateEnrichmentInput struct {
+	ClearTags          bool
+	Tags               []string `json:"tags,omitempty"`
+	AppendTags         []string
+	Source             *string `json:"source,omitempty"`
+	ClearSourceURL     bool
+	SourceURL          *string `json:"source_url,omitempty"`
+	ClearObservedAt    bool
+	ObservedAt         *models.DateTime `json:"observed_at,omitempty"`
+	ClearCompany       bool
+	Company            *models.EnrichmentCompany `json:"company,omitempty"`
+	ClearContract      bool
+	Contract           *models.EnrichmentContract `json:"contract,omitempty"`
+	ClearSecurity      bool
+	Security           *models.EnrichmentSecurity `json:"security,omitempty"`
+	ClearContacts      bool
+	Contacts           []models.EnrichmentContact `json:"contacts,omitempty"`
+	AppendContacts     []models.EnrichmentContact
+	ClearProducts      bool
+	Products           []models.EnrichmentProduct `json:"products,omitempty"`
+	AppendProducts     []models.EnrichmentProduct
+	ClearCompliance    bool
+	Compliance         []models.EnrichmentCompliance `json:"compliance,omitempty"`
+	AppendCompliance   []models.EnrichmentCompliance
+	ClearDocuments     bool
+	Documents          []models.EnrichmentDocument `json:"documents,omitempty"`
+	AppendDocuments    []models.EnrichmentDocument
+	ClearLinks         bool
+	Links              []models.EnrichmentLink `json:"links,omitempty"`
+	AppendLinks        []models.EnrichmentLink
+	ClearDependencies  bool
+	Dependencies       []models.EnrichmentDependency `json:"dependencies,omitempty"`
+	AppendDependencies []models.EnrichmentDependency
+	ClearEntity        bool
+	EntityID           *string `json:"entity_id,omitempty"`
+}
+
+// Mutate applies the UpdateEnrichmentInput on the EnrichmentMutation builder.
+func (i *UpdateEnrichmentInput) Mutate(m *EnrichmentMutation) {
+	if i.ClearTags {
+		m.ClearTags()
+	}
+	if v := i.Tags; v != nil {
+		m.SetTags(v)
+	}
+	if i.AppendTags != nil {
+		m.AppendTags(i.Tags)
+	}
+	if v := i.Source; v != nil {
+		m.SetSource(*v)
+	}
+	if i.ClearSourceURL {
+		m.ClearSourceURL()
+	}
+	if v := i.SourceURL; v != nil {
+		m.SetSourceURL(*v)
+	}
+	if i.ClearObservedAt {
+		m.ClearObservedAt()
+	}
+	if v := i.ObservedAt; v != nil {
+		m.SetObservedAt(*v)
+	}
+	if i.ClearCompany {
+		m.ClearCompany()
+	}
+	if v := i.Company; v != nil {
+		m.SetCompany(*v)
+	}
+	if i.ClearContract {
+		m.ClearContract()
+	}
+	if v := i.Contract; v != nil {
+		m.SetContract(*v)
+	}
+	if i.ClearSecurity {
+		m.ClearSecurity()
+	}
+	if v := i.Security; v != nil {
+		m.SetSecurity(*v)
+	}
+	if i.ClearContacts {
+		m.ClearContacts()
+	}
+	if v := i.Contacts; v != nil {
+		m.SetContacts(v)
+	}
+	if i.AppendContacts != nil {
+		m.AppendContacts(i.Contacts)
+	}
+	if i.ClearProducts {
+		m.ClearProducts()
+	}
+	if v := i.Products; v != nil {
+		m.SetProducts(v)
+	}
+	if i.AppendProducts != nil {
+		m.AppendProducts(i.Products)
+	}
+	if i.ClearCompliance {
+		m.ClearCompliance()
+	}
+	if v := i.Compliance; v != nil {
+		m.SetCompliance(v)
+	}
+	if i.AppendCompliance != nil {
+		m.AppendCompliance(i.Compliance)
+	}
+	if i.ClearDocuments {
+		m.ClearDocuments()
+	}
+	if v := i.Documents; v != nil {
+		m.SetDocuments(v)
+	}
+	if i.AppendDocuments != nil {
+		m.AppendDocuments(i.Documents)
+	}
+	if i.ClearLinks {
+		m.ClearLinks()
+	}
+	if v := i.Links; v != nil {
+		m.SetLinks(v)
+	}
+	if i.AppendLinks != nil {
+		m.AppendLinks(i.Links)
+	}
+	if i.ClearDependencies {
+		m.ClearDependencies()
+	}
+	if v := i.Dependencies; v != nil {
+		m.SetDependencies(v)
+	}
+	if i.AppendDependencies != nil {
+		m.AppendDependencies(i.Dependencies)
+	}
+	if i.ClearEntity {
+		m.ClearEntity()
+	}
+	if v := i.EntityID; v != nil {
+		m.SetEntityID(*v)
+	}
+}
+
+// SetInput applies the change-set in the UpdateEnrichmentInput on the EnrichmentUpdate builder.
+func (c *EnrichmentUpdate) SetInput(i UpdateEnrichmentInput) *EnrichmentUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateEnrichmentInput on the EnrichmentUpdateOne builder.
+func (c *EnrichmentUpdateOne) SetInput(i UpdateEnrichmentInput) *EnrichmentUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
+
 // CreateEntityInput represents a mutation input for creating entities.
 type CreateEntityInput struct {
 	Tags                                  []string               `json:"tags,omitempty"`
@@ -7863,6 +8307,7 @@ type CreateEntityInput struct {
 	CampaignIDs                           []string               `json:"campaign_ids,omitempty"`
 	AssessmentResponseIDs                 []string               `json:"assessment_response_ids,omitempty"`
 	VendorRiskScoreIDs                    []string               `json:"vendor_risk_score_ids,omitempty"`
+	EnrichmentIDs                         []string               `json:"enrichment_ids,omitempty"`
 	IntegrationIDs                        []string               `json:"integration_ids,omitempty"`
 	SubprocessorIDs                       []string               `json:"subprocessor_ids,omitempty"`
 	AuthMethodIDs                         []string               `json:"auth_method_ids,omitempty"`
@@ -8113,6 +8558,9 @@ func (i *CreateEntityInput) Mutate(m *EntityMutation) {
 	if v := i.VendorRiskScoreIDs; len(v) > 0 {
 		m.AddVendorRiskScoreIDs(v...)
 	}
+	if v := i.EnrichmentIDs; len(v) > 0 {
+		m.AddEnrichmentIDs(v...)
+	}
 	if v := i.IntegrationIDs; len(v) > 0 {
 		m.AddIntegrationIDs(v...)
 	}
@@ -8346,6 +8794,9 @@ type UpdateEntityInput struct {
 	ClearVendorRiskScores                      bool
 	AddVendorRiskScoreIDs                      []string `json:"add_vendor_risk_score_ids,omitempty"`
 	RemoveVendorRiskScoreIDs                   []string `json:"remove_vendor_risk_score_ids,omitempty"`
+	ClearEnrichments                           bool
+	AddEnrichmentIDs                           []string `json:"add_enrichment_ids,omitempty"`
+	RemoveEnrichmentIDs                        []string `json:"remove_enrichment_ids,omitempty"`
 	ClearIntegrations                          bool
 	AddIntegrationIDs                          []string `json:"add_integration_ids,omitempty"`
 	RemoveIntegrationIDs                       []string `json:"remove_integration_ids,omitempty"`
@@ -8908,6 +9359,15 @@ func (i *UpdateEntityInput) Mutate(m *EntityMutation) {
 	}
 	if v := i.RemoveVendorRiskScoreIDs; len(v) > 0 {
 		m.RemoveVendorRiskScoreIDs(v...)
+	}
+	if i.ClearEnrichments {
+		m.ClearEnrichments()
+	}
+	if v := i.AddEnrichmentIDs; len(v) > 0 {
+		m.AddEnrichmentIDs(v...)
+	}
+	if v := i.RemoveEnrichmentIDs; len(v) > 0 {
+		m.RemoveEnrichmentIDs(v...)
 	}
 	if i.ClearIntegrations {
 		m.ClearIntegrations()
@@ -16583,6 +17043,7 @@ type CreateOrganizationInput struct {
 	DiscussionCreatorIDs                 []string   `json:"discussion_creator_ids,omitempty"`
 	DocumentDataCreatorIDs               []string   `json:"document_data_creator_ids,omitempty"`
 	EmailTemplateCreatorIDs              []string   `json:"email_template_creator_ids,omitempty"`
+	EnrichmentCreatorIDs                 []string   `json:"enrichment_creator_ids,omitempty"`
 	EntityCreatorIDs                     []string   `json:"entity_creator_ids,omitempty"`
 	EntityTypeCreatorIDs                 []string   `json:"entity_type_creator_ids,omitempty"`
 	EvidenceCreatorIDs                   []string   `json:"evidence_creator_ids,omitempty"`
@@ -16739,6 +17200,9 @@ func (i *CreateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.EmailTemplateCreatorIDs; len(v) > 0 {
 		m.AddEmailTemplateCreatorIDs(v...)
+	}
+	if v := i.EnrichmentCreatorIDs; len(v) > 0 {
+		m.AddEnrichmentCreatorIDs(v...)
 	}
 	if v := i.EntityCreatorIDs; len(v) > 0 {
 		m.AddEntityCreatorIDs(v...)
@@ -17036,6 +17500,9 @@ type UpdateOrganizationInput struct {
 	ClearEmailTemplateCreators                 bool
 	AddEmailTemplateCreatorIDs                 []string `json:"add_email_template_creator_ids,omitempty"`
 	RemoveEmailTemplateCreatorIDs              []string `json:"remove_email_template_creator_ids,omitempty"`
+	ClearEnrichmentCreators                    bool
+	AddEnrichmentCreatorIDs                    []string `json:"add_enrichment_creator_ids,omitempty"`
+	RemoveEnrichmentCreatorIDs                 []string `json:"remove_enrichment_creator_ids,omitempty"`
 	ClearEntityCreators                        bool
 	AddEntityCreatorIDs                        []string `json:"add_entity_creator_ids,omitempty"`
 	RemoveEntityCreatorIDs                     []string `json:"remove_entity_creator_ids,omitempty"`
@@ -17461,6 +17928,15 @@ func (i *UpdateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.RemoveEmailTemplateCreatorIDs; len(v) > 0 {
 		m.RemoveEmailTemplateCreatorIDs(v...)
+	}
+	if i.ClearEnrichmentCreators {
+		m.ClearEnrichmentCreators()
+	}
+	if v := i.AddEnrichmentCreatorIDs; len(v) > 0 {
+		m.AddEnrichmentCreatorIDs(v...)
+	}
+	if v := i.RemoveEnrichmentCreatorIDs; len(v) > 0 {
+		m.RemoveEnrichmentCreatorIDs(v...)
 	}
 	if i.ClearEntityCreators {
 		m.ClearEntityCreators()
@@ -24679,29 +25155,30 @@ func (c *ShareLinkUpdateOne) SetInput(i UpdateShareLinkInput) *ShareLinkUpdateOn
 
 // CreateStandardInput represents a mutation input for creating standards.
 type CreateStandardInput struct {
-	Tags                     []string              `json:"tags,omitempty"`
-	Revision                 *string               `json:"revision,omitempty"`
-	InternalNotes            *string               `json:"internal_notes,omitempty"`
-	SystemInternalID         *string               `json:"system_internal_id,omitempty"`
-	Name                     string                `json:"name,omitempty"`
-	ShortName                *string               `json:"short_name,omitempty"`
-	Framework                *string               `json:"framework,omitempty"`
-	Description              *string               `json:"description,omitempty"`
-	GoverningBodyLogoURL     *string               `json:"governing_body_logo_url,omitempty"`
-	GoverningBody            *string               `json:"governing_body,omitempty"`
-	Domains                  []string              `json:"domains,omitempty"`
-	Link                     *string               `json:"link,omitempty"`
-	Status                   *enums.StandardStatus `json:"status,omitempty"`
-	IsPublic                 *bool                 `json:"is_public,omitempty"`
-	FreeToUse                *bool                 `json:"free_to_use,omitempty"`
-	StandardType             *string               `json:"standard_type,omitempty"`
-	Version                  *string               `json:"version,omitempty"`
-	OwnerID                  *string               `json:"owner_id,omitempty"`
-	ControlIDs               []string              `json:"control_ids,omitempty"`
-	TrustCenterComplianceIDs []string              `json:"trust_center_compliance_ids,omitempty"`
-	TrustCenterDocIDs        []string              `json:"trust_center_doc_ids,omitempty"`
-	ApplicablePlatformIDs    []string              `json:"applicable_platform_ids,omitempty"`
-	LogoFileID               *string               `json:"logo_file_id,omitempty"`
+	Tags                     []string                    `json:"tags,omitempty"`
+	Revision                 *string                     `json:"revision,omitempty"`
+	InternalNotes            *string                     `json:"internal_notes,omitempty"`
+	SystemInternalID         *string                     `json:"system_internal_id,omitempty"`
+	Name                     string                      `json:"name,omitempty"`
+	ShortName                *string                     `json:"short_name,omitempty"`
+	Framework                *string                     `json:"framework,omitempty"`
+	Description              *string                     `json:"description,omitempty"`
+	GoverningBodyLogoURL     *string                     `json:"governing_body_logo_url,omitempty"`
+	GoverningBody            *string                     `json:"governing_body,omitempty"`
+	Domains                  []string                    `json:"domains,omitempty"`
+	Link                     *string                     `json:"link,omitempty"`
+	Status                   *enums.StandardStatus       `json:"status,omitempty"`
+	IsPublic                 *bool                       `json:"is_public,omitempty"`
+	FreeToUse                *bool                       `json:"free_to_use,omitempty"`
+	StandardType             *string                     `json:"standard_type,omitempty"`
+	Version                  *string                     `json:"version,omitempty"`
+	Definitions              []models.StandardDefinition `json:"definitions,omitempty"`
+	OwnerID                  *string                     `json:"owner_id,omitempty"`
+	ControlIDs               []string                    `json:"control_ids,omitempty"`
+	TrustCenterComplianceIDs []string                    `json:"trust_center_compliance_ids,omitempty"`
+	TrustCenterDocIDs        []string                    `json:"trust_center_doc_ids,omitempty"`
+	ApplicablePlatformIDs    []string                    `json:"applicable_platform_ids,omitempty"`
+	LogoFileID               *string                     `json:"logo_file_id,omitempty"`
 }
 
 // Mutate applies the CreateStandardInput on the StandardMutation builder.
@@ -24754,6 +25231,9 @@ func (i *CreateStandardInput) Mutate(m *StandardMutation) {
 	}
 	if v := i.Version; v != nil {
 		m.SetVersion(*v)
+	}
+	if v := i.Definitions; v != nil {
+		m.SetDefinitions(v)
 	}
 	if v := i.OwnerID; v != nil {
 		m.SetOwnerID(*v)
@@ -24818,6 +25298,11 @@ type UpdateStandardInput struct {
 	StandardType                   *string `json:"standard_type,omitempty"`
 	ClearVersion                   bool
 	Version                        *string `json:"version,omitempty"`
+	ClearDefinitions               bool
+	Definitions                    []models.StandardDefinition `json:"definitions,omitempty"`
+	AppendDefinitions              []models.StandardDefinition
+	ClearOwner                     bool
+	OwnerID                        *string `json:"owner_id,omitempty"`
 	ClearControls                  bool
 	AddControlIDs                  []string `json:"add_control_ids,omitempty"`
 	RemoveControlIDs               []string `json:"remove_control_ids,omitempty"`
@@ -24941,6 +25426,21 @@ func (i *UpdateStandardInput) Mutate(m *StandardMutation) {
 	if v := i.Version; v != nil {
 		m.SetVersion(*v)
 	}
+	if i.ClearDefinitions {
+		m.ClearDefinitions()
+	}
+	if v := i.Definitions; v != nil {
+		m.SetDefinitions(v)
+	}
+	if i.AppendDefinitions != nil {
+		m.AppendDefinitions(i.Definitions)
+	}
+	if i.ClearOwner {
+		m.ClearOwner()
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
 	if i.ClearControls {
 		m.ClearControls()
 	}
@@ -25027,6 +25527,12 @@ type CreateSubcontrolInput struct {
 	References                 []models.Reference                 `json:"references,omitempty"`
 	TestingProcedures          []models.TestingProcedures         `json:"testing_procedures,omitempty"`
 	EvidenceRequests           []models.EvidenceRequests          `json:"evidence_requests,omitempty"`
+	RequirementLevel           *enums.RequirementLevel            `json:"requirement_level,omitempty"`
+	AffectedParties            []string                           `json:"affected_parties,omitempty"`
+	ApplicableClasses          []string                           `json:"applicable_classes,omitempty"`
+	RequiredClasses            []string                           `json:"required_classes,omitempty"`
+	ClassRequirements          []models.ControlClassRequirement   `json:"class_requirements,omitempty"`
+	RequirementDetails         *models.ControlRequirementDetails  `json:"requirement_details,omitempty"`
 	InternalNotes              *string                            `json:"internal_notes,omitempty"`
 	SystemInternalID           *string                            `json:"system_internal_id,omitempty"`
 	SubcontrolKindName         *string                            `json:"subcontrol_kind_name,omitempty"`
@@ -25148,6 +25654,24 @@ func (i *CreateSubcontrolInput) Mutate(m *SubcontrolMutation) {
 	}
 	if v := i.EvidenceRequests; v != nil {
 		m.SetEvidenceRequests(v)
+	}
+	if v := i.RequirementLevel; v != nil {
+		m.SetRequirementLevel(*v)
+	}
+	if v := i.AffectedParties; v != nil {
+		m.SetAffectedParties(v)
+	}
+	if v := i.ApplicableClasses; v != nil {
+		m.SetApplicableClasses(v)
+	}
+	if v := i.RequiredClasses; v != nil {
+		m.SetRequiredClasses(v)
+	}
+	if v := i.ClassRequirements; v != nil {
+		m.SetClassRequirements(v)
+	}
+	if v := i.RequirementDetails; v != nil {
+		m.SetRequirementDetails(*v)
 	}
 	if v := i.InternalNotes; v != nil {
 		m.SetInternalNotes(*v)
@@ -25323,6 +25847,22 @@ type UpdateSubcontrolInput struct {
 	ClearEvidenceRequests           bool
 	EvidenceRequests                []models.EvidenceRequests `json:"evidence_requests,omitempty"`
 	AppendEvidenceRequests          []models.EvidenceRequests
+	ClearRequirementLevel           bool
+	RequirementLevel                *enums.RequirementLevel `json:"requirement_level,omitempty"`
+	ClearAffectedParties            bool
+	AffectedParties                 []string `json:"affected_parties,omitempty"`
+	AppendAffectedParties           []string
+	ClearApplicableClasses          bool
+	ApplicableClasses               []string `json:"applicable_classes,omitempty"`
+	AppendApplicableClasses         []string
+	ClearRequiredClasses            bool
+	RequiredClasses                 []string `json:"required_classes,omitempty"`
+	AppendRequiredClasses           []string
+	ClearClassRequirements          bool
+	ClassRequirements               []models.ControlClassRequirement `json:"class_requirements,omitempty"`
+	AppendClassRequirements         []models.ControlClassRequirement
+	ClearRequirementDetails         bool
+	RequirementDetails              *models.ControlRequirementDetails `json:"requirement_details,omitempty"`
 	ClearInternalNotes              bool
 	InternalNotes                   *string `json:"internal_notes,omitempty"`
 	ClearSystemInternalID           bool
@@ -25609,6 +26149,54 @@ func (i *UpdateSubcontrolInput) Mutate(m *SubcontrolMutation) {
 	}
 	if i.AppendEvidenceRequests != nil {
 		m.AppendEvidenceRequests(i.EvidenceRequests)
+	}
+	if i.ClearRequirementLevel {
+		m.ClearRequirementLevel()
+	}
+	if v := i.RequirementLevel; v != nil {
+		m.SetRequirementLevel(*v)
+	}
+	if i.ClearAffectedParties {
+		m.ClearAffectedParties()
+	}
+	if v := i.AffectedParties; v != nil {
+		m.SetAffectedParties(v)
+	}
+	if i.AppendAffectedParties != nil {
+		m.AppendAffectedParties(i.AffectedParties)
+	}
+	if i.ClearApplicableClasses {
+		m.ClearApplicableClasses()
+	}
+	if v := i.ApplicableClasses; v != nil {
+		m.SetApplicableClasses(v)
+	}
+	if i.AppendApplicableClasses != nil {
+		m.AppendApplicableClasses(i.ApplicableClasses)
+	}
+	if i.ClearRequiredClasses {
+		m.ClearRequiredClasses()
+	}
+	if v := i.RequiredClasses; v != nil {
+		m.SetRequiredClasses(v)
+	}
+	if i.AppendRequiredClasses != nil {
+		m.AppendRequiredClasses(i.RequiredClasses)
+	}
+	if i.ClearClassRequirements {
+		m.ClearClassRequirements()
+	}
+	if v := i.ClassRequirements; v != nil {
+		m.SetClassRequirements(v)
+	}
+	if i.AppendClassRequirements != nil {
+		m.AppendClassRequirements(i.ClassRequirements)
+	}
+	if i.ClearRequirementDetails {
+		m.ClearRequirementDetails()
+	}
+	if v := i.RequirementDetails; v != nil {
+		m.SetRequirementDetails(*v)
 	}
 	if i.ClearInternalNotes {
 		m.ClearInternalNotes()
@@ -27626,6 +28214,7 @@ type CreateTrustCenterInput struct {
 	SubscriberIDs              []string                        `json:"subscriber_ids,omitempty"`
 	EmailTemplateIDs           []string                        `json:"email_template_ids,omitempty"`
 	CampaignIDs                []string                        `json:"campaign_ids,omitempty"`
+	AccessRuleIDs              []string                        `json:"access_rule_ids,omitempty"`
 }
 
 // Mutate applies the CreateTrustCenterInput on the TrustCenterMutation builder.
@@ -27699,6 +28288,9 @@ func (i *CreateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	if v := i.CampaignIDs; len(v) > 0 {
 		m.AddCampaignIDs(v...)
 	}
+	if v := i.AccessRuleIDs; len(v) > 0 {
+		m.AddAccessRuleIDs(v...)
+	}
 }
 
 // SetInput applies the change-set in the CreateTrustCenterInput on the TrustCenterCreate builder.
@@ -27767,6 +28359,9 @@ type UpdateTrustCenterInput struct {
 	ClearCampaigns                   bool
 	AddCampaignIDs                   []string `json:"add_campaign_ids,omitempty"`
 	RemoveCampaignIDs                []string `json:"remove_campaign_ids,omitempty"`
+	ClearAccessRules                 bool
+	AddAccessRuleIDs                 []string `json:"add_access_rule_ids,omitempty"`
+	RemoveAccessRuleIDs              []string `json:"remove_access_rule_ids,omitempty"`
 }
 
 // Mutate applies the UpdateTrustCenterInput on the TrustCenterMutation builder.
@@ -27944,6 +28539,15 @@ func (i *UpdateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	}
 	if v := i.RemoveCampaignIDs; len(v) > 0 {
 		m.RemoveCampaignIDs(v...)
+	}
+	if i.ClearAccessRules {
+		m.ClearAccessRules()
+	}
+	if v := i.AddAccessRuleIDs; len(v) > 0 {
+		m.AddAccessRuleIDs(v...)
+	}
+	if v := i.RemoveAccessRuleIDs; len(v) > 0 {
+		m.RemoveAccessRuleIDs(v...)
 	}
 }
 
@@ -28731,6 +29335,7 @@ type CreateTrustCenterSettingInput struct {
 	NoindexDefaultDomain                  *bool                                `json:"noindex_default_domain,omitempty"`
 	EnableAutoApproval                    *bool                                `json:"enable_auto_approval,omitempty"`
 	AutoApprovalRules                     *models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
+	PackageOverview                       *models.CertificationPackageOverview `json:"package_overview,omitempty"`
 	DisableDefaultDomain                  *bool                                `json:"disable_default_domain,omitempty"`
 	BlockedGroupIDs                       []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs                             []string                             `json:"editor_ids,omitempty"`
@@ -28821,6 +29426,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.AutoApprovalRules; v != nil {
 		m.SetAutoApprovalRules(*v)
 	}
+	if v := i.PackageOverview; v != nil {
+		m.SetPackageOverview(*v)
+	}
 	if v := i.DisableDefaultDomain; v != nil {
 		m.SetDisableDefaultDomain(*v)
 	}
@@ -28903,6 +29511,8 @@ type UpdateTrustCenterSettingInput struct {
 	EnableAutoApproval                         *bool `json:"enable_auto_approval,omitempty"`
 	ClearAutoApprovalRules                     bool
 	AutoApprovalRules                          *models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
+	ClearPackageOverview                       bool
+	PackageOverview                            *models.CertificationPackageOverview `json:"package_overview,omitempty"`
 	ClearDisableDefaultDomain                  bool
 	DisableDefaultDomain                       *bool `json:"disable_default_domain,omitempty"`
 	ClearBlockedGroups                         bool
@@ -29068,6 +29678,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.AutoApprovalRules; v != nil {
 		m.SetAutoApprovalRules(*v)
+	}
+	if i.ClearPackageOverview {
+		m.ClearPackageOverview()
+	}
+	if v := i.PackageOverview; v != nil {
+		m.SetPackageOverview(*v)
 	}
 	if i.ClearDisableDefaultDomain {
 		m.ClearDisableDefaultDomain()

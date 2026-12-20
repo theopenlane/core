@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -415,6 +416,21 @@ func (_u *TrustCenterDocUpdate) AddAccessGrants(v ...*AccessGrant) *TrustCenterD
 	return _u.AddAccessGrantIDs(ids...)
 }
 
+// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
+func (_u *TrustCenterDocUpdate) AddAccessRuleIDs(ids ...string) *TrustCenterDocUpdate {
+	_u.mutation.AddAccessRuleIDs(ids...)
+	return _u
+}
+
+// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
+func (_u *TrustCenterDocUpdate) AddAccessRules(v ...*AccessRule) *TrustCenterDocUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessRuleIDs(ids...)
+}
+
 // AddTrustCenterNdaRequestIDs adds the "trust_center_nda_requests" edge to the TrustCenterNDARequest entity by IDs.
 func (_u *TrustCenterDocUpdate) AddTrustCenterNdaRequestIDs(ids ...string) *TrustCenterDocUpdate {
 	_u.mutation.AddTrustCenterNdaRequestIDs(ids...)
@@ -535,6 +551,27 @@ func (_u *TrustCenterDocUpdate) RemoveAccessGrants(v ...*AccessGrant) *TrustCent
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessGrantIDs(ids...)
+}
+
+// ClearAccessRules clears all "access_rules" edges to the AccessRule entity.
+func (_u *TrustCenterDocUpdate) ClearAccessRules() *TrustCenterDocUpdate {
+	_u.mutation.ClearAccessRules()
+	return _u
+}
+
+// RemoveAccessRuleIDs removes the "access_rules" edge to AccessRule entities by IDs.
+func (_u *TrustCenterDocUpdate) RemoveAccessRuleIDs(ids ...string) *TrustCenterDocUpdate {
+	_u.mutation.RemoveAccessRuleIDs(ids...)
+	return _u
+}
+
+// RemoveAccessRules removes "access_rules" edges to AccessRule entities.
+func (_u *TrustCenterDocUpdate) RemoveAccessRules(v ...*AccessRule) *TrustCenterDocUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessRuleIDs(ids...)
 }
 
 // ClearTrustCenterNdaRequests clears all "trust_center_nda_requests" edges to the TrustCenterNDARequest entity.
@@ -1013,6 +1050,51 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 		edge.Target.Fields = specE.Fields
 		if specE.ID.Value != nil {
 			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessRulesTable,
+			Columns: trustcenterdoc.AccessRulesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessRulesIDs(); len(nodes) > 0 && !_u.mutation.AccessRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessRulesTable,
+			Columns: trustcenterdoc.AccessRulesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessRulesTable,
+			Columns: trustcenterdoc.AccessRulesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
@@ -1505,6 +1587,21 @@ func (_u *TrustCenterDocUpdateOne) AddAccessGrants(v ...*AccessGrant) *TrustCent
 	return _u.AddAccessGrantIDs(ids...)
 }
 
+// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
+func (_u *TrustCenterDocUpdateOne) AddAccessRuleIDs(ids ...string) *TrustCenterDocUpdateOne {
+	_u.mutation.AddAccessRuleIDs(ids...)
+	return _u
+}
+
+// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
+func (_u *TrustCenterDocUpdateOne) AddAccessRules(v ...*AccessRule) *TrustCenterDocUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessRuleIDs(ids...)
+}
+
 // AddTrustCenterNdaRequestIDs adds the "trust_center_nda_requests" edge to the TrustCenterNDARequest entity by IDs.
 func (_u *TrustCenterDocUpdateOne) AddTrustCenterNdaRequestIDs(ids ...string) *TrustCenterDocUpdateOne {
 	_u.mutation.AddTrustCenterNdaRequestIDs(ids...)
@@ -1625,6 +1722,27 @@ func (_u *TrustCenterDocUpdateOne) RemoveAccessGrants(v ...*AccessGrant) *TrustC
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessGrantIDs(ids...)
+}
+
+// ClearAccessRules clears all "access_rules" edges to the AccessRule entity.
+func (_u *TrustCenterDocUpdateOne) ClearAccessRules() *TrustCenterDocUpdateOne {
+	_u.mutation.ClearAccessRules()
+	return _u
+}
+
+// RemoveAccessRuleIDs removes the "access_rules" edge to AccessRule entities by IDs.
+func (_u *TrustCenterDocUpdateOne) RemoveAccessRuleIDs(ids ...string) *TrustCenterDocUpdateOne {
+	_u.mutation.RemoveAccessRuleIDs(ids...)
+	return _u
+}
+
+// RemoveAccessRules removes "access_rules" edges to AccessRule entities.
+func (_u *TrustCenterDocUpdateOne) RemoveAccessRules(v ...*AccessRule) *TrustCenterDocUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessRuleIDs(ids...)
 }
 
 // ClearTrustCenterNdaRequests clears all "trust_center_nda_requests" edges to the TrustCenterNDARequest entity.
@@ -2133,6 +2251,51 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 		edge.Target.Fields = specE.Fields
 		if specE.ID.Value != nil {
 			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessRulesTable,
+			Columns: trustcenterdoc.AccessRulesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessRulesIDs(); len(nodes) > 0 && !_u.mutation.AccessRulesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessRulesTable,
+			Columns: trustcenterdoc.AccessRulesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2M,
+			Inverse: true,
+			Table:   trustcenterdoc.AccessRulesTable,
+			Columns: trustcenterdoc.AccessRulesPrimaryKey,
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}

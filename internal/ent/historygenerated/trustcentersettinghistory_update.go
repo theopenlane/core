@@ -193,6 +193,9 @@ func (_u *TrustCenterSettingHistoryUpdate) sqlSave(ctx context.Context) (_node i
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldAutoApprovalRules, field.TypeJSON)
 	}
+	if _u.mutation.PackageOverviewCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldPackageOverview, field.TypeJSON)
+	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool)
 	}
@@ -409,6 +412,9 @@ func (_u *TrustCenterSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if _u.mutation.PackageOverviewCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldPackageOverview, field.TypeJSON)
 	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool)

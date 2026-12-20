@@ -5,6 +5,10 @@
     "hasUpdate": true
   },
   {
+    "name": "AccessEvent",
+    "viewOnly": true
+  },
+  {
     "name": "AccessGrant",
     "hasCreate": true,
     "hasUpdate": true
@@ -16,8 +20,9 @@
     "hasUpdate": true
   },
   {
-    "name": "AccessEvent",
-    "viewOnly": true
+    "name": "AccessRule",
+    "hasCreate": true,
+    "hasUpdate": true
   },
   {
     "name": "ActionPlan",

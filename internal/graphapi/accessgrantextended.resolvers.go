@@ -10,7 +10,11 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
+	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/utils/rout"
 )
 
 // ApproveAccessGrant is the resolver for the approveAccessGrant field.
@@ -39,4 +43,34 @@ func (r *updateAccessGrantInputResolver) AddTrustCenterDocIDs(ctx context.Contex
 func (r *updateAccessGrantInputResolver) RemoveTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error {
 	// this is handled by the updateAccessGrant resolver once the update is authorized
 	return nil
+}
+
+// ApproveAccessGrantDocuments is the resolver for the approveAccessGrantDocuments field.
+func (r *mutationResolver) ApproveAccessGrantDocuments(ctx context.Context, id string, trustCenterDocIDs []string) (*model.AccessGrantUpdatePayload, error) {
+	return r.updateAccessGrantDocuments(ctx, id, hooks.AccessGrantDocumentChange{Approve: trustCenterDocIDs})
+}
+
+// DeclineAccessGrantDocuments is the resolver for the declineAccessGrantDocuments field.
+func (r *mutationResolver) DeclineAccessGrantDocuments(ctx context.Context, id string, trustCenterDocIDs []string) (*model.AccessGrantUpdatePayload, error) {
+	return r.updateAccessGrantDocuments(ctx, id, hooks.AccessGrantDocumentChange{Decline: trustCenterDocIDs})
+}
+
+// ConfirmAccessRequest is the resolver for the confirmAccessRequest field.
+func (r *mutationResolver) ConfirmAccessRequest(ctx context.Context) (*model.AccessRequestConfirmPayload, error) {
+	// only a link sent to the address of a request carries an email, a browsing session does not
+	caller, trustCenterID, ok := auth.GetTrustCenterUserCaller(ctx)
+	if !ok {
+		return nil, rout.ErrPermissionDenied
+	}
+
+	state, err := hooks.ConfirmAccessRequest(ctx, withTransactionalMutation(ctx), caller.SubjectID, trustCenterID, caller.SubjectEmail)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "trustcenterndarequest"})
+	}
+
+	return &model.AccessRequestConfirmPayload{
+		SignatureRequired: state.SignatureRequired,
+		AwaitingApproval:  state.AwaitingApproval,
+		AccessGranted:     state.AccessGranted,
+	}, nil
 }

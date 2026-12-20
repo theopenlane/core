@@ -110,7 +110,7 @@ func TestSystemEmailSubjects(t *testing.T) {
 			subject: tcNDARequest.Subject(cfg, TrustCenterNDARequestEmail{
 				OrgName: "SecureCorp",
 			}),
-			contains: []string{"SecureCorp", "NDA"},
+			contains: []string{"SecureCorp", "Access Request"},
 		},
 		{
 			name: "tc nda signed",

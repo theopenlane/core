@@ -2551,6 +2551,96 @@ func EvidenceRequestsNotNil() predicate.Control {
 	return predicate.Control(sql.FieldNotNull(FieldEvidenceRequests))
 }
 
+// RequirementLevelEQ applies the EQ predicate on the "requirement_level" field.
+func RequirementLevelEQ(v enums.RequirementLevel) predicate.Control {
+	vc := v
+	return predicate.Control(sql.FieldEQ(FieldRequirementLevel, vc))
+}
+
+// RequirementLevelNEQ applies the NEQ predicate on the "requirement_level" field.
+func RequirementLevelNEQ(v enums.RequirementLevel) predicate.Control {
+	vc := v
+	return predicate.Control(sql.FieldNEQ(FieldRequirementLevel, vc))
+}
+
+// RequirementLevelIn applies the In predicate on the "requirement_level" field.
+func RequirementLevelIn(vs ...enums.RequirementLevel) predicate.Control {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Control(sql.FieldIn(FieldRequirementLevel, v...))
+}
+
+// RequirementLevelNotIn applies the NotIn predicate on the "requirement_level" field.
+func RequirementLevelNotIn(vs ...enums.RequirementLevel) predicate.Control {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Control(sql.FieldNotIn(FieldRequirementLevel, v...))
+}
+
+// RequirementLevelIsNil applies the IsNil predicate on the "requirement_level" field.
+func RequirementLevelIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldRequirementLevel))
+}
+
+// RequirementLevelNotNil applies the NotNil predicate on the "requirement_level" field.
+func RequirementLevelNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldRequirementLevel))
+}
+
+// AffectedPartiesIsNil applies the IsNil predicate on the "affected_parties" field.
+func AffectedPartiesIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldAffectedParties))
+}
+
+// AffectedPartiesNotNil applies the NotNil predicate on the "affected_parties" field.
+func AffectedPartiesNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldAffectedParties))
+}
+
+// ApplicableClassesIsNil applies the IsNil predicate on the "applicable_classes" field.
+func ApplicableClassesIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldApplicableClasses))
+}
+
+// ApplicableClassesNotNil applies the NotNil predicate on the "applicable_classes" field.
+func ApplicableClassesNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldApplicableClasses))
+}
+
+// RequiredClassesIsNil applies the IsNil predicate on the "required_classes" field.
+func RequiredClassesIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldRequiredClasses))
+}
+
+// RequiredClassesNotNil applies the NotNil predicate on the "required_classes" field.
+func RequiredClassesNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldRequiredClasses))
+}
+
+// ClassRequirementsIsNil applies the IsNil predicate on the "class_requirements" field.
+func ClassRequirementsIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldClassRequirements))
+}
+
+// ClassRequirementsNotNil applies the NotNil predicate on the "class_requirements" field.
+func ClassRequirementsNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldClassRequirements))
+}
+
+// RequirementDetailsIsNil applies the IsNil predicate on the "requirement_details" field.
+func RequirementDetailsIsNil() predicate.Control {
+	return predicate.Control(sql.FieldIsNull(FieldRequirementDetails))
+}
+
+// RequirementDetailsNotNil applies the NotNil predicate on the "requirement_details" field.
+func RequirementDetailsNotNil() predicate.Control {
+	return predicate.Control(sql.FieldNotNull(FieldRequirementDetails))
+}
+
 // ControlOwnerIDEQ applies the EQ predicate on the "control_owner_id" field.
 func ControlOwnerIDEQ(v string) predicate.Control {
 	return predicate.Control(sql.FieldEQ(FieldControlOwnerID, v))

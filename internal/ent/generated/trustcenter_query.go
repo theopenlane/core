@@ -13,7 +13,9 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
@@ -63,6 +65,8 @@ type TrustCenterQuery struct {
 	withSubscribers                   *SubscriberQuery
 	withEmailTemplates                *EmailTemplateQuery
 	withCampaigns                     *CampaignQuery
+	withAccessRules                   *AccessRuleQuery
+	withAccessEvents                  *AccessEventQuery
 	withFKs                           bool
 	loadTotal                         []func(context.Context, []*TrustCenter) error
 	modifiers                         []func(*sql.Selector)
@@ -80,6 +84,8 @@ type TrustCenterQuery struct {
 	withNamedSubscribers              map[string]*SubscriberQuery
 	withNamedEmailTemplates           map[string]*EmailTemplateQuery
 	withNamedCampaigns                map[string]*CampaignQuery
+	withNamedAccessRules              map[string]*AccessRuleQuery
+	withNamedAccessEvents             map[string]*AccessEventQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -556,6 +562,50 @@ func (_q *TrustCenterQuery) QueryCampaigns() *CampaignQuery {
 	return query
 }
 
+// QueryAccessRules chains the current query on the "access_rules" edge.
+func (_q *TrustCenterQuery) QueryAccessRules() *AccessRuleQuery {
+	query := (&AccessRuleClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenter.Table, trustcenter.FieldID, selector),
+			sqlgraph.To(accessrule.Table, accessrule.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, trustcenter.AccessRulesTable, trustcenter.AccessRulesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAccessEvents chains the current query on the "access_events" edge.
+func (_q *TrustCenterQuery) QueryAccessEvents() *AccessEventQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenter.Table, trustcenter.FieldID, selector),
+			sqlgraph.To(accessevent.Table, accessevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, trustcenter.AccessEventsTable, trustcenter.AccessEventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first TrustCenter entity from the query.
 // Returns a *NotFoundError when no TrustCenter was found.
 func (_q *TrustCenterQuery) First(ctx context.Context) (*TrustCenter, error) {
@@ -768,6 +818,8 @@ func (_q *TrustCenterQuery) Clone() *TrustCenterQuery {
 		withSubscribers:              _q.withSubscribers.Clone(),
 		withEmailTemplates:           _q.withEmailTemplates.Clone(),
 		withCampaigns:                _q.withCampaigns.Clone(),
+		withAccessRules:              _q.withAccessRules.Clone(),
+		withAccessEvents:             _q.withAccessEvents.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -995,6 +1047,28 @@ func (_q *TrustCenterQuery) WithCampaigns(opts ...func(*CampaignQuery)) *TrustCe
 	return _q
 }
 
+// WithAccessRules tells the query-builder to eager-load the nodes that are connected to
+// the "access_rules" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterQuery) WithAccessRules(opts ...func(*AccessRuleQuery)) *TrustCenterQuery {
+	query := (&AccessRuleClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessRules = query
+	return _q
+}
+
+// WithAccessEvents tells the query-builder to eager-load the nodes that are connected to
+// the "access_events" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterQuery) WithAccessEvents(opts ...func(*AccessEventQuery)) *TrustCenterQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessEvents = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -1080,7 +1154,7 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 		nodes       = []*TrustCenter{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [20]bool{
+		loadedTypes = [22]bool{
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
 			_q.withEditors != nil,
@@ -1101,6 +1175,8 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			_q.withSubscribers != nil,
 			_q.withEmailTemplates != nil,
 			_q.withCampaigns != nil,
+			_q.withAccessRules != nil,
+			_q.withAccessEvents != nil,
 		}
 	)
 	if _q.withSetting != nil || _q.withPreviewSetting != nil || _q.withWatermarkConfig != nil {
@@ -1272,6 +1348,20 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			return nil, err
 		}
 	}
+	if query := _q.withAccessRules; query != nil {
+		if err := _q.loadAccessRules(ctx, query, nodes,
+			func(n *TrustCenter) { n.Edges.AccessRules = []*AccessRule{} },
+			func(n *TrustCenter, e *AccessRule) { n.Edges.AccessRules = append(n.Edges.AccessRules, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAccessEvents; query != nil {
+		if err := _q.loadAccessEvents(ctx, query, nodes,
+			func(n *TrustCenter) { n.Edges.AccessEvents = []*AccessEvent{} },
+			func(n *TrustCenter, e *AccessEvent) { n.Edges.AccessEvents = append(n.Edges.AccessEvents, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedBlockedGroups {
 		if err := _q.loadBlockedGroups(ctx, query, nodes,
 			func(n *TrustCenter) { n.appendNamedBlockedGroups(name) },
@@ -1367,6 +1457,20 @@ func (_q *TrustCenterQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 		if err := _q.loadCampaigns(ctx, query, nodes,
 			func(n *TrustCenter) { n.appendNamedCampaigns(name) },
 			func(n *TrustCenter, e *Campaign) { n.appendNamedCampaigns(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessRules {
+		if err := _q.loadAccessRules(ctx, query, nodes,
+			func(n *TrustCenter) { n.appendNamedAccessRules(name) },
+			func(n *TrustCenter, e *AccessRule) { n.appendNamedAccessRules(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessEvents {
+		if err := _q.loadAccessEvents(ctx, query, nodes,
+			func(n *TrustCenter) { n.appendNamedAccessEvents(name) },
+			func(n *TrustCenter, e *AccessEvent) { n.appendNamedAccessEvents(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1994,6 +2098,66 @@ func (_q *TrustCenterQuery) loadCampaigns(ctx context.Context, query *CampaignQu
 	}
 	return nil
 }
+func (_q *TrustCenterQuery) loadAccessRules(ctx context.Context, query *AccessRuleQuery, nodes []*TrustCenter, init func(*TrustCenter), assign func(*TrustCenter, *AccessRule)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*TrustCenter)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessrule.FieldTrustCenterID)
+	}
+	query.Where(predicate.AccessRule(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(trustcenter.AccessRulesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.TrustCenterID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "trust_center_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *TrustCenterQuery) loadAccessEvents(ctx context.Context, query *AccessEventQuery, nodes []*TrustCenter, init func(*TrustCenter), assign func(*TrustCenter, *AccessEvent)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*TrustCenter)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessevent.FieldTrustCenterID)
+	}
+	query.Where(predicate.AccessEvent(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(trustcenter.AccessEventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.TrustCenterID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "trust_center_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 
 func (_q *TrustCenterQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -2291,6 +2455,34 @@ func (_q *TrustCenterQuery) WithNamedCampaigns(name string, opts ...func(*Campai
 		_q.withNamedCampaigns = make(map[string]*CampaignQuery)
 	}
 	_q.withNamedCampaigns[name] = query
+	return _q
+}
+
+// WithNamedAccessRules tells the query-builder to eager-load the nodes that are connected to the "access_rules"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterQuery) WithNamedAccessRules(name string, opts ...func(*AccessRuleQuery)) *TrustCenterQuery {
+	query := (&AccessRuleClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessRules == nil {
+		_q.withNamedAccessRules = make(map[string]*AccessRuleQuery)
+	}
+	_q.withNamedAccessRules[name] = query
+	return _q
+}
+
+// WithNamedAccessEvents tells the query-builder to eager-load the nodes that are connected to the "access_events"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterQuery) WithNamedAccessEvents(name string, opts ...func(*AccessEventQuery)) *TrustCenterQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessEvents == nil {
+		_q.withNamedAccessEvents = make(map[string]*AccessEventQuery)
+	}
+	_q.withNamedAccessEvents[name] = query
 	return _q
 }
 

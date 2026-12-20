@@ -130,6 +130,8 @@ type EnrichmentCompliance struct {
 	Type string `json:"type,omitempty"`
 	// Class is the class or level
 	Class string `json:"class,omitempty"`
+	// Level is the impact level
+	Level string `json:"level,omitempty"`
 	// Path is the route taken through the program
 	Path string `json:"path,omitempty"`
 	// Phase is the program phase
@@ -227,16 +229,6 @@ func (e EnrichmentCompany) MarshalGQL(w io.Writer) {
 
 // UnmarshalGQL implements the Unmarshaler interface for gqlgen
 func (e *EnrichmentCompany) UnmarshalGQL(v any) error {
-	return unmarshalGQLJSON(v, e)
-}
-
-// MarshalGQL implements the Marshaler interface for gqlgen
-func (e EnrichmentIdentifier) MarshalGQL(w io.Writer) {
-	marshalGQLJSON(w, e)
-}
-
-// UnmarshalGQL implements the Unmarshaler interface for gqlgen
-func (e *EnrichmentIdentifier) UnmarshalGQL(v any) error {
 	return unmarshalGQLJSON(v, e)
 }
 

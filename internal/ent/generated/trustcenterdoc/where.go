@@ -1445,6 +1445,29 @@ func HasAccessGrantsWith(preds ...predicate.AccessGrant) predicate.TrustCenterDo
 	})
 }
 
+// HasAccessRules applies the HasEdge predicate on the "access_rules" edge.
+func HasAccessRules() predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, AccessRulesTable, AccessRulesPrimaryKey...),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessRulesWith applies the HasEdge predicate on the "access_rules" edge with a given conditions (other predicates).
+func HasAccessRulesWith(preds ...predicate.AccessRule) predicate.TrustCenterDoc {
+	return predicate.TrustCenterDoc(func(s *sql.Selector) {
+		step := newAccessRulesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasTrustCenterNdaRequests applies the HasEdge predicate on the "trust_center_nda_requests" edge.
 func HasTrustCenterNdaRequests() predicate.TrustCenterDoc {
 	return predicate.TrustCenterDoc(func(s *sql.Selector) {

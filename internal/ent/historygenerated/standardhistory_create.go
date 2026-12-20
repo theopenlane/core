@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/standardhistory"
 	"github.com/theopenlane/entx/history"
 )
@@ -398,6 +399,12 @@ func (_c *StandardHistoryCreate) SetNillableVersion(v *string) *StandardHistoryC
 	return _c
 }
 
+// SetDefinitions sets the "definitions" field.
+func (_c *StandardHistoryCreate) SetDefinitions(v []models.StandardDefinition) *StandardHistoryCreate {
+	_c.mutation.SetDefinitions(v)
+	return _c
+}
+
 // SetLogoFileID sets the "logo_file_id" field.
 func (_c *StandardHistoryCreate) SetLogoFileID(v string) *StandardHistoryCreate {
 	_c.mutation.SetLogoFileID(v)
@@ -689,6 +696,10 @@ func (_c *StandardHistoryCreate) createSpec() (*StandardHistory, *sqlgraph.Creat
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(standardhistory.FieldVersion, field.TypeString, value)
 		_node.Version = value
+	}
+	if value, ok := _c.mutation.Definitions(); ok {
+		_spec.SetField(standardhistory.FieldDefinitions, field.TypeJSON, value)
+		_node.Definitions = value
 	}
 	if value, ok := _c.mutation.LogoFileID(); ok {
 		_spec.SetField(standardhistory.FieldLogoFileID, field.TypeString, value)

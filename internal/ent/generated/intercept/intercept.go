@@ -8,8 +8,10 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -33,6 +35,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -204,6 +207,33 @@ func (f TraverseAPIToken) Traverse(ctx context.Context, q generated.Query) error
 	return fmt.Errorf("unexpected query type %T. expect *generated.APITokenQuery", q)
 }
 
+// The AccessEventFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AccessEventFunc func(context.Context, *generated.AccessEventQuery) (generated.Value, error)
+
+// Query calls f(ctx, q).
+func (f AccessEventFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
+	if q, ok := q.(*generated.AccessEventQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *generated.AccessEventQuery", q)
+}
+
+// The TraverseAccessEvent type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAccessEvent func(context.Context, *generated.AccessEventQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAccessEvent) Intercept(next generated.Querier) generated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAccessEvent) Traverse(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.AccessEventQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *generated.AccessEventQuery", q)
+}
+
 // The AccessGrantFunc type is an adapter to allow the use of ordinary function as a Querier.
 type AccessGrantFunc func(context.Context, *generated.AccessGrantQuery) (generated.Value, error)
 
@@ -256,6 +286,33 @@ func (f TraverseAccessGrantDocument) Traverse(ctx context.Context, q generated.Q
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *generated.AccessGrantDocumentQuery", q)
+}
+
+// The AccessRuleFunc type is an adapter to allow the use of ordinary function as a Querier.
+type AccessRuleFunc func(context.Context, *generated.AccessRuleQuery) (generated.Value, error)
+
+// Query calls f(ctx, q).
+func (f AccessRuleFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
+	if q, ok := q.(*generated.AccessRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *generated.AccessRuleQuery", q)
+}
+
+// The TraverseAccessRule type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseAccessRule func(context.Context, *generated.AccessRuleQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseAccessRule) Intercept(next generated.Querier) generated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseAccessRule) Traverse(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.AccessRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *generated.AccessRuleQuery", q)
 }
 
 // The ActionPlanFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -850,6 +907,33 @@ func (f TraverseEmailVerificationToken) Traverse(ctx context.Context, q generate
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *generated.EmailVerificationTokenQuery", q)
+}
+
+// The EnrichmentFunc type is an adapter to allow the use of ordinary function as a Querier.
+type EnrichmentFunc func(context.Context, *generated.EnrichmentQuery) (generated.Value, error)
+
+// Query calls f(ctx, q).
+func (f EnrichmentFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
+	if q, ok := q.(*generated.EnrichmentQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *generated.EnrichmentQuery", q)
+}
+
+// The TraverseEnrichment type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseEnrichment func(context.Context, *generated.EnrichmentQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseEnrichment) Intercept(next generated.Querier) generated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseEnrichment) Traverse(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.EnrichmentQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *generated.EnrichmentQuery", q)
 }
 
 // The EntityFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -3152,10 +3236,14 @@ func NewQuery(q generated.Query) (Query, error) {
 	switch q := q.(type) {
 	case *generated.APITokenQuery:
 		return &query[*generated.APITokenQuery, predicate.APIToken, apitoken.OrderOption]{typ: generated.TypeAPIToken, tq: q}, nil
+	case *generated.AccessEventQuery:
+		return &query[*generated.AccessEventQuery, predicate.AccessEvent, accessevent.OrderOption]{typ: generated.TypeAccessEvent, tq: q}, nil
 	case *generated.AccessGrantQuery:
 		return &query[*generated.AccessGrantQuery, predicate.AccessGrant, accessgrant.OrderOption]{typ: generated.TypeAccessGrant, tq: q}, nil
 	case *generated.AccessGrantDocumentQuery:
 		return &query[*generated.AccessGrantDocumentQuery, predicate.AccessGrantDocument, accessgrantdocument.OrderOption]{typ: generated.TypeAccessGrantDocument, tq: q}, nil
+	case *generated.AccessRuleQuery:
+		return &query[*generated.AccessRuleQuery, predicate.AccessRule, accessrule.OrderOption]{typ: generated.TypeAccessRule, tq: q}, nil
 	case *generated.ActionPlanQuery:
 		return &query[*generated.ActionPlanQuery, predicate.ActionPlan, actionplan.OrderOption]{typ: generated.TypeActionPlan, tq: q}, nil
 	case *generated.AssessmentQuery:
@@ -3200,6 +3288,8 @@ func NewQuery(q generated.Query) (Query, error) {
 		return &query[*generated.EmailTemplateQuery, predicate.EmailTemplate, emailtemplate.OrderOption]{typ: generated.TypeEmailTemplate, tq: q}, nil
 	case *generated.EmailVerificationTokenQuery:
 		return &query[*generated.EmailVerificationTokenQuery, predicate.EmailVerificationToken, emailverificationtoken.OrderOption]{typ: generated.TypeEmailVerificationToken, tq: q}, nil
+	case *generated.EnrichmentQuery:
+		return &query[*generated.EnrichmentQuery, predicate.Enrichment, enrichment.OrderOption]{typ: generated.TypeEnrichment, tq: q}, nil
 	case *generated.EntityQuery:
 		return &query[*generated.EntityQuery, predicate.Entity, entity.OrderOption]{typ: generated.TypeEntity, tq: q}, nil
 	case *generated.EntityTypeQuery:

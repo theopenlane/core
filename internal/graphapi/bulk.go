@@ -16,6 +16,251 @@ import (
 	"github.com/theopenlane/utils/rout"
 )
 
+// bulkCreateAccessRule uses the CreateBulk function to create multiple AccessRule entities
+func (r *mutationResolver) bulkCreateAccessRule(ctx context.Context, input []*generated.CreateAccessRuleInput) (*model.AccessRuleBulkCreatePayload, error) {
+	c := withTransactionalMutation(ctx)
+	builders := make([]*generated.AccessRuleCreate, len(input))
+	for i, data := range input {
+		builders[i] = c.AccessRule.Create().SetInput(*data)
+	}
+
+	res, err := c.AccessRule.CreateBulk(builders...).Save(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "accessrule"})
+	}
+
+	// return response
+	return &model.AccessRuleBulkCreatePayload{
+		AccessRules: res,
+	}, nil
+}
+
+// bulkCreateCSVAccessRule creates AccessRule entities from CSV rows along with any child records each row names
+func (r *mutationResolver) bulkCreateCSVAccessRule(ctx context.Context, rows []*csvgenerated.AccessRuleCSVInput) (*model.AccessRuleBulkCreatePayload, error) {
+	inputs := make([]*generated.CreateAccessRuleInput, 0, len(rows))
+	for _, row := range rows {
+		inputs = append(inputs, &row.Input)
+	}
+
+	res, err := r.bulkCreateAccessRule(ctx, inputs)
+	if err != nil {
+		return nil, err
+	}
+
+	for i, entity := range res.AccessRules {
+		if err := createCSVChildrenForRow(ctx, rows[i], entity.ID); err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "accessrule"})
+		}
+	}
+
+	return res, nil
+}
+
+// bulkUpdateAccessRule updates multiple AccessRule entities
+func (r *mutationResolver) bulkUpdateAccessRule(ctx context.Context, ids []string, input generated.UpdateAccessRuleInput) (*model.AccessRuleBulkUpdatePayload, error) {
+	if len(ids) == 0 {
+		return nil, rout.NewMissingRequiredFieldError("ids")
+	}
+
+	originalIDs := append([]string(nil), ids...)
+	ids = r.filterAuthorizedIDs(ctx, ids, "access_rule", fgax.CanEdit)
+	if len(ids) == 0 {
+		err := gqlerrors.BulkActionIncomplete
+
+		return &model.AccessRuleBulkUpdatePayload{
+			AccessRules:   []*generated.AccessRule{},
+			UpdatedIDs:    []string{},
+			NotUpdatedIDs: originalIDs,
+			Error:         &err,
+		}, nil
+	}
+
+	c := withTransactionalMutation(ctx)
+	results := make([]*generated.AccessRule, 0, len(ids))
+	updatedIDs := make([]string, 0, len(ids))
+
+	// update each accessrule individually to ensure proper validation
+	for _, id := range ids {
+		if id == "" {
+			logx.FromContext(ctx).Error().Msg("empty id in bulk update for accessrule")
+			continue
+		}
+
+		// get the existing entity first
+		existing, err := c.AccessRule.Get(ctx, id)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("accessrule_id", id).Msg("failed to get accessrule in bulk update operation")
+			continue
+		}
+
+		// setup update request
+		updatedEntity, err := existing.Update().SetInput(input).AppendEmailDomains(input.AppendEmailDomains).Save(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("accessrule_id", id).Msg("failed to update accessrule in bulk operation")
+			continue
+		}
+
+		results = append(results, updatedEntity)
+		updatedIDs = append(updatedIDs, id)
+	}
+
+	updated := make(map[string]struct{}, len(updatedIDs))
+	for _, id := range updatedIDs {
+		updated[id] = struct{}{}
+	}
+
+	notUpdatedIDs := make([]string, 0, len(originalIDs))
+	for _, id := range originalIDs {
+		if _, ok := updated[id]; !ok {
+			notUpdatedIDs = append(notUpdatedIDs, id)
+		}
+	}
+
+	var err *string
+	if len(notUpdatedIDs) > 0 {
+		bulkActionIncomplete := gqlerrors.BulkActionIncomplete
+		err = &bulkActionIncomplete
+	}
+
+	return &model.AccessRuleBulkUpdatePayload{
+		AccessRules:   results,
+		UpdatedIDs:    updatedIDs,
+		NotUpdatedIDs: notUpdatedIDs,
+		Error:         err,
+	}, nil
+}
+
+// bulkUpdateCSVAccessRule updates multiple AccessRule entities from CSV data with per-row values
+func (r *mutationResolver) bulkUpdateCSVAccessRule(ctx context.Context, inputs []*csvgenerated.AccessRuleCSVUpdateInput) (*model.AccessRuleBulkUpdatePayload, error) {
+	if len(inputs) == 0 {
+		return nil, rout.NewMissingRequiredFieldError("input")
+	}
+
+	c := withTransactionalMutation(ctx)
+	results := make([]*generated.AccessRule, 0, len(inputs))
+	updatedIDs := make([]string, 0, len(inputs))
+
+	// update each accessrule individually with its own input values
+	for _, input := range inputs {
+		if input == nil || input.ID == "" {
+			logx.FromContext(ctx).Error().Msg("empty id in CSV bulk update for accessrule")
+			continue
+		}
+
+		// get the existing entity first
+		existing, err := c.AccessRule.Get(ctx, input.ID)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("accessrule_id", input.ID).Msg("failed to get accessrule in CSV bulk update operation")
+			continue
+		}
+
+		// setup update request with this row's input values
+		updatedEntity, err := existing.Update().SetInput(input.Input).AppendEmailDomains(input.Input.AppendEmailDomains).Save(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("accessrule_id", input.ID).Msg("failed to update accessrule in CSV bulk operation")
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessrule"})
+		}
+
+		if err := createCSVChildrenForRow(ctx, input, updatedEntity.ID); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("accessrule_id", input.ID).Msg("failed to create CSV child records for accessrule")
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessrule"})
+		}
+
+		results = append(results, updatedEntity)
+		updatedIDs = append(updatedIDs, input.ID)
+	}
+
+	return &model.AccessRuleBulkUpdatePayload{
+		AccessRules: results,
+		UpdatedIDs:  updatedIDs,
+	}, nil
+}
+
+// bulkDeleteAccessRule deletes multiple AccessRule entities by their IDs
+func (r *mutationResolver) bulkDeleteAccessRule(ctx context.Context, ids []string) (*model.AccessRuleBulkDeletePayload, error) {
+	if len(ids) == 0 {
+		return nil, rout.NewMissingRequiredFieldError("ids")
+	}
+
+	originalIDs := append([]string(nil), ids...)
+	ids = r.filterAuthorizedIDs(ctx, ids, "access_rule", fgax.CanDelete)
+	if len(ids) == 0 {
+		err := gqlerrors.BulkActionIncomplete
+
+		return &model.AccessRuleBulkDeletePayload{
+			DeletedIDs:    []string{},
+			NotDeletedIDs: originalIDs,
+			Error:         &err,
+		}, nil
+	}
+
+	deletedIDs := make([]string, 0, len(ids))
+	errors := make([]error, 0, len(ids))
+
+	var mu sync.Mutex
+
+	funcs := make([]func(), 0, len(ids))
+	for _, id := range ids {
+		funcs = append(funcs, func() {
+			// use r.db in context so interceptors use the connection pool instead of the shared transaction
+			poolCtx := generated.NewContext(ctx, r.db)
+
+			// delete each accessrule individually to ensure proper cleanup
+			if err := r.db.AccessRule.DeleteOneID(id).Exec(poolCtx); err != nil {
+				logx.FromContext(poolCtx).Error().Err(err).Str("accessrule_id", id).Msg("failed to delete accessrule in bulk operation")
+				mu.Lock()
+				errors = append(errors, err)
+				mu.Unlock()
+				return
+			}
+
+			if err := generated.AccessRuleEdgeCleanup(poolCtx, id); err != nil {
+				logx.FromContext(poolCtx).Error().Err(err).Str("accessrule_id", id).Msg("failed to cleanup accessrule edges in bulk operation")
+				mu.Lock()
+				errors = append(errors, err)
+				mu.Unlock()
+				return
+			}
+
+			mu.Lock()
+			deletedIDs = append(deletedIDs, id)
+			mu.Unlock()
+		})
+	}
+
+	if err := r.withPool().SubmitMultipleAndWait(funcs); err != nil {
+		return nil, err
+	}
+
+	if len(errors) > 0 {
+		logx.FromContext(ctx).Error().Int("deleted_items", len(deletedIDs)).Int("errors", len(errors)).Msg("some accessrule deletions failed")
+	}
+
+	deleted := make(map[string]struct{}, len(deletedIDs))
+	for _, id := range deletedIDs {
+		deleted[id] = struct{}{}
+	}
+
+	notDeletedIDs := make([]string, 0, len(originalIDs))
+	for _, id := range originalIDs {
+		if _, ok := deleted[id]; !ok {
+			notDeletedIDs = append(notDeletedIDs, id)
+		}
+	}
+
+	var err *string
+	if len(notDeletedIDs) > 0 {
+		bulkActionIncomplete := gqlerrors.BulkActionIncomplete
+		err = &bulkActionIncomplete
+	}
+
+	return &model.AccessRuleBulkDeletePayload{
+		DeletedIDs:    deletedIDs,
+		NotDeletedIDs: notDeletedIDs,
+		Error:         err,
+	}, nil
+}
+
 // bulkCreateActionPlan uses the CreateBulk function to create multiple ActionPlan entities
 func (r *mutationResolver) bulkCreateActionPlan(ctx context.Context, input []*generated.CreateActionPlanInput) (*model.ActionPlanBulkCreatePayload, error) {
 	c := withTransactionalMutation(ctx)
@@ -1643,7 +1888,7 @@ func (r *mutationResolver) bulkUpdateControl(ctx context.Context, ids []string, 
 		}
 
 		// setup update request
-		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendDescriptionJSON(input.AppendDescriptionJSON).AppendAliases(input.AppendAliases).AppendMappedCategories(input.AppendMappedCategories).AppendAssessmentObjectives(input.AppendAssessmentObjectives).AppendAssessmentMethods(input.AppendAssessmentMethods).AppendControlQuestions(input.AppendControlQuestions).AppendImplementationGuidance(input.AppendImplementationGuidance).AppendExampleEvidence(input.AppendExampleEvidence).AppendReferences(input.AppendReferences).AppendTestingProcedures(input.AppendTestingProcedures).AppendEvidenceRequests(input.AppendEvidenceRequests).Save(ctx)
+		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendDescriptionJSON(input.AppendDescriptionJSON).AppendAliases(input.AppendAliases).AppendMappedCategories(input.AppendMappedCategories).AppendAssessmentObjectives(input.AppendAssessmentObjectives).AppendAssessmentMethods(input.AppendAssessmentMethods).AppendControlQuestions(input.AppendControlQuestions).AppendImplementationGuidance(input.AppendImplementationGuidance).AppendExampleEvidence(input.AppendExampleEvidence).AppendReferences(input.AppendReferences).AppendTestingProcedures(input.AppendTestingProcedures).AppendEvidenceRequests(input.AppendEvidenceRequests).AppendAffectedParties(input.AppendAffectedParties).AppendApplicableClasses(input.AppendApplicableClasses).AppendRequiredClasses(input.AppendRequiredClasses).AppendClassRequirements(input.AppendClassRequirements).Save(ctx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("control_id", id).Msg("failed to update control in bulk operation")
 			continue
@@ -1704,7 +1949,7 @@ func (r *mutationResolver) bulkUpdateCSVControl(ctx context.Context, inputs []*c
 		}
 
 		// setup update request with this row's input values
-		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendDescriptionJSON(input.Input.AppendDescriptionJSON).AppendAliases(input.Input.AppendAliases).AppendMappedCategories(input.Input.AppendMappedCategories).AppendAssessmentObjectives(input.Input.AppendAssessmentObjectives).AppendAssessmentMethods(input.Input.AppendAssessmentMethods).AppendControlQuestions(input.Input.AppendControlQuestions).AppendImplementationGuidance(input.Input.AppendImplementationGuidance).AppendExampleEvidence(input.Input.AppendExampleEvidence).AppendReferences(input.Input.AppendReferences).AppendTestingProcedures(input.Input.AppendTestingProcedures).AppendEvidenceRequests(input.Input.AppendEvidenceRequests).Save(ctx)
+		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendDescriptionJSON(input.Input.AppendDescriptionJSON).AppendAliases(input.Input.AppendAliases).AppendMappedCategories(input.Input.AppendMappedCategories).AppendAssessmentObjectives(input.Input.AppendAssessmentObjectives).AppendAssessmentMethods(input.Input.AppendAssessmentMethods).AppendControlQuestions(input.Input.AppendControlQuestions).AppendImplementationGuidance(input.Input.AppendImplementationGuidance).AppendExampleEvidence(input.Input.AppendExampleEvidence).AppendReferences(input.Input.AppendReferences).AppendTestingProcedures(input.Input.AppendTestingProcedures).AppendEvidenceRequests(input.Input.AppendEvidenceRequests).AppendAffectedParties(input.Input.AppendAffectedParties).AppendApplicableClasses(input.Input.AppendApplicableClasses).AppendRequiredClasses(input.Input.AppendRequiredClasses).AppendClassRequirements(input.Input.AppendClassRequirements).Save(ctx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("control_id", input.ID).Msg("failed to update control in CSV bulk operation")
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "control"})
@@ -3229,6 +3474,251 @@ func (r *mutationResolver) bulkDeleteEmailTemplate(ctx context.Context, ids []st
 	}
 
 	return &model.EmailTemplateBulkDeletePayload{
+		DeletedIDs:    deletedIDs,
+		NotDeletedIDs: notDeletedIDs,
+		Error:         err,
+	}, nil
+}
+
+// bulkCreateEnrichment uses the CreateBulk function to create multiple Enrichment entities
+func (r *mutationResolver) bulkCreateEnrichment(ctx context.Context, input []*generated.CreateEnrichmentInput) (*model.EnrichmentBulkCreatePayload, error) {
+	c := withTransactionalMutation(ctx)
+	builders := make([]*generated.EnrichmentCreate, len(input))
+	for i, data := range input {
+		builders[i] = c.Enrichment.Create().SetInput(*data)
+	}
+
+	res, err := c.Enrichment.CreateBulk(builders...).Save(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "enrichment"})
+	}
+
+	// return response
+	return &model.EnrichmentBulkCreatePayload{
+		Enrichments: res,
+	}, nil
+}
+
+// bulkCreateCSVEnrichment creates Enrichment entities from CSV rows along with any child records each row names
+func (r *mutationResolver) bulkCreateCSVEnrichment(ctx context.Context, rows []*csvgenerated.EnrichmentCSVInput) (*model.EnrichmentBulkCreatePayload, error) {
+	inputs := make([]*generated.CreateEnrichmentInput, 0, len(rows))
+	for _, row := range rows {
+		inputs = append(inputs, &row.Input)
+	}
+
+	res, err := r.bulkCreateEnrichment(ctx, inputs)
+	if err != nil {
+		return nil, err
+	}
+
+	for i, entity := range res.Enrichments {
+		if err := createCSVChildrenForRow(ctx, rows[i], entity.ID); err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "enrichment"})
+		}
+	}
+
+	return res, nil
+}
+
+// bulkUpdateEnrichment updates multiple Enrichment entities
+func (r *mutationResolver) bulkUpdateEnrichment(ctx context.Context, ids []string, input generated.UpdateEnrichmentInput) (*model.EnrichmentBulkUpdatePayload, error) {
+	if len(ids) == 0 {
+		return nil, rout.NewMissingRequiredFieldError("ids")
+	}
+
+	originalIDs := append([]string(nil), ids...)
+	ids = r.filterAuthorizedIDs(ctx, ids, "enrichment", fgax.CanEdit)
+	if len(ids) == 0 {
+		err := gqlerrors.BulkActionIncomplete
+
+		return &model.EnrichmentBulkUpdatePayload{
+			Enrichments:   []*generated.Enrichment{},
+			UpdatedIDs:    []string{},
+			NotUpdatedIDs: originalIDs,
+			Error:         &err,
+		}, nil
+	}
+
+	c := withTransactionalMutation(ctx)
+	results := make([]*generated.Enrichment, 0, len(ids))
+	updatedIDs := make([]string, 0, len(ids))
+
+	// update each enrichment individually to ensure proper validation
+	for _, id := range ids {
+		if id == "" {
+			logx.FromContext(ctx).Error().Msg("empty id in bulk update for enrichment")
+			continue
+		}
+
+		// get the existing entity first
+		existing, err := c.Enrichment.Get(ctx, id)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("enrichment_id", id).Msg("failed to get enrichment in bulk update operation")
+			continue
+		}
+
+		// setup update request
+		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendContacts(input.AppendContacts).AppendProducts(input.AppendProducts).AppendCompliance(input.AppendCompliance).AppendDocuments(input.AppendDocuments).AppendLinks(input.AppendLinks).AppendDependencies(input.AppendDependencies).Save(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("enrichment_id", id).Msg("failed to update enrichment in bulk operation")
+			continue
+		}
+
+		results = append(results, updatedEntity)
+		updatedIDs = append(updatedIDs, id)
+	}
+
+	updated := make(map[string]struct{}, len(updatedIDs))
+	for _, id := range updatedIDs {
+		updated[id] = struct{}{}
+	}
+
+	notUpdatedIDs := make([]string, 0, len(originalIDs))
+	for _, id := range originalIDs {
+		if _, ok := updated[id]; !ok {
+			notUpdatedIDs = append(notUpdatedIDs, id)
+		}
+	}
+
+	var err *string
+	if len(notUpdatedIDs) > 0 {
+		bulkActionIncomplete := gqlerrors.BulkActionIncomplete
+		err = &bulkActionIncomplete
+	}
+
+	return &model.EnrichmentBulkUpdatePayload{
+		Enrichments:   results,
+		UpdatedIDs:    updatedIDs,
+		NotUpdatedIDs: notUpdatedIDs,
+		Error:         err,
+	}, nil
+}
+
+// bulkUpdateCSVEnrichment updates multiple Enrichment entities from CSV data with per-row values
+func (r *mutationResolver) bulkUpdateCSVEnrichment(ctx context.Context, inputs []*csvgenerated.EnrichmentCSVUpdateInput) (*model.EnrichmentBulkUpdatePayload, error) {
+	if len(inputs) == 0 {
+		return nil, rout.NewMissingRequiredFieldError("input")
+	}
+
+	c := withTransactionalMutation(ctx)
+	results := make([]*generated.Enrichment, 0, len(inputs))
+	updatedIDs := make([]string, 0, len(inputs))
+
+	// update each enrichment individually with its own input values
+	for _, input := range inputs {
+		if input == nil || input.ID == "" {
+			logx.FromContext(ctx).Error().Msg("empty id in CSV bulk update for enrichment")
+			continue
+		}
+
+		// get the existing entity first
+		existing, err := c.Enrichment.Get(ctx, input.ID)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("enrichment_id", input.ID).Msg("failed to get enrichment in CSV bulk update operation")
+			continue
+		}
+
+		// setup update request with this row's input values
+		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendContacts(input.Input.AppendContacts).AppendProducts(input.Input.AppendProducts).AppendCompliance(input.Input.AppendCompliance).AppendDocuments(input.Input.AppendDocuments).AppendLinks(input.Input.AppendLinks).AppendDependencies(input.Input.AppendDependencies).Save(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("enrichment_id", input.ID).Msg("failed to update enrichment in CSV bulk operation")
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "enrichment"})
+		}
+
+		if err := createCSVChildrenForRow(ctx, input, updatedEntity.ID); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Str("enrichment_id", input.ID).Msg("failed to create CSV child records for enrichment")
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "enrichment"})
+		}
+
+		results = append(results, updatedEntity)
+		updatedIDs = append(updatedIDs, input.ID)
+	}
+
+	return &model.EnrichmentBulkUpdatePayload{
+		Enrichments: results,
+		UpdatedIDs:  updatedIDs,
+	}, nil
+}
+
+// bulkDeleteEnrichment deletes multiple Enrichment entities by their IDs
+func (r *mutationResolver) bulkDeleteEnrichment(ctx context.Context, ids []string) (*model.EnrichmentBulkDeletePayload, error) {
+	if len(ids) == 0 {
+		return nil, rout.NewMissingRequiredFieldError("ids")
+	}
+
+	originalIDs := append([]string(nil), ids...)
+	ids = r.filterAuthorizedIDs(ctx, ids, "enrichment", fgax.CanDelete)
+	if len(ids) == 0 {
+		err := gqlerrors.BulkActionIncomplete
+
+		return &model.EnrichmentBulkDeletePayload{
+			DeletedIDs:    []string{},
+			NotDeletedIDs: originalIDs,
+			Error:         &err,
+		}, nil
+	}
+
+	deletedIDs := make([]string, 0, len(ids))
+	errors := make([]error, 0, len(ids))
+
+	var mu sync.Mutex
+
+	funcs := make([]func(), 0, len(ids))
+	for _, id := range ids {
+		funcs = append(funcs, func() {
+			// use r.db in context so interceptors use the connection pool instead of the shared transaction
+			poolCtx := generated.NewContext(ctx, r.db)
+
+			// delete each enrichment individually to ensure proper cleanup
+			if err := r.db.Enrichment.DeleteOneID(id).Exec(poolCtx); err != nil {
+				logx.FromContext(poolCtx).Error().Err(err).Str("enrichment_id", id).Msg("failed to delete enrichment in bulk operation")
+				mu.Lock()
+				errors = append(errors, err)
+				mu.Unlock()
+				return
+			}
+
+			if err := generated.EnrichmentEdgeCleanup(poolCtx, id); err != nil {
+				logx.FromContext(poolCtx).Error().Err(err).Str("enrichment_id", id).Msg("failed to cleanup enrichment edges in bulk operation")
+				mu.Lock()
+				errors = append(errors, err)
+				mu.Unlock()
+				return
+			}
+
+			mu.Lock()
+			deletedIDs = append(deletedIDs, id)
+			mu.Unlock()
+		})
+	}
+
+	if err := r.withPool().SubmitMultipleAndWait(funcs); err != nil {
+		return nil, err
+	}
+
+	if len(errors) > 0 {
+		logx.FromContext(ctx).Error().Int("deleted_items", len(deletedIDs)).Int("errors", len(errors)).Msg("some enrichment deletions failed")
+	}
+
+	deleted := make(map[string]struct{}, len(deletedIDs))
+	for _, id := range deletedIDs {
+		deleted[id] = struct{}{}
+	}
+
+	notDeletedIDs := make([]string, 0, len(originalIDs))
+	for _, id := range originalIDs {
+		if _, ok := deleted[id]; !ok {
+			notDeletedIDs = append(notDeletedIDs, id)
+		}
+	}
+
+	var err *string
+	if len(notDeletedIDs) > 0 {
+		bulkActionIncomplete := gqlerrors.BulkActionIncomplete
+		err = &bulkActionIncomplete
+	}
+
+	return &model.EnrichmentBulkDeletePayload{
 		DeletedIDs:    deletedIDs,
 		NotDeletedIDs: notDeletedIDs,
 		Error:         err,
@@ -9382,7 +9872,7 @@ func (r *mutationResolver) bulkUpdateSubcontrol(ctx context.Context, ids []strin
 		}
 
 		// setup update request
-		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendDescriptionJSON(input.AppendDescriptionJSON).AppendAliases(input.AppendAliases).AppendMappedCategories(input.AppendMappedCategories).AppendAssessmentObjectives(input.AppendAssessmentObjectives).AppendAssessmentMethods(input.AppendAssessmentMethods).AppendControlQuestions(input.AppendControlQuestions).AppendImplementationGuidance(input.AppendImplementationGuidance).AppendExampleEvidence(input.AppendExampleEvidence).AppendReferences(input.AppendReferences).AppendTestingProcedures(input.AppendTestingProcedures).AppendEvidenceRequests(input.AppendEvidenceRequests).Save(ctx)
+		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendDescriptionJSON(input.AppendDescriptionJSON).AppendAliases(input.AppendAliases).AppendMappedCategories(input.AppendMappedCategories).AppendAssessmentObjectives(input.AppendAssessmentObjectives).AppendAssessmentMethods(input.AppendAssessmentMethods).AppendControlQuestions(input.AppendControlQuestions).AppendImplementationGuidance(input.AppendImplementationGuidance).AppendExampleEvidence(input.AppendExampleEvidence).AppendReferences(input.AppendReferences).AppendTestingProcedures(input.AppendTestingProcedures).AppendEvidenceRequests(input.AppendEvidenceRequests).AppendAffectedParties(input.AppendAffectedParties).AppendApplicableClasses(input.AppendApplicableClasses).AppendRequiredClasses(input.AppendRequiredClasses).AppendClassRequirements(input.AppendClassRequirements).Save(ctx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("subcontrol_id", id).Msg("failed to update subcontrol in bulk operation")
 			continue
@@ -9443,7 +9933,7 @@ func (r *mutationResolver) bulkUpdateCSVSubcontrol(ctx context.Context, inputs [
 		}
 
 		// setup update request with this row's input values
-		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendDescriptionJSON(input.Input.AppendDescriptionJSON).AppendAliases(input.Input.AppendAliases).AppendMappedCategories(input.Input.AppendMappedCategories).AppendAssessmentObjectives(input.Input.AppendAssessmentObjectives).AppendAssessmentMethods(input.Input.AppendAssessmentMethods).AppendControlQuestions(input.Input.AppendControlQuestions).AppendImplementationGuidance(input.Input.AppendImplementationGuidance).AppendExampleEvidence(input.Input.AppendExampleEvidence).AppendReferences(input.Input.AppendReferences).AppendTestingProcedures(input.Input.AppendTestingProcedures).AppendEvidenceRequests(input.Input.AppendEvidenceRequests).Save(ctx)
+		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendDescriptionJSON(input.Input.AppendDescriptionJSON).AppendAliases(input.Input.AppendAliases).AppendMappedCategories(input.Input.AppendMappedCategories).AppendAssessmentObjectives(input.Input.AppendAssessmentObjectives).AppendAssessmentMethods(input.Input.AppendAssessmentMethods).AppendControlQuestions(input.Input.AppendControlQuestions).AppendImplementationGuidance(input.Input.AppendImplementationGuidance).AppendExampleEvidence(input.Input.AppendExampleEvidence).AppendReferences(input.Input.AppendReferences).AppendTestingProcedures(input.Input.AppendTestingProcedures).AppendEvidenceRequests(input.Input.AppendEvidenceRequests).AppendAffectedParties(input.Input.AppendAffectedParties).AppendApplicableClasses(input.Input.AppendApplicableClasses).AppendRequiredClasses(input.Input.AppendRequiredClasses).AppendClassRequirements(input.Input.AppendClassRequirements).Save(ctx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("subcontrol_id", input.ID).Msg("failed to update subcontrol in CSV bulk operation")
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "subcontrol"})

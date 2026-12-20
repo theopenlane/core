@@ -7,8 +7,10 @@ import (
 	"time"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -32,6 +34,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -208,6 +211,58 @@ func init() {
 	apitokenDescID := apitokenMixinFields4[0].Descriptor()
 	// apitoken.DefaultID holds the default value on creation for the id field.
 	apitoken.DefaultID = apitokenDescID.Default.(func() string)
+	accesseventMixin := schema.AccessEvent{}.Mixin()
+	accessevent.Policy = privacy.NewPolicies(schema.AccessEvent{})
+	accessevent.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := accessevent.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	accesseventMixinHooks0 := accesseventMixin[0].Hooks()
+	accesseventMixinHooks1 := accesseventMixin[1].Hooks()
+	accesseventMixinHooks5 := accesseventMixin[5].Hooks()
+
+	accessevent.Hooks[1] = accesseventMixinHooks0[0]
+
+	accessevent.Hooks[2] = accesseventMixinHooks1[0]
+
+	accessevent.Hooks[3] = accesseventMixinHooks5[0]
+	accesseventMixinInters5 := accesseventMixin[5].Interceptors()
+	accessevent.Interceptors[0] = accesseventMixinInters5[0]
+	accessevent.Interceptors[1] = accesseventMixinInters5[1]
+	accesseventMixinFields0 := accesseventMixin[0].Fields()
+	_ = accesseventMixinFields0
+	accesseventMixinFields3 := accesseventMixin[3].Fields()
+	_ = accesseventMixinFields3
+	accesseventMixinFields5 := accesseventMixin[5].Fields()
+	_ = accesseventMixinFields5
+	accesseventFields := schema.AccessEvent{}.Fields()
+	_ = accesseventFields
+	// accesseventDescCreatedAt is the schema descriptor for created_at field.
+	accesseventDescCreatedAt := accesseventMixinFields0[0].Descriptor()
+	// accessevent.DefaultCreatedAt holds the default value on creation for the created_at field.
+	accessevent.DefaultCreatedAt = accesseventDescCreatedAt.Default.(func() time.Time)
+	// accesseventDescUpdatedAt is the schema descriptor for updated_at field.
+	accesseventDescUpdatedAt := accesseventMixinFields0[1].Descriptor()
+	// accessevent.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	accessevent.DefaultUpdatedAt = accesseventDescUpdatedAt.Default.(func() time.Time)
+	// accessevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	accessevent.UpdateDefaultUpdatedAt = accesseventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// accesseventDescOwnerID is the schema descriptor for owner_id field.
+	accesseventDescOwnerID := accesseventMixinFields5[0].Descriptor()
+	// accessevent.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	accessevent.OwnerIDValidator = accesseventDescOwnerID.Validators[0].(func(string) error)
+	// accesseventDescOccurredAt is the schema descriptor for occurred_at field.
+	accesseventDescOccurredAt := accesseventFields[1].Descriptor()
+	// accessevent.DefaultOccurredAt holds the default value on creation for the occurred_at field.
+	accessevent.DefaultOccurredAt = accesseventDescOccurredAt.Default.(func() time.Time)
+	// accesseventDescID is the schema descriptor for id field.
+	accesseventDescID := accesseventMixinFields3[0].Descriptor()
+	// accessevent.DefaultID holds the default value on creation for the id field.
+	accessevent.DefaultID = accesseventDescID.Default.(func() string)
 	accessgrantMixin := schema.AccessGrant{}.Mixin()
 	accessgrant.Policy = privacy.NewPolicies(schema.AccessGrant{})
 	accessgrant.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -332,6 +387,75 @@ func init() {
 	accessgrantdocumentDescID := accessgrantdocumentMixinFields3[0].Descriptor()
 	// accessgrantdocument.DefaultID holds the default value on creation for the id field.
 	accessgrantdocument.DefaultID = accessgrantdocumentDescID.Default.(func() string)
+	accessruleMixin := schema.AccessRule{}.Mixin()
+	accessrule.Policy = privacy.NewPolicies(schema.AccessRule{})
+	accessrule.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := accessrule.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	accessruleMixinHooks0 := accessruleMixin[0].Hooks()
+	accessruleMixinHooks1 := accessruleMixin[1].Hooks()
+	accessruleMixinHooks3 := accessruleMixin[3].Hooks()
+	accessruleMixinHooks6 := accessruleMixin[6].Hooks()
+
+	accessrule.Hooks[1] = accessruleMixinHooks0[0]
+
+	accessrule.Hooks[2] = accessruleMixinHooks1[0]
+
+	accessrule.Hooks[3] = accessruleMixinHooks3[0]
+
+	accessrule.Hooks[4] = accessruleMixinHooks6[0]
+	accessruleMixinInters3 := accessruleMixin[3].Interceptors()
+	accessruleMixinInters6 := accessruleMixin[6].Interceptors()
+	accessrule.Interceptors[0] = accessruleMixinInters3[0]
+	accessrule.Interceptors[1] = accessruleMixinInters6[0]
+	accessrule.Interceptors[2] = accessruleMixinInters6[1]
+	accessruleMixinFields0 := accessruleMixin[0].Fields()
+	_ = accessruleMixinFields0
+	accessruleMixinFields4 := accessruleMixin[4].Fields()
+	_ = accessruleMixinFields4
+	accessruleMixinFields6 := accessruleMixin[6].Fields()
+	_ = accessruleMixinFields6
+	accessruleFields := schema.AccessRule{}.Fields()
+	_ = accessruleFields
+	// accessruleDescCreatedAt is the schema descriptor for created_at field.
+	accessruleDescCreatedAt := accessruleMixinFields0[0].Descriptor()
+	// accessrule.DefaultCreatedAt holds the default value on creation for the created_at field.
+	accessrule.DefaultCreatedAt = accessruleDescCreatedAt.Default.(func() time.Time)
+	// accessruleDescUpdatedAt is the schema descriptor for updated_at field.
+	accessruleDescUpdatedAt := accessruleMixinFields0[1].Descriptor()
+	// accessrule.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	accessrule.DefaultUpdatedAt = accessruleDescUpdatedAt.Default.(func() time.Time)
+	// accessrule.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	accessrule.UpdateDefaultUpdatedAt = accessruleDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// accessruleDescOwnerID is the schema descriptor for owner_id field.
+	accessruleDescOwnerID := accessruleMixinFields6[0].Descriptor()
+	// accessrule.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	accessrule.OwnerIDValidator = accessruleDescOwnerID.Validators[0].(func(string) error)
+	// accessruleDescName is the schema descriptor for name field.
+	accessruleDescName := accessruleFields[0].Descriptor()
+	// accessrule.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	accessrule.NameValidator = accessruleDescName.Validators[0].(func(string) error)
+	// accessruleDescFederalDomains is the schema descriptor for federal_domains field.
+	accessruleDescFederalDomains := accessruleFields[3].Descriptor()
+	// accessrule.DefaultFederalDomains holds the default value on creation for the federal_domains field.
+	accessrule.DefaultFederalDomains = accessruleDescFederalDomains.Default.(bool)
+	// accessruleDescAgreementWaived is the schema descriptor for agreement_waived field.
+	accessruleDescAgreementWaived := accessruleFields[5].Descriptor()
+	// accessrule.DefaultAgreementWaived holds the default value on creation for the agreement_waived field.
+	accessrule.DefaultAgreementWaived = accessruleDescAgreementWaived.Default.(bool)
+	// accessruleDescEnabled is the schema descriptor for enabled field.
+	accessruleDescEnabled := accessruleFields[7].Descriptor()
+	// accessrule.DefaultEnabled holds the default value on creation for the enabled field.
+	accessrule.DefaultEnabled = accessruleDescEnabled.Default.(bool)
+	// accessruleDescID is the schema descriptor for id field.
+	accessruleDescID := accessruleMixinFields4[0].Descriptor()
+	// accessrule.DefaultID holds the default value on creation for the id field.
+	accessrule.DefaultID = accessruleDescID.Default.(func() string)
 	actionplanMixin := schema.ActionPlan{}.Mixin()
 	actionplan.Policy = privacy.NewPolicies(actionplanMixin[12], schema.ActionPlan{})
 	actionplan.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -2503,6 +2627,78 @@ func init() {
 	emailverificationtokenDescID := emailverificationtokenMixinFields1[0].Descriptor()
 	// emailverificationtoken.DefaultID holds the default value on creation for the id field.
 	emailverificationtoken.DefaultID = emailverificationtokenDescID.Default.(func() string)
+	enrichmentMixin := schema.Enrichment{}.Mixin()
+	enrichmentMixinHooks0 := enrichmentMixin[0].Hooks()
+	enrichmentMixinHooks1 := enrichmentMixin[1].Hooks()
+	enrichmentMixinHooks3 := enrichmentMixin[3].Hooks()
+	enrichmentMixinHooks5 := enrichmentMixin[5].Hooks()
+	enrichmentMixinHooks7 := enrichmentMixin[7].Hooks()
+	enrichment.Hooks[0] = enrichmentMixinHooks0[0]
+	enrichment.Hooks[1] = enrichmentMixinHooks1[0]
+	enrichment.Hooks[2] = enrichmentMixinHooks3[0]
+	enrichment.Hooks[3] = enrichmentMixinHooks5[0]
+	enrichment.Hooks[4] = enrichmentMixinHooks7[0]
+	enrichment.Hooks[5] = enrichmentMixinHooks7[1]
+	enrichmentMixinInters3 := enrichmentMixin[3].Interceptors()
+	enrichmentMixinInters7 := enrichmentMixin[7].Interceptors()
+	enrichment.Interceptors[0] = enrichmentMixinInters3[0]
+	enrichment.Interceptors[1] = enrichmentMixinInters7[0]
+	enrichment.Interceptors[2] = enrichmentMixinInters7[1]
+	enrichment.Interceptors[3] = enrichmentMixinInters7[2]
+	enrichmentMixinFields0 := enrichmentMixin[0].Fields()
+	_ = enrichmentMixinFields0
+	enrichmentMixinFields4 := enrichmentMixin[4].Fields()
+	_ = enrichmentMixinFields4
+	enrichmentMixinFields5 := enrichmentMixin[5].Fields()
+	_ = enrichmentMixinFields5
+	enrichmentMixinFields7 := enrichmentMixin[7].Fields()
+	_ = enrichmentMixinFields7
+	enrichmentFields := schema.Enrichment{}.Fields()
+	_ = enrichmentFields
+	// enrichmentDescCreatedAt is the schema descriptor for created_at field.
+	enrichmentDescCreatedAt := enrichmentMixinFields0[0].Descriptor()
+	// enrichment.DefaultCreatedAt holds the default value on creation for the created_at field.
+	enrichment.DefaultCreatedAt = enrichmentDescCreatedAt.Default.(func() time.Time)
+	// enrichmentDescUpdatedAt is the schema descriptor for updated_at field.
+	enrichmentDescUpdatedAt := enrichmentMixinFields0[1].Descriptor()
+	// enrichment.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	enrichment.DefaultUpdatedAt = enrichmentDescUpdatedAt.Default.(func() time.Time)
+	// enrichment.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	enrichment.UpdateDefaultUpdatedAt = enrichmentDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// enrichmentDescTags is the schema descriptor for tags field.
+	enrichmentDescTags := enrichmentMixinFields5[0].Descriptor()
+	// enrichment.DefaultTags holds the default value on creation for the tags field.
+	enrichment.DefaultTags = enrichmentDescTags.Default.([]string)
+	// enrichmentDescOwnerID is the schema descriptor for owner_id field.
+	enrichmentDescOwnerID := enrichmentMixinFields7[0].Descriptor()
+	// enrichment.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
+	enrichment.OwnerIDValidator = enrichmentDescOwnerID.Validators[0].(func(string) error)
+	// enrichmentDescSource is the schema descriptor for source field.
+	enrichmentDescSource := enrichmentFields[0].Descriptor()
+	// enrichment.SourceValidator is a validator for the "source" field. It is called by the builders before save.
+	enrichment.SourceValidator = enrichmentDescSource.Validators[0].(func(string) error)
+	// enrichmentDescSourceURL is the schema descriptor for source_url field.
+	enrichmentDescSourceURL := enrichmentFields[1].Descriptor()
+	// enrichment.SourceURLValidator is a validator for the "source_url" field. It is called by the builders before save.
+	enrichment.SourceURLValidator = func() func(string) error {
+		validators := enrichmentDescSourceURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(source_url string) error {
+			for _, fn := range fns {
+				if err := fn(source_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// enrichmentDescID is the schema descriptor for id field.
+	enrichmentDescID := enrichmentMixinFields4[0].Descriptor()
+	// enrichment.DefaultID holds the default value on creation for the id field.
+	enrichment.DefaultID = enrichmentDescID.Default.(func() string)
 	entityMixin := schema.Entity{}.Mixin()
 	entity.Policy = privacy.NewPolicies(entityMixin[11], schema.Entity{})
 	entity.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -5540,11 +5736,13 @@ func init() {
 
 	organization.Hooks[86] = organizationMixinHooks7[81]
 
-	organization.Hooks[87] = organizationHooks[0]
+	organization.Hooks[87] = organizationMixinHooks7[82]
 
-	organization.Hooks[88] = organizationHooks[1]
+	organization.Hooks[88] = organizationHooks[0]
 
-	organization.Hooks[89] = organizationHooks[2]
+	organization.Hooks[89] = organizationHooks[1]
+
+	organization.Hooks[90] = organizationHooks[2]
 	organizationMixinInters3 := organizationMixin[3].Interceptors()
 	organizationInters := schema.Organization{}.Interceptors()
 	organization.Interceptors[0] = organizationMixinInters3[0]
@@ -8830,7 +9028,7 @@ func init() {
 	// trustcentersetting.DefaultAutoApprovalRules holds the default value on creation for the auto_approval_rules field.
 	trustcentersetting.DefaultAutoApprovalRules = trustcentersettingDescAutoApprovalRules.Default.(models.TrustCenterNDARequestSetting)
 	// trustcentersettingDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[33].Descriptor()
+	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[34].Descriptor()
 	// trustcentersetting.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersetting.DefaultDisableDefaultDomain = trustcentersettingDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettingDescID is the schema descriptor for id field.

@@ -856,6 +856,10 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 		SchemaName: "AccessGrant",
 		Rules:      []CSVReferenceRule{},
 	},
+	"AccessRule": {
+		SchemaName: "AccessRule",
+		Rules:      []CSVReferenceRule{},
+	},
 	"ActionPlan": {
 		SchemaName: "ActionPlan",
 		Rules: []CSVReferenceRule{
@@ -1236,6 +1240,10 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 	},
 	"EmailTemplate": {
 		SchemaName: "EmailTemplate",
+		Rules:      []CSVReferenceRule{},
+	},
+	"Enrichment": {
+		SchemaName: "Enrichment",
 		Rules:      []CSVReferenceRule{},
 	},
 	"Entity": {
@@ -2377,6 +2385,24 @@ type AccessGrantCSVUpdateInput struct {
 // CSVInputWrapper marks AccessGrantCSVUpdateInput for CSV header preprocessing.
 func (AccessGrantCSVUpdateInput) CSVInputWrapper() {}
 
+// AccessRuleCSVInput wraps CreateAccessRuleInput with CSV reference columns.
+type AccessRuleCSVInput struct {
+	Input generated.CreateAccessRuleInput
+}
+
+// CSVInputWrapper marks AccessRuleCSVInput for CSV header preprocessing.
+func (AccessRuleCSVInput) CSVInputWrapper() {}
+
+// AccessRuleCSVUpdateInput wraps UpdateAccessRuleInput with CSV reference columns for bulk updates.
+type AccessRuleCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateAccessRuleInput
+}
+
+// CSVInputWrapper marks AccessRuleCSVUpdateInput for CSV header preprocessing.
+func (AccessRuleCSVUpdateInput) CSVInputWrapper() {}
+
 // ActionPlanCSVInput wraps CreateActionPlanInput with CSV reference columns.
 type ActionPlanCSVInput struct {
 	Input                            generated.CreateActionPlanInput
@@ -2883,6 +2909,24 @@ type EmailTemplateCSVUpdateInput struct {
 
 // CSVInputWrapper marks EmailTemplateCSVUpdateInput for CSV header preprocessing.
 func (EmailTemplateCSVUpdateInput) CSVInputWrapper() {}
+
+// EnrichmentCSVInput wraps CreateEnrichmentInput with CSV reference columns.
+type EnrichmentCSVInput struct {
+	Input generated.CreateEnrichmentInput
+}
+
+// CSVInputWrapper marks EnrichmentCSVInput for CSV header preprocessing.
+func (EnrichmentCSVInput) CSVInputWrapper() {}
+
+// EnrichmentCSVUpdateInput wraps UpdateEnrichmentInput with CSV reference columns for bulk updates.
+type EnrichmentCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateEnrichmentInput
+}
+
+// CSVInputWrapper marks EnrichmentCSVUpdateInput for CSV header preprocessing.
+func (EnrichmentCSVUpdateInput) CSVInputWrapper() {}
 
 // EntityCSVInput wraps CreateEntityInput with CSV reference columns.
 type EntityCSVInput struct {

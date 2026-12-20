@@ -35,6 +35,18 @@ func (f AccessGrantHistoryFunc) Mutate(ctx context.Context, m historygenerated.M
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *historygenerated.AccessGrantHistoryMutation", m)
 }
 
+// The AccessRuleHistoryFunc type is an adapter to allow the use of ordinary
+// function as AccessRuleHistory mutator.
+type AccessRuleHistoryFunc func(context.Context, *historygenerated.AccessRuleHistoryMutation) (historygenerated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AccessRuleHistoryFunc) Mutate(ctx context.Context, m historygenerated.Mutation) (historygenerated.Value, error) {
+	if mv, ok := m.(*historygenerated.AccessRuleHistoryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *historygenerated.AccessRuleHistoryMutation", m)
+}
+
 // The ActionPlanHistoryFunc type is an adapter to allow the use of ordinary
 // function as ActionPlanHistory mutator.
 type ActionPlanHistoryFunc func(context.Context, *historygenerated.ActionPlanHistoryMutation) (historygenerated.Value, error)
@@ -213,6 +225,18 @@ func (f EmailTemplateHistoryFunc) Mutate(ctx context.Context, m historygenerated
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *historygenerated.EmailTemplateHistoryMutation", m)
+}
+
+// The EnrichmentHistoryFunc type is an adapter to allow the use of ordinary
+// function as EnrichmentHistory mutator.
+type EnrichmentHistoryFunc func(context.Context, *historygenerated.EnrichmentHistoryMutation) (historygenerated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EnrichmentHistoryFunc) Mutate(ctx context.Context, m historygenerated.Mutation) (historygenerated.Value, error) {
+	if mv, ok := m.(*historygenerated.EnrichmentHistoryMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *historygenerated.EnrichmentHistoryMutation", m)
 }
 
 // The EntityHistoryFunc type is an adapter to allow the use of ordinary

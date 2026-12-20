@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
@@ -367,6 +368,12 @@ func (_c *StandardCreate) SetNillableVersion(v *string) *StandardCreate {
 	return _c
 }
 
+// SetDefinitions sets the "definitions" field.
+func (_c *StandardCreate) SetDefinitions(v []models.StandardDefinition) *StandardCreate {
+	_c.mutation.SetDefinitions(v)
+	return _c
+}
+
 // SetLogoFileID sets the "logo_file_id" field.
 func (_c *StandardCreate) SetLogoFileID(v string) *StandardCreate {
 	_c.mutation.SetLogoFileID(v)
@@ -714,6 +721,10 @@ func (_c *StandardCreate) createSpec() (*Standard, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Version(); ok {
 		_spec.SetField(standard.FieldVersion, field.TypeString, value)
 		_node.Version = value
+	}
+	if value, ok := _c.mutation.Definitions(); ok {
+		_spec.SetField(standard.FieldDefinitions, field.TypeJSON, value)
+		_node.Definitions = value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

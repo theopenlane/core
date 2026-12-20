@@ -80,6 +80,39 @@ func (r *queryResolver) APITokens(ctx context.Context, after *entgql.Cursor[stri
 	return res, err
 }
 
+// AccessEvents is the resolver for the accessEvents field.
+func (r *queryResolver) AccessEvents(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessEventOrder, where *generated.AccessEventWhereInput) (*generated.AccessEventConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.AccessEventOrder{
+			{
+				Field:     generated.AccessEventOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).AccessEvent.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessevent"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithAccessEventOrder(orderBy),
+		generated.WithAccessEventFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessevent"})
+	}
+
+	return res, err
+}
+
 // AccessGrants is the resolver for the accessGrants field.
 func (r *queryResolver) AccessGrants(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantOrder, where *generated.AccessGrantWhereInput) (*generated.AccessGrantConnection, error) {
 	// set page limit if nothing was set
@@ -141,6 +174,39 @@ func (r *queryResolver) AccessGrantDocuments(ctx context.Context, after *entgql.
 		generated.WithAccessGrantDocumentFilter(where.Filter))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessgrantdocument"})
+	}
+
+	return res, err
+}
+
+// AccessRules is the resolver for the accessRules field.
+func (r *queryResolver) AccessRules(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessRuleOrder, where *generated.AccessRuleWhereInput) (*generated.AccessRuleConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.AccessRuleOrder{
+			{
+				Field:     generated.AccessRuleOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).AccessRule.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessrule"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithAccessRuleOrder(orderBy),
+		generated.WithAccessRuleFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessrule"})
 	}
 
 	return res, err
@@ -846,6 +912,39 @@ func (r *queryResolver) EmailTemplates(ctx context.Context, after *entgql.Cursor
 		generated.WithEmailTemplateFilter(where.Filter))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "emailtemplate"})
+	}
+
+	return res, err
+}
+
+// Enrichments is the resolver for the enrichments field.
+func (r *queryResolver) Enrichments(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EnrichmentOrder, where *generated.EnrichmentWhereInput) (*generated.EnrichmentConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.EnrichmentOrder{
+			{
+				Field:     generated.EnrichmentOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).Enrichment.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichment"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithEnrichmentOrder(orderBy),
+		generated.WithEnrichmentFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichment"})
 	}
 
 	return res, err

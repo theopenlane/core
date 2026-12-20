@@ -2698,6 +2698,96 @@ func EvidenceRequestsNotNil() predicate.ControlHistory {
 	return predicate.ControlHistory(sql.FieldNotNull(FieldEvidenceRequests))
 }
 
+// RequirementLevelEQ applies the EQ predicate on the "requirement_level" field.
+func RequirementLevelEQ(v enums.RequirementLevel) predicate.ControlHistory {
+	vc := v
+	return predicate.ControlHistory(sql.FieldEQ(FieldRequirementLevel, vc))
+}
+
+// RequirementLevelNEQ applies the NEQ predicate on the "requirement_level" field.
+func RequirementLevelNEQ(v enums.RequirementLevel) predicate.ControlHistory {
+	vc := v
+	return predicate.ControlHistory(sql.FieldNEQ(FieldRequirementLevel, vc))
+}
+
+// RequirementLevelIn applies the In predicate on the "requirement_level" field.
+func RequirementLevelIn(vs ...enums.RequirementLevel) predicate.ControlHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ControlHistory(sql.FieldIn(FieldRequirementLevel, v...))
+}
+
+// RequirementLevelNotIn applies the NotIn predicate on the "requirement_level" field.
+func RequirementLevelNotIn(vs ...enums.RequirementLevel) predicate.ControlHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ControlHistory(sql.FieldNotIn(FieldRequirementLevel, v...))
+}
+
+// RequirementLevelIsNil applies the IsNil predicate on the "requirement_level" field.
+func RequirementLevelIsNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldIsNull(FieldRequirementLevel))
+}
+
+// RequirementLevelNotNil applies the NotNil predicate on the "requirement_level" field.
+func RequirementLevelNotNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldNotNull(FieldRequirementLevel))
+}
+
+// AffectedPartiesIsNil applies the IsNil predicate on the "affected_parties" field.
+func AffectedPartiesIsNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldIsNull(FieldAffectedParties))
+}
+
+// AffectedPartiesNotNil applies the NotNil predicate on the "affected_parties" field.
+func AffectedPartiesNotNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldNotNull(FieldAffectedParties))
+}
+
+// ApplicableClassesIsNil applies the IsNil predicate on the "applicable_classes" field.
+func ApplicableClassesIsNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldIsNull(FieldApplicableClasses))
+}
+
+// ApplicableClassesNotNil applies the NotNil predicate on the "applicable_classes" field.
+func ApplicableClassesNotNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldNotNull(FieldApplicableClasses))
+}
+
+// RequiredClassesIsNil applies the IsNil predicate on the "required_classes" field.
+func RequiredClassesIsNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldIsNull(FieldRequiredClasses))
+}
+
+// RequiredClassesNotNil applies the NotNil predicate on the "required_classes" field.
+func RequiredClassesNotNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldNotNull(FieldRequiredClasses))
+}
+
+// ClassRequirementsIsNil applies the IsNil predicate on the "class_requirements" field.
+func ClassRequirementsIsNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldIsNull(FieldClassRequirements))
+}
+
+// ClassRequirementsNotNil applies the NotNil predicate on the "class_requirements" field.
+func ClassRequirementsNotNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldNotNull(FieldClassRequirements))
+}
+
+// RequirementDetailsIsNil applies the IsNil predicate on the "requirement_details" field.
+func RequirementDetailsIsNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldIsNull(FieldRequirementDetails))
+}
+
+// RequirementDetailsNotNil applies the NotNil predicate on the "requirement_details" field.
+func RequirementDetailsNotNil() predicate.ControlHistory {
+	return predicate.ControlHistory(sql.FieldNotNull(FieldRequirementDetails))
+}
+
 // ControlOwnerIDEQ applies the EQ predicate on the "control_owner_id" field.
 func ControlOwnerIDEQ(v string) predicate.ControlHistory {
 	return predicate.ControlHistory(sql.FieldEQ(FieldControlOwnerID, v))

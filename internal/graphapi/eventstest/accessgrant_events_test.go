@@ -225,7 +225,8 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 	trustCenter := tcOrg.TrustCenter
 	dbCtx := th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB)
 
-	requestStatus := func(t *testing.T, email string, docIDs ...string) enums.TrustCenterNDARequestStatus {
+	// requestStatus requests access and opens the link, it returns the status of the request and whether a user still has to approve
+	requestStatus := func(t *testing.T, email string, docIDs ...string) (enums.TrustCenterNDARequestStatus, bool) {
 		t.Helper()
 
 		anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
@@ -247,12 +248,24 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 
 		waitForEvents()
 
+		state := th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, trustCenter.ID, trustCenter.OwnerID, email)
+
+		waitForEvents()
+
 		request, err := suite.Client.DB.TrustCenterNDARequest.Query().
 			Where(trustcenterndarequest.TrustCenterID(trustCenter.ID), trustcenterndarequest.EmailEqualFold(email)).
 			Only(dbCtx)
 		assert.NilError(t, err)
 
-		return request.Status
+		return request.Status, state.AwaitingApproval
+	}
+
+	assertRequest := func(t *testing.T, wantStatus enums.TrustCenterNDARequestStatus, wantAwaiting bool, email string, docIDs ...string) {
+		t.Helper()
+
+		status, awaiting := requestStatus(t, email, docIDs...)
+		assert.Check(t, is.Equal(wantStatus, status))
+		assert.Check(t, is.Equal(wantAwaiting, awaiting))
 	}
 
 	revokedEmail := strings.ToLower(gofakeit.LetterN(12)) + ndaRequestEmailDomain
@@ -271,8 +284,8 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 
 	waitForEvents()
 
-	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusNeedsApproval, requestStatus(t, revokedEmail)))
-	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, requestStatus(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain)))
+	assertRequest(t, enums.TrustCenterNDARequestStatusNeedsApproval, true, revokedEmail)
+	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, false, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain)
 
 	newDoc := func(method enums.AccessGrantApprovalMethod) string {
 		doc := (&th.TrustCenterDocBuilder{Client: suite.Client, TrustCenterID: trustCenter.ID, Visibility: enums.TrustCenterDocumentVisibilityProtected}).MustNew(tcOrg.Owner.UserCtx, t)
@@ -283,9 +296,9 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 		return doc.ID
 	}
 
-	// a document a user must approve sends the request for approval, any other document does not
-	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusNeedsApproval, requestStatus(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))))
-	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, requestStatus(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodAutomatic))))
+	// a document a user must approve waits for that user, the requester can sign in the meantime
+	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, true, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))
+	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, false, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodAutomatic))
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }

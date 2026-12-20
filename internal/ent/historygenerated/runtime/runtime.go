@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -26,6 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -153,6 +155,47 @@ func init() {
 	accessgranthistoryDescID := accessgranthistoryFields[10].Descriptor()
 	// accessgranthistory.DefaultID holds the default value on creation for the id field.
 	accessgranthistory.DefaultID = accessgranthistoryDescID.Default.(func() string)
+	accessrulehistory.Policy = privacy.NewPolicies(historyschema.AccessRuleHistory{})
+	accessrulehistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := accessrulehistory.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	accessrulehistoryInters := historyschema.AccessRuleHistory{}.Interceptors()
+	accessrulehistory.Interceptors[0] = accessrulehistoryInters[0]
+	accessrulehistoryFields := historyschema.AccessRuleHistory{}.Fields()
+	_ = accessrulehistoryFields
+	// accessrulehistoryDescHistoryTime is the schema descriptor for history_time field.
+	accessrulehistoryDescHistoryTime := accessrulehistoryFields[0].Descriptor()
+	// accessrulehistory.DefaultHistoryTime holds the default value on creation for the history_time field.
+	accessrulehistory.DefaultHistoryTime = accessrulehistoryDescHistoryTime.Default.(func() time.Time)
+	// accessrulehistoryDescCreatedAt is the schema descriptor for created_at field.
+	accessrulehistoryDescCreatedAt := accessrulehistoryFields[3].Descriptor()
+	// accessrulehistory.DefaultCreatedAt holds the default value on creation for the created_at field.
+	accessrulehistory.DefaultCreatedAt = accessrulehistoryDescCreatedAt.Default.(func() time.Time)
+	// accessrulehistoryDescUpdatedAt is the schema descriptor for updated_at field.
+	accessrulehistoryDescUpdatedAt := accessrulehistoryFields[4].Descriptor()
+	// accessrulehistory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	accessrulehistory.DefaultUpdatedAt = accessrulehistoryDescUpdatedAt.Default.(func() time.Time)
+	// accessrulehistoryDescFederalDomains is the schema descriptor for federal_domains field.
+	accessrulehistoryDescFederalDomains := accessrulehistoryFields[15].Descriptor()
+	// accessrulehistory.DefaultFederalDomains holds the default value on creation for the federal_domains field.
+	accessrulehistory.DefaultFederalDomains = accessrulehistoryDescFederalDomains.Default.(bool)
+	// accessrulehistoryDescAgreementWaived is the schema descriptor for agreement_waived field.
+	accessrulehistoryDescAgreementWaived := accessrulehistoryFields[17].Descriptor()
+	// accessrulehistory.DefaultAgreementWaived holds the default value on creation for the agreement_waived field.
+	accessrulehistory.DefaultAgreementWaived = accessrulehistoryDescAgreementWaived.Default.(bool)
+	// accessrulehistoryDescEnabled is the schema descriptor for enabled field.
+	accessrulehistoryDescEnabled := accessrulehistoryFields[19].Descriptor()
+	// accessrulehistory.DefaultEnabled holds the default value on creation for the enabled field.
+	accessrulehistory.DefaultEnabled = accessrulehistoryDescEnabled.Default.(bool)
+	// accessrulehistoryDescID is the schema descriptor for id field.
+	accessrulehistoryDescID := accessrulehistoryFields[10].Descriptor()
+	// accessrulehistory.DefaultID holds the default value on creation for the id field.
+	accessrulehistory.DefaultID = accessrulehistoryDescID.Default.(func() string)
 	actionplanhistory.Policy = privacy.NewPolicies(historyschema.ActionPlanHistory{})
 	actionplanhistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
@@ -563,15 +606,15 @@ func init() {
 	// controlhistory.DefaultTags holds the default value on creation for the tags field.
 	controlhistory.DefaultTags = controlhistoryDescTags.Default.([]string)
 	// controlhistoryDescSystemOwned is the schema descriptor for system_owned field.
-	controlhistoryDescSystemOwned := controlhistoryFields[50].Descriptor()
+	controlhistoryDescSystemOwned := controlhistoryFields[56].Descriptor()
 	// controlhistory.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	controlhistory.DefaultSystemOwned = controlhistoryDescSystemOwned.Default.(bool)
 	// controlhistoryDescWorkflowEligibleMarker is the schema descriptor for workflow_eligible_marker field.
-	controlhistoryDescWorkflowEligibleMarker := controlhistoryFields[61].Descriptor()
+	controlhistoryDescWorkflowEligibleMarker := controlhistoryFields[67].Descriptor()
 	// controlhistory.DefaultWorkflowEligibleMarker holds the default value on creation for the workflow_eligible_marker field.
 	controlhistory.DefaultWorkflowEligibleMarker = controlhistoryDescWorkflowEligibleMarker.Default.(bool)
 	// controlhistoryDescIsTrustCenterControl is the schema descriptor for is_trust_center_control field.
-	controlhistoryDescIsTrustCenterControl := controlhistoryFields[65].Descriptor()
+	controlhistoryDescIsTrustCenterControl := controlhistoryFields[71].Descriptor()
 	// controlhistory.DefaultIsTrustCenterControl holds the default value on creation for the is_trust_center_control field.
 	controlhistory.DefaultIsTrustCenterControl = controlhistoryDescIsTrustCenterControl.Default.(bool)
 	// controlhistoryDescID is the schema descriptor for id field.
@@ -808,6 +851,28 @@ func init() {
 	emailtemplatehistoryDescID := emailtemplatehistoryFields[10].Descriptor()
 	// emailtemplatehistory.DefaultID holds the default value on creation for the id field.
 	emailtemplatehistory.DefaultID = emailtemplatehistoryDescID.Default.(func() string)
+	enrichmenthistoryFields := historyschema.EnrichmentHistory{}.Fields()
+	_ = enrichmenthistoryFields
+	// enrichmenthistoryDescHistoryTime is the schema descriptor for history_time field.
+	enrichmenthistoryDescHistoryTime := enrichmenthistoryFields[0].Descriptor()
+	// enrichmenthistory.DefaultHistoryTime holds the default value on creation for the history_time field.
+	enrichmenthistory.DefaultHistoryTime = enrichmenthistoryDescHistoryTime.Default.(func() time.Time)
+	// enrichmenthistoryDescCreatedAt is the schema descriptor for created_at field.
+	enrichmenthistoryDescCreatedAt := enrichmenthistoryFields[3].Descriptor()
+	// enrichmenthistory.DefaultCreatedAt holds the default value on creation for the created_at field.
+	enrichmenthistory.DefaultCreatedAt = enrichmenthistoryDescCreatedAt.Default.(func() time.Time)
+	// enrichmenthistoryDescUpdatedAt is the schema descriptor for updated_at field.
+	enrichmenthistoryDescUpdatedAt := enrichmenthistoryFields[4].Descriptor()
+	// enrichmenthistory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	enrichmenthistory.DefaultUpdatedAt = enrichmenthistoryDescUpdatedAt.Default.(func() time.Time)
+	// enrichmenthistoryDescTags is the schema descriptor for tags field.
+	enrichmenthistoryDescTags := enrichmenthistoryFields[11].Descriptor()
+	// enrichmenthistory.DefaultTags holds the default value on creation for the tags field.
+	enrichmenthistory.DefaultTags = enrichmenthistoryDescTags.Default.([]string)
+	// enrichmenthistoryDescID is the schema descriptor for id field.
+	enrichmenthistoryDescID := enrichmenthistoryFields[10].Descriptor()
+	// enrichmenthistory.DefaultID holds the default value on creation for the id field.
+	enrichmenthistory.DefaultID = enrichmenthistoryDescID.Default.(func() string)
 	entityhistory.Policy = privacy.NewPolicies(historyschema.EntityHistory{})
 	entityhistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
@@ -2283,11 +2348,11 @@ func init() {
 	// subcontrolhistory.DefaultTags holds the default value on creation for the tags field.
 	subcontrolhistory.DefaultTags = subcontrolhistoryDescTags.Default.([]string)
 	// subcontrolhistoryDescSystemOwned is the schema descriptor for system_owned field.
-	subcontrolhistoryDescSystemOwned := subcontrolhistoryFields[50].Descriptor()
+	subcontrolhistoryDescSystemOwned := subcontrolhistoryFields[56].Descriptor()
 	// subcontrolhistory.DefaultSystemOwned holds the default value on creation for the system_owned field.
 	subcontrolhistory.DefaultSystemOwned = subcontrolhistoryDescSystemOwned.Default.(bool)
 	// subcontrolhistoryDescWorkflowEligibleMarker is the schema descriptor for workflow_eligible_marker field.
-	subcontrolhistoryDescWorkflowEligibleMarker := subcontrolhistoryFields[57].Descriptor()
+	subcontrolhistoryDescWorkflowEligibleMarker := subcontrolhistoryFields[63].Descriptor()
 	// subcontrolhistory.DefaultWorkflowEligibleMarker holds the default value on creation for the workflow_eligible_marker field.
 	subcontrolhistory.DefaultWorkflowEligibleMarker = subcontrolhistoryDescWorkflowEligibleMarker.Default.(bool)
 	// subcontrolhistoryDescID is the schema descriptor for id field.
@@ -2710,7 +2775,7 @@ func init() {
 	// trustcentersettinghistory.DefaultAutoApprovalRules holds the default value on creation for the auto_approval_rules field.
 	trustcentersettinghistory.DefaultAutoApprovalRules = trustcentersettinghistoryDescAutoApprovalRules.Default.(models.TrustCenterNDARequestSetting)
 	// trustcentersettinghistoryDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[44].Descriptor()
+	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[45].Descriptor()
 	// trustcentersettinghistory.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersettinghistory.DefaultDisableDefaultDomain = trustcentersettinghistoryDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettinghistoryDescID is the schema descriptor for id field.

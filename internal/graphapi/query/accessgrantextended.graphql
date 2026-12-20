@@ -21,3 +21,33 @@ mutation RevokeAccessGrant($revokeAccessGrantId: ID!) {
     }
   }
 }
+
+mutation ApproveAccessGrantDocuments($approveAccessGrantDocumentsId: ID!, $trustCenterDocIDs: [ID!]!) {
+  approveAccessGrantDocuments(id: $approveAccessGrantDocumentsId, trustCenterDocIDs: $trustCenterDocIDs) {
+    accessGrant {
+      id
+      status
+      approvalMethod
+      grantedAt
+      grantedByUserID
+      agreementSignedAt
+    }
+  }
+}
+
+mutation DeclineAccessGrantDocuments($declineAccessGrantDocumentsId: ID!, $trustCenterDocIDs: [ID!]!) {
+  declineAccessGrantDocuments(id: $declineAccessGrantDocumentsId, trustCenterDocIDs: $trustCenterDocIDs) {
+    accessGrant {
+      id
+      status
+    }
+  }
+}
+
+mutation ConfirmAccessRequest {
+  confirmAccessRequest {
+    signatureRequired
+    awaitingApproval
+    accessGranted
+  }
+}

@@ -1,0 +1,82 @@
+
+
+query GetAllAccessRuleHistories($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [AccessRuleHistoryOrder!]){
+  accessRuleHistories(
+    first: $first
+    last: $last
+    after: $after
+    before: $before
+    orderBy: $orderBy
+  ) {
+    totalCount
+    pageInfo {
+      startCursor
+      endCursor
+      hasPreviousPage
+      hasNextPage
+    }
+    edges {
+      node {
+        agreementWaived
+        approvalMethod
+        createdAt
+        createdBy
+        emailDomains
+        enabled
+        federalDomains
+        historyTime
+        id
+        name
+        operation
+        ownerID
+        ref
+        scope
+        trustCenterID
+        updatedAt
+        updatedBy
+        updatedByImpersonator
+      }
+    }
+  }
+}
+
+query GetAccessRuleHistories($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [AccessRuleHistoryOrder!], $where: AccessRuleHistoryWhereInput) {
+  accessRuleHistories(
+      first: $first
+      last: $last
+      after: $after
+      before: $before
+      orderBy: $orderBy
+      where: $where
+    ) {
+    totalCount
+    pageInfo {
+      startCursor
+      endCursor
+      hasPreviousPage
+      hasNextPage
+    }
+    edges {
+      node {
+        agreementWaived
+        approvalMethod
+        createdAt
+        createdBy
+        emailDomains
+        enabled
+        federalDomains
+        historyTime
+        id
+        name
+        operation
+        ownerID
+        ref
+        scope
+        trustCenterID
+        updatedAt
+        updatedBy
+        updatedByImpersonator
+      }
+    }
+  }
+}

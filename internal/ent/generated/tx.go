@@ -14,10 +14,14 @@ type Tx struct {
 	config
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AccessEvent is the client for interacting with the AccessEvent builders.
+	AccessEvent *AccessEventClient
 	// AccessGrant is the client for interacting with the AccessGrant builders.
 	AccessGrant *AccessGrantClient
 	// AccessGrantDocument is the client for interacting with the AccessGrantDocument builders.
 	AccessGrantDocument *AccessGrantDocumentClient
+	// AccessRule is the client for interacting with the AccessRule builders.
+	AccessRule *AccessRuleClient
 	// ActionPlan is the client for interacting with the ActionPlan builders.
 	ActionPlan *ActionPlanClient
 	// Assessment is the client for interacting with the Assessment builders.
@@ -62,6 +66,8 @@ type Tx struct {
 	EmailTemplate *EmailTemplateClient
 	// EmailVerificationToken is the client for interacting with the EmailVerificationToken builders.
 	EmailVerificationToken *EmailVerificationTokenClient
+	// Enrichment is the client for interacting with the Enrichment builders.
+	Enrichment *EnrichmentClient
 	// Entity is the client for interacting with the Entity builders.
 	Entity *EntityClient
 	// EntityType is the client for interacting with the EntityType builders.
@@ -364,8 +370,10 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.APIToken = NewAPITokenClient(tx.config)
+	tx.AccessEvent = NewAccessEventClient(tx.config)
 	tx.AccessGrant = NewAccessGrantClient(tx.config)
 	tx.AccessGrantDocument = NewAccessGrantDocumentClient(tx.config)
+	tx.AccessRule = NewAccessRuleClient(tx.config)
 	tx.ActionPlan = NewActionPlanClient(tx.config)
 	tx.Assessment = NewAssessmentClient(tx.config)
 	tx.AssessmentPolicy = NewAssessmentPolicyClient(tx.config)
@@ -388,6 +396,7 @@ func (tx *Tx) init() {
 	tx.DocumentData = NewDocumentDataClient(tx.config)
 	tx.EmailTemplate = NewEmailTemplateClient(tx.config)
 	tx.EmailVerificationToken = NewEmailVerificationTokenClient(tx.config)
+	tx.Enrichment = NewEnrichmentClient(tx.config)
 	tx.Entity = NewEntityClient(tx.config)
 	tx.EntityType = NewEntityTypeClient(tx.config)
 	tx.Event = NewEventClient(tx.config)

@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -42,6 +43,7 @@ type TrustCenterDocQuery struct {
 	withFile                        *FileQuery
 	withOriginalFile                *FileQuery
 	withAccessGrants                *AccessGrantQuery
+	withAccessRules                 *AccessRuleQuery
 	withTrustCenterNdaRequests      *TrustCenterNDARequestQuery
 	withAccessGrantDocuments        *AccessGrantDocumentQuery
 	loadTotal                       []func(context.Context, []*TrustCenterDoc) error
@@ -49,6 +51,7 @@ type TrustCenterDocQuery struct {
 	withNamedBlockedGroups          map[string]*GroupQuery
 	withNamedEditors                map[string]*GroupQuery
 	withNamedAccessGrants           map[string]*AccessGrantQuery
+	withNamedAccessRules            map[string]*AccessRuleQuery
 	withNamedTrustCenterNdaRequests map[string]*TrustCenterNDARequestQuery
 	withNamedAccessGrantDocuments   map[string]*AccessGrantDocumentQuery
 	// intermediate query (i.e. traversal path).
@@ -256,6 +259,28 @@ func (_q *TrustCenterDocQuery) QueryAccessGrants() *AccessGrantQuery {
 			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, selector),
 			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, true, trustcenterdoc.AccessGrantsTable, trustcenterdoc.AccessGrantsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAccessRules chains the current query on the "access_rules" edge.
+func (_q *TrustCenterDocQuery) QueryAccessRules() *AccessRuleQuery {
+	query := (&AccessRuleClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, selector),
+			sqlgraph.To(accessrule.Table, accessrule.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, trustcenterdoc.AccessRulesTable, trustcenterdoc.AccessRulesPrimaryKey...),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -507,6 +532,7 @@ func (_q *TrustCenterDocQuery) Clone() *TrustCenterDocQuery {
 		withFile:                   _q.withFile.Clone(),
 		withOriginalFile:           _q.withOriginalFile.Clone(),
 		withAccessGrants:           _q.withAccessGrants.Clone(),
+		withAccessRules:            _q.withAccessRules.Clone(),
 		withTrustCenterNdaRequests: _q.withTrustCenterNdaRequests.Clone(),
 		withAccessGrantDocuments:   _q.withAccessGrantDocuments.Clone(),
 		// clone intermediate query.
@@ -601,6 +627,17 @@ func (_q *TrustCenterDocQuery) WithAccessGrants(opts ...func(*AccessGrantQuery))
 		opt(query)
 	}
 	_q.withAccessGrants = query
+	return _q
+}
+
+// WithAccessRules tells the query-builder to eager-load the nodes that are connected to
+// the "access_rules" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterDocQuery) WithAccessRules(opts ...func(*AccessRuleQuery)) *TrustCenterDocQuery {
+	query := (&AccessRuleClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessRules = query
 	return _q
 }
 
@@ -710,7 +747,7 @@ func (_q *TrustCenterDocQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 	var (
 		nodes       = []*TrustCenterDoc{}
 		_spec       = _q.querySpec()
-		loadedTypes = [10]bool{
+		loadedTypes = [11]bool{
 			_q.withTrustCenterDocKind != nil,
 			_q.withBlockedGroups != nil,
 			_q.withEditors != nil,
@@ -719,6 +756,7 @@ func (_q *TrustCenterDocQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 			_q.withFile != nil,
 			_q.withOriginalFile != nil,
 			_q.withAccessGrants != nil,
+			_q.withAccessRules != nil,
 			_q.withTrustCenterNdaRequests != nil,
 			_q.withAccessGrantDocuments != nil,
 		}
@@ -795,6 +833,13 @@ func (_q *TrustCenterDocQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 			return nil, err
 		}
 	}
+	if query := _q.withAccessRules; query != nil {
+		if err := _q.loadAccessRules(ctx, query, nodes,
+			func(n *TrustCenterDoc) { n.Edges.AccessRules = []*AccessRule{} },
+			func(n *TrustCenterDoc, e *AccessRule) { n.Edges.AccessRules = append(n.Edges.AccessRules, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withTrustCenterNdaRequests; query != nil {
 		if err := _q.loadTrustCenterNdaRequests(ctx, query, nodes,
 			func(n *TrustCenterDoc) { n.Edges.TrustCenterNdaRequests = []*TrustCenterNDARequest{} },
@@ -831,6 +876,13 @@ func (_q *TrustCenterDocQuery) sqlAll(ctx context.Context, hooks ...queryHook) (
 		if err := _q.loadAccessGrants(ctx, query, nodes,
 			func(n *TrustCenterDoc) { n.appendNamedAccessGrants(name) },
 			func(n *TrustCenterDoc, e *AccessGrant) { n.appendNamedAccessGrants(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessRules {
+		if err := _q.loadAccessRules(ctx, query, nodes,
+			func(n *TrustCenterDoc) { n.appendNamedAccessRules(name) },
+			func(n *TrustCenterDoc, e *AccessRule) { n.appendNamedAccessRules(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1130,6 +1182,67 @@ func (_q *TrustCenterDocQuery) loadAccessGrants(ctx context.Context, query *Acce
 	}
 	return nil
 }
+func (_q *TrustCenterDocQuery) loadAccessRules(ctx context.Context, query *AccessRuleQuery, nodes []*TrustCenterDoc, init func(*TrustCenterDoc), assign func(*TrustCenterDoc, *AccessRule)) error {
+	edgeIDs := make([]driver.Value, len(nodes))
+	byID := make(map[string]*TrustCenterDoc)
+	nids := make(map[string]map[*TrustCenterDoc]struct{})
+	for i, node := range nodes {
+		edgeIDs[i] = node.ID
+		byID[node.ID] = node
+		if init != nil {
+			init(node)
+		}
+	}
+	query.Where(func(s *sql.Selector) {
+		joinT := sql.Table(trustcenterdoc.AccessRulesTable)
+		s.Join(joinT).On(s.C(accessrule.FieldID), joinT.C(trustcenterdoc.AccessRulesPrimaryKey[0]))
+		s.Where(sql.InValues(joinT.C(trustcenterdoc.AccessRulesPrimaryKey[1]), edgeIDs...))
+		columns := s.SelectedColumns()
+		s.Select(joinT.C(trustcenterdoc.AccessRulesPrimaryKey[1]))
+		s.AppendSelect(columns...)
+		s.SetDistinct(false)
+	})
+	if err := query.prepareQuery(ctx); err != nil {
+		return err
+	}
+	qr := QuerierFunc(func(ctx context.Context, q Query) (Value, error) {
+		return query.sqlAll(ctx, func(_ context.Context, spec *sqlgraph.QuerySpec) {
+			assign := spec.Assign
+			values := spec.ScanValues
+			spec.ScanValues = func(columns []string) ([]any, error) {
+				values, err := values(columns[1:])
+				if err != nil {
+					return nil, err
+				}
+				return append([]any{new(sql.NullString)}, values...), nil
+			}
+			spec.Assign = func(columns []string, values []any) error {
+				outValue := values[0].(*sql.NullString).String
+				inValue := values[1].(*sql.NullString).String
+				if nids[inValue] == nil {
+					nids[inValue] = map[*TrustCenterDoc]struct{}{byID[outValue]: {}}
+					return assign(columns[1:], values[1:])
+				}
+				nids[inValue][byID[outValue]] = struct{}{}
+				return nil
+			}
+		})
+	})
+	neighbors, err := withInterceptors[[]*AccessRule](ctx, query, qr, query.inters)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected "access_rules" node returned %v`, n.ID)
+		}
+		for kn := range nodes {
+			assign(kn, n)
+		}
+	}
+	return nil
+}
 func (_q *TrustCenterDocQuery) loadTrustCenterNdaRequests(ctx context.Context, query *TrustCenterNDARequestQuery, nodes []*TrustCenterDoc, init func(*TrustCenterDoc), assign func(*TrustCenterDoc, *TrustCenterNDARequest)) error {
 	edgeIDs := make([]driver.Value, len(nodes))
 	byID := make(map[string]*TrustCenterDoc)
@@ -1370,6 +1483,20 @@ func (_q *TrustCenterDocQuery) WithNamedAccessGrants(name string, opts ...func(*
 		_q.withNamedAccessGrants = make(map[string]*AccessGrantQuery)
 	}
 	_q.withNamedAccessGrants[name] = query
+	return _q
+}
+
+// WithNamedAccessRules tells the query-builder to eager-load the nodes that are connected to the "access_rules"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *TrustCenterDocQuery) WithNamedAccessRules(name string, opts ...func(*AccessRuleQuery)) *TrustCenterDocQuery {
+	query := (&AccessRuleClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessRules == nil {
+		_q.withNamedAccessRules = make(map[string]*AccessRuleQuery)
+	}
+	_q.withNamedAccessRules[name] = query
 	return _q
 }
 

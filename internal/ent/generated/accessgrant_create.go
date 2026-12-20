@@ -11,8 +11,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
@@ -182,6 +185,48 @@ func (_c *AccessGrantCreate) SetCompanyName(v string) *AccessGrantCreate {
 func (_c *AccessGrantCreate) SetNillableCompanyName(v *string) *AccessGrantCreate {
 	if v != nil {
 		_c.SetCompanyName(*v)
+	}
+	return _c
+}
+
+// SetAgency sets the "agency" field.
+func (_c *AccessGrantCreate) SetAgency(v string) *AccessGrantCreate {
+	_c.mutation.SetAgency(v)
+	return _c
+}
+
+// SetNillableAgency sets the "agency" field if the given value is not nil.
+func (_c *AccessGrantCreate) SetNillableAgency(v *string) *AccessGrantCreate {
+	if v != nil {
+		_c.SetAgency(*v)
+	}
+	return _c
+}
+
+// SetSubAgency sets the "sub_agency" field.
+func (_c *AccessGrantCreate) SetSubAgency(v string) *AccessGrantCreate {
+	_c.mutation.SetSubAgency(v)
+	return _c
+}
+
+// SetNillableSubAgency sets the "sub_agency" field if the given value is not nil.
+func (_c *AccessGrantCreate) SetNillableSubAgency(v *string) *AccessGrantCreate {
+	if v != nil {
+		_c.SetSubAgency(*v)
+	}
+	return _c
+}
+
+// SetAccessRuleID sets the "access_rule_id" field.
+func (_c *AccessGrantCreate) SetAccessRuleID(v string) *AccessGrantCreate {
+	_c.mutation.SetAccessRuleID(v)
+	return _c
+}
+
+// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
+func (_c *AccessGrantCreate) SetNillableAccessRuleID(v *string) *AccessGrantCreate {
+	if v != nil {
+		_c.SetAccessRuleID(*v)
 	}
 	return _c
 }
@@ -363,6 +408,41 @@ func (_c *AccessGrantCreate) AddTrustCenterDocs(v ...*TrustCenterDoc) *AccessGra
 		ids[i] = v[i].ID
 	}
 	return _c.AddTrustCenterDocIDs(ids...)
+}
+
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_c *AccessGrantCreate) AddAccessEventIDs(ids ...string) *AccessGrantCreate {
+	_c.mutation.AddAccessEventIDs(ids...)
+	return _c
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_c *AccessGrantCreate) AddAccessEvents(v ...*AccessEvent) *AccessGrantCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessEventIDs(ids...)
+}
+
+// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
+func (_c *AccessGrantCreate) SetAccessRule(v *AccessRule) *AccessGrantCreate {
+	return _c.SetAccessRuleID(v.ID)
+}
+
+// AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
+func (_c *AccessGrantCreate) AddOauthTokenIDs(ids ...string) *AccessGrantCreate {
+	_c.mutation.AddOauthTokenIDs(ids...)
+	return _c
+}
+
+// AddOauthTokens adds the "oauth_tokens" edges to the OauthToken entity.
+func (_c *AccessGrantCreate) AddOauthTokens(v ...*OauthToken) *AccessGrantCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddOauthTokenIDs(ids...)
 }
 
 // SetGrantedByUser sets the "granted_by_user" edge to the User entity.
@@ -575,6 +655,14 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 		_spec.SetField(accessgrant.FieldCompanyName, field.TypeString, value)
 		_node.CompanyName = &value
 	}
+	if value, ok := _c.mutation.Agency(); ok {
+		_spec.SetField(accessgrant.FieldAgency, field.TypeString, value)
+		_node.Agency = value
+	}
+	if value, ok := _c.mutation.SubAgency(); ok {
+		_spec.SetField(accessgrant.FieldSubAgency, field.TypeString, value)
+		_node.SubAgency = value
+	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(accessgrant.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
@@ -661,6 +749,55 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 		edge.Target.Fields = specE.Fields
 		if specE.ID.Value != nil {
 			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessRuleIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   accessgrant.AccessRuleTable,
+			Columns: []string{accessgrant.AccessRuleColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AccessRuleID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OauthTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}

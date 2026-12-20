@@ -1,0 +1,2 @@
+Name,EmailDomains,FederalDomains,ApprovalMethod,AgreementWaived,Scope,Enabled,OwnerId,TrustCenterId,TrustCenterDocIDs
+example_name,example_emaildomains,example_federaldomains,example_approvalmethod,example_agreementwaived,example_scope,example_enabled,example_ownerid,example_trustcenterid,example_trustcenterdocids

@@ -126,6 +126,7 @@ query GetTrustCenterSettingByID ($trustCenterSettingId: ID!) {
 		noindexDefaultDomain
 		notifySubscribersOnSubprocessorChange
 		overview
+		packageOverview
 		primaryColor
 		removeBranding
 		secondaryBackgroundColor

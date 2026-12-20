@@ -10,7 +10,9 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -33,6 +35,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -670,6 +673,21 @@ func (_c *OrganizationCreate) AddEmailTemplateCreators(v ...*Group) *Organizatio
 		ids[i] = v[i].ID
 	}
 	return _c.AddEmailTemplateCreatorIDs(ids...)
+}
+
+// AddEnrichmentCreatorIDs adds the "enrichment_creators" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddEnrichmentCreatorIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddEnrichmentCreatorIDs(ids...)
+	return _c
+}
+
+// AddEnrichmentCreators adds the "enrichment_creators" edges to the Group entity.
+func (_c *OrganizationCreate) AddEnrichmentCreators(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEnrichmentCreatorIDs(ids...)
 }
 
 // AddEntityCreatorIDs adds the "entity_creators" edge to the Group entity by IDs.
@@ -2938,6 +2956,51 @@ func (_c *OrganizationCreate) AddAccessGrants(v ...*AccessGrant) *OrganizationCr
 	return _c.AddAccessGrantIDs(ids...)
 }
 
+// AddEnrichmentIDs adds the "enrichments" edge to the Enrichment entity by IDs.
+func (_c *OrganizationCreate) AddEnrichmentIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddEnrichmentIDs(ids...)
+	return _c
+}
+
+// AddEnrichments adds the "enrichments" edges to the Enrichment entity.
+func (_c *OrganizationCreate) AddEnrichments(v ...*Enrichment) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEnrichmentIDs(ids...)
+}
+
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_c *OrganizationCreate) AddAccessEventIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddAccessEventIDs(ids...)
+	return _c
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_c *OrganizationCreate) AddAccessEvents(v ...*AccessEvent) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessEventIDs(ids...)
+}
+
+// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
+func (_c *OrganizationCreate) AddAccessRuleIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddAccessRuleIDs(ids...)
+	return _c
+}
+
+// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
+func (_c *OrganizationCreate) AddAccessRules(v ...*AccessRule) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessRuleIDs(ids...)
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
 func (_c *OrganizationCreate) AddMemberIDs(ids ...string) *OrganizationCreate {
 	_c.mutation.AddMemberIDs(ids...)
@@ -3486,6 +3549,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Inverse: false,
 			Table:   organization.EmailTemplateCreatorsTable,
 			Columns: []string{organization.EmailTemplateCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EnrichmentCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -5898,6 +5977,54 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EnrichmentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessRulesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessRulesTable,
+			Columns: []string{organization.AccessRulesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

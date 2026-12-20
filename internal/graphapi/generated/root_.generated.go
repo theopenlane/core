@@ -53,6 +53,7 @@ type ResolverRoot interface {
 	RiskGroupByBucket() RiskGroupByBucketResolver
 	Subcontrol() SubcontrolResolver
 	SubcontrolGroupByBucket() SubcontrolGroupByBucketResolver
+	Subscriber() SubscriberResolver
 	Subscription() SubscriptionResolver
 	Task() TaskResolver
 	TemplateContextEntry() TemplateContextEntryResolver
@@ -67,6 +68,7 @@ type ResolverRoot interface {
 	CreateMappedControlInput() CreateMappedControlInputResolver
 	CreateNotificationInput() CreateNotificationInputResolver
 	CreateOrganizationInput() CreateOrganizationInputResolver
+	CreateSubscriberInput() CreateSubscriberInputResolver
 	CreateTrustCenterFAQInput() CreateTrustCenterFAQInputResolver
 	UpdateAccessGrantInput() UpdateAccessGrantInputResolver
 	UpdateActionPlanInput() UpdateActionPlanInputResolver
@@ -86,6 +88,7 @@ type ResolverRoot interface {
 	UpdateRiskInput() UpdateRiskInputResolver
 	UpdateStandardInput() UpdateStandardInputResolver
 	UpdateSubcontrolInput() UpdateSubcontrolInputResolver
+	UpdateSubscriberInput() UpdateSubscriberInputResolver
 	UpdateTFASettingInput() UpdateTFASettingInputResolver
 	UpdateTaskInput() UpdateTaskInputResolver
 	UpdateTrustCenterFAQInput() UpdateTrustCenterFAQInputResolver
@@ -161,8 +164,57 @@ type ComplexityRoot struct {
 		APIToken func(childComplexity int) int
 	}
 
+	AccessEvent struct {
+		AccessGrant             func(childComplexity int) int
+		AccessGrantID           func(childComplexity int) int
+		Action                  func(childComplexity int) int
+		CreatedAt               func(childComplexity int) int
+		CreatedBy               func(childComplexity int) int
+		EventID                 func(childComplexity int) int
+		FileID                  func(childComplexity int) int
+		Host                    func(childComplexity int) int
+		ID                      func(childComplexity int) int
+		IPAddress               func(childComplexity int) int
+		IntegrationRunID        func(childComplexity int) int
+		IntegrationRuns         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
+		ManagedBy               func(childComplexity int) int
+		OccurredAt              func(childComplexity int) int
+		Owner                   func(childComplexity int) int
+		OwnerID                 func(childComplexity int) int
+		ResourceID              func(childComplexity int) int
+		ResourcePath            func(childComplexity int) int
+		ResourceType            func(childComplexity int) int
+		SourceDefinitionID      func(childComplexity int) int
+		SourceDefinitionVersion func(childComplexity int) int
+		SourceInstanceID        func(childComplexity int) int
+		SourceKey               func(childComplexity int) int
+		SubjectEmail            func(childComplexity int) int
+		SubjectID               func(childComplexity int) int
+		SubjectName             func(childComplexity int) int
+		TokenID                 func(childComplexity int) int
+		TrustCenter             func(childComplexity int) int
+		TrustCenterID           func(childComplexity int) int
+		UpdatedAt               func(childComplexity int) int
+		UpdatedBy               func(childComplexity int) int
+		UpdatedByImpersonator   func(childComplexity int) int
+		UserAgent               func(childComplexity int) int
+	}
+
+	AccessEventConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	AccessEventEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
 	AccessGrant struct {
+		AccessEvents          func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessEventOrder, where *generated.AccessEventWhereInput) int
 		AccessGrantDocuments  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantDocumentOrder, where *generated.AccessGrantDocumentWhereInput) int
+		Agency                func(childComplexity int) int
 		AgreementSignedAt     func(childComplexity int) int
 		ApprovalMethod        func(childComplexity int) int
 		CompanyName           func(childComplexity int) int
@@ -183,6 +235,7 @@ type ComplexityRoot struct {
 		RevokedByUserID       func(childComplexity int) int
 		Scope                 func(childComplexity int) int
 		Status                func(childComplexity int) int
+		SubAgency             func(childComplexity int) int
 		TrustCenter           func(childComplexity int) int
 		TrustCenterDocs       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterDocOrder, where *generated.TrustCenterDocWhereInput) int
 		TrustCenterID         func(childComplexity int) int
@@ -246,6 +299,12 @@ type ComplexityRoot struct {
 
 	AccessGrantUpdatePayload struct {
 		AccessGrant func(childComplexity int) int
+	}
+
+	AccessRequestConfirmPayload struct {
+		AccessGranted     func(childComplexity int) int
+		AwaitingApproval  func(childComplexity int) int
+		SignatureRequired func(childComplexity int) int
 	}
 
 	ActionNotificationsReadPayload struct {
@@ -1056,7 +1115,9 @@ type ComplexityRoot struct {
 	Control struct {
 		ActionPlans                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
 		ActiveWorkflowInstances    func(childComplexity int) int
+		AffectedParties            func(childComplexity int) int
 		Aliases                    func(childComplexity int) int
+		ApplicableClasses          func(childComplexity int) int
 		AssessmentMethods          func(childComplexity int) int
 		AssessmentObjectives       func(childComplexity int) int
 		Assets                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
@@ -1066,6 +1127,7 @@ type ComplexityRoot struct {
 		Category                   func(childComplexity int) int
 		CategoryID                 func(childComplexity int) int
 		CheckResults               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CheckResultOrder, where *generated.CheckResultWhereInput) int
+		ClassRequirements          func(childComplexity int) int
 		Comments                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
 		ControlImplementations     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
 		ControlKind                func(childComplexity int) int
@@ -1126,6 +1188,9 @@ type ComplexityRoot struct {
 		References                 func(childComplexity int) int
 		RelatedControls            func(childComplexity int) int
 		Remediations               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
+		RequiredClasses            func(childComplexity int) int
+		RequirementDetails         func(childComplexity int) int
+		RequirementLevel           func(childComplexity int) int
 		ResponsibleParty           func(childComplexity int) int
 		ResponsiblePartyID         func(childComplexity int) int
 		Reviews                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
@@ -1279,6 +1344,7 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
 		SourceKey                     func(childComplexity int) int
+		StatementType                 func(childComplexity int) int
 		Status                        func(childComplexity int) int
 		Subcontrols                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SubcontrolOrder, where *generated.SubcontrolWhereInput) int
 		SystemDetails                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.SystemDetailOrder, where *generated.SystemDetailWhereInput) int
@@ -2158,6 +2224,72 @@ type ComplexityRoot struct {
 		EmailTemplate func(childComplexity int) int
 	}
 
+	Enrichment struct {
+		Company               func(childComplexity int) int
+		Compliance            func(childComplexity int) int
+		Contacts              func(childComplexity int) int
+		Contract              func(childComplexity int) int
+		CreatedAt             func(childComplexity int) int
+		CreatedBy             func(childComplexity int) int
+		Dependencies          func(childComplexity int) int
+		Documents             func(childComplexity int) int
+		Entity                func(childComplexity int) int
+		EntityID              func(childComplexity int) int
+		ID                    func(childComplexity int) int
+		Links                 func(childComplexity int) int
+		ObservedAt            func(childComplexity int) int
+		Owner                 func(childComplexity int) int
+		OwnerID               func(childComplexity int) int
+		Products              func(childComplexity int) int
+		Security              func(childComplexity int) int
+		Source                func(childComplexity int) int
+		SourceURL             func(childComplexity int) int
+		Tags                  func(childComplexity int) int
+		UpdatedAt             func(childComplexity int) int
+		UpdatedBy             func(childComplexity int) int
+		UpdatedByImpersonator func(childComplexity int) int
+	}
+
+	EnrichmentBulkCreatePayload struct {
+		Enrichments func(childComplexity int) int
+	}
+
+	EnrichmentBulkDeletePayload struct {
+		DeletedIDs    func(childComplexity int) int
+		Error         func(childComplexity int) int
+		NotDeletedIDs func(childComplexity int) int
+	}
+
+	EnrichmentBulkUpdatePayload struct {
+		Enrichments   func(childComplexity int) int
+		Error         func(childComplexity int) int
+		NotUpdatedIDs func(childComplexity int) int
+		UpdatedIDs    func(childComplexity int) int
+	}
+
+	EnrichmentConnection struct {
+		Edges      func(childComplexity int) int
+		PageInfo   func(childComplexity int) int
+		TotalCount func(childComplexity int) int
+	}
+
+	EnrichmentCreatePayload struct {
+		Enrichment func(childComplexity int) int
+	}
+
+	EnrichmentDeletePayload struct {
+		DeletedID func(childComplexity int) int
+	}
+
+	EnrichmentEdge struct {
+		Cursor func(childComplexity int) int
+		Node   func(childComplexity int) int
+	}
+
+	EnrichmentUpdatePayload struct {
+		Enrichment func(childComplexity int) int
+	}
+
 	Entity struct {
 		Address                               func(childComplexity int) int
 		Adopted                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
@@ -2187,6 +2319,7 @@ type ComplexityRoot struct {
 		Domains                               func(childComplexity int) int
 		Editors                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EmployerIdentityHolders               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) int
+		Enrichments                           func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EnrichmentOrder, where *generated.EnrichmentWhereInput) int
 		EntityCategory                        func(childComplexity int) int
 		EntityCategoryID                      func(childComplexity int) int
 		EntityCategoryName                    func(childComplexity int) int
@@ -2454,6 +2587,7 @@ type ComplexityRoot struct {
 		AuditorReferenceID      func(childComplexity int) int
 		CollectionProcedure     func(childComplexity int) int
 		Comments                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
+		ContentText             func(childComplexity int) int
 		ControlImplementations  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlImplementationOrder, where *generated.ControlImplementationWhereInput) int
 		ControlObjectives       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlObjectiveOrder, where *generated.ControlObjectiveWhereInput) int
 		Controls                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
@@ -2465,6 +2599,7 @@ type ComplexityRoot struct {
 		Environment             func(childComplexity int) int
 		EnvironmentID           func(childComplexity int) int
 		EnvironmentName         func(childComplexity int) int
+		EvidenceType            func(childComplexity int) int
 		ExternalID              func(childComplexity int) int
 		ExternalUUID            func(childComplexity int) int
 		Files                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FileOrder, where *generated.FileWhereInput) int
@@ -3729,12 +3864,14 @@ type ComplexityRoot struct {
 		AdminReassignWorkflowAssignment          func(childComplexity int, input model.ReassignWorkflowAssignmentInput) int
 		AdoptEntity                              func(childComplexity int, catalogID string, input *generated.CreateEntityInput) int
 		ApproveAccessGrant                       func(childComplexity int, id string) int
+		ApproveAccessGrantDocuments              func(childComplexity int, id string, trustCenterDocIDs []string) int
 		ApproveNDARequests                       func(childComplexity int, ids []string) int
 		ApproveWorkflowAssignment                func(childComplexity int, id string) int
 		BulkCancelWorkflowInstances              func(childComplexity int, ids []string, reason *string) int
 		BulkForceCompleteWorkflowInstances       func(childComplexity int, ids []string, applyProposal *bool) int
 		CancelWorkflowInstance                   func(childComplexity int, id string, reason *string) int
 		CloneBulkCSVControl                      func(childComplexity int, input graphql.Upload) int
+		ConfirmAccessRequest                     func(childComplexity int) int
 		CreateAPIToken                           func(childComplexity int, input generated.CreateAPITokenInput) int
 		CreateAccessGrant                        func(childComplexity int, input generated.CreateAccessGrantInput) int
 		CreateActionPlan                         func(childComplexity int, input generated.CreateActionPlanInput) int
@@ -3765,6 +3902,7 @@ type ComplexityRoot struct {
 		CreateBulkCSVDiscussion                  func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVDocumentData                func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVEmailTemplate               func(childComplexity int, input graphql.Upload) int
+		CreateBulkCSVEnrichment                  func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVEntity                      func(childComplexity int, input graphql.Upload, entityTypeName *string) int
 		CreateBulkCSVEntityType                  func(childComplexity int, input graphql.Upload) int
 		CreateBulkCSVEvent                       func(childComplexity int, input graphql.Upload) int
@@ -3824,6 +3962,7 @@ type ComplexityRoot struct {
 		CreateBulkDiscussion                     func(childComplexity int, input []*generated.CreateDiscussionInput) int
 		CreateBulkDocumentData                   func(childComplexity int, input []*generated.CreateDocumentDataInput) int
 		CreateBulkEmailTemplate                  func(childComplexity int, input []*generated.CreateEmailTemplateInput) int
+		CreateBulkEnrichment                     func(childComplexity int, input []*generated.CreateEnrichmentInput) int
 		CreateBulkEntity                         func(childComplexity int, input []*generated.CreateEntityInput, entityTypeName *string) int
 		CreateBulkEntityType                     func(childComplexity int, input []*generated.CreateEntityTypeInput) int
 		CreateBulkEvent                          func(childComplexity int, input []*generated.CreateEventInput) int
@@ -3890,6 +4029,7 @@ type ComplexityRoot struct {
 		CreateDocumentData                       func(childComplexity int, input generated.CreateDocumentDataInput) int
 		CreateDomain                             func(childComplexity int, input model.CreateDomainInput) int
 		CreateEmailTemplate                      func(childComplexity int, input generated.CreateEmailTemplateInput) int
+		CreateEnrichment                         func(childComplexity int, input generated.CreateEnrichmentInput) int
 		CreateEntity                             func(childComplexity int, input generated.CreateEntityInput, entityTypeName *string, entityFiles []*graphql.Upload, entityFilesMetadata []*model.FileMetadataInput, logoFile *graphql.Upload, logoFileMetadata *model.FileMetadataInput) int
 		CreateEntityType                         func(childComplexity int, input generated.CreateEntityTypeInput) int
 		CreateEvent                              func(childComplexity int, input generated.CreateEventInput) int
@@ -3965,6 +4105,7 @@ type ComplexityRoot struct {
 		CreateVendorScoringConfig                func(childComplexity int, input generated.CreateVendorScoringConfigInput) int
 		CreateVulnerability                      func(childComplexity int, input generated.CreateVulnerabilityInput, vulnerabilityFiles []*graphql.Upload, vulnerabilityFilesMetadata []*model.FileMetadataInput) int
 		CreateWorkflowDefinition                 func(childComplexity int, input generated.CreateWorkflowDefinitionInput) int
+		DeclineAccessGrantDocuments              func(childComplexity int, id string, trustCenterDocIDs []string) int
 		DeleteAPIToken                           func(childComplexity int, id string) int
 		DeleteAccessGrant                        func(childComplexity int, id string) int
 		DeleteActionPlan                         func(childComplexity int, id string) int
@@ -3985,6 +4126,7 @@ type ComplexityRoot struct {
 		DeleteBulkCustomDomain                   func(childComplexity int, ids []string) int
 		DeleteBulkDocumentData                   func(childComplexity int, ids []string) int
 		DeleteBulkEmailTemplate                  func(childComplexity int, ids []string) int
+		DeleteBulkEnrichment                     func(childComplexity int, ids []string) int
 		DeleteBulkEntity                         func(childComplexity int, ids []string) int
 		DeleteBulkEntityType                     func(childComplexity int, ids []string) int
 		DeleteBulkEvent                          func(childComplexity int, ids []string) int
@@ -4040,6 +4182,7 @@ type ComplexityRoot struct {
 		DeleteDiscussion                         func(childComplexity int, id string) int
 		DeleteDocumentData                       func(childComplexity int, id string) int
 		DeleteEmailTemplate                      func(childComplexity int, id string) int
+		DeleteEnrichment                         func(childComplexity int, id string) int
 		DeleteEntity                             func(childComplexity int, id string) int
 		DeleteEntityType                         func(childComplexity int, id string) int
 		DeleteEvent                              func(childComplexity int, id string) int
@@ -4144,6 +4287,7 @@ type ComplexityRoot struct {
 		UpdateBulkCSVControlObjective            func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVCustomDomain                func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVDocumentData                func(childComplexity int, input graphql.Upload) int
+		UpdateBulkCSVEnrichment                  func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVEntity                      func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVEntityType                  func(childComplexity int, input graphql.Upload) int
 		UpdateBulkCSVEvent                       func(childComplexity int, input graphql.Upload) int
@@ -4187,6 +4331,7 @@ type ComplexityRoot struct {
 		UpdateBulkCustomDomain                   func(childComplexity int, ids []string, input generated.UpdateCustomDomainInput) int
 		UpdateBulkDocumentData                   func(childComplexity int, ids []string, input generated.UpdateDocumentDataInput) int
 		UpdateBulkEmailTemplate                  func(childComplexity int, ids []string, input generated.UpdateEmailTemplateInput) int
+		UpdateBulkEnrichment                     func(childComplexity int, ids []string, input generated.UpdateEnrichmentInput) int
 		UpdateBulkEntity                         func(childComplexity int, ids []string, input generated.UpdateEntityInput) int
 		UpdateBulkEntityType                     func(childComplexity int, ids []string, input generated.UpdateEntityTypeInput) int
 		UpdateBulkEvent                          func(childComplexity int, ids []string, input generated.UpdateEventInput) int
@@ -4240,6 +4385,7 @@ type ComplexityRoot struct {
 		UpdateDiscussion                         func(childComplexity int, id string, input generated.UpdateDiscussionInput) int
 		UpdateDocumentData                       func(childComplexity int, id string, input generated.UpdateDocumentDataInput, documentDataFile *graphql.Upload, documentDataFileMetadata *model.FileMetadataInput) int
 		UpdateEmailTemplate                      func(childComplexity int, id string, input generated.UpdateEmailTemplateInput) int
+		UpdateEnrichment                         func(childComplexity int, id string, input generated.UpdateEnrichmentInput) int
 		UpdateEntity                             func(childComplexity int, id string, input generated.UpdateEntityInput, entityFiles []*graphql.Upload, entityFilesMetadata []*model.FileMetadataInput, logoFile *graphql.Upload, logoFileMetadata *model.FileMetadataInput) int
 		UpdateEntityType                         func(childComplexity int, id string, input generated.UpdateEntityTypeInput) int
 		UpdateEvent                              func(childComplexity int, id string, input generated.UpdateEventInput) int
@@ -4395,12 +4541,14 @@ type ComplexityRoot struct {
 	}
 
 	Note struct {
+		ChangeNotice          func(childComplexity int) int
 		Control               func(childComplexity int) int
 		ControlImplementation func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
 		Discussion            func(childComplexity int) int
 		DiscussionID          func(childComplexity int) int
+		DisplayDate           func(childComplexity int) int
 		DisplayID             func(childComplexity int) int
 		Evidence              func(childComplexity int) int
 		Files                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.FileOrder, where *generated.FileWhereInput) int
@@ -4408,6 +4556,7 @@ type ComplexityRoot struct {
 		ID                    func(childComplexity int) int
 		InternalPolicy        func(childComplexity int) int
 		IsEdited              func(childComplexity int) int
+		IsPublic              func(childComplexity int) int
 		NoteRef               func(childComplexity int) int
 		NotifiedAt            func(childComplexity int) int
 		NotifySubscribers     func(childComplexity int) int
@@ -4424,6 +4573,7 @@ type ComplexityRoot struct {
 		TrustCenter           func(childComplexity int) int
 		TrustCenterFaqs       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.TrustCenterFAQOrder, where *generated.TrustCenterFAQWhereInput) int
 		TrustCenterID         func(childComplexity int) int
+		UpdateType            func(childComplexity int) int
 		UpdatedAt             func(childComplexity int) int
 		UpdatedBy             func(childComplexity int) int
 		UpdatedByImpersonator func(childComplexity int) int
@@ -4837,6 +4987,7 @@ type ComplexityRoot struct {
 		DisplayName                        func(childComplexity int) int
 		DocumentDataCreators               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EmailTemplateCreators              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		EnrichmentCreators                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EntityCreators                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EntityTypeCreators                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		Events                             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EventOrder, where *generated.EventWhereInput) int
@@ -5555,6 +5706,7 @@ type ComplexityRoot struct {
 	Query struct {
 		APIToken                     func(childComplexity int, id string) int
 		APITokens                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.APITokenOrder, where *generated.APITokenWhereInput) int
+		AccessEvents                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessEventOrder, where *generated.AccessEventWhereInput) int
 		AccessGrant                  func(childComplexity int, id string) int
 		AccessGrantDocuments         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantDocumentOrder, where *generated.AccessGrantDocumentWhereInput) int
 		AccessGrants                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantOrder, where *generated.AccessGrantWhereInput) int
@@ -5620,6 +5772,8 @@ type ComplexityRoot struct {
 		EmailTemplateCatalog         func(childComplexity int) int
 		EmailTemplateSearch          func(childComplexity int, query string, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int) int
 		EmailTemplates               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EmailTemplateOrder, where *generated.EmailTemplateWhereInput) int
+		Enrichment                   func(childComplexity int, id string) int
+		Enrichments                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EnrichmentOrder, where *generated.EnrichmentWhereInput) int
 		Entities                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
 		EntitiesCatalog              func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
 		Entity                       func(childComplexity int, id string) int
@@ -6642,6 +6796,7 @@ type ComplexityRoot struct {
 		Controls               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ControlOrder, where *generated.ControlWhereInput) int
 		CreatedAt              func(childComplexity int) int
 		CreatedBy              func(childComplexity int) int
+		Definitions            func(childComplexity int) int
 		Description            func(childComplexity int) int
 		Domains                func(childComplexity int) int
 		Framework              func(childComplexity int) int
@@ -6702,13 +6857,16 @@ type ComplexityRoot struct {
 	Subcontrol struct {
 		ActionPlans                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
 		ActiveWorkflowInstances    func(childComplexity int) int
+		AffectedParties            func(childComplexity int) int
 		Aliases                    func(childComplexity int) int
+		ApplicableClasses          func(childComplexity int) int
 		AssessmentMethods          func(childComplexity int) int
 		AssessmentObjectives       func(childComplexity int) int
 		Assets                     func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
 		AuditorReferenceID         func(childComplexity int) int
 		Category                   func(childComplexity int) int
 		CategoryID                 func(childComplexity int) int
+		ClassRequirements          func(childComplexity int) int
 		Comments                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.NoteOrder, where *generated.NoteWhereInput) int
 		Control                    func(childComplexity int) int
 		ControlID                  func(childComplexity int) int
@@ -6760,6 +6918,9 @@ type ComplexityRoot struct {
 		References                 func(childComplexity int) int
 		RelatedControls            func(childComplexity int) int
 		Remediations               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.RemediationOrder, where *generated.RemediationWhereInput) int
+		RequiredClasses            func(childComplexity int) int
+		RequirementDetails         func(childComplexity int) int
+		RequirementLevel           func(childComplexity int) int
 		ResponsibleParty           func(childComplexity int) int
 		ResponsiblePartyID         func(childComplexity int) int
 		Reviews                    func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
@@ -6927,6 +7088,7 @@ type ComplexityRoot struct {
 		OwnerID               func(childComplexity int) int
 		PhoneNumber           func(childComplexity int) int
 		SendAttempts          func(childComplexity int) int
+		SubscriptionTypes     func(childComplexity int) int
 		Tags                  func(childComplexity int) int
 		TrustCenter           func(childComplexity int) int
 		TrustCenterID         func(childComplexity int) int
@@ -6990,6 +7152,7 @@ type ComplexityRoot struct {
 		Owner                   func(childComplexity int) int
 		OwnerID                 func(childComplexity int) int
 		Platforms               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.PlatformOrder, where *generated.PlatformWhereInput) int
+		PortsAndProtocols       func(childComplexity int) int
 		Programs                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ProgramOrder, where *generated.ProgramWhereInput) int
 		Reviews                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ReviewOrder, where *generated.ReviewWhereInput) int
 		RevisionHistory         func(childComplexity int) int
@@ -7349,6 +7512,7 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenter struct {
+		AccessEvents             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessEventOrder, where *generated.AccessEventWhereInput) int
 		AccessGrants             func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessGrantOrder, where *generated.AccessGrantWhereInput) int
 		BlockedGroups            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		Campaigns                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.CampaignOrder, where *generated.CampaignWhereInput) int
@@ -7395,6 +7559,7 @@ type ComplexityRoot struct {
 		BlockedGroups         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
+		DateAttained          func(childComplexity int) int
 		Editors               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		ID                    func(childComplexity int) int
 		Standard              func(childComplexity int) int
@@ -7471,6 +7636,7 @@ type ComplexityRoot struct {
 		File                   func(childComplexity int) int
 		FileID                 func(childComplexity int) int
 		ID                     func(childComplexity int) int
+		LastUpdated            func(childComplexity int) int
 		OriginalFile           func(childComplexity int) int
 		OriginalFileID         func(childComplexity int) int
 		Standard               func(childComplexity int) int
@@ -7732,6 +7898,7 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenterSetting struct {
+		APIAccessEnabled                      func(childComplexity int) int
 		AccentColor                           func(childComplexity int) int
 		AccessApprovalRules                   func(childComplexity int) int
 		AccessApproverGroup                   func(childComplexity int) int
@@ -7740,11 +7907,17 @@ type ComplexityRoot struct {
 		AutoApprovalRules                     func(childComplexity int) int
 		BackgroundColor                       func(childComplexity int) int
 		BlockedGroups                         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
+		BusinessCategory                      func(childComplexity int) int
+		CertificationClass                    func(childComplexity int) int
+		CertificationPath                     func(childComplexity int) int
+		CertificationType                     func(childComplexity int) int
 		CompanyDescription                    func(childComplexity int) int
 		CompanyDomain                         func(childComplexity int) int
 		CompanyName                           func(childComplexity int) int
+		Contacts                              func(childComplexity int) int
 		CreatedAt                             func(childComplexity int) int
 		CreatedBy                             func(childComplexity int) int
+		DeploymentModel                       func(childComplexity int) int
 		DisableDefaultDomain                  func(childComplexity int) int
 		Editors                               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		EnableAutoApproval                    func(childComplexity int) int
@@ -7752,6 +7925,7 @@ type ComplexityRoot struct {
 		FaviconFile                           func(childComplexity int) int
 		FaviconLocalFileID                    func(childComplexity int) int
 		FaviconRemoteURL                      func(childComplexity int) int
+		FedrampChecksEnabled                  func(childComplexity int) int
 		Font                                  func(childComplexity int) int
 		ForegroundColor                       func(childComplexity int) int
 		HeroImageFile                         func(childComplexity int) int
@@ -7767,10 +7941,16 @@ type ComplexityRoot struct {
 		NotifySubscribersOnSubprocessorChange func(childComplexity int) int
 		Overview                              func(childComplexity int) int
 		PrimaryColor                          func(childComplexity int) int
+		ProductURL                            func(childComplexity int) int
+		ProgrammaticAccessURL                 func(childComplexity int) int
 		RemoveBranding                        func(childComplexity int) int
 		SecondaryBackgroundColor              func(childComplexity int) int
 		SecondaryForegroundColor              func(childComplexity int) int
+		SecureConfigurationURL                func(childComplexity int) int
 		SecurityContact                       func(childComplexity int) int
+		ServiceModel                          func(childComplexity int) int
+		ServiceOverview                       func(childComplexity int) int
+		Services                              func(childComplexity int) int
 		StatusPageURL                         func(childComplexity int) int
 		SubprocessorsNotifiedAt               func(childComplexity int) int
 		ThemeMode                             func(childComplexity int) int
@@ -8176,6 +8356,7 @@ type ComplexityRoot struct {
 	}
 
 	Vulnerability struct {
+		AcceptanceRationale           func(childComplexity int) int
 		ActionPlans                   func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) int
 		ActiveWorkflowInstances       func(childComplexity int) int
 		Assets                        func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AssetOrder, where *generated.AssetWhereInput) int
@@ -8204,11 +8385,14 @@ type ComplexityRoot struct {
 		DismissedReason               func(childComplexity int) int
 		DisplayID                     func(childComplexity int) int
 		DisplayName                   func(childComplexity int) int
+		Disposition                   func(childComplexity int) int
+		DueAt                         func(childComplexity int) int
 		Editors                       func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		Entities                      func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EntityOrder, where *generated.EntityWhereInput) int
 		Environment                   func(childComplexity int) int
 		EnvironmentID                 func(childComplexity int) int
 		EnvironmentName               func(childComplexity int) int
+		EvaluatedAt                   func(childComplexity int) int
 		Exploitability                func(childComplexity int) int
 		ExternalID                    func(childComplexity int) int
 		ExternalOwnerID               func(childComplexity int) int
@@ -8222,6 +8406,7 @@ type ComplexityRoot struct {
 		HasWorkflowHistory            func(childComplexity int) int
 		ID                            func(childComplexity int) int
 		Impact                        func(childComplexity int) int
+		ImpactAssessment              func(childComplexity int) int
 		Impacts                       func(childComplexity int) int
 		IntegrationRunID              func(childComplexity int) int
 		IntegrationRuns               func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *generated.IntegrationRunOrder, where *generated.IntegrationRunWhereInput) int
@@ -8234,6 +8419,8 @@ type ComplexityRoot struct {
 		InternalOwnerIdentityHolderID func(childComplexity int) int
 		InternalOwnerUser             func(childComplexity int) int
 		InternalOwnerUserID           func(childComplexity int) int
+		InternetReachable             func(childComplexity int) int
+		LikelyExploitable             func(childComplexity int) int
 		ManagedBy                     func(childComplexity int) int
 		ManifestPath                  func(childComplexity int) int
 		Metadata                      func(childComplexity int) int
@@ -9017,6 +9204,253 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.APITokenUpdatePayload.APIToken(childComplexity), true
 
+	case "AccessEvent.accessGrant":
+		if e.ComplexityRoot.AccessEvent.AccessGrant == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.AccessGrant(childComplexity), true
+	case "AccessEvent.accessGrantID":
+		if e.ComplexityRoot.AccessEvent.AccessGrantID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.AccessGrantID(childComplexity), true
+	case "AccessEvent.action":
+		if e.ComplexityRoot.AccessEvent.Action == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.Action(childComplexity), true
+	case "AccessEvent.createdAt":
+		if e.ComplexityRoot.AccessEvent.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.CreatedAt(childComplexity), true
+	case "AccessEvent.createdBy":
+		if e.ComplexityRoot.AccessEvent.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.CreatedBy(childComplexity), true
+	case "AccessEvent.eventID":
+		if e.ComplexityRoot.AccessEvent.EventID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.EventID(childComplexity), true
+	case "AccessEvent.fileID":
+		if e.ComplexityRoot.AccessEvent.FileID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.FileID(childComplexity), true
+	case "AccessEvent.host":
+		if e.ComplexityRoot.AccessEvent.Host == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.Host(childComplexity), true
+	case "AccessEvent.id":
+		if e.ComplexityRoot.AccessEvent.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.ID(childComplexity), true
+	case "AccessEvent.ipAddress":
+		if e.ComplexityRoot.AccessEvent.IPAddress == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.IPAddress(childComplexity), true
+	case "AccessEvent.integrationRunID":
+		if e.ComplexityRoot.AccessEvent.IntegrationRunID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.IntegrationRunID(childComplexity), true
+	case "AccessEvent.integrationRuns":
+		if e.ComplexityRoot.AccessEvent.IntegrationRuns == nil {
+			break
+		}
+
+		args, err := ec.field_AccessEvent_integrationRuns_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.AccessEvent.IntegrationRuns(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*generated.IntegrationRunOrder), args["where"].(*generated.IntegrationRunWhereInput)), true
+	case "AccessEvent.managedBy":
+		if e.ComplexityRoot.AccessEvent.ManagedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.ManagedBy(childComplexity), true
+	case "AccessEvent.occurredAt":
+		if e.ComplexityRoot.AccessEvent.OccurredAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.OccurredAt(childComplexity), true
+	case "AccessEvent.owner":
+		if e.ComplexityRoot.AccessEvent.Owner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.Owner(childComplexity), true
+	case "AccessEvent.ownerID":
+		if e.ComplexityRoot.AccessEvent.OwnerID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.OwnerID(childComplexity), true
+	case "AccessEvent.resourceID":
+		if e.ComplexityRoot.AccessEvent.ResourceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.ResourceID(childComplexity), true
+	case "AccessEvent.resourcePath":
+		if e.ComplexityRoot.AccessEvent.ResourcePath == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.ResourcePath(childComplexity), true
+	case "AccessEvent.resourceType":
+		if e.ComplexityRoot.AccessEvent.ResourceType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.ResourceType(childComplexity), true
+	case "AccessEvent.sourceDefinitionID":
+		if e.ComplexityRoot.AccessEvent.SourceDefinitionID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SourceDefinitionID(childComplexity), true
+	case "AccessEvent.sourceDefinitionVersion":
+		if e.ComplexityRoot.AccessEvent.SourceDefinitionVersion == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SourceDefinitionVersion(childComplexity), true
+	case "AccessEvent.sourceInstanceID":
+		if e.ComplexityRoot.AccessEvent.SourceInstanceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SourceInstanceID(childComplexity), true
+	case "AccessEvent.sourceKey":
+		if e.ComplexityRoot.AccessEvent.SourceKey == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SourceKey(childComplexity), true
+	case "AccessEvent.subjectEmail":
+		if e.ComplexityRoot.AccessEvent.SubjectEmail == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SubjectEmail(childComplexity), true
+	case "AccessEvent.subjectID":
+		if e.ComplexityRoot.AccessEvent.SubjectID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SubjectID(childComplexity), true
+	case "AccessEvent.subjectName":
+		if e.ComplexityRoot.AccessEvent.SubjectName == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.SubjectName(childComplexity), true
+	case "AccessEvent.tokenID":
+		if e.ComplexityRoot.AccessEvent.TokenID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.TokenID(childComplexity), true
+	case "AccessEvent.trustCenter":
+		if e.ComplexityRoot.AccessEvent.TrustCenter == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.TrustCenter(childComplexity), true
+	case "AccessEvent.trustCenterID":
+		if e.ComplexityRoot.AccessEvent.TrustCenterID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.TrustCenterID(childComplexity), true
+	case "AccessEvent.updatedAt":
+		if e.ComplexityRoot.AccessEvent.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.UpdatedAt(childComplexity), true
+	case "AccessEvent.updatedBy":
+		if e.ComplexityRoot.AccessEvent.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.UpdatedBy(childComplexity), true
+	case "AccessEvent.updatedByImpersonator":
+		if e.ComplexityRoot.AccessEvent.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.UpdatedByImpersonator(childComplexity), true
+	case "AccessEvent.userAgent":
+		if e.ComplexityRoot.AccessEvent.UserAgent == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEvent.UserAgent(childComplexity), true
+
+	case "AccessEventConnection.edges":
+		if e.ComplexityRoot.AccessEventConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEventConnection.Edges(childComplexity), true
+	case "AccessEventConnection.pageInfo":
+		if e.ComplexityRoot.AccessEventConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEventConnection.PageInfo(childComplexity), true
+	case "AccessEventConnection.totalCount":
+		if e.ComplexityRoot.AccessEventConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEventConnection.TotalCount(childComplexity), true
+
+	case "AccessEventEdge.cursor":
+		if e.ComplexityRoot.AccessEventEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEventEdge.Cursor(childComplexity), true
+	case "AccessEventEdge.node":
+		if e.ComplexityRoot.AccessEventEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessEventEdge.Node(childComplexity), true
+
+	case "AccessGrant.accessEvents":
+		if e.ComplexityRoot.AccessGrant.AccessEvents == nil {
+			break
+		}
+
+		args, err := ec.field_AccessGrant_accessEvents_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.AccessGrant.AccessEvents(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AccessEventOrder), args["where"].(*generated.AccessEventWhereInput)), true
 	case "AccessGrant.accessGrantDocuments":
 		if e.ComplexityRoot.AccessGrant.AccessGrantDocuments == nil {
 			break
@@ -9028,6 +9462,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccessGrant.AccessGrantDocuments(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AccessGrantDocumentOrder), args["where"].(*generated.AccessGrantDocumentWhereInput)), true
+	case "AccessGrant.agency":
+		if e.ComplexityRoot.AccessGrant.Agency == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.Agency(childComplexity), true
 	case "AccessGrant.agreementSignedAt":
 		if e.ComplexityRoot.AccessGrant.AgreementSignedAt == nil {
 			break
@@ -9148,6 +9588,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccessGrant.Status(childComplexity), true
+	case "AccessGrant.subAgency":
+		if e.ComplexityRoot.AccessGrant.SubAgency == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessGrant.SubAgency(childComplexity), true
 	case "AccessGrant.trustCenter":
 		if e.ComplexityRoot.AccessGrant.TrustCenter == nil {
 			break
@@ -9395,6 +9841,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccessGrantUpdatePayload.AccessGrant(childComplexity), true
+
+	case "AccessRequestConfirmPayload.accessGranted":
+		if e.ComplexityRoot.AccessRequestConfirmPayload.AccessGranted == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessRequestConfirmPayload.AccessGranted(childComplexity), true
+	case "AccessRequestConfirmPayload.awaitingApproval":
+		if e.ComplexityRoot.AccessRequestConfirmPayload.AwaitingApproval == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessRequestConfirmPayload.AwaitingApproval(childComplexity), true
+	case "AccessRequestConfirmPayload.signatureRequired":
+		if e.ComplexityRoot.AccessRequestConfirmPayload.SignatureRequired == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AccessRequestConfirmPayload.SignatureRequired(childComplexity), true
 
 	case "ActionNotificationsReadPayload.readIDs":
 		if e.ComplexityRoot.ActionNotificationsReadPayload.ReadIDs == nil {
@@ -13324,12 +13789,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Control.ActiveWorkflowInstances(childComplexity), true
+	case "Control.affectedParties":
+		if e.ComplexityRoot.Control.AffectedParties == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Control.AffectedParties(childComplexity), true
 	case "Control.aliases":
 		if e.ComplexityRoot.Control.Aliases == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Control.Aliases(childComplexity), true
+	case "Control.applicableClasses":
+		if e.ComplexityRoot.Control.ApplicableClasses == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Control.ApplicableClasses(childComplexity), true
 	case "Control.assessmentMethods":
 		if e.ComplexityRoot.Control.AssessmentMethods == nil {
 			break
@@ -13404,6 +13881,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Control.CheckResults(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.CheckResultOrder), args["where"].(*generated.CheckResultWhereInput)), true
+	case "Control.classRequirements":
+		if e.ComplexityRoot.Control.ClassRequirements == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Control.ClassRequirements(childComplexity), true
 	case "Control.comments":
 		if e.ComplexityRoot.Control.Comments == nil {
 			break
@@ -13849,6 +14332,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Control.Remediations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RemediationOrder), args["where"].(*generated.RemediationWhereInput)), true
+	case "Control.requiredClasses":
+		if e.ComplexityRoot.Control.RequiredClasses == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Control.RequiredClasses(childComplexity), true
+	case "Control.requirementDetails":
+		if e.ComplexityRoot.Control.RequirementDetails == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Control.RequirementDetails(childComplexity), true
+	case "Control.requirementLevel":
+		if e.ComplexityRoot.Control.RequirementLevel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Control.RequirementLevel(childComplexity), true
 	case "Control.responsibleParty":
 		if e.ComplexityRoot.Control.ResponsibleParty == nil {
 			break
@@ -14592,6 +15093,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementation.SourceKey(childComplexity), true
+	case "ControlImplementation.statementType":
+		if e.ComplexityRoot.ControlImplementation.StatementType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementation.StatementType(childComplexity), true
 	case "ControlImplementation.status":
 		if e.ComplexityRoot.ControlImplementation.Status == nil {
 			break
@@ -18323,6 +18830,249 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.EmailTemplateUpdatePayload.EmailTemplate(childComplexity), true
 
+	case "Enrichment.company":
+		if e.ComplexityRoot.Enrichment.Company == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Company(childComplexity), true
+	case "Enrichment.compliance":
+		if e.ComplexityRoot.Enrichment.Compliance == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Compliance(childComplexity), true
+	case "Enrichment.contacts":
+		if e.ComplexityRoot.Enrichment.Contacts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Contacts(childComplexity), true
+	case "Enrichment.contract":
+		if e.ComplexityRoot.Enrichment.Contract == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Contract(childComplexity), true
+	case "Enrichment.createdAt":
+		if e.ComplexityRoot.Enrichment.CreatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.CreatedAt(childComplexity), true
+	case "Enrichment.createdBy":
+		if e.ComplexityRoot.Enrichment.CreatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.CreatedBy(childComplexity), true
+	case "Enrichment.dependencies":
+		if e.ComplexityRoot.Enrichment.Dependencies == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Dependencies(childComplexity), true
+	case "Enrichment.documents":
+		if e.ComplexityRoot.Enrichment.Documents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Documents(childComplexity), true
+	case "Enrichment.entity":
+		if e.ComplexityRoot.Enrichment.Entity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Entity(childComplexity), true
+	case "Enrichment.entityID":
+		if e.ComplexityRoot.Enrichment.EntityID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.EntityID(childComplexity), true
+	case "Enrichment.id":
+		if e.ComplexityRoot.Enrichment.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.ID(childComplexity), true
+	case "Enrichment.links":
+		if e.ComplexityRoot.Enrichment.Links == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Links(childComplexity), true
+	case "Enrichment.observedAt":
+		if e.ComplexityRoot.Enrichment.ObservedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.ObservedAt(childComplexity), true
+	case "Enrichment.owner":
+		if e.ComplexityRoot.Enrichment.Owner == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Owner(childComplexity), true
+	case "Enrichment.ownerID":
+		if e.ComplexityRoot.Enrichment.OwnerID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.OwnerID(childComplexity), true
+	case "Enrichment.products":
+		if e.ComplexityRoot.Enrichment.Products == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Products(childComplexity), true
+	case "Enrichment.security":
+		if e.ComplexityRoot.Enrichment.Security == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Security(childComplexity), true
+	case "Enrichment.source":
+		if e.ComplexityRoot.Enrichment.Source == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Source(childComplexity), true
+	case "Enrichment.sourceURL":
+		if e.ComplexityRoot.Enrichment.SourceURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.SourceURL(childComplexity), true
+	case "Enrichment.tags":
+		if e.ComplexityRoot.Enrichment.Tags == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.Tags(childComplexity), true
+	case "Enrichment.updatedAt":
+		if e.ComplexityRoot.Enrichment.UpdatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.UpdatedAt(childComplexity), true
+	case "Enrichment.updatedBy":
+		if e.ComplexityRoot.Enrichment.UpdatedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.UpdatedBy(childComplexity), true
+	case "Enrichment.updatedByImpersonator":
+		if e.ComplexityRoot.Enrichment.UpdatedByImpersonator == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Enrichment.UpdatedByImpersonator(childComplexity), true
+
+	case "EnrichmentBulkCreatePayload.enrichments":
+		if e.ComplexityRoot.EnrichmentBulkCreatePayload.Enrichments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkCreatePayload.Enrichments(childComplexity), true
+
+	case "EnrichmentBulkDeletePayload.deletedIDs":
+		if e.ComplexityRoot.EnrichmentBulkDeletePayload.DeletedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkDeletePayload.DeletedIDs(childComplexity), true
+	case "EnrichmentBulkDeletePayload.error":
+		if e.ComplexityRoot.EnrichmentBulkDeletePayload.Error == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkDeletePayload.Error(childComplexity), true
+	case "EnrichmentBulkDeletePayload.notDeletedIDs":
+		if e.ComplexityRoot.EnrichmentBulkDeletePayload.NotDeletedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkDeletePayload.NotDeletedIDs(childComplexity), true
+
+	case "EnrichmentBulkUpdatePayload.enrichments":
+		if e.ComplexityRoot.EnrichmentBulkUpdatePayload.Enrichments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkUpdatePayload.Enrichments(childComplexity), true
+	case "EnrichmentBulkUpdatePayload.error":
+		if e.ComplexityRoot.EnrichmentBulkUpdatePayload.Error == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkUpdatePayload.Error(childComplexity), true
+	case "EnrichmentBulkUpdatePayload.notUpdatedIDs":
+		if e.ComplexityRoot.EnrichmentBulkUpdatePayload.NotUpdatedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkUpdatePayload.NotUpdatedIDs(childComplexity), true
+	case "EnrichmentBulkUpdatePayload.updatedIDs":
+		if e.ComplexityRoot.EnrichmentBulkUpdatePayload.UpdatedIDs == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentBulkUpdatePayload.UpdatedIDs(childComplexity), true
+
+	case "EnrichmentConnection.edges":
+		if e.ComplexityRoot.EnrichmentConnection.Edges == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentConnection.Edges(childComplexity), true
+	case "EnrichmentConnection.pageInfo":
+		if e.ComplexityRoot.EnrichmentConnection.PageInfo == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentConnection.PageInfo(childComplexity), true
+	case "EnrichmentConnection.totalCount":
+		if e.ComplexityRoot.EnrichmentConnection.TotalCount == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentConnection.TotalCount(childComplexity), true
+
+	case "EnrichmentCreatePayload.enrichment":
+		if e.ComplexityRoot.EnrichmentCreatePayload.Enrichment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentCreatePayload.Enrichment(childComplexity), true
+
+	case "EnrichmentDeletePayload.deletedID":
+		if e.ComplexityRoot.EnrichmentDeletePayload.DeletedID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentDeletePayload.DeletedID(childComplexity), true
+
+	case "EnrichmentEdge.cursor":
+		if e.ComplexityRoot.EnrichmentEdge.Cursor == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentEdge.Cursor(childComplexity), true
+	case "EnrichmentEdge.node":
+		if e.ComplexityRoot.EnrichmentEdge.Node == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentEdge.Node(childComplexity), true
+
+	case "EnrichmentUpdatePayload.enrichment":
+		if e.ComplexityRoot.EnrichmentUpdatePayload.Enrichment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnrichmentUpdatePayload.Enrichment(childComplexity), true
+
 	case "Entity.address":
 		if e.ComplexityRoot.Entity.Address == nil {
 			break
@@ -18546,6 +19296,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Entity.EmployerIdentityHolders(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.IdentityHolderOrder), args["where"].(*generated.IdentityHolderWhereInput)), true
+	case "Entity.enrichments":
+		if e.ComplexityRoot.Entity.Enrichments == nil {
+			break
+		}
+
+		args, err := ec.field_Entity_enrichments_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Entity.Enrichments(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.EnrichmentOrder), args["where"].(*generated.EnrichmentWhereInput)), true
 	case "Entity.entityCategory":
 		if e.ComplexityRoot.Entity.EntityCategory == nil {
 			break
@@ -19849,6 +20610,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Evidence.Comments(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.NoteOrder), args["where"].(*generated.NoteWhereInput)), true
+	case "Evidence.contentText":
+		if e.ComplexityRoot.Evidence.ContentText == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Evidence.ContentText(childComplexity), true
 	case "Evidence.controlImplementations":
 		if e.ComplexityRoot.Evidence.ControlImplementations == nil {
 			break
@@ -19930,6 +20697,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Evidence.EnvironmentName(childComplexity), true
+	case "Evidence.evidenceType":
+		if e.ComplexityRoot.Evidence.EvidenceType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Evidence.EvidenceType(childComplexity), true
 	case "Evidence.externalID":
 		if e.ComplexityRoot.Evidence.ExternalID == nil {
 			break
@@ -26407,6 +27180,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.ApproveAccessGrant(childComplexity, args["id"].(string)), true
+	case "Mutation.approveAccessGrantDocuments":
+		if e.ComplexityRoot.Mutation.ApproveAccessGrantDocuments == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_approveAccessGrantDocuments_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ApproveAccessGrantDocuments(childComplexity, args["id"].(string), args["trustCenterDocIDs"].([]string)), true
 	case "Mutation.approveNDARequests":
 		if e.ComplexityRoot.Mutation.ApproveNDARequests == nil {
 			break
@@ -26473,6 +27257,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CloneBulkCSVControl(childComplexity, args["input"].(graphql.Upload)), true
+	case "Mutation.confirmAccessRequest":
+		if e.ComplexityRoot.Mutation.ConfirmAccessRequest == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Mutation.ConfirmAccessRequest(childComplexity), true
 	case "Mutation.createAPIToken":
 		if e.ComplexityRoot.Mutation.CreateAPIToken == nil {
 			break
@@ -26803,6 +27593,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateBulkCSVEmailTemplate(childComplexity, args["input"].(graphql.Upload)), true
+	case "Mutation.createBulkCSVEnrichment":
+		if e.ComplexityRoot.Mutation.CreateBulkCSVEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createBulkCSVEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateBulkCSVEnrichment(childComplexity, args["input"].(graphql.Upload)), true
 	case "Mutation.createBulkCSVEntity":
 		if e.ComplexityRoot.Mutation.CreateBulkCSVEntity == nil {
 			break
@@ -27452,6 +28253,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateBulkEmailTemplate(childComplexity, args["input"].([]*generated.CreateEmailTemplateInput)), true
+	case "Mutation.createBulkEnrichment":
+		if e.ComplexityRoot.Mutation.CreateBulkEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createBulkEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateBulkEnrichment(childComplexity, args["input"].([]*generated.CreateEnrichmentInput)), true
 	case "Mutation.createBulkEntity":
 		if e.ComplexityRoot.Mutation.CreateBulkEntity == nil {
 			break
@@ -28178,6 +28990,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateEmailTemplate(childComplexity, args["input"].(generated.CreateEmailTemplateInput)), true
+	case "Mutation.createEnrichment":
+		if e.ComplexityRoot.Mutation.CreateEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateEnrichment(childComplexity, args["input"].(generated.CreateEnrichmentInput)), true
 	case "Mutation.createEntity":
 		if e.ComplexityRoot.Mutation.CreateEntity == nil {
 			break
@@ -29003,6 +29826,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateWorkflowDefinition(childComplexity, args["input"].(generated.CreateWorkflowDefinitionInput)), true
+	case "Mutation.declineAccessGrantDocuments":
+		if e.ComplexityRoot.Mutation.DeclineAccessGrantDocuments == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_declineAccessGrantDocuments_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeclineAccessGrantDocuments(childComplexity, args["id"].(string), args["trustCenterDocIDs"].([]string)), true
 	case "Mutation.deleteAPIToken":
 		if e.ComplexityRoot.Mutation.DeleteAPIToken == nil {
 			break
@@ -29223,6 +30057,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteBulkEmailTemplate(childComplexity, args["ids"].([]string)), true
+	case "Mutation.deleteBulkEnrichment":
+		if e.ComplexityRoot.Mutation.DeleteBulkEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteBulkEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteBulkEnrichment(childComplexity, args["ids"].([]string)), true
 	case "Mutation.deleteBulkEntity":
 		if e.ComplexityRoot.Mutation.DeleteBulkEntity == nil {
 			break
@@ -29828,6 +30673,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteEmailTemplate(childComplexity, args["id"].(string)), true
+	case "Mutation.deleteEnrichment":
+		if e.ComplexityRoot.Mutation.DeleteEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteEnrichment(childComplexity, args["id"].(string)), true
 	case "Mutation.deleteEntity":
 		if e.ComplexityRoot.Mutation.DeleteEntity == nil {
 			break
@@ -30967,6 +31823,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateBulkCSVDocumentData(childComplexity, args["input"].(graphql.Upload)), true
+	case "Mutation.updateBulkCSVEnrichment":
+		if e.ComplexityRoot.Mutation.UpdateBulkCSVEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateBulkCSVEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateBulkCSVEnrichment(childComplexity, args["input"].(graphql.Upload)), true
 	case "Mutation.updateBulkCSVEntity":
 		if e.ComplexityRoot.Mutation.UpdateBulkCSVEntity == nil {
 			break
@@ -31440,6 +32307,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateBulkEmailTemplate(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateEmailTemplateInput)), true
+	case "Mutation.updateBulkEnrichment":
+		if e.ComplexityRoot.Mutation.UpdateBulkEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateBulkEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateBulkEnrichment(childComplexity, args["ids"].([]string), args["input"].(generated.UpdateEnrichmentInput)), true
 	case "Mutation.updateBulkEntity":
 		if e.ComplexityRoot.Mutation.UpdateBulkEntity == nil {
 			break
@@ -32023,6 +32901,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateEmailTemplate(childComplexity, args["id"].(string), args["input"].(generated.UpdateEmailTemplateInput)), true
+	case "Mutation.updateEnrichment":
+		if e.ComplexityRoot.Mutation.UpdateEnrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateEnrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateEnrichment(childComplexity, args["id"].(string), args["input"].(generated.UpdateEnrichmentInput)), true
 	case "Mutation.updateEntity":
 		if e.ComplexityRoot.Mutation.UpdateEntity == nil {
 			break
@@ -33213,6 +34102,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.NarrativeUpdatePayload.Narrative(childComplexity), true
 
+	case "Note.changeNotice":
+		if e.ComplexityRoot.Note.ChangeNotice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Note.ChangeNotice(childComplexity), true
 	case "Note.control":
 		if e.ComplexityRoot.Note.Control == nil {
 			break
@@ -33249,6 +34144,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Note.DiscussionID(childComplexity), true
+	case "Note.displayDate":
+		if e.ComplexityRoot.Note.DisplayDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Note.DisplayDate(childComplexity), true
 	case "Note.displayID":
 		if e.ComplexityRoot.Note.DisplayID == nil {
 			break
@@ -33296,6 +34197,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Note.IsEdited(childComplexity), true
+	case "Note.isPublic":
+		if e.ComplexityRoot.Note.IsPublic == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Note.IsPublic(childComplexity), true
 	case "Note.noteRef":
 		if e.ComplexityRoot.Note.NoteRef == nil {
 			break
@@ -33397,6 +34304,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Note.TrustCenterID(childComplexity), true
+	case "Note.updateType":
+		if e.ComplexityRoot.Note.UpdateType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Note.UpdateType(childComplexity), true
 	case "Note.updatedAt":
 		if e.ComplexityRoot.Note.UpdatedAt == nil {
 			break
@@ -35228,6 +36141,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Organization.EmailTemplateCreators(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "Organization.enrichmentCreators":
+		if e.ComplexityRoot.Organization.EnrichmentCreators == nil {
+			break
+		}
+
+		args, err := ec.field_Organization_enrichmentCreators_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Organization.EnrichmentCreators(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
 	case "Organization.entityCreators":
 		if e.ComplexityRoot.Organization.EntityCreators == nil {
 			break
@@ -39143,6 +40067,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.APITokens(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.APITokenOrder), args["where"].(*generated.APITokenWhereInput)), true
+	case "Query.accessEvents":
+		if e.ComplexityRoot.Query.AccessEvents == nil {
+			break
+		}
+
+		args, err := ec.field_Query_accessEvents_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.AccessEvents(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AccessEventOrder), args["where"].(*generated.AccessEventWhereInput)), true
 	case "Query.accessGrant":
 		if e.ComplexityRoot.Query.AccessGrant == nil {
 			break
@@ -39853,6 +40788,28 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.EmailTemplates(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.EmailTemplateOrder), args["where"].(*generated.EmailTemplateWhereInput)), true
+	case "Query.enrichment":
+		if e.ComplexityRoot.Query.Enrichment == nil {
+			break
+		}
+
+		args, err := ec.field_Query_enrichment_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Enrichment(childComplexity, args["id"].(string)), true
+	case "Query.enrichments":
+		if e.ComplexityRoot.Query.Enrichments == nil {
+			break
+		}
+
+		args, err := ec.field_Query_enrichments_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Enrichments(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.EnrichmentOrder), args["where"].(*generated.EnrichmentWhereInput)), true
 	case "Query.entities":
 		if e.ComplexityRoot.Query.Entities == nil {
 			break
@@ -45957,6 +46914,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Standard.CreatedBy(childComplexity), true
+	case "Standard.definitions":
+		if e.ComplexityRoot.Standard.Definitions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Standard.Definitions(childComplexity), true
 	case "Standard.description":
 		if e.ComplexityRoot.Standard.Description == nil {
 			break
@@ -46213,12 +47176,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subcontrol.ActiveWorkflowInstances(childComplexity), true
+	case "Subcontrol.affectedParties":
+		if e.ComplexityRoot.Subcontrol.AffectedParties == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subcontrol.AffectedParties(childComplexity), true
 	case "Subcontrol.aliases":
 		if e.ComplexityRoot.Subcontrol.Aliases == nil {
 			break
 		}
 
 		return e.ComplexityRoot.Subcontrol.Aliases(childComplexity), true
+	case "Subcontrol.applicableClasses":
+		if e.ComplexityRoot.Subcontrol.ApplicableClasses == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subcontrol.ApplicableClasses(childComplexity), true
 	case "Subcontrol.assessmentMethods":
 		if e.ComplexityRoot.Subcontrol.AssessmentMethods == nil {
 			break
@@ -46260,6 +47235,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subcontrol.CategoryID(childComplexity), true
+	case "Subcontrol.classRequirements":
+		if e.ComplexityRoot.Subcontrol.ClassRequirements == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subcontrol.ClassRequirements(childComplexity), true
 	case "Subcontrol.comments":
 		if e.ComplexityRoot.Subcontrol.Comments == nil {
 			break
@@ -46631,6 +47612,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subcontrol.Remediations(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.RemediationOrder), args["where"].(*generated.RemediationWhereInput)), true
+	case "Subcontrol.requiredClasses":
+		if e.ComplexityRoot.Subcontrol.RequiredClasses == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subcontrol.RequiredClasses(childComplexity), true
+	case "Subcontrol.requirementDetails":
+		if e.ComplexityRoot.Subcontrol.RequirementDetails == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subcontrol.RequirementDetails(childComplexity), true
+	case "Subcontrol.requirementLevel":
+		if e.ComplexityRoot.Subcontrol.RequirementLevel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subcontrol.RequirementLevel(childComplexity), true
 	case "Subcontrol.responsibleParty":
 		if e.ComplexityRoot.Subcontrol.ResponsibleParty == nil {
 			break
@@ -47319,6 +48318,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Subscriber.SendAttempts(childComplexity), true
+	case "Subscriber.subscriptionTypes":
+		if e.ComplexityRoot.Subscriber.SubscriptionTypes == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Subscriber.SubscriptionTypes(childComplexity), true
 	case "Subscriber.tags":
 		if e.ComplexityRoot.Subscriber.Tags == nil {
 			break
@@ -47586,6 +48591,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetail.Platforms(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.PlatformOrder), args["where"].(*generated.PlatformWhereInput)), true
+	case "SystemDetail.portsAndProtocols":
+		if e.ComplexityRoot.SystemDetail.PortsAndProtocols == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetail.PortsAndProtocols(childComplexity), true
 	case "SystemDetail.programs":
 		if e.ComplexityRoot.SystemDetail.Programs == nil {
 			break
@@ -49188,6 +50199,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TemplateVariable.Name(childComplexity), true
 
+	case "TrustCenter.accessEvents":
+		if e.ComplexityRoot.TrustCenter.AccessEvents == nil {
+			break
+		}
+
+		args, err := ec.field_TrustCenter_accessEvents_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.TrustCenter.AccessEvents(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.AccessEventOrder), args["where"].(*generated.AccessEventWhereInput)), true
 	case "TrustCenter.accessGrants":
 		if e.ComplexityRoot.TrustCenter.AccessGrants == nil {
 			break
@@ -49505,6 +50527,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterCompliance.CreatedBy(childComplexity), true
+	case "TrustCenterCompliance.dateAttained":
+		if e.ComplexityRoot.TrustCenterCompliance.DateAttained == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterCompliance.DateAttained(childComplexity), true
 	case "TrustCenterCompliance.editors":
 		if e.ComplexityRoot.TrustCenterCompliance.Editors == nil {
 			break
@@ -49772,6 +50800,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterDoc.ID(childComplexity), true
+	case "TrustCenterDoc.lastUpdated":
+		if e.ComplexityRoot.TrustCenterDoc.LastUpdated == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterDoc.LastUpdated(childComplexity), true
 	case "TrustCenterDoc.originalFile":
 		if e.ComplexityRoot.TrustCenterDoc.OriginalFile == nil {
 			break
@@ -50693,6 +51727,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TrustCenterPreviewSettingCreatePayload.TrustCenterSetting(childComplexity), true
 
+	case "TrustCenterSetting.apiAccessEnabled":
+		if e.ComplexityRoot.TrustCenterSetting.APIAccessEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.APIAccessEnabled(childComplexity), true
 	case "TrustCenterSetting.accentColor":
 		if e.ComplexityRoot.TrustCenterSetting.AccentColor == nil {
 			break
@@ -50746,6 +51786,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.BlockedGroups(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].([]*generated.GroupOrder), args["where"].(*generated.GroupWhereInput)), true
+	case "TrustCenterSetting.businessCategory":
+		if e.ComplexityRoot.TrustCenterSetting.BusinessCategory == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.BusinessCategory(childComplexity), true
+	case "TrustCenterSetting.certificationClass":
+		if e.ComplexityRoot.TrustCenterSetting.CertificationClass == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.CertificationClass(childComplexity), true
+	case "TrustCenterSetting.certificationPath":
+		if e.ComplexityRoot.TrustCenterSetting.CertificationPath == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.CertificationPath(childComplexity), true
+	case "TrustCenterSetting.certificationType":
+		if e.ComplexityRoot.TrustCenterSetting.CertificationType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.CertificationType(childComplexity), true
 	case "TrustCenterSetting.companyDescription":
 		if e.ComplexityRoot.TrustCenterSetting.CompanyDescription == nil {
 			break
@@ -50764,6 +51828,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.CompanyName(childComplexity), true
+	case "TrustCenterSetting.contacts":
+		if e.ComplexityRoot.TrustCenterSetting.Contacts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.Contacts(childComplexity), true
 	case "TrustCenterSetting.createdAt":
 		if e.ComplexityRoot.TrustCenterSetting.CreatedAt == nil {
 			break
@@ -50776,6 +51846,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.CreatedBy(childComplexity), true
+	case "TrustCenterSetting.deploymentModel":
+		if e.ComplexityRoot.TrustCenterSetting.DeploymentModel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.DeploymentModel(childComplexity), true
 	case "TrustCenterSetting.disableDefaultDomain":
 		if e.ComplexityRoot.TrustCenterSetting.DisableDefaultDomain == nil {
 			break
@@ -50823,6 +51899,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.FaviconRemoteURL(childComplexity), true
+	case "TrustCenterSetting.fedrampChecksEnabled":
+		if e.ComplexityRoot.TrustCenterSetting.FedrampChecksEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.FedrampChecksEnabled(childComplexity), true
 	case "TrustCenterSetting.font":
 		if e.ComplexityRoot.TrustCenterSetting.Font == nil {
 			break
@@ -50913,6 +51995,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.PrimaryColor(childComplexity), true
+	case "TrustCenterSetting.productURL":
+		if e.ComplexityRoot.TrustCenterSetting.ProductURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.ProductURL(childComplexity), true
+	case "TrustCenterSetting.programmaticAccessURL":
+		if e.ComplexityRoot.TrustCenterSetting.ProgrammaticAccessURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.ProgrammaticAccessURL(childComplexity), true
 	case "TrustCenterSetting.removeBranding":
 		if e.ComplexityRoot.TrustCenterSetting.RemoveBranding == nil {
 			break
@@ -50931,12 +52025,36 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.SecondaryForegroundColor(childComplexity), true
+	case "TrustCenterSetting.secureConfigurationURL":
+		if e.ComplexityRoot.TrustCenterSetting.SecureConfigurationURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.SecureConfigurationURL(childComplexity), true
 	case "TrustCenterSetting.securityContact":
 		if e.ComplexityRoot.TrustCenterSetting.SecurityContact == nil {
 			break
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.SecurityContact(childComplexity), true
+	case "TrustCenterSetting.serviceModel":
+		if e.ComplexityRoot.TrustCenterSetting.ServiceModel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.ServiceModel(childComplexity), true
+	case "TrustCenterSetting.serviceOverview":
+		if e.ComplexityRoot.TrustCenterSetting.ServiceOverview == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.ServiceOverview(childComplexity), true
+	case "TrustCenterSetting.services":
+		if e.ComplexityRoot.TrustCenterSetting.Services == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.Services(childComplexity), true
 	case "TrustCenterSetting.statusPageURL":
 		if e.ComplexityRoot.TrustCenterSetting.StatusPageURL == nil {
 			break
@@ -52594,6 +53712,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.VendorScoringConfigUpdatePayload.VendorScoringConfig(childComplexity), true
 
+	case "Vulnerability.acceptanceRationale":
+		if e.ComplexityRoot.Vulnerability.AcceptanceRationale == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.AcceptanceRationale(childComplexity), true
 	case "Vulnerability.actionPlans":
 		if e.ComplexityRoot.Vulnerability.ActionPlans == nil {
 			break
@@ -52787,6 +53911,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Vulnerability.DisplayName(childComplexity), true
+	case "Vulnerability.disposition":
+		if e.ComplexityRoot.Vulnerability.Disposition == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.Disposition(childComplexity), true
+	case "Vulnerability.dueAt":
+		if e.ComplexityRoot.Vulnerability.DueAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.DueAt(childComplexity), true
 	case "Vulnerability.editors":
 		if e.ComplexityRoot.Vulnerability.Editors == nil {
 			break
@@ -52827,6 +53963,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Vulnerability.EnvironmentName(childComplexity), true
+	case "Vulnerability.evaluatedAt":
+		if e.ComplexityRoot.Vulnerability.EvaluatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.EvaluatedAt(childComplexity), true
 	case "Vulnerability.exploitability":
 		if e.ComplexityRoot.Vulnerability.Exploitability == nil {
 			break
@@ -52915,6 +54057,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Vulnerability.Impact(childComplexity), true
+	case "Vulnerability.impactAssessment":
+		if e.ComplexityRoot.Vulnerability.ImpactAssessment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.ImpactAssessment(childComplexity), true
 	case "Vulnerability.impacts":
 		if e.ComplexityRoot.Vulnerability.Impacts == nil {
 			break
@@ -52997,6 +54145,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Vulnerability.InternalOwnerUserID(childComplexity), true
+	case "Vulnerability.internetReachable":
+		if e.ComplexityRoot.Vulnerability.InternetReachable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.InternetReachable(childComplexity), true
+	case "Vulnerability.likelyExploitable":
+		if e.ComplexityRoot.Vulnerability.LikelyExploitable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Vulnerability.LikelyExploitable(childComplexity), true
 	case "Vulnerability.managedBy":
 		if e.ComplexityRoot.Vulnerability.ManagedBy == nil {
 			break
@@ -55528,6 +56688,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 		return graphql.NewInputUnmarshalerIndex(
 			graphql.NewInputUnmarshaler("APITokenOrder", ec.unmarshalInputAPITokenOrder),
 			graphql.NewInputUnmarshaler("APITokenWhereInput", ec.unmarshalInputAPITokenWhereInput),
+			graphql.NewInputUnmarshaler("AccessEventOrder", ec.unmarshalInputAccessEventOrder),
+			graphql.NewInputUnmarshaler("AccessEventWhereInput", ec.unmarshalInputAccessEventWhereInput),
 			graphql.NewInputUnmarshaler("AccessGrantDocumentOrder", ec.unmarshalInputAccessGrantDocumentOrder),
 			graphql.NewInputUnmarshaler("AccessGrantDocumentWhereInput", ec.unmarshalInputAccessGrantDocumentWhereInput),
 			graphql.NewInputUnmarshaler("AccessGrantOrder", ec.unmarshalInputAccessGrantOrder),
@@ -55564,6 +56726,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("ControlReportOrder", ec.unmarshalInputControlReportOrder),
 			graphql.NewInputUnmarshaler("ControlWhereInput", ec.unmarshalInputControlWhereInput),
 			graphql.NewInputUnmarshaler("CreateAPITokenInput", ec.unmarshalInputCreateAPITokenInput),
+			graphql.NewInputUnmarshaler("CreateAccessEventInput", ec.unmarshalInputCreateAccessEventInput),
 			graphql.NewInputUnmarshaler("CreateAccessGrantInput", ec.unmarshalInputCreateAccessGrantInput),
 			graphql.NewInputUnmarshaler("CreateActionPlanInput", ec.unmarshalInputCreateActionPlanInput),
 			graphql.NewInputUnmarshaler("CreateAssessmentInput", ec.unmarshalInputCreateAssessmentInput),
@@ -55590,6 +56753,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CreateDocumentDataInput", ec.unmarshalInputCreateDocumentDataInput),
 			graphql.NewInputUnmarshaler("CreateDomainInput", ec.unmarshalInputCreateDomainInput),
 			graphql.NewInputUnmarshaler("CreateEmailTemplateInput", ec.unmarshalInputCreateEmailTemplateInput),
+			graphql.NewInputUnmarshaler("CreateEnrichmentInput", ec.unmarshalInputCreateEnrichmentInput),
 			graphql.NewInputUnmarshaler("CreateEntityInput", ec.unmarshalInputCreateEntityInput),
 			graphql.NewInputUnmarshaler("CreateEntityTypeInput", ec.unmarshalInputCreateEntityTypeInput),
 			graphql.NewInputUnmarshaler("CreateEventInput", ec.unmarshalInputCreateEventInput),
@@ -55680,6 +56844,8 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("DocumentDataWhereInput", ec.unmarshalInputDocumentDataWhereInput),
 			graphql.NewInputUnmarshaler("EmailTemplateOrder", ec.unmarshalInputEmailTemplateOrder),
 			graphql.NewInputUnmarshaler("EmailTemplateWhereInput", ec.unmarshalInputEmailTemplateWhereInput),
+			graphql.NewInputUnmarshaler("EnrichmentOrder", ec.unmarshalInputEnrichmentOrder),
+			graphql.NewInputUnmarshaler("EnrichmentWhereInput", ec.unmarshalInputEnrichmentWhereInput),
 			graphql.NewInputUnmarshaler("EntityOrder", ec.unmarshalInputEntityOrder),
 			graphql.NewInputUnmarshaler("EntityTypeOrder", ec.unmarshalInputEntityTypeOrder),
 			graphql.NewInputUnmarshaler("EntityTypeWhereInput", ec.unmarshalInputEntityTypeWhereInput),
@@ -55825,6 +56991,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("TrustCenterWatermarkConfigWhereInput", ec.unmarshalInputTrustCenterWatermarkConfigWhereInput),
 			graphql.NewInputUnmarshaler("TrustCenterWhereInput", ec.unmarshalInputTrustCenterWhereInput),
 			graphql.NewInputUnmarshaler("UpdateAPITokenInput", ec.unmarshalInputUpdateAPITokenInput),
+			graphql.NewInputUnmarshaler("UpdateAccessEventInput", ec.unmarshalInputUpdateAccessEventInput),
 			graphql.NewInputUnmarshaler("UpdateAccessGrantInput", ec.unmarshalInputUpdateAccessGrantInput),
 			graphql.NewInputUnmarshaler("UpdateActionPlanInput", ec.unmarshalInputUpdateActionPlanInput),
 			graphql.NewInputUnmarshaler("UpdateAssessmentInput", ec.unmarshalInputUpdateAssessmentInput),
@@ -55847,6 +57014,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("UpdateDiscussionsInput", ec.unmarshalInputUpdateDiscussionsInput),
 			graphql.NewInputUnmarshaler("UpdateDocumentDataInput", ec.unmarshalInputUpdateDocumentDataInput),
 			graphql.NewInputUnmarshaler("UpdateEmailTemplateInput", ec.unmarshalInputUpdateEmailTemplateInput),
+			graphql.NewInputUnmarshaler("UpdateEnrichmentInput", ec.unmarshalInputUpdateEnrichmentInput),
 			graphql.NewInputUnmarshaler("UpdateEntityInput", ec.unmarshalInputUpdateEntityInput),
 			graphql.NewInputUnmarshaler("UpdateEntityTypeInput", ec.unmarshalInputUpdateEntityTypeInput),
 			graphql.NewInputUnmarshaler("UpdateEventInput", ec.unmarshalInputUpdateEventInput),
@@ -56114,6 +57282,78 @@ The EvidenceRequests scalar type that represents documents or artifacts that can
 """
 scalar EvidenceRequests
 """
+ControlClassRequirement JSON object
+"""
+scalar ControlClassRequirement
+"""
+ControlRequirementDetails JSON object
+"""
+scalar ControlRequirementDetails
+"""
+StandardDefinition JSON object
+"""
+scalar StandardDefinition
+"""
+EnrichmentCompany JSON object
+"""
+scalar EnrichmentCompany
+"""
+EnrichmentContract JSON object
+"""
+scalar EnrichmentContract
+"""
+EnrichmentSecurity JSON object
+"""
+scalar EnrichmentSecurity
+"""
+EnrichmentContact JSON object
+"""
+scalar EnrichmentContact
+"""
+TrustCenterContact JSON object
+"""
+scalar TrustCenterContact
+"""
+TrustCenterServiceOverview JSON object
+"""
+scalar TrustCenterServiceOverview
+"""
+TrustCenterService JSON object
+"""
+scalar TrustCenterService
+"""
+VulnerabilityImpactAssessment JSON object
+"""
+scalar VulnerabilityImpactAssessment
+"""
+PortProtocol JSON object
+"""
+scalar PortProtocol
+"""
+ChangeNotice JSON object
+"""
+scalar ChangeNotice
+"""
+EnrichmentProduct JSON object
+"""
+scalar EnrichmentProduct
+"""
+EnrichmentCompliance JSON object
+"""
+scalar EnrichmentCompliance
+"""
+EnrichmentDocument JSON object
+"""
+scalar EnrichmentDocument
+"""
+EnrichmentLink JSON object
+"""
+scalar EnrichmentLink
+"""
+EnrichmentDependency JSON object
+"""
+scalar EnrichmentDependency
+"""
 VersionBump allows a revision to automatically be bumped based on "Major", "Minor", "Patch", or "Draft"
 """
 scalar VersionBump
@@ -56187,6 +57427,10 @@ scalar WorkflowProposedChanges
 Channel notifications will be sent to including in-app, slack, etc
 """
 scalar Channel
+"""
+TrustCenterUpdateType is a kind of update posted to a trust center and offered to its subscribers
+"""
+scalar TrustCenterUpdateType
 """
 ExportMetadata contains metadata for an export record
 """
@@ -56313,6 +57557,55 @@ type AccessGrantDeletePayload {
         """
         id: ID!
     ): AccessGrantUpdatePayload!
+    """
+    Approve documents of an accessGrant. A document gives access once it is approved and, when it requires an agreement, the agreement is signed
+    """
+    approveAccessGrantDocuments(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        IDs of the trust center documents to approve, each must be named by the accessGrant
+        """
+        trustCenterDocIDs: [ID!]!
+    ): AccessGrantUpdatePayload!
+    """
+    Decline or revoke documents of an accessGrant, access to them is removed immediately
+    """
+    declineAccessGrantDocuments(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        IDs of the trust center documents to decline, each must be named by the accessGrant
+        """
+        trustCenterDocIDs: [ID!]!
+    ): AccessGrantUpdatePayload!
+    """
+    Confirm the access request of the link the caller holds. The requested documents are added to the
+    access grant of the requester and the ones that need no approval are approved
+    """
+    confirmAccessRequest: AccessRequestConfirmPayload!
+}
+
+"""
+Return response for confirmAccessRequest mutation
+"""
+type AccessRequestConfirmPayload {
+    """
+    Requested documents wait for the agreement, which the requester can sign now
+    """
+    signatureRequired: Boolean!
+    """
+    The requester or a requested document waits for a user to approve it
+    """
+    awaitingApproval: Boolean!
+    """
+    The access grant of the requester gives access
+    """
+    accessGranted: Boolean!
 }
 
 extend input CreateAccessGrantInput {
@@ -60853,6 +62146,181 @@ extend type Query {
     ): String!
 }
 `, BuiltIn: false},
+	{Name: "../schema/enrichment.graphql", Input: `extend type Query {
+    """
+    Look up enrichment by ID
+    """
+     enrichment(
+        """
+        ID of the enrichment
+        """
+        id: ID!
+    ):  Enrichment!
+}
+
+extend type Mutation{
+    """
+    Create a new enrichment
+    """
+    createEnrichment(
+        """
+        values of the enrichment
+        """
+        input: CreateEnrichmentInput!
+    ): EnrichmentCreatePayload!
+    """
+    Create multiple new enrichments
+    """
+    createBulkEnrichment(
+        """
+        values of the enrichment
+        """
+        input: [CreateEnrichmentInput!]
+    ): EnrichmentBulkCreatePayload!
+    """
+    Create multiple new enrichments via file upload
+    """
+    createBulkCSVEnrichment(
+        """
+        csv file containing values of the enrichment
+        """
+        input: Upload!
+    ): EnrichmentBulkCreatePayload!
+    """
+    Update multiple existing enrichments
+    """
+    updateBulkEnrichment(
+        """
+        IDs of the enrichments to update
+        """
+        ids: [ID!]!
+        """
+        values to update the enrichments with
+        """
+        input: UpdateEnrichmentInput!
+    ): EnrichmentBulkUpdatePayload!
+    """
+    Update multiple existing enrichments via file upload
+    """
+    updateBulkCSVEnrichment(
+        """
+        csv file containing values of the enrichment, must include ID column
+        """
+        input: Upload!
+    ): EnrichmentBulkUpdatePayload!
+    """
+    Update an existing enrichment
+    """
+    updateEnrichment(
+        """
+        ID of the enrichment
+        """
+        id: ID!
+        """
+        New values for the enrichment
+        """
+        input: UpdateEnrichmentInput!
+    ): EnrichmentUpdatePayload!
+    """
+    Delete an existing enrichment
+    """
+    deleteEnrichment(
+        """
+        ID of the enrichment
+        """
+        id: ID!
+    ): EnrichmentDeletePayload!
+    """
+    Delete multiple enrichments
+    """
+    deleteBulkEnrichment(
+        """
+        IDs of the enrichments to delete
+        """
+        ids: [ID!]!
+    ): EnrichmentBulkDeletePayload!
+}
+
+"""
+Return response for createEnrichment mutation
+"""
+type EnrichmentCreatePayload {
+    """
+    Created enrichment
+    """
+    enrichment: Enrichment!
+}
+
+"""
+Return response for updateEnrichment mutation
+"""
+type EnrichmentUpdatePayload {
+    """
+    Updated enrichment
+    """
+    enrichment: Enrichment!
+}
+
+"""
+Return response for deleteEnrichment mutation
+"""
+type EnrichmentDeletePayload {
+    """
+    Deleted enrichment ID
+    """
+    deletedID: ID!
+}
+
+"""
+Return response for createBulkEnrichment mutation
+"""
+type EnrichmentBulkCreatePayload {
+    """
+    Created enrichments
+    """
+    enrichments: [Enrichment!]
+}
+
+"""
+Return response for updateBulkEnrichment mutation
+"""
+type EnrichmentBulkUpdatePayload {
+    """
+    Updated enrichments
+    """
+    enrichments: [Enrichment!]
+    """
+    IDs of the updated enrichments
+    """
+    updatedIDs: [ID!]
+    """
+    IDs that were not updated
+    """
+    notUpdatedIDs: [ID!]!
+    """
+    Error message when the bulk update did not apply to every requested ID
+    """
+    error: String
+}
+
+"""
+Return response for deleteBulkEnrichment mutation
+"""
+type EnrichmentBulkDeletePayload {
+    """
+    Deleted enrichment IDs
+    """
+    deletedIDs: [ID!]!
+    """
+    Error returned when the bulk delete is only partially applied
+    """
+    error: String
+    """
+    IDs of enrichments that were not deleted
+    """
+    notDeletedIDs: [ID!]
+}
+`, BuiltIn: false},
 	{Name: "../schema/ent.graphql", Input: `directive @goField(forceResolver: Boolean, name: String, omittable: Boolean) on FIELD_DEFINITION | INPUT_FIELD_DEFINITION
 directive @goModel(model: String, models: [String!], forceGenerate: Boolean) on OBJECT | INPUT_OBJECT | SCALAR | ENUM | INTERFACE | UNION
 type APIToken implements Node @modules(names: ["any_module"]) @agentExcluded {
@@ -61148,6 +62616,620 @@ input APITokenWhereInput {
   """
   scopesHas: String
 }
+type AccessEvent implements Node @modules(names: ["any_module"]) {
+  id: ID!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  canonical id of the integration definition that created or last enriched the record
+  """
+  sourceDefinitionID: String
+  """
+  integration definition version recorded when the record was created or last enriched
+  """
+  sourceDefinitionVersion: String
+  """
+  stable identifier of the external system instance the record was sourced from
+  """
+  sourceInstanceID: String
+  """
+  id of the integration installation managing the record, empty when the record is unclaimed
+  """
+  managedBy: String
+  """
+  id of the integration run that last wrote this record
+  """
+  integrationRunID: String
+  """
+  key grouping the records runtime ingest wrote from one named source
+  """
+  sourceKey: String
+  """
+  the organization id that owns the object
+  """
+  ownerID: ID
+  """
+  identifier assigned where the access was served
+  """
+  eventID: String
+  """
+  when the access was served
+  """
+  occurredAt: Time!
+  """
+  action taken
+  """
+  action: AccessEventAccessEventAction!
+  """
+  trust center served from
+  """
+  trustCenterID: ID
+  """
+  access grant served under
+  """
+  accessGrantID: ID
+  """
+  id of the credential presented
+  """
+  tokenID: String
+  """
+  type of content served
+  """
+  resourceType: String
+  """
+  id of content served
+  """
+  resourceID: String
+  """
+  request path
+  """
+  resourcePath: String
+  """
+  file downloaded
+  """
+  fileID: String
+  """
+  caller id
+  """
+  subjectID: String
+  """
+  caller name
+  """
+  subjectName: String
+  """
+  caller email
+  """
+  subjectEmail: String
+  """
+  host the request arrived on
+  """
+  host: String
+  """
+  client address
+  """
+  ipAddress: String
+  """
+  client user agent
+  """
+  userAgent: String
+  integrationRuns(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for IntegrationRuns returned from the connection.
+    """
+    orderBy: IntegrationRunOrder
+
+    """
+    Filtering options for IntegrationRuns returned from the connection.
+    """
+    where: IntegrationRunWhereInput
+  ): IntegrationRunConnection!
+  owner: Organization
+  """
+  trust center served from
+  """
+  trustCenter: TrustCenter
+  """
+  access grant served under
+  """
+  accessGrant: AccessGrant
+}
+"""
+AccessEventAccessEventAction is enum for the field action
+"""
+enum AccessEventAccessEventAction @goModel(model: "github.com/theopenlane/core/common/enums.AccessEventAction") {
+  LIST
+  VIEW
+  DOWNLOAD
+}
+"""
+A connection to a list of items.
+"""
+type AccessEventConnection {
+  """
+  A list of edges.
+  """
+  edges: [AccessEventEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type AccessEventEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: AccessEvent
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+Ordering options for AccessEvent connections
+"""
+input AccessEventOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order AccessEvents.
+  """
+  field: AccessEventOrderField!
+}
+"""
+Properties by which AccessEvent connections can be ordered.
+"""
+enum AccessEventOrderField {
+  created_at
+  updated_at
+  occurred_at
+  action
+  resource_type
+  subject_email
+}
+"""
+AccessEventWhereInput is used for filtering AccessEvent objects.
+Input was generated by ent.
+"""
+input AccessEventWhereInput {
+  not: AccessEventWhereInput
+  and: [AccessEventWhereInput!]
+  or: [AccessEventWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
+  """
+  source_definition_id field predicates
+  """
+  sourceDefinitionID: String
+  sourceDefinitionIDNEQ: String
+  sourceDefinitionIDIn: [String!]
+  sourceDefinitionIDNotIn: [String!]
+  sourceDefinitionIDContains: String
+  sourceDefinitionIDHasPrefix: String
+  sourceDefinitionIDHasSuffix: String
+  sourceDefinitionIDIsNil: Boolean
+  sourceDefinitionIDNotNil: Boolean
+  sourceDefinitionIDEqualFold: String
+  sourceDefinitionIDContainsFold: String
+  """
+  source_definition_version field predicates
+  """
+  sourceDefinitionVersion: String
+  sourceDefinitionVersionNEQ: String
+  sourceDefinitionVersionIn: [String!]
+  sourceDefinitionVersionNotIn: [String!]
+  sourceDefinitionVersionContains: String
+  sourceDefinitionVersionHasPrefix: String
+  sourceDefinitionVersionHasSuffix: String
+  sourceDefinitionVersionIsNil: Boolean
+  sourceDefinitionVersionNotNil: Boolean
+  sourceDefinitionVersionEqualFold: String
+  sourceDefinitionVersionContainsFold: String
+  """
+  source_instance_id field predicates
+  """
+  sourceInstanceID: String
+  sourceInstanceIDNEQ: String
+  sourceInstanceIDIn: [String!]
+  sourceInstanceIDNotIn: [String!]
+  sourceInstanceIDContains: String
+  sourceInstanceIDHasPrefix: String
+  sourceInstanceIDHasSuffix: String
+  sourceInstanceIDIsNil: Boolean
+  sourceInstanceIDNotNil: Boolean
+  sourceInstanceIDEqualFold: String
+  sourceInstanceIDContainsFold: String
+  """
+  managed_by field predicates
+  """
+  managedBy: String
+  managedByNEQ: String
+  managedByIn: [String!]
+  managedByNotIn: [String!]
+  managedByContains: String
+  managedByHasPrefix: String
+  managedByHasSuffix: String
+  managedByIsNil: Boolean
+  managedByNotNil: Boolean
+  managedByEqualFold: String
+  managedByContainsFold: String
+  """
+  integration_run_id field predicates
+  """
+  integrationRunID: String
+  integrationRunIDNEQ: String
+  integrationRunIDIn: [String!]
+  integrationRunIDNotIn: [String!]
+  integrationRunIDContains: String
+  integrationRunIDHasPrefix: String
+  integrationRunIDHasSuffix: String
+  integrationRunIDIsNil: Boolean
+  integrationRunIDNotNil: Boolean
+  integrationRunIDEqualFold: String
+  integrationRunIDContainsFold: String
+  """
+  source_key field predicates
+  """
+  sourceKey: String
+  sourceKeyNEQ: String
+  sourceKeyIn: [String!]
+  sourceKeyNotIn: [String!]
+  sourceKeyContains: String
+  sourceKeyHasPrefix: String
+  sourceKeyHasSuffix: String
+  sourceKeyIsNil: Boolean
+  sourceKeyNotNil: Boolean
+  sourceKeyEqualFold: String
+  sourceKeyContainsFold: String
+  """
+  owner_id field predicates
+  """
+  ownerID: ID
+  ownerIDNEQ: ID
+  ownerIDIn: [ID!]
+  ownerIDNotIn: [ID!]
+  ownerIDContains: ID
+  ownerIDHasPrefix: ID
+  ownerIDHasSuffix: ID
+  ownerIDIsNil: Boolean
+  ownerIDNotNil: Boolean
+  ownerIDEqualFold: ID
+  ownerIDContainsFold: ID
+  """
+  event_id field predicates
+  """
+  eventID: String
+  eventIDNEQ: String
+  eventIDIn: [String!]
+  eventIDNotIn: [String!]
+  eventIDContains: String
+  eventIDHasPrefix: String
+  eventIDHasSuffix: String
+  eventIDIsNil: Boolean
+  eventIDNotNil: Boolean
+  eventIDEqualFold: String
+  eventIDContainsFold: String
+  """
+  occurred_at field predicates
+  """
+  occurredAt: Time
+  occurredAtGT: Time
+  occurredAtGTE: Time
+  occurredAtLT: Time
+  occurredAtLTE: Time
+  """
+  action field predicates
+  """
+  action: AccessEventAccessEventAction
+  actionNEQ: AccessEventAccessEventAction
+  actionIn: [AccessEventAccessEventAction!]
+  actionNotIn: [AccessEventAccessEventAction!]
+  """
+  trust_center_id field predicates
+  """
+  trustCenterID: ID
+  trustCenterIDNEQ: ID
+  trustCenterIDIn: [ID!]
+  trustCenterIDNotIn: [ID!]
+  trustCenterIDContains: ID
+  trustCenterIDHasPrefix: ID
+  trustCenterIDHasSuffix: ID
+  trustCenterIDIsNil: Boolean
+  trustCenterIDNotNil: Boolean
+  trustCenterIDEqualFold: ID
+  trustCenterIDContainsFold: ID
+  """
+  access_grant_id field predicates
+  """
+  accessGrantID: ID
+  accessGrantIDNEQ: ID
+  accessGrantIDIn: [ID!]
+  accessGrantIDNotIn: [ID!]
+  accessGrantIDContains: ID
+  accessGrantIDHasPrefix: ID
+  accessGrantIDHasSuffix: ID
+  accessGrantIDIsNil: Boolean
+  accessGrantIDNotNil: Boolean
+  accessGrantIDEqualFold: ID
+  accessGrantIDContainsFold: ID
+  """
+  token_id field predicates
+  """
+  tokenID: String
+  tokenIDNEQ: String
+  tokenIDIn: [String!]
+  tokenIDNotIn: [String!]
+  tokenIDContains: String
+  tokenIDHasPrefix: String
+  tokenIDHasSuffix: String
+  tokenIDIsNil: Boolean
+  tokenIDNotNil: Boolean
+  tokenIDEqualFold: String
+  tokenIDContainsFold: String
+  """
+  resource_type field predicates
+  """
+  resourceType: String
+  resourceTypeNEQ: String
+  resourceTypeIn: [String!]
+  resourceTypeNotIn: [String!]
+  resourceTypeContains: String
+  resourceTypeHasPrefix: String
+  resourceTypeHasSuffix: String
+  resourceTypeIsNil: Boolean
+  resourceTypeNotNil: Boolean
+  resourceTypeEqualFold: String
+  resourceTypeContainsFold: String
+  """
+  resource_id field predicates
+  """
+  resourceID: String
+  resourceIDNEQ: String
+  resourceIDIn: [String!]
+  resourceIDNotIn: [String!]
+  resourceIDContains: String
+  resourceIDHasPrefix: String
+  resourceIDHasSuffix: String
+  resourceIDIsNil: Boolean
+  resourceIDNotNil: Boolean
+  resourceIDEqualFold: String
+  resourceIDContainsFold: String
+  """
+  resource_path field predicates
+  """
+  resourcePath: String
+  resourcePathNEQ: String
+  resourcePathIn: [String!]
+  resourcePathNotIn: [String!]
+  resourcePathContains: String
+  resourcePathHasPrefix: String
+  resourcePathHasSuffix: String
+  resourcePathIsNil: Boolean
+  resourcePathNotNil: Boolean
+  resourcePathEqualFold: String
+  resourcePathContainsFold: String
+  """
+  file_id field predicates
+  """
+  fileID: String
+  fileIDNEQ: String
+  fileIDIn: [String!]
+  fileIDNotIn: [String!]
+  fileIDContains: String
+  fileIDHasPrefix: String
+  fileIDHasSuffix: String
+  fileIDIsNil: Boolean
+  fileIDNotNil: Boolean
+  fileIDEqualFold: String
+  fileIDContainsFold: String
+  """
+  subject_id field predicates
+  """
+  subjectID: String
+  subjectIDNEQ: String
+  subjectIDIn: [String!]
+  subjectIDNotIn: [String!]
+  subjectIDContains: String
+  subjectIDHasPrefix: String
+  subjectIDHasSuffix: String
+  subjectIDIsNil: Boolean
+  subjectIDNotNil: Boolean
+  subjectIDEqualFold: String
+  subjectIDContainsFold: String
+  """
+  subject_name field predicates
+  """
+  subjectName: String
+  subjectNameNEQ: String
+  subjectNameIn: [String!]
+  subjectNameNotIn: [String!]
+  subjectNameContains: String
+  subjectNameHasPrefix: String
+  subjectNameHasSuffix: String
+  subjectNameIsNil: Boolean
+  subjectNameNotNil: Boolean
+  subjectNameEqualFold: String
+  subjectNameContainsFold: String
+  """
+  subject_email field predicates
+  """
+  subjectEmail: String
+  subjectEmailNEQ: String
+  subjectEmailIn: [String!]
+  subjectEmailNotIn: [String!]
+  subjectEmailContains: String
+  subjectEmailHasPrefix: String
+  subjectEmailHasSuffix: String
+  subjectEmailIsNil: Boolean
+  subjectEmailNotNil: Boolean
+  subjectEmailEqualFold: String
+  subjectEmailContainsFold: String
+  """
+  host field predicates
+  """
+  host: String
+  hostNEQ: String
+  hostIn: [String!]
+  hostNotIn: [String!]
+  hostContains: String
+  hostHasPrefix: String
+  hostHasSuffix: String
+  hostIsNil: Boolean
+  hostNotNil: Boolean
+  hostEqualFold: String
+  hostContainsFold: String
+  """
+  ip_address field predicates
+  """
+  ipAddress: String
+  ipAddressNEQ: String
+  ipAddressIn: [String!]
+  ipAddressNotIn: [String!]
+  ipAddressContains: String
+  ipAddressHasPrefix: String
+  ipAddressHasSuffix: String
+  ipAddressIsNil: Boolean
+  ipAddressNotNil: Boolean
+  ipAddressEqualFold: String
+  ipAddressContainsFold: String
+  """
+  user_agent field predicates
+  """
+  userAgent: String
+  userAgentNEQ: String
+  userAgentIn: [String!]
+  userAgentNotIn: [String!]
+  userAgentContains: String
+  userAgentHasPrefix: String
+  userAgentHasSuffix: String
+  userAgentIsNil: Boolean
+  userAgentNotNil: Boolean
+  userAgentEqualFold: String
+  userAgentContainsFold: String
+  """
+  integration_runs edge predicates
+  """
+  hasIntegrationRuns: Boolean
+  hasIntegrationRunsWith: [IntegrationRunWhereInput!]
+  """
+  owner edge predicates
+  """
+  hasOwner: Boolean
+  hasOwnerWith: [OrganizationWhereInput!]
+  """
+  trust_center edge predicates
+  """
+  hasTrustCenter: Boolean
+  hasTrustCenterWith: [TrustCenterWhereInput!]
+  """
+  access_grant edge predicates
+  """
+  hasAccessGrant: Boolean
+  hasAccessGrantWith: [AccessGrantWhereInput!]
+}
 type AccessGrant implements Node @modules(names: ["any_module"]) {
   id: ID!
   createdAt: Time
@@ -61178,6 +63260,14 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
   company of the person the grant is for
   """
   companyName: String
+  """
+  federal agency the email domain of the person is registered to, empty when it is not a federal domain
+  """
+  agency: String
+  """
+  organization within the agency the email domain of the person is registered to
+  """
+  subAgency: String
   """
   status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
   """
@@ -61246,6 +63336,37 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
     """
     where: TrustCenterDocWhereInput
   ): TrustCenterDocConnection!
+  accessEvents(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for AccessEvents returned from the connection.
+    """
+    orderBy: [AccessEventOrder!]
+
+    """
+    Filtering options for AccessEvents returned from the connection.
+    """
+    where: AccessEventWhereInput
+  ): AccessEventConnection!
   grantedByUser: User
   revokedByUser: User
   accessGrantDocuments(
@@ -61602,6 +63723,7 @@ enum AccessGrantOrderField {
   created_at
   updated_at
   email
+  agency
   status
   granted_at
   expires_at
@@ -61754,6 +63876,34 @@ input AccessGrantWhereInput {
   companyNameEqualFold: String
   companyNameContainsFold: String
   """
+  agency field predicates
+  """
+  agency: String
+  agencyNEQ: String
+  agencyIn: [String!]
+  agencyNotIn: [String!]
+  agencyContains: String
+  agencyHasPrefix: String
+  agencyHasSuffix: String
+  agencyIsNil: Boolean
+  agencyNotNil: Boolean
+  agencyEqualFold: String
+  agencyContainsFold: String
+  """
+  sub_agency field predicates
+  """
+  subAgency: String
+  subAgencyNEQ: String
+  subAgencyIn: [String!]
+  subAgencyNotIn: [String!]
+  subAgencyContains: String
+  subAgencyHasPrefix: String
+  subAgencyHasSuffix: String
+  subAgencyIsNil: Boolean
+  subAgencyNotNil: Boolean
+  subAgencyEqualFold: String
+  subAgencyContainsFold: String
+  """
   status field predicates
   """
   status: AccessGrantAccessGrantStatus
@@ -61869,6 +64019,11 @@ input AccessGrantWhereInput {
   """
   hasTrustCenterDocs: Boolean
   hasTrustCenterDocsWith: [TrustCenterDocWhereInput!]
+  """
+  access_events edge predicates
+  """
+  hasAccessEvents: Boolean
+  hasAccessEventsWith: [AccessEventWhereInput!]
   """
   granted_by_user edge predicates
   """
@@ -69816,6 +71971,30 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
   """
   evidenceRequests: [EvidenceRequests!]
   """
+  RFC 2119 requirement level
+  """
+  requirementLevel: ControlRequirementLevel @externalSource(source: FRAMEWORK)
+  """
+  parties the control applies to
+  """
+  affectedParties: [String!] @externalSource(source: FRAMEWORK)
+  """
+  classes the control applies to
+  """
+  applicableClasses: [String!] @externalSource(source: FRAMEWORK)
+  """
+  classes where the control is mandatory
+  """
+  requiredClasses: [String!] @externalSource(source: FRAMEWORK)
+  """
+  per-class requirements
+  """
+  classRequirements: [ControlClassRequirement!] @externalSource(source: FRAMEWORK)
+  """
+  structured requirement details
+  """
+  requirementDetails: ControlRequirementDetails @externalSource(source: FRAMEWORK)
+  """
   the id of the group that owns the control
   """
   controlOwnerID: ID
@@ -70690,6 +72869,8 @@ enum ControlControlImplementationStatus @goModel(model: "github.com/theopenlane/
   PARTIALLY_IMPLEMENTED
   INHERITED
   NOT_APPLICABLE
+  ALTERNATIVE
+  NOT_IMPLEMENTED
 }
 """
 ControlControlSource is enum for the field source
@@ -70824,6 +73005,10 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
   status of the %s, e.g. draft, published, archived, etc.
   """
   status: ControlImplementationDocumentStatus
+  """
+  what the statement describes, how the control is implemented, validated or assessed
+  """
+  statementType: ControlImplementationControlStatementType
   """
   date the control was implemented
   """
@@ -71154,6 +73339,14 @@ type ControlImplementationConnection {
   Identifies the total count of items in the connection.
   """
   totalCount: Int!
+}
+"""
+ControlImplementationControlStatementType is enum for the field statement_type
+"""
+enum ControlImplementationControlStatementType @goModel(model: "github.com/theopenlane/core/common/enums.ControlStatementType") {
+  IMPLEMENTATION
+  VALIDATION
+  ASSESSMENT
 }
 """
 ControlImplementationDocumentStatus is enum for the field status
@@ -71568,6 +73761,15 @@ input ControlImplementationWhereInput {
   statusNotIn: [ControlImplementationDocumentStatus!]
   statusIsNil: Boolean
   statusNotNil: Boolean
+  """
+  statement_type field predicates
+  """
+  statementType: ControlImplementationControlStatementType
+  statementTypeNEQ: ControlImplementationControlStatementType
+  statementTypeIn: [ControlImplementationControlStatementType!]
+  statementTypeNotIn: [ControlImplementationControlStatementType!]
+  statementTypeIsNil: Boolean
+  statementTypeNotNil: Boolean
   """
   implementation_date field predicates
   """
@@ -72656,10 +74858,21 @@ enum ControlOrderField {
   REFERENCE_FRAMEWORK
   category
   subcategory
+  REQUIREMENT_LEVEL
   ref_code
   CONTROL_OWNER_name
   DELEGATE_name
   RESPONSIBLE_PARTY_name
+}
+"""
+ControlRequirementLevel is enum for the field requirement_level
+"""
+enum ControlRequirementLevel @goModel(model: "github.com/theopenlane/core/common/enums.RequirementLevel") {
+  MUST
+  MUST_NOT
+  SHOULD
+  SHOULD_NOT
+  MAY
 }
 """
 ControlTrustCenterControlVisibility is enum for the field trust_center_visibility
@@ -73066,6 +75279,15 @@ input ControlWhereInput {
   subcategoryNotNil: Boolean
   subcategoryEqualFold: String
   subcategoryContainsFold: String
+  """
+  requirement_level field predicates
+  """
+  requirementLevel: ControlRequirementLevel
+  requirementLevelNEQ: ControlRequirementLevel
+  requirementLevelIn: [ControlRequirementLevel!]
+  requirementLevelNotIn: [ControlRequirementLevel!]
+  requirementLevelIsNil: Boolean
+  requirementLevelNotNil: Boolean
   """
   control_owner_id field predicates
   """
@@ -73510,6 +75732,18 @@ input ControlWhereInput {
   Filter for controlQuestionsHas to contain a specific value
   """
   controlQuestionsHas: String
+  """
+  Filter for affectedPartiesHas to contain a specific value
+  """
+  affectedPartiesHas: String
+  """
+  Filter for applicableClassesHas to contain a specific value
+  """
+  applicableClassesHas: String
+  """
+  Filter for requiredClassesHas to contain a specific value
+  """
+  requiredClassesHas: String
 }
 """
 CreateAPITokenInput is used for create APIToken object.
@@ -73551,6 +75785,72 @@ input CreateAPITokenInput {
   """
   revokedAt: Time
   ownerID: ID
+}
+"""
+CreateAccessEventInput is used for create AccessEvent object.
+Input was generated by ent.
+"""
+input CreateAccessEventInput {
+  """
+  identifier assigned where the access was served
+  """
+  eventID: String
+  """
+  when the access was served
+  """
+  occurredAt: Time
+  """
+  action taken
+  """
+  action: AccessEventAccessEventAction!
+  """
+  id of the credential presented
+  """
+  tokenID: String
+  """
+  type of content served
+  """
+  resourceType: String
+  """
+  id of content served
+  """
+  resourceID: String
+  """
+  request path
+  """
+  resourcePath: String
+  """
+  file downloaded
+  """
+  fileID: String
+  """
+  caller id
+  """
+  subjectID: String
+  """
+  caller name
+  """
+  subjectName: String
+  """
+  caller email
+  """
+  subjectEmail: String
+  """
+  host the request arrived on
+  """
+  host: String
+  """
+  client address
+  """
+  ipAddress: String
+  """
+  client user agent
+  """
+  userAgent: String
+  integrationRunIDs: [ID!]
+  ownerID: ID
+  trustCenterID: ID
+  accessGrantID: ID
 }
 """
 CreateAccessGrantInput is used for create AccessGrant object.
@@ -74349,6 +76649,10 @@ input CreateControlImplementationInput {
   """
   status: ControlImplementationDocumentStatus
   """
+  what the statement describes, how the control is implemented, validated or assessed
+  """
+  statementType: ControlImplementationControlStatementType
+  """
   date the control was implemented
   """
   implementationDate: Time
@@ -74504,6 +76808,30 @@ input CreateControlInput {
   list of common evidence requests for the control
   """
   evidenceRequests: [EvidenceRequests!]
+  """
+  RFC 2119 requirement level
+  """
+  requirementLevel: ControlRequirementLevel @externalReadOnly(source: FRAMEWORK)
+  """
+  parties the control applies to
+  """
+  affectedParties: [String!] @externalReadOnly(source: FRAMEWORK)
+  """
+  classes the control applies to
+  """
+  applicableClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  """
+  classes where the control is mandatory
+  """
+  requiredClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  """
+  per-class requirements
+  """
+  classRequirements: [ControlClassRequirement!] @externalReadOnly(source: FRAMEWORK)
+  """
+  structured requirement details
+  """
+  requirementDetails: ControlRequirementDetails @externalReadOnly(source: FRAMEWORK)
   """
   internal notes about the object creation, this field is only available to system admins
   """
@@ -75185,6 +77513,66 @@ input CreateEmailTemplateInput {
   fileIDs: [ID!]
 }
 """
+CreateEnrichmentInput is used for create Enrichment object.
+Input was generated by ent.
+"""
+input CreateEnrichmentInput {
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  origin of the data
+  """
+  source: String!
+  """
+  URL the data was read from
+  """
+  sourceURL: String
+  """
+  when the data was last read
+  """
+  observedAt: DateTime
+  """
+  company profile
+  """
+  company: EnrichmentCompany
+  """
+  contract terms
+  """
+  contract: EnrichmentContract
+  """
+  sign-in security
+  """
+  security: EnrichmentSecurity
+  """
+  points of contact
+  """
+  contacts: [EnrichmentContact!]
+  """
+  products offered
+  """
+  products: [EnrichmentProduct!]
+  """
+  compliance program standing
+  """
+  compliance: [EnrichmentCompliance!]
+  """
+  published documents
+  """
+  documents: [EnrichmentDocument!]
+  """
+  published links
+  """
+  links: [EnrichmentLink!]
+  """
+  third party dependencies
+  """
+  dependencies: [EnrichmentDependency!]
+  ownerID: ID
+  entityID: ID
+}
+"""
 CreateEntityInput is used for create Entity object.
 Input was generated by ent.
 """
@@ -75415,6 +77803,7 @@ input CreateEntityInput {
   campaignIDs: [ID!]
   assessmentResponseIDs: [ID!]
   vendorRiskScoreIDs: [ID!]
+  enrichmentIDs: [ID!]
   integrationIDs: [ID!]
   subprocessorIDs: [ID!]
   authMethodIDs: [ID!]
@@ -75522,6 +77911,14 @@ input CreateEvidenceInput {
   description of how the evidence was collected
   """
   collectionProcedure: String
+  """
+  the type of the evidence
+  """
+  evidenceType: EvidenceEvidenceType
+  """
+  the evidence content as text
+  """
+  contentText: String
   """
   the date the evidence was retrieved
   """
@@ -76606,6 +79003,22 @@ input CreateNoteInput {
   when set on a trust center post, sends the published update to the trust center's subscribers
   """
   notifySubscribers: Boolean
+  """
+  kind of update a trust center post is
+  """
+  updateType: NoteTrustCenterUpdateType
+  """
+  date shown with a trust center post, required for a compliance progress update as the date it was accomplished
+  """
+  displayDate: DateTime
+  """
+  whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
+  """
+  isPublic: Boolean
+  """
+  details of the change a trust center post announces
+  """
+  changeNotice: ChangeNotice
   ownerID: ID
   taskID: ID
   controlID: ID
@@ -77013,6 +79426,7 @@ input CreateOrganizationInput {
   discussionCreatorIDs: [ID!]
   documentDataCreatorIDs: [ID!]
   emailTemplateCreatorIDs: [ID!]
+  enrichmentCreatorIDs: [ID!]
   entityCreatorIDs: [ID!]
   entityTypeCreatorIDs: [ID!]
   evidenceCreatorIDs: [ID!]
@@ -78381,6 +80795,10 @@ input CreateStandardInput {
   version of the standard
   """
   version: String
+  """
+  terms the standard defines
+  """
+  definitions: [StandardDefinition!]
   ownerID: ID
   controlIDs: [ID!]
   trustCenterComplianceIDs: [ID!]
@@ -78506,6 +80924,30 @@ input CreateSubcontrolInput {
   """
   evidenceRequests: [EvidenceRequests!]
   """
+  RFC 2119 requirement level
+  """
+  requirementLevel: SubcontrolRequirementLevel @externalReadOnly(source: FRAMEWORK)
+  """
+  parties the control applies to
+  """
+  affectedParties: [String!] @externalReadOnly(source: FRAMEWORK)
+  """
+  classes the control applies to
+  """
+  applicableClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  """
+  classes where the control is mandatory
+  """
+  requiredClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  """
+  per-class requirements
+  """
+  classRequirements: [ControlClassRequirement!] @externalReadOnly(source: FRAMEWORK)
+  """
+  structured requirement details
+  """
+  requirementDetails: ControlRequirementDetails @externalReadOnly(source: FRAMEWORK)
+  """
   internal notes about the object creation, this field is only available to system admins
   """
   internalNotes: String @readOnly
@@ -78617,6 +81059,10 @@ input CreateSubscriberInput {
   indicates if the phone number has been verified
   """
   verifiedPhone: Boolean
+  """
+  kinds of trust center update the subscriber chose to receive
+  """
+  subscriptionTypes: [TrustCenterUpdateType!]
   ownerID: ID
   eventIDs: [ID!]
   trustCenterID: ID
@@ -78665,6 +81111,10 @@ input CreateSystemDetailInput {
   structured revision history for OSCAL metadata
   """
   revisionHistory: [Any!]
+  """
+  ports and protocols the system uses
+  """
+  portsAndProtocols: [PortProtocol!]
   """
   optional escape hatch for additional OSCAL metadata fields
   """
@@ -78914,6 +81364,10 @@ input CreateTrustCenterComplianceInput {
   tags associated with the object
   """
   tags: [String!]
+  """
+  date the compliance with the standard was attained
+  """
+  dateAttained: DateTime
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
   trustCenterID: ID
@@ -78956,6 +81410,10 @@ input CreateTrustCenterDocInput {
   whether a user approves each request for the document or it is approved automatically
   """
   approvalMethod: TrustCenterDocAccessGrantApprovalMethod
+  """
+  date the document was last updated, shown alongside the document on the trust center
+  """
+  lastUpdated: DateTime
   trustCenterDocKindID: ID
   blockedGroupIDs: [ID!]
   editorIDs: [ID!]
@@ -79215,6 +81673,62 @@ input CreateTrustCenterSettingInput {
   rules for approving trust center NDA requests
   """
   autoApprovalRules: TrustCenterNDARequestSetting
+  """
+  URL to the website of the product or service the trust center covers
+  """
+  productURL: String
+  """
+  URL to the guidance for configuring the product or service securely
+  """
+  secureConfigurationURL: String
+  """
+  URL to the programmatic access to the trust center
+  """
+  programmaticAccessURL: String
+  """
+  points of contact shown on the trust center
+  """
+  contacts: [TrustCenterContact!]
+  """
+  overview of the service offering the trust center represents
+  """
+  serviceOverview: TrustCenterServiceOverview
+  """
+  how the service offering is delivered
+  """
+  serviceModel: TrustCenterSettingTrustCenterServiceModel
+  """
+  where the service offering runs
+  """
+  deploymentModel: TrustCenterSettingTrustCenterDeploymentModel
+  """
+  business category the service offering falls in
+  """
+  businessCategory: TrustCenterSettingTrustCenterBusinessCategory
+  """
+  variant of the FedRAMP program the service offering is certified under
+  """
+  certificationType: TrustCenterSettingTrustCenterCertificationType
+  """
+  route the service offering takes through the FedRAMP program
+  """
+  certificationPath: TrustCenterSettingTrustCenterCertificationPath
+  """
+  class of the FedRAMP certification of the service offering
+  """
+  certificationClass: TrustCenterSettingTrustCenterCertificationClass
+  """
+  named services within the offering the trust center represents
+  """
+  services: [TrustCenterService!]
+  """
+  whether holders of an access grant can create API tokens and read the trust center documents programmatically
+  """
+  apiAccessEnabled: Boolean
+  """
+  whether the console shows FedRAMP compatibility checks for the trust center settings
+  """
+  fedrampChecksEnabled: Boolean
   """
   if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
   """
@@ -79693,6 +82207,34 @@ input CreateVulnerabilityInput {
   free-text explanation provided when the vulnerability was dismissed
   """
   dismissedComment: String
+  """
+  true when the affected resource is reachable from the internet
+  """
+  internetReachable: Boolean
+  """
+  true when exploitation of the vulnerability is likely
+  """
+  likelyExploitable: Boolean
+  """
+  timestamp when evaluation of the vulnerability was completed
+  """
+  evaluatedAt: DateTime
+  """
+  timestamp when the vulnerability is due to be resolved
+  """
+  dueAt: DateTime
+  """
+  how the vulnerability was resolved or treated
+  """
+  disposition: VulnerabilityVulnerabilityDisposition
+  """
+  why the vulnerability was accepted
+  """
+  acceptanceRationale: String
+  """
+  assessed impact of the vulnerability and how it is being reduced
+  """
+  impactAssessment: VulnerabilityImpactAssessment
   """
   timestamp when the vulnerability was marked as fixed
   """
@@ -85063,6 +87605,292 @@ input EmailTemplateWhereInput {
   hasFiles: Boolean
   hasFilesWith: [FileWhereInput!]
 }
+type Enrichment implements Node @modules(names: ["entity_management_module"]) {
+  id: ID!
+  createdAt: Time
+  updatedAt: Time
+  createdBy: String
+  updatedBy: String
+  """
+  the real user acting through an impersonation session when the record was last mutated, if any
+  """
+  updatedByImpersonator: String
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  """
+  the ID of the organization owner of the object
+  """
+  ownerID: ID
+  """
+  origin of the data
+  """
+  source: String!
+  """
+  URL the data was read from
+  """
+  sourceURL: String
+  """
+  when the data was last read
+  """
+  observedAt: DateTime
+  """
+  entity described
+  """
+  entityID: ID
+  """
+  company profile
+  """
+  company: EnrichmentCompany
+  """
+  contract terms
+  """
+  contract: EnrichmentContract
+  """
+  sign-in security
+  """
+  security: EnrichmentSecurity
+  """
+  points of contact
+  """
+  contacts: [EnrichmentContact!]
+  """
+  products offered
+  """
+  products: [EnrichmentProduct!]
+  """
+  compliance program standing
+  """
+  compliance: [EnrichmentCompliance!]
+  """
+  published documents
+  """
+  documents: [EnrichmentDocument!]
+  """
+  published links
+  """
+  links: [EnrichmentLink!]
+  """
+  third party dependencies
+  """
+  dependencies: [EnrichmentDependency!]
+  owner: Organization
+  """
+  entity described
+  """
+  entity: Entity
+}
+"""
+A connection to a list of items.
+"""
+type EnrichmentConnection {
+  """
+  A list of edges.
+  """
+  edges: [EnrichmentEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type EnrichmentEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Enrichment
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+Ordering options for Enrichment connections
+"""
+input EnrichmentOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order Enrichments.
+  """
+  field: EnrichmentOrderField!
+}
+"""
+Properties by which Enrichment connections can be ordered.
+"""
+enum EnrichmentOrderField {
+  created_at
+  updated_at
+  source
+  observed_at
+}
+"""
+EnrichmentWhereInput is used for filtering Enrichment objects.
+Input was generated by ent.
+"""
+input EnrichmentWhereInput {
+  not: EnrichmentWhereInput
+  and: [EnrichmentWhereInput!]
+  or: [EnrichmentWhereInput!]
+  """
+  id field predicates
+  """
+  id: ID
+  idNEQ: ID
+  idIn: [ID!]
+  idNotIn: [ID!]
+  idEqualFold: ID
+  idContainsFold: ID
+  """
+  created_at field predicates
+  """
+  createdAt: Time
+  createdAtGT: Time
+  createdAtGTE: Time
+  createdAtLT: Time
+  createdAtLTE: Time
+  createdAtIsNil: Boolean
+  createdAtNotNil: Boolean
+  """
+  updated_at field predicates
+  """
+  updatedAt: Time
+  updatedAtGT: Time
+  updatedAtGTE: Time
+  updatedAtLT: Time
+  updatedAtLTE: Time
+  updatedAtIsNil: Boolean
+  updatedAtNotNil: Boolean
+  """
+  created_by field predicates
+  """
+  createdBy: String
+  createdByNEQ: String
+  createdByIn: [String!]
+  createdByNotIn: [String!]
+  createdByContains: String
+  createdByHasPrefix: String
+  createdByHasSuffix: String
+  createdByIsNil: Boolean
+  createdByNotNil: Boolean
+  createdByEqualFold: String
+  createdByContainsFold: String
+  """
+  updated_by field predicates
+  """
+  updatedBy: String
+  updatedByNEQ: String
+  updatedByIn: [String!]
+  updatedByNotIn: [String!]
+  updatedByContains: String
+  updatedByHasPrefix: String
+  updatedByHasSuffix: String
+  updatedByIsNil: Boolean
+  updatedByNotNil: Boolean
+  updatedByEqualFold: String
+  updatedByContainsFold: String
+  """
+  updated_by_impersonator field predicates
+  """
+  updatedByImpersonator: String
+  updatedByImpersonatorNEQ: String
+  updatedByImpersonatorIn: [String!]
+  updatedByImpersonatorNotIn: [String!]
+  updatedByImpersonatorContains: String
+  updatedByImpersonatorHasPrefix: String
+  updatedByImpersonatorHasSuffix: String
+  updatedByImpersonatorIsNil: Boolean
+  updatedByImpersonatorNotNil: Boolean
+  updatedByImpersonatorEqualFold: String
+  updatedByImpersonatorContainsFold: String
+  """
+  owner_id field predicates
+  """
+  ownerID: ID
+  ownerIDNEQ: ID
+  ownerIDIn: [ID!]
+  ownerIDNotIn: [ID!]
+  ownerIDContains: ID
+  ownerIDHasPrefix: ID
+  ownerIDHasSuffix: ID
+  ownerIDIsNil: Boolean
+  ownerIDNotNil: Boolean
+  ownerIDEqualFold: ID
+  ownerIDContainsFold: ID
+  """
+  source field predicates
+  """
+  source: String
+  sourceNEQ: String
+  sourceIn: [String!]
+  sourceNotIn: [String!]
+  sourceContains: String
+  sourceHasPrefix: String
+  sourceHasSuffix: String
+  sourceEqualFold: String
+  sourceContainsFold: String
+  """
+  source_url field predicates
+  """
+  sourceURL: String
+  sourceURLNEQ: String
+  sourceURLIn: [String!]
+  sourceURLNotIn: [String!]
+  sourceURLContains: String
+  sourceURLHasPrefix: String
+  sourceURLHasSuffix: String
+  sourceURLIsNil: Boolean
+  sourceURLNotNil: Boolean
+  sourceURLEqualFold: String
+  sourceURLContainsFold: String
+  """
+  observed_at field predicates
+  """
+  observedAt: DateTime
+  observedAtGT: DateTime
+  observedAtGTE: DateTime
+  observedAtLT: DateTime
+  observedAtLTE: DateTime
+  observedAtIsNil: Boolean
+  observedAtNotNil: Boolean
+  """
+  entity_id field predicates
+  """
+  entityID: ID
+  entityIDNEQ: ID
+  entityIDIn: [ID!]
+  entityIDNotIn: [ID!]
+  entityIDContains: ID
+  entityIDHasPrefix: ID
+  entityIDHasSuffix: ID
+  entityIDIsNil: Boolean
+  entityIDNotNil: Boolean
+  entityIDEqualFold: ID
+  entityIDContainsFold: ID
+  """
+  owner edge predicates
+  """
+  hasOwner: Boolean
+  hasOwnerWith: [OrganizationWhereInput!]
+  """
+  entity edge predicates
+  """
+  hasEntity: Boolean
+  hasEntityWith: [EntityWhereInput!]
+  """
+  Filter for tagsHas to contain a specific value
+  """
+  tagsHas: String
+}
 type Entity implements Node @modules(names: ["entity_management_module","compliance_module","registry_module"]) {
   id: ID!
   createdAt: Time
@@ -85754,6 +88582,37 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     """
     where: VendorRiskScoreWhereInput
   ): VendorRiskScoreConnection!
+  enrichments(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Enrichments returned from the connection.
+    """
+    orderBy: [EnrichmentOrder!]
+
+    """
+    Filtering options for Enrichments returned from the connection.
+    """
+    where: EnrichmentWhereInput
+  ): EnrichmentConnection!
   integrations(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -87592,6 +90451,11 @@ input EntityWhereInput {
   hasVendorRiskScores: Boolean
   hasVendorRiskScoresWith: [VendorRiskScoreWhereInput!]
   """
+  enrichments edge predicates
+  """
+  hasEnrichments: Boolean
+  hasEnrichmentsWith: [EnrichmentWhereInput!]
+  """
   integrations edge predicates
   """
   hasIntegrations: Boolean
@@ -88309,6 +91173,14 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
   """
   collectionProcedure: String
   """
+  the type of the evidence
+  """
+  evidenceType: EvidenceEvidenceType
+  """
+  the evidence content as text
+  """
+  contentText: String
+  """
   the date the evidence was retrieved
   """
   creationDate: DateTime!
@@ -88753,6 +91625,18 @@ enum EvidenceEvidenceStatus @goModel(model: "github.com/theopenlane/core/common/
   REJECTED
 }
 """
+EvidenceEvidenceType is enum for the field evidence_type
+"""
+enum EvidenceEvidenceType @goModel(model: "github.com/theopenlane/core/common/enums.EvidenceType") {
+  LOG
+  REPORT
+  SCREENSHOT
+  CONFIGURATION
+  POLICY
+  PROCEDURE
+  AUDIT_RECORD
+}
+"""
 EvidenceFrequency is enum for the field review_frequency
 """
 enum EvidenceFrequency @goModel(model: "github.com/theopenlane/core/common/enums.Frequency") {
@@ -89111,6 +91995,29 @@ input EvidenceWhereInput {
   collectionProcedureEqualFold: String
   collectionProcedureContainsFold: String
   """
+  evidence_type field predicates
+  """
+  evidenceType: EvidenceEvidenceType
+  evidenceTypeNEQ: EvidenceEvidenceType
+  evidenceTypeIn: [EvidenceEvidenceType!]
+  evidenceTypeNotIn: [EvidenceEvidenceType!]
+  evidenceTypeIsNil: Boolean
+  evidenceTypeNotNil: Boolean
+  """
+  content_text field predicates
+  """
+  contentText: String
+  contentTextNEQ: String
+  contentTextIn: [String!]
+  contentTextNotIn: [String!]
+  contentTextContains: String
+  contentTextHasPrefix: String
+  contentTextHasSuffix: String
+  contentTextIsNil: Boolean
+  contentTextNotNil: Boolean
+  contentTextEqualFold: String
+  contentTextContainsFold: String
+  """
   creation_date field predicates
   """
   creationDate: DateTime
@@ -89449,6 +92356,8 @@ enum ExportExportStatus @goModel(model: "github.com/theopenlane/core/common/enum
 ExportExportType is enum for the field export_type
 """
 enum ExportExportType @goModel(model: "github.com/theopenlane/core/common/enums.ExportType") {
+  ACCESS_EVENT
+  ACCESS_GRANT
   ASSESSMENT
   ASSET
   CAMPAIGN
@@ -102604,6 +105513,22 @@ type Note implements Node @modules(names: ["any_module"]) {
   """
   notifySubscribers: Boolean
   """
+  kind of update a trust center post is
+  """
+  updateType: NoteTrustCenterUpdateType
+  """
+  date shown with a trust center post, required for a compliance progress update as the date it was accomplished
+  """
+  displayDate: DateTime
+  """
+  whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
+  """
+  isPublic: Boolean
+  """
+  details of the change a trust center post announces
+  """
+  changeNotice: ChangeNotice
+  """
   when subscribers were notified about this post
   """
   notifiedAt: Time
@@ -102723,6 +105648,18 @@ Properties by which Note connections can be ordered.
 enum NoteOrderField {
   created_at
   updated_at
+}
+"""
+NoteTrustCenterUpdateType is enum for the field update_type
+"""
+enum NoteTrustCenterUpdateType @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterUpdateType") {
+  GENERAL
+  COMPLIANCE_PROGRESS
+  SECURITY
+  CHANGE
+  SUBPROCESSOR
+  PLANNED_CHANGE
+  RECOMMENDATION
 }
 """
 NoteWhereInput is used for filtering Note objects.
@@ -102909,6 +105846,32 @@ input NoteWhereInput {
   notifySubscribersNEQ: Boolean
   notifySubscribersIsNil: Boolean
   notifySubscribersNotNil: Boolean
+  """
+  update_type field predicates
+  """
+  updateType: NoteTrustCenterUpdateType
+  updateTypeNEQ: NoteTrustCenterUpdateType
+  updateTypeIn: [NoteTrustCenterUpdateType!]
+  updateTypeNotIn: [NoteTrustCenterUpdateType!]
+  updateTypeIsNil: Boolean
+  updateTypeNotNil: Boolean
+  """
+  display_date field predicates
+  """
+  displayDate: DateTime
+  displayDateGT: DateTime
+  displayDateGTE: DateTime
+  displayDateLT: DateTime
+  displayDateLTE: DateTime
+  displayDateIsNil: Boolean
+  displayDateNotNil: Boolean
+  """
+  is_public field predicates
+  """
+  isPublic: Boolean
+  isPublicNEQ: Boolean
+  isPublicIsNil: Boolean
+  isPublicNotNil: Boolean
   """
   notified_at field predicates
   """
@@ -105944,6 +108907,37 @@ type Organization implements Node @agentExcluded {
     """
     where: GroupWhereInput
   ): GroupConnection!
+  enrichmentCreators(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Groups returned from the connection.
+    """
+    orderBy: [GroupOrder!]
+
+    """
+    Filtering options for Groups returned from the connection.
+    """
+    where: GroupWhereInput
+  ): GroupConnection!
   entityCreators(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -108912,6 +111906,11 @@ input OrganizationWhereInput {
   """
   hasEmailTemplateCreators: Boolean
   hasEmailTemplateCreatorsWith: [GroupWhereInput!]
+  """
+  enrichment_creators edge predicates
+  """
+  hasEnrichmentCreators: Boolean
+  hasEnrichmentCreatorsWith: [GroupWhereInput!]
   """
   entity_creators edge predicates
   """
@@ -114731,6 +117730,37 @@ type Query {
     """
     where: APITokenWhereInput
   ): APITokenConnection!
+  accessEvents(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for AccessEvents returned from the connection.
+    """
+    orderBy: [AccessEventOrder!]
+
+    """
+    Filtering options for AccessEvents returned from the connection.
+    """
+    where: AccessEventWhereInput
+  ): AccessEventConnection!
   accessGrants(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -115329,6 +118359,37 @@ type Query {
     """
     where: EmailTemplateWhereInput
   ): EmailTemplateConnection!
+  enrichments(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for Enrichments returned from the connection.
+    """
+    orderBy: [EnrichmentOrder!]
+
+    """
+    Filtering options for Enrichments returned from the connection.
+    """
+    where: EnrichmentWhereInput
+  ): EnrichmentConnection!
   entities(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -124866,6 +127927,10 @@ type Standard implements Node @modules(names: ["compliance_module","policy_manag
   """
   version: String
   """
+  terms the standard defines
+  """
+  definitions: [StandardDefinition!]
+  """
   URL of the logo
   """
   logoFileID: ID
@@ -125538,6 +128603,30 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
   """
   evidenceRequests: [EvidenceRequests!]
   """
+  RFC 2119 requirement level
+  """
+  requirementLevel: SubcontrolRequirementLevel @externalSource(source: FRAMEWORK)
+  """
+  parties the control applies to
+  """
+  affectedParties: [String!] @externalSource(source: FRAMEWORK)
+  """
+  classes the control applies to
+  """
+  applicableClasses: [String!] @externalSource(source: FRAMEWORK)
+  """
+  classes where the control is mandatory
+  """
+  requiredClasses: [String!] @externalSource(source: FRAMEWORK)
+  """
+  per-class requirements
+  """
+  classRequirements: [ControlClassRequirement!] @externalSource(source: FRAMEWORK)
+  """
+  structured requirement details
+  """
+  requirementDetails: ControlRequirementDetails @externalSource(source: FRAMEWORK)
+  """
   the id of the group that owns the control
   """
   controlOwnerID: ID
@@ -126178,6 +129267,8 @@ enum SubcontrolControlImplementationStatus @goModel(model: "github.com/theopenla
   PARTIALLY_IMPLEMENTED
   INHERITED
   NOT_APPLICABLE
+  ALTERNATIVE
+  NOT_IMPLEMENTED
 }
 """
 SubcontrolControlSource is enum for the field source
@@ -126240,10 +129331,21 @@ enum SubcontrolOrderField {
   REFERENCE_FRAMEWORK
   category
   subcategory
+  REQUIREMENT_LEVEL
   ref_code
   CONTROL_OWNER_name
   DELEGATE_name
   RESPONSIBLE_PARTY_name
+}
+"""
+SubcontrolRequirementLevel is enum for the field requirement_level
+"""
+enum SubcontrolRequirementLevel @goModel(model: "github.com/theopenlane/core/common/enums.RequirementLevel") {
+  MUST
+  MUST_NOT
+  SHOULD
+  SHOULD_NOT
+  MAY
 }
 """
 SubcontrolWhereInput is used for filtering Subcontrol objects.
@@ -126644,6 +129746,15 @@ input SubcontrolWhereInput {
   subcategoryEqualFold: String
   subcategoryContainsFold: String
   """
+  requirement_level field predicates
+  """
+  requirementLevel: SubcontrolRequirementLevel
+  requirementLevelNEQ: SubcontrolRequirementLevel
+  requirementLevelIn: [SubcontrolRequirementLevel!]
+  requirementLevelNotIn: [SubcontrolRequirementLevel!]
+  requirementLevelIsNil: Boolean
+  requirementLevelNotNil: Boolean
+  """
   control_owner_id field predicates
   """
   controlOwnerID: ID
@@ -126963,6 +130074,18 @@ input SubcontrolWhereInput {
   Filter for controlQuestionsHas to contain a specific value
   """
   controlQuestionsHas: String
+  """
+  Filter for affectedPartiesHas to contain a specific value
+  """
+  affectedPartiesHas: String
+  """
+  Filter for applicableClassesHas to contain a specific value
+  """
+  applicableClassesHas: String
+  """
+  Filter for requiredClassesHas to contain a specific value
+  """
+  requiredClassesHas: String
 }
 type Subprocessor implements Node @modules(names: ["trust_center_module","entity_management_module","compliance_module","registry_module"]) {
   id: ID!
@@ -127373,6 +130496,10 @@ type Subscriber implements Node @modules(names: ["any_module"]) @agentExcluded {
   the number of attempts made to perform email send of the subscription, maximum of 5
   """
   sendAttempts: Int!
+  """
+  kinds of trust center update the subscriber chose to receive
+  """
+  subscriptionTypes: [TrustCenterUpdateType!]
   """
   the contact record matched to this subscriber by email, set automatically when a matching contact exists
   """
@@ -127795,6 +130922,10 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
   structured revision history for OSCAL metadata
   """
   revisionHistory: [Any!]
+  """
+  ports and protocols the system uses
+  """
+  portsAndProtocols: [PortProtocol!]
   """
   optional escape hatch for additional OSCAL metadata fields
   """
@@ -131455,6 +134586,37 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     """
     where: CampaignWhereInput
   ): CampaignConnection!
+  accessEvents(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+
+    """
+    Ordering options for AccessEvents returned from the connection.
+    """
+    orderBy: [AccessEventOrder!]
+
+    """
+    Filtering options for AccessEvents returned from the connection.
+    """
+    where: AccessEventWhereInput
+  ): AccessEventConnection!
 }
 type TrustCenterCompliance implements Node @modules(names: ["trust_center_module"]) {
   id: ID!
@@ -131478,6 +134640,10 @@ type TrustCenterCompliance implements Node @modules(names: ["trust_center_module
   ID of the trust center
   """
   trustCenterID: ID
+  """
+  date the compliance with the standard was attained
+  """
+  dateAttained: DateTime
   blockedGroups(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -131689,6 +134855,16 @@ input TrustCenterComplianceWhereInput {
   trustCenterIDEqualFold: ID
   trustCenterIDContainsFold: ID
   """
+  date_attained field predicates
+  """
+  dateAttained: DateTime
+  dateAttainedGT: DateTime
+  dateAttainedGTE: DateTime
+  dateAttainedLT: DateTime
+  dateAttainedLTE: DateTime
+  dateAttainedIsNil: Boolean
+  dateAttainedNotNil: Boolean
+  """
   blocked_groups edge predicates
   """
   hasBlockedGroups: Boolean
@@ -131792,6 +134968,10 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
   ID of the standard
   """
   standardID: ID
+  """
+  date the document was last updated, shown alongside the document on the trust center
+  """
+  lastUpdated: DateTime
   trustCenterDocKind: CustomTypeEnum
   blockedGroups(
     """
@@ -132143,6 +135323,16 @@ input TrustCenterDocWhereInput {
   standardIDNotNil: Boolean
   standardIDEqualFold: ID
   standardIDContainsFold: ID
+  """
+  last_updated field predicates
+  """
+  lastUpdated: DateTime
+  lastUpdatedGT: DateTime
+  lastUpdatedGTE: DateTime
+  lastUpdatedLT: DateTime
+  lastUpdatedLTE: DateTime
+  lastUpdatedIsNil: Boolean
+  lastUpdatedNotNil: Boolean
   """
   trust_center_doc_kind edge predicates
   """
@@ -133514,6 +136704,62 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
   """
   autoApprovalRules: TrustCenterNDARequestSetting
   """
+  URL to the website of the product or service the trust center covers
+  """
+  productURL: String
+  """
+  URL to the guidance for configuring the product or service securely
+  """
+  secureConfigurationURL: String
+  """
+  URL to the programmatic access to the trust center
+  """
+  programmaticAccessURL: String
+  """
+  points of contact shown on the trust center
+  """
+  contacts: [TrustCenterContact!]
+  """
+  overview of the service offering the trust center represents
+  """
+  serviceOverview: TrustCenterServiceOverview
+  """
+  how the service offering is delivered
+  """
+  serviceModel: TrustCenterSettingTrustCenterServiceModel
+  """
+  where the service offering runs
+  """
+  deploymentModel: TrustCenterSettingTrustCenterDeploymentModel
+  """
+  business category the service offering falls in
+  """
+  businessCategory: TrustCenterSettingTrustCenterBusinessCategory
+  """
+  variant of the FedRAMP program the service offering is certified under
+  """
+  certificationType: TrustCenterSettingTrustCenterCertificationType
+  """
+  route the service offering takes through the FedRAMP program
+  """
+  certificationPath: TrustCenterSettingTrustCenterCertificationPath
+  """
+  class of the FedRAMP certification of the service offering
+  """
+  certificationClass: TrustCenterSettingTrustCenterCertificationClass
+  """
+  named services within the offering the trust center represents
+  """
+  services: [TrustCenterService!]
+  """
+  whether holders of an access grant can create API tokens and read the trust center documents programmatically
+  """
+  apiAccessEnabled: Boolean
+  """
+  whether the console shows FedRAMP compatibility checks for the trust center settings
+  """
+  fedrampChecksEnabled: Boolean
+  """
   if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
   """
   disableDefaultDomain: Boolean
@@ -133626,11 +136872,93 @@ enum TrustCenterSettingOrderField {
   updated_at
 }
 """
+TrustCenterSettingTrustCenterBusinessCategory is enum for the field business_category
+"""
+enum TrustCenterSettingTrustCenterBusinessCategory @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterBusinessCategory") {
+  ACCOUNTING
+  ANALYTICS
+  ARTIFICIAL_INTELLIGENCE
+  COLLABORATION
+  COMMUNICATION
+  CONSTRUCTION
+  CONTACT_CENTER
+  CONTENT_MANAGEMENT_SYSTEM
+  CUSTOMER_RELATIONS_MANAGEMENT
+  CUSTOMER_SERVICE
+  CYBERSECURITY_AND_RISK_MANAGEMENT
+  DATA_MANAGEMENT
+  DESIGN_AND_MULTIMEDIA
+  DEVELOPMENT_TOOLS
+  EDUCATION_AND_TRAINING
+  FINANCE
+  FLEET_MANAGEMENT
+  GOVERNANCE_RISK_AND_COMPLIANCE
+  GRANT_MANAGEMENT
+  HEALTH_AND_WELLNESS
+  HUMAN_RESOURCES
+  LAW_ENFORCEMENT
+  LEARNING_MANAGEMENT
+  LEGAL_AND_POLICY
+  MARKETING_AND_SALES
+  MEDIA
+  MOBILE_DEVICE_MANAGEMENT
+  NETWORK_MANAGEMENT
+  OPERATIONS_MANAGEMENT
+  RESEARCH
+  STORAGE
+  SYSTEM_ADMINISTRATION
+  TALENT_DEVELOPMENT
+  TALENT_MANAGEMENT
+  TRAVEL_MANAGEMENT
+  VIRTUAL_PRIVATE_NETWORK
+}
+"""
+TrustCenterSettingTrustCenterCertificationClass is enum for the field certification_class
+"""
+enum TrustCenterSettingTrustCenterCertificationClass @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationClass") {
+  A
+  B
+  C
+  D
+}
+"""
+TrustCenterSettingTrustCenterCertificationPath is enum for the field certification_path
+"""
+enum TrustCenterSettingTrustCenterCertificationPath @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationPath") {
+  PROGRAM
+  AGENCY
+}
+"""
+TrustCenterSettingTrustCenterCertificationType is enum for the field certification_type
+"""
+enum TrustCenterSettingTrustCenterCertificationType @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationType") {
+  TWENTY_X
+  REV5
+}
+"""
+TrustCenterSettingTrustCenterDeploymentModel is enum for the field deployment_model
+"""
+enum TrustCenterSettingTrustCenterDeploymentModel @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterDeploymentModel") {
+  PUBLIC_CLOUD
+  GOVERNMENT_ONLY_CLOUD
+  HYBRID_CLOUD
+  COMMUNITY_CLOUD
+  GOVERNMENT_COMMUNITY_CLOUD
+}
+"""
 TrustCenterSettingTrustCenterEnvironment is enum for the field environment
 """
 enum TrustCenterSettingTrustCenterEnvironment @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterEnvironment") {
   LIVE
   PREVIEW
+}
+"""
+TrustCenterSettingTrustCenterServiceModel is enum for the field service_model
+"""
+enum TrustCenterSettingTrustCenterServiceModel @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterServiceModel") {
+  SAAS
+  PAAS
+  IAAS
 }
 """
 TrustCenterSettingTrustCenterThemeMode is enum for the field theme_mode
@@ -134096,6 +137424,116 @@ input TrustCenterSettingWhereInput {
   enableAutoApprovalNEQ: Boolean
   enableAutoApprovalIsNil: Boolean
   enableAutoApprovalNotNil: Boolean
+  """
+  product_url field predicates
+  """
+  productURL: String
+  productURLNEQ: String
+  productURLIn: [String!]
+  productURLNotIn: [String!]
+  productURLContains: String
+  productURLHasPrefix: String
+  productURLHasSuffix: String
+  productURLIsNil: Boolean
+  productURLNotNil: Boolean
+  productURLEqualFold: String
+  productURLContainsFold: String
+  """
+  secure_configuration_url field predicates
+  """
+  secureConfigurationURL: String
+  secureConfigurationURLNEQ: String
+  secureConfigurationURLIn: [String!]
+  secureConfigurationURLNotIn: [String!]
+  secureConfigurationURLContains: String
+  secureConfigurationURLHasPrefix: String
+  secureConfigurationURLHasSuffix: String
+  secureConfigurationURLIsNil: Boolean
+  secureConfigurationURLNotNil: Boolean
+  secureConfigurationURLEqualFold: String
+  secureConfigurationURLContainsFold: String
+  """
+  programmatic_access_url field predicates
+  """
+  programmaticAccessURL: String
+  programmaticAccessURLNEQ: String
+  programmaticAccessURLIn: [String!]
+  programmaticAccessURLNotIn: [String!]
+  programmaticAccessURLContains: String
+  programmaticAccessURLHasPrefix: String
+  programmaticAccessURLHasSuffix: String
+  programmaticAccessURLIsNil: Boolean
+  programmaticAccessURLNotNil: Boolean
+  programmaticAccessURLEqualFold: String
+  programmaticAccessURLContainsFold: String
+  """
+  service_model field predicates
+  """
+  serviceModel: TrustCenterSettingTrustCenterServiceModel
+  serviceModelNEQ: TrustCenterSettingTrustCenterServiceModel
+  serviceModelIn: [TrustCenterSettingTrustCenterServiceModel!]
+  serviceModelNotIn: [TrustCenterSettingTrustCenterServiceModel!]
+  serviceModelIsNil: Boolean
+  serviceModelNotNil: Boolean
+  """
+  deployment_model field predicates
+  """
+  deploymentModel: TrustCenterSettingTrustCenterDeploymentModel
+  deploymentModelNEQ: TrustCenterSettingTrustCenterDeploymentModel
+  deploymentModelIn: [TrustCenterSettingTrustCenterDeploymentModel!]
+  deploymentModelNotIn: [TrustCenterSettingTrustCenterDeploymentModel!]
+  deploymentModelIsNil: Boolean
+  deploymentModelNotNil: Boolean
+  """
+  business_category field predicates
+  """
+  businessCategory: TrustCenterSettingTrustCenterBusinessCategory
+  businessCategoryNEQ: TrustCenterSettingTrustCenterBusinessCategory
+  businessCategoryIn: [TrustCenterSettingTrustCenterBusinessCategory!]
+  businessCategoryNotIn: [TrustCenterSettingTrustCenterBusinessCategory!]
+  businessCategoryIsNil: Boolean
+  businessCategoryNotNil: Boolean
+  """
+  certification_type field predicates
+  """
+  certificationType: TrustCenterSettingTrustCenterCertificationType
+  certificationTypeNEQ: TrustCenterSettingTrustCenterCertificationType
+  certificationTypeIn: [TrustCenterSettingTrustCenterCertificationType!]
+  certificationTypeNotIn: [TrustCenterSettingTrustCenterCertificationType!]
+  certificationTypeIsNil: Boolean
+  certificationTypeNotNil: Boolean
+  """
+  certification_path field predicates
+  """
+  certificationPath: TrustCenterSettingTrustCenterCertificationPath
+  certificationPathNEQ: TrustCenterSettingTrustCenterCertificationPath
+  certificationPathIn: [TrustCenterSettingTrustCenterCertificationPath!]
+  certificationPathNotIn: [TrustCenterSettingTrustCenterCertificationPath!]
+  certificationPathIsNil: Boolean
+  certificationPathNotNil: Boolean
+  """
+  certification_class field predicates
+  """
+  certificationClass: TrustCenterSettingTrustCenterCertificationClass
+  certificationClassNEQ: TrustCenterSettingTrustCenterCertificationClass
+  certificationClassIn: [TrustCenterSettingTrustCenterCertificationClass!]
+  certificationClassNotIn: [TrustCenterSettingTrustCenterCertificationClass!]
+  certificationClassIsNil: Boolean
+  certificationClassNotNil: Boolean
+  """
+  api_access_enabled field predicates
+  """
+  apiAccessEnabled: Boolean
+  apiAccessEnabledNEQ: Boolean
+  apiAccessEnabledIsNil: Boolean
+  apiAccessEnabledNotNil: Boolean
+  """
+  fedramp_checks_enabled field predicates
+  """
+  fedrampChecksEnabled: Boolean
+  fedrampChecksEnabledNEQ: Boolean
+  fedrampChecksEnabledIsNil: Boolean
+  fedrampChecksEnabledNotNil: Boolean
   """
   disable_default_domain field predicates
   """
@@ -135157,6 +138595,11 @@ input TrustCenterWhereInput {
   hasCampaigns: Boolean
   hasCampaignsWith: [CampaignWhereInput!]
   """
+  access_events edge predicates
+  """
+  hasAccessEvents: Boolean
+  hasAccessEventsWith: [AccessEventWhereInput!]
+  """
   Filter for tagsHas to contain a specific value
   """
   tagsHas: String
@@ -135211,6 +138654,17 @@ input UpdateAPITokenInput {
   """
   revokedAt: Time
   clearRevokedAt: Boolean
+}
+"""
+UpdateAccessEventInput is used for update AccessEvent object.
+Input was generated by ent.
+"""
+input UpdateAccessEventInput {
+  addIntegrationRunIDs: [ID!]
+  removeIntegrationRunIDs: [ID!]
+  clearIntegrationRuns: Boolean
+  ownerID: ID
+  clearOwner: Boolean
 }
 """
 UpdateAccessGrantInput is used for update AccessGrant object.
@@ -136238,6 +139692,11 @@ input UpdateControlImplementationInput {
   status: ControlImplementationDocumentStatus
   clearStatus: Boolean
   """
+  what the statement describes, how the control is implemented, validated or assessed
+  """
+  statementType: ControlImplementationControlStatementType
+  clearStatementType: Boolean
+  """
   date the control was implemented
   """
   implementationDate: Time
@@ -136461,6 +139920,40 @@ input UpdateControlInput {
   evidenceRequests: [EvidenceRequests!]
   appendEvidenceRequests: [EvidenceRequests!]
   clearEvidenceRequests: Boolean
+  """
+  RFC 2119 requirement level
+  """
+  requirementLevel: ControlRequirementLevel @externalReadOnly(source: FRAMEWORK)
+  clearRequirementLevel: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  parties the control applies to
+  """
+  affectedParties: [String!] @externalReadOnly(source: FRAMEWORK)
+  appendAffectedParties: [String!]
+  clearAffectedParties: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  classes the control applies to
+  """
+  applicableClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  appendApplicableClasses: [String!]
+  clearApplicableClasses: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  classes where the control is mandatory
+  """
+  requiredClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  appendRequiredClasses: [String!]
+  clearRequiredClasses: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  per-class requirements
+  """
+  classRequirements: [ControlClassRequirement!] @externalReadOnly(source: FRAMEWORK)
+  appendClassRequirements: [ControlClassRequirement!]
+  clearClassRequirements: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  structured requirement details
+  """
+  requirementDetails: ControlRequirementDetails @externalReadOnly(source: FRAMEWORK)
+  clearRequirementDetails: Boolean @externalReadOnly(source: FRAMEWORK)
   """
   internal notes about the object creation, this field is only available to system admins
   """
@@ -137351,6 +140844,85 @@ input UpdateEmailTemplateInput {
   clearFiles: Boolean
 }
 """
+UpdateEnrichmentInput is used for update Enrichment object.
+Input was generated by ent.
+"""
+input UpdateEnrichmentInput {
+  """
+  tags associated with the object
+  """
+  tags: [String!]
+  appendTags: [String!]
+  clearTags: Boolean
+  """
+  origin of the data
+  """
+  source: String
+  """
+  URL the data was read from
+  """
+  sourceURL: String
+  clearSourceURL: Boolean
+  """
+  when the data was last read
+  """
+  observedAt: DateTime
+  clearObservedAt: Boolean
+  """
+  company profile
+  """
+  company: EnrichmentCompany
+  clearCompany: Boolean
+  """
+  contract terms
+  """
+  contract: EnrichmentContract
+  clearContract: Boolean
+  """
+  sign-in security
+  """
+  security: EnrichmentSecurity
+  clearSecurity: Boolean
+  """
+  points of contact
+  """
+  contacts: [EnrichmentContact!]
+  appendContacts: [EnrichmentContact!]
+  clearContacts: Boolean
+  """
+  products offered
+  """
+  products: [EnrichmentProduct!]
+  appendProducts: [EnrichmentProduct!]
+  clearProducts: Boolean
+  """
+  compliance program standing
+  """
+  compliance: [EnrichmentCompliance!]
+  appendCompliance: [EnrichmentCompliance!]
+  clearCompliance: Boolean
+  """
+  published documents
+  """
+  documents: [EnrichmentDocument!]
+  appendDocuments: [EnrichmentDocument!]
+  clearDocuments: Boolean
+  """
+  published links
+  """
+  links: [EnrichmentLink!]
+  appendLinks: [EnrichmentLink!]
+  clearLinks: Boolean
+  """
+  third party dependencies
+  """
+  dependencies: [EnrichmentDependency!]
+  appendDependencies: [EnrichmentDependency!]
+  clearDependencies: Boolean
+  entityID: ID
+  clearEntity: Boolean
+}
+"""
 UpdateEntityInput is used for update Entity object.
 Input was generated by ent.
 """
@@ -137674,6 +141246,9 @@ input UpdateEntityInput {
   addVendorRiskScoreIDs: [ID!]
   removeVendorRiskScoreIDs: [ID!]
   clearVendorRiskScores: Boolean
+  addEnrichmentIDs: [ID!]
+  removeEnrichmentIDs: [ID!]
+  clearEnrichments: Boolean
   addIntegrationIDs: [ID!]
   removeIntegrationIDs: [ID!]
   clearIntegrations: Boolean
@@ -137852,6 +141427,16 @@ input UpdateEvidenceInput {
   """
   collectionProcedure: String
   clearCollectionProcedure: Boolean
+  """
+  the type of the evidence
+  """
+  evidenceType: EvidenceEvidenceType
+  clearEvidenceType: Boolean
+  """
+  the evidence content as text
+  """
+  contentText: String
+  clearContentText: Boolean
   """
   the date the evidence was retrieved
   """
@@ -139436,6 +143021,26 @@ input UpdateNoteInput {
   whether the note has been edited
   """
   isEdited: Boolean
+  """
+  kind of update a trust center post is
+  """
+  updateType: NoteTrustCenterUpdateType
+  clearUpdateType: Boolean
+  """
+  date shown with a trust center post, required for a compliance progress update as the date it was accomplished
+  """
+  displayDate: DateTime
+  clearDisplayDate: Boolean
+  """
+  whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
+  """
+  isPublic: Boolean
+  clearIsPublic: Boolean
+  """
+  details of the change a trust center post announces
+  """
+  changeNotice: ChangeNotice
+  clearChangeNotice: Boolean
   taskID: ID
   clearTask: Boolean
   controlID: ID
@@ -139885,6 +143490,9 @@ input UpdateOrganizationInput {
   addEmailTemplateCreatorIDs: [ID!]
   removeEmailTemplateCreatorIDs: [ID!]
   clearEmailTemplateCreators: Boolean
+  addEnrichmentCreatorIDs: [ID!]
+  removeEnrichmentCreatorIDs: [ID!]
+  clearEnrichmentCreators: Boolean
   addEntityCreatorIDs: [ID!]
   removeEntityCreatorIDs: [ID!]
   clearEntityCreators: Boolean
@@ -141976,6 +145584,12 @@ input UpdateStandardInput {
   """
   version: String
   clearVersion: Boolean
+  """
+  terms the standard defines
+  """
+  definitions: [StandardDefinition!]
+  appendDefinitions: [StandardDefinition!]
+  clearDefinitions: Boolean
   addControlIDs: [ID!]
   removeControlIDs: [ID!]
   clearControls: Boolean
@@ -142143,6 +145757,40 @@ input UpdateSubcontrolInput {
   evidenceRequests: [EvidenceRequests!]
   appendEvidenceRequests: [EvidenceRequests!]
   clearEvidenceRequests: Boolean
+  """
+  RFC 2119 requirement level
+  """
+  requirementLevel: SubcontrolRequirementLevel @externalReadOnly(source: FRAMEWORK)
+  clearRequirementLevel: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  parties the control applies to
+  """
+  affectedParties: [String!] @externalReadOnly(source: FRAMEWORK)
+  appendAffectedParties: [String!]
+  clearAffectedParties: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  classes the control applies to
+  """
+  applicableClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  appendApplicableClasses: [String!]
+  clearApplicableClasses: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  classes where the control is mandatory
+  """
+  requiredClasses: [String!] @externalReadOnly(source: FRAMEWORK)
+  appendRequiredClasses: [String!]
+  clearRequiredClasses: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  per-class requirements
+  """
+  classRequirements: [ControlClassRequirement!] @externalReadOnly(source: FRAMEWORK)
+  appendClassRequirements: [ControlClassRequirement!]
+  clearClassRequirements: Boolean @externalReadOnly(source: FRAMEWORK)
+  """
+  structured requirement details
+  """
+  requirementDetails: ControlRequirementDetails @externalReadOnly(source: FRAMEWORK)
+  clearRequirementDetails: Boolean @externalReadOnly(source: FRAMEWORK)
   """
   internal notes about the object creation, this field is only available to system admins
   """
@@ -142315,6 +145963,12 @@ input UpdateSubscriberInput {
   indicates if the subscriber has unsubscribed from communications
   """
   unsubscribed: Boolean
+  """
+  kinds of trust center update the subscriber chose to receive
+  """
+  subscriptionTypes: [TrustCenterUpdateType!]
+  appendSubscriptionTypes: [TrustCenterUpdateType!]
+  clearSubscriptionTypes: Boolean
   addEventIDs: [ID!]
   removeEventIDs: [ID!]
   clearEvents: Boolean
@@ -142377,6 +146031,12 @@ input UpdateSystemDetailInput {
   revisionHistory: [Any!]
   appendRevisionHistory: [Any!]
   clearRevisionHistory: Boolean
+  """
+  ports and protocols the system uses
+  """
+  portsAndProtocols: [PortProtocol!]
+  appendPortsAndProtocols: [PortProtocol!]
+  clearPortsAndProtocols: Boolean
   """
   optional escape hatch for additional OSCAL metadata fields
   """
@@ -142738,6 +146398,11 @@ input UpdateTrustCenterComplianceInput {
   tags: [String!]
   appendTags: [String!]
   clearTags: Boolean
+  """
+  date the compliance with the standard was attained
+  """
+  dateAttained: DateTime
+  clearDateAttained: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -142789,6 +146454,11 @@ input UpdateTrustCenterDocInput {
   whether a user approves each request for the document or it is approved automatically
   """
   approvalMethod: TrustCenterDocAccessGrantApprovalMethod
+  """
+  date the document was last updated, shown alongside the document on the trust center
+  """
+  lastUpdated: DateTime
+  clearLastUpdated: Boolean
   trustCenterDocKindID: ID
   clearTrustCenterDocKind: Boolean
   addBlockedGroupIDs: [ID!]
@@ -143128,6 +146798,78 @@ input UpdateTrustCenterSettingInput {
   """
   autoApprovalRules: TrustCenterNDARequestSetting
   clearAutoApprovalRules: Boolean
+  """
+  URL to the website of the product or service the trust center covers
+  """
+  productURL: String
+  clearProductURL: Boolean
+  """
+  URL to the guidance for configuring the product or service securely
+  """
+  secureConfigurationURL: String
+  clearSecureConfigurationURL: Boolean
+  """
+  URL to the programmatic access to the trust center
+  """
+  programmaticAccessURL: String
+  clearProgrammaticAccessURL: Boolean
+  """
+  points of contact shown on the trust center
+  """
+  contacts: [TrustCenterContact!]
+  appendContacts: [TrustCenterContact!]
+  clearContacts: Boolean
+  """
+  overview of the service offering the trust center represents
+  """
+  serviceOverview: TrustCenterServiceOverview
+  clearServiceOverview: Boolean
+  """
+  how the service offering is delivered
+  """
+  serviceModel: TrustCenterSettingTrustCenterServiceModel
+  clearServiceModel: Boolean
+  """
+  where the service offering runs
+  """
+  deploymentModel: TrustCenterSettingTrustCenterDeploymentModel
+  clearDeploymentModel: Boolean
+  """
+  business category the service offering falls in
+  """
+  businessCategory: TrustCenterSettingTrustCenterBusinessCategory
+  clearBusinessCategory: Boolean
+  """
+  variant of the FedRAMP program the service offering is certified under
+  """
+  certificationType: TrustCenterSettingTrustCenterCertificationType
+  clearCertificationType: Boolean
+  """
+  route the service offering takes through the FedRAMP program
+  """
+  certificationPath: TrustCenterSettingTrustCenterCertificationPath
+  clearCertificationPath: Boolean
+  """
+  class of the FedRAMP certification of the service offering
+  """
+  certificationClass: TrustCenterSettingTrustCenterCertificationClass
+  clearCertificationClass: Boolean
+  """
+  named services within the offering the trust center represents
+  """
+  services: [TrustCenterService!]
+  appendServices: [TrustCenterService!]
+  clearServices: Boolean
+  """
+  whether holders of an access grant can create API tokens and read the trust center documents programmatically
+  """
+  apiAccessEnabled: Boolean
+  clearAPIAccessEnabled: Boolean
+  """
+  whether the console shows FedRAMP compatibility checks for the trust center settings
+  """
+  fedrampChecksEnabled: Boolean
+  clearFedrampChecksEnabled: Boolean
   """
   if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
   """
@@ -143758,6 +147500,41 @@ input UpdateVulnerabilityInput {
   """
   dismissedComment: String
   clearDismissedComment: Boolean
+  """
+  true when the affected resource is reachable from the internet
+  """
+  internetReachable: Boolean
+  clearInternetReachable: Boolean
+  """
+  true when exploitation of the vulnerability is likely
+  """
+  likelyExploitable: Boolean
+  clearLikelyExploitable: Boolean
+  """
+  timestamp when evaluation of the vulnerability was completed
+  """
+  evaluatedAt: DateTime
+  clearEvaluatedAt: Boolean
+  """
+  timestamp when the vulnerability is due to be resolved
+  """
+  dueAt: DateTime
+  clearDueAt: Boolean
+  """
+  how the vulnerability was resolved or treated
+  """
+  disposition: VulnerabilityVulnerabilityDisposition
+  clearDisposition: Boolean
+  """
+  why the vulnerability was accepted
+  """
+  acceptanceRationale: String
+  clearAcceptanceRationale: Boolean
+  """
+  assessed impact of the vulnerability and how it is being reduced
+  """
+  impactAssessment: VulnerabilityImpactAssessment
+  clearImpactAssessment: Boolean
   """
   timestamp when the vulnerability was marked as fixed
   """
@@ -146535,6 +150312,34 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
   """
   dismissedComment: String
   """
+  true when the affected resource is reachable from the internet
+  """
+  internetReachable: Boolean
+  """
+  true when exploitation of the vulnerability is likely
+  """
+  likelyExploitable: Boolean
+  """
+  timestamp when evaluation of the vulnerability was completed
+  """
+  evaluatedAt: DateTime
+  """
+  timestamp when the vulnerability is due to be resolved
+  """
+  dueAt: DateTime
+  """
+  how the vulnerability was resolved or treated
+  """
+  disposition: VulnerabilityVulnerabilityDisposition
+  """
+  why the vulnerability was accepted
+  """
+  acceptanceRationale: String
+  """
+  assessed impact of the vulnerability and how it is being reduced
+  """
+  impactAssessment: VulnerabilityImpactAssessment
+  """
   timestamp when the vulnerability was marked as fixed
   """
   fixedAt: DateTime
@@ -147155,6 +150960,16 @@ enum VulnerabilitySecurityLevel @goModel(model: "github.com/theopenlane/core/com
   MEDIUM
   HIGH
   CRITICAL
+}
+"""
+VulnerabilityVulnerabilityDisposition is enum for the field disposition
+"""
+enum VulnerabilityVulnerabilityDisposition @goModel(model: "github.com/theopenlane/core/common/enums.VulnerabilityDisposition") {
+  FULLY_MITIGATED
+  PARTIALLY_MITIGATED
+  REMEDIATED
+  FALSE_POSITIVE
+  ACCEPTED
 }
 """
 VulnerabilityWhereInput is used for filtering Vulnerability objects.
@@ -148044,6 +151859,63 @@ input VulnerabilityWhereInput {
   dismissedCommentNotNil: Boolean
   dismissedCommentEqualFold: String
   dismissedCommentContainsFold: String
+  """
+  internet_reachable field predicates
+  """
+  internetReachable: Boolean
+  internetReachableNEQ: Boolean
+  internetReachableIsNil: Boolean
+  internetReachableNotNil: Boolean
+  """
+  likely_exploitable field predicates
+  """
+  likelyExploitable: Boolean
+  likelyExploitableNEQ: Boolean
+  likelyExploitableIsNil: Boolean
+  likelyExploitableNotNil: Boolean
+  """
+  evaluated_at field predicates
+  """
+  evaluatedAt: DateTime
+  evaluatedAtGT: DateTime
+  evaluatedAtGTE: DateTime
+  evaluatedAtLT: DateTime
+  evaluatedAtLTE: DateTime
+  evaluatedAtIsNil: Boolean
+  evaluatedAtNotNil: Boolean
+  """
+  due_at field predicates
+  """
+  dueAt: DateTime
+  dueAtGT: DateTime
+  dueAtGTE: DateTime
+  dueAtLT: DateTime
+  dueAtLTE: DateTime
+  dueAtIsNil: Boolean
+  dueAtNotNil: Boolean
+  """
+  disposition field predicates
+  """
+  disposition: VulnerabilityVulnerabilityDisposition
+  dispositionNEQ: VulnerabilityVulnerabilityDisposition
+  dispositionIn: [VulnerabilityVulnerabilityDisposition!]
+  dispositionNotIn: [VulnerabilityVulnerabilityDisposition!]
+  dispositionIsNil: Boolean
+  dispositionNotNil: Boolean
+  """
+  acceptance_rationale field predicates
+  """
+  acceptanceRationale: String
+  acceptanceRationaleNEQ: String
+  acceptanceRationaleIn: [String!]
+  acceptanceRationaleNotIn: [String!]
+  acceptanceRationaleContains: String
+  acceptanceRationaleHasPrefix: String
+  acceptanceRationaleHasSuffix: String
+  acceptanceRationaleIsNil: Boolean
+  acceptanceRationaleNotNil: Boolean
+  acceptanceRationaleEqualFold: String
+  acceptanceRationaleContainsFold: String
   """
   fixed_at field predicates
   """
@@ -164859,6 +168731,100 @@ func (ec *executionContext) childFields_APITokenUpdatePayload(ctx context.Contex
 	return nil, fmt.Errorf("no field named %q was found under type APITokenUpdatePayload", field.Name)
 }
 
+func (ec *executionContext) childFields_AccessEvent(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_AccessEvent_id(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_AccessEvent_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_AccessEvent_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_AccessEvent_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_AccessEvent_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_AccessEvent_updatedByImpersonator(ctx, field)
+	case "sourceDefinitionID":
+		return ec.fieldContext_AccessEvent_sourceDefinitionID(ctx, field)
+	case "sourceDefinitionVersion":
+		return ec.fieldContext_AccessEvent_sourceDefinitionVersion(ctx, field)
+	case "sourceInstanceID":
+		return ec.fieldContext_AccessEvent_sourceInstanceID(ctx, field)
+	case "managedBy":
+		return ec.fieldContext_AccessEvent_managedBy(ctx, field)
+	case "integrationRunID":
+		return ec.fieldContext_AccessEvent_integrationRunID(ctx, field)
+	case "sourceKey":
+		return ec.fieldContext_AccessEvent_sourceKey(ctx, field)
+	case "ownerID":
+		return ec.fieldContext_AccessEvent_ownerID(ctx, field)
+	case "eventID":
+		return ec.fieldContext_AccessEvent_eventID(ctx, field)
+	case "occurredAt":
+		return ec.fieldContext_AccessEvent_occurredAt(ctx, field)
+	case "action":
+		return ec.fieldContext_AccessEvent_action(ctx, field)
+	case "trustCenterID":
+		return ec.fieldContext_AccessEvent_trustCenterID(ctx, field)
+	case "accessGrantID":
+		return ec.fieldContext_AccessEvent_accessGrantID(ctx, field)
+	case "tokenID":
+		return ec.fieldContext_AccessEvent_tokenID(ctx, field)
+	case "resourceType":
+		return ec.fieldContext_AccessEvent_resourceType(ctx, field)
+	case "resourceID":
+		return ec.fieldContext_AccessEvent_resourceID(ctx, field)
+	case "resourcePath":
+		return ec.fieldContext_AccessEvent_resourcePath(ctx, field)
+	case "fileID":
+		return ec.fieldContext_AccessEvent_fileID(ctx, field)
+	case "subjectID":
+		return ec.fieldContext_AccessEvent_subjectID(ctx, field)
+	case "subjectName":
+		return ec.fieldContext_AccessEvent_subjectName(ctx, field)
+	case "subjectEmail":
+		return ec.fieldContext_AccessEvent_subjectEmail(ctx, field)
+	case "host":
+		return ec.fieldContext_AccessEvent_host(ctx, field)
+	case "ipAddress":
+		return ec.fieldContext_AccessEvent_ipAddress(ctx, field)
+	case "userAgent":
+		return ec.fieldContext_AccessEvent_userAgent(ctx, field)
+	case "integrationRuns":
+		return ec.fieldContext_AccessEvent_integrationRuns(ctx, field)
+	case "owner":
+		return ec.fieldContext_AccessEvent_owner(ctx, field)
+	case "trustCenter":
+		return ec.fieldContext_AccessEvent_trustCenter(ctx, field)
+	case "accessGrant":
+		return ec.fieldContext_AccessEvent_accessGrant(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessEvent", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessEventConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_AccessEventConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_AccessEventConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_AccessEventConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessEventConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessEventEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_AccessEventEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_AccessEventEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessEventEdge", field.Name)
+}
+
 func (ec *executionContext) childFields_AccessGrant(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -164883,6 +168849,10 @@ func (ec *executionContext) childFields_AccessGrant(ctx context.Context, field g
 		return ec.fieldContext_AccessGrant_name(ctx, field)
 	case "companyName":
 		return ec.fieldContext_AccessGrant_companyName(ctx, field)
+	case "agency":
+		return ec.fieldContext_AccessGrant_agency(ctx, field)
+	case "subAgency":
+		return ec.fieldContext_AccessGrant_subAgency(ctx, field)
 	case "status":
 		return ec.fieldContext_AccessGrant_status(ctx, field)
 	case "scope":
@@ -164909,6 +168879,8 @@ func (ec *executionContext) childFields_AccessGrant(ctx context.Context, field g
 		return ec.fieldContext_AccessGrant_trustCenter(ctx, field)
 	case "trustCenterDocs":
 		return ec.fieldContext_AccessGrant_trustCenterDocs(ctx, field)
+	case "accessEvents":
+		return ec.fieldContext_AccessGrant_accessEvents(ctx, field)
 	case "grantedByUser":
 		return ec.fieldContext_AccessGrant_grantedByUser(ctx, field)
 	case "revokedByUser":
@@ -165031,6 +169003,18 @@ func (ec *executionContext) childFields_AccessGrantUpdatePayload(ctx context.Con
 		return ec.fieldContext_AccessGrantUpdatePayload_accessGrant(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type AccessGrantUpdatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_AccessRequestConfirmPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "signatureRequired":
+		return ec.fieldContext_AccessRequestConfirmPayload_signatureRequired(ctx, field)
+	case "awaitingApproval":
+		return ec.fieldContext_AccessRequestConfirmPayload_awaitingApproval(ctx, field)
+	case "accessGranted":
+		return ec.fieldContext_AccessRequestConfirmPayload_accessGranted(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AccessRequestConfirmPayload", field.Name)
 }
 
 func (ec *executionContext) childFields_ActionNotificationsReadPayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -166729,6 +170713,18 @@ func (ec *executionContext) childFields_Control(ctx context.Context, field graph
 		return ec.fieldContext_Control_testingProcedures(ctx, field)
 	case "evidenceRequests":
 		return ec.fieldContext_Control_evidenceRequests(ctx, field)
+	case "requirementLevel":
+		return ec.fieldContext_Control_requirementLevel(ctx, field)
+	case "affectedParties":
+		return ec.fieldContext_Control_affectedParties(ctx, field)
+	case "applicableClasses":
+		return ec.fieldContext_Control_applicableClasses(ctx, field)
+	case "requiredClasses":
+		return ec.fieldContext_Control_requiredClasses(ctx, field)
+	case "classRequirements":
+		return ec.fieldContext_Control_classRequirements(ctx, field)
+	case "requirementDetails":
+		return ec.fieldContext_Control_requirementDetails(ctx, field)
 	case "controlOwnerID":
 		return ec.fieldContext_Control_controlOwnerID(ctx, field)
 	case "delegateID":
@@ -167077,6 +171073,8 @@ func (ec *executionContext) childFields_ControlImplementation(ctx context.Contex
 		return ec.fieldContext_ControlImplementation_title(ctx, field)
 	case "status":
 		return ec.fieldContext_ControlImplementation_status(ctx, field)
+	case "statementType":
+		return ec.fieldContext_ControlImplementation_statementType(ctx, field)
 	case "implementationDate":
 		return ec.fieldContext_ControlImplementation_implementationDate(ctx, field)
 	case "verified":
@@ -168853,6 +172851,138 @@ func (ec *executionContext) childFields_EmailTemplateUpdatePayload(ctx context.C
 	return nil, fmt.Errorf("no field named %q was found under type EmailTemplateUpdatePayload", field.Name)
 }
 
+func (ec *executionContext) childFields_Enrichment(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_Enrichment_id(ctx, field)
+	case "createdAt":
+		return ec.fieldContext_Enrichment_createdAt(ctx, field)
+	case "updatedAt":
+		return ec.fieldContext_Enrichment_updatedAt(ctx, field)
+	case "createdBy":
+		return ec.fieldContext_Enrichment_createdBy(ctx, field)
+	case "updatedBy":
+		return ec.fieldContext_Enrichment_updatedBy(ctx, field)
+	case "updatedByImpersonator":
+		return ec.fieldContext_Enrichment_updatedByImpersonator(ctx, field)
+	case "tags":
+		return ec.fieldContext_Enrichment_tags(ctx, field)
+	case "ownerID":
+		return ec.fieldContext_Enrichment_ownerID(ctx, field)
+	case "source":
+		return ec.fieldContext_Enrichment_source(ctx, field)
+	case "sourceURL":
+		return ec.fieldContext_Enrichment_sourceURL(ctx, field)
+	case "observedAt":
+		return ec.fieldContext_Enrichment_observedAt(ctx, field)
+	case "entityID":
+		return ec.fieldContext_Enrichment_entityID(ctx, field)
+	case "company":
+		return ec.fieldContext_Enrichment_company(ctx, field)
+	case "contract":
+		return ec.fieldContext_Enrichment_contract(ctx, field)
+	case "security":
+		return ec.fieldContext_Enrichment_security(ctx, field)
+	case "contacts":
+		return ec.fieldContext_Enrichment_contacts(ctx, field)
+	case "products":
+		return ec.fieldContext_Enrichment_products(ctx, field)
+	case "compliance":
+		return ec.fieldContext_Enrichment_compliance(ctx, field)
+	case "documents":
+		return ec.fieldContext_Enrichment_documents(ctx, field)
+	case "links":
+		return ec.fieldContext_Enrichment_links(ctx, field)
+	case "dependencies":
+		return ec.fieldContext_Enrichment_dependencies(ctx, field)
+	case "owner":
+		return ec.fieldContext_Enrichment_owner(ctx, field)
+	case "entity":
+		return ec.fieldContext_Enrichment_entity(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Enrichment", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentBulkCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "enrichments":
+		return ec.fieldContext_EnrichmentBulkCreatePayload_enrichments(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentBulkCreatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentBulkDeletePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "deletedIDs":
+		return ec.fieldContext_EnrichmentBulkDeletePayload_deletedIDs(ctx, field)
+	case "error":
+		return ec.fieldContext_EnrichmentBulkDeletePayload_error(ctx, field)
+	case "notDeletedIDs":
+		return ec.fieldContext_EnrichmentBulkDeletePayload_notDeletedIDs(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentBulkDeletePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentBulkUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "enrichments":
+		return ec.fieldContext_EnrichmentBulkUpdatePayload_enrichments(ctx, field)
+	case "updatedIDs":
+		return ec.fieldContext_EnrichmentBulkUpdatePayload_updatedIDs(ctx, field)
+	case "notUpdatedIDs":
+		return ec.fieldContext_EnrichmentBulkUpdatePayload_notUpdatedIDs(ctx, field)
+	case "error":
+		return ec.fieldContext_EnrichmentBulkUpdatePayload_error(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentBulkUpdatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "edges":
+		return ec.fieldContext_EnrichmentConnection_edges(ctx, field)
+	case "pageInfo":
+		return ec.fieldContext_EnrichmentConnection_pageInfo(ctx, field)
+	case "totalCount":
+		return ec.fieldContext_EnrichmentConnection_totalCount(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentConnection", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "enrichment":
+		return ec.fieldContext_EnrichmentCreatePayload_enrichment(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentCreatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentDeletePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "deletedID":
+		return ec.fieldContext_EnrichmentDeletePayload_deletedID(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentDeletePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "node":
+		return ec.fieldContext_EnrichmentEdge_node(ctx, field)
+	case "cursor":
+		return ec.fieldContext_EnrichmentEdge_cursor(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentEdge", field.Name)
+}
+
+func (ec *executionContext) childFields_EnrichmentUpdatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "enrichment":
+		return ec.fieldContext_EnrichmentUpdatePayload_enrichment(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnrichmentUpdatePayload", field.Name)
+}
+
 func (ec *executionContext) childFields_Entity(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -169073,6 +173203,8 @@ func (ec *executionContext) childFields_Entity(ctx context.Context, field graphq
 		return ec.fieldContext_Entity_assessmentResponses(ctx, field)
 	case "vendorRiskScores":
 		return ec.fieldContext_Entity_vendorRiskScores(ctx, field)
+	case "enrichments":
+		return ec.fieldContext_Entity_enrichments(ctx, field)
 	case "integrations":
 		return ec.fieldContext_Entity_integrations(ctx, field)
 	case "subprocessors":
@@ -169487,6 +173619,10 @@ func (ec *executionContext) childFields_Evidence(ctx context.Context, field grap
 		return ec.fieldContext_Evidence_description(ctx, field)
 	case "collectionProcedure":
 		return ec.fieldContext_Evidence_collectionProcedure(ctx, field)
+	case "evidenceType":
+		return ec.fieldContext_Evidence_evidenceType(ctx, field)
+	case "contentText":
+		return ec.fieldContext_Evidence_contentText(ctx, field)
 	case "creationDate":
 		return ec.fieldContext_Evidence_creationDate(ctx, field)
 	case "renewalDate":
@@ -172113,6 +176249,14 @@ func (ec *executionContext) childFields_Note(ctx context.Context, field graphql.
 		return ec.fieldContext_Note_trustCenterID(ctx, field)
 	case "notifySubscribers":
 		return ec.fieldContext_Note_notifySubscribers(ctx, field)
+	case "updateType":
+		return ec.fieldContext_Note_updateType(ctx, field)
+	case "displayDate":
+		return ec.fieldContext_Note_displayDate(ctx, field)
+	case "isPublic":
+		return ec.fieldContext_Note_isPublic(ctx, field)
+	case "changeNotice":
+		return ec.fieldContext_Note_changeNotice(ctx, field)
 	case "notifiedAt":
 		return ec.fieldContext_Note_notifiedAt(ctx, field)
 	case "owner":
@@ -172973,6 +177117,8 @@ func (ec *executionContext) childFields_Organization(ctx context.Context, field 
 		return ec.fieldContext_Organization_documentDataCreators(ctx, field)
 	case "emailTemplateCreators":
 		return ec.fieldContext_Organization_emailTemplateCreators(ctx, field)
+	case "enrichmentCreators":
+		return ec.fieldContext_Organization_enrichmentCreators(ctx, field)
 	case "entityCreators":
 		return ec.fieldContext_Organization_entityCreators(ctx, field)
 	case "entityTypeCreators":
@@ -176069,6 +180215,8 @@ func (ec *executionContext) childFields_Standard(ctx context.Context, field grap
 		return ec.fieldContext_Standard_standardType(ctx, field)
 	case "version":
 		return ec.fieldContext_Standard_version(ctx, field)
+	case "definitions":
+		return ec.fieldContext_Standard_definitions(ctx, field)
 	case "logoFileID":
 		return ec.fieldContext_Standard_logoFileID(ctx, field)
 	case "owner":
@@ -176219,6 +180367,18 @@ func (ec *executionContext) childFields_Subcontrol(ctx context.Context, field gr
 		return ec.fieldContext_Subcontrol_testingProcedures(ctx, field)
 	case "evidenceRequests":
 		return ec.fieldContext_Subcontrol_evidenceRequests(ctx, field)
+	case "requirementLevel":
+		return ec.fieldContext_Subcontrol_requirementLevel(ctx, field)
+	case "affectedParties":
+		return ec.fieldContext_Subcontrol_affectedParties(ctx, field)
+	case "applicableClasses":
+		return ec.fieldContext_Subcontrol_applicableClasses(ctx, field)
+	case "requiredClasses":
+		return ec.fieldContext_Subcontrol_requiredClasses(ctx, field)
+	case "classRequirements":
+		return ec.fieldContext_Subcontrol_classRequirements(ctx, field)
+	case "requirementDetails":
+		return ec.fieldContext_Subcontrol_requirementDetails(ctx, field)
 	case "controlOwnerID":
 		return ec.fieldContext_Subcontrol_controlOwnerID(ctx, field)
 	case "delegateID":
@@ -176595,6 +180755,8 @@ func (ec *executionContext) childFields_Subscriber(ctx context.Context, field gr
 		return ec.fieldContext_Subscriber_unsubscribed(ctx, field)
 	case "sendAttempts":
 		return ec.fieldContext_Subscriber_sendAttempts(ctx, field)
+	case "subscriptionTypes":
+		return ec.fieldContext_Subscriber_subscriptionTypes(ctx, field)
 	case "contactID":
 		return ec.fieldContext_Subscriber_contactID(ctx, field)
 	case "userID":
@@ -176717,6 +180879,8 @@ func (ec *executionContext) childFields_SystemDetail(ctx context.Context, field 
 		return ec.fieldContext_SystemDetail_lastReviewed(ctx, field)
 	case "revisionHistory":
 		return ec.fieldContext_SystemDetail_revisionHistory(ctx, field)
+	case "portsAndProtocols":
+		return ec.fieldContext_SystemDetail_portsAndProtocols(ctx, field)
 	case "oscalMetadataJSON":
 		return ec.fieldContext_SystemDetail_oscalMetadataJSON(ctx, field)
 	case "integrationRuns":
@@ -177497,6 +181661,8 @@ func (ec *executionContext) childFields_TrustCenter(ctx context.Context, field g
 		return ec.fieldContext_TrustCenter_emailTemplates(ctx, field)
 	case "campaigns":
 		return ec.fieldContext_TrustCenter_campaigns(ctx, field)
+	case "accessEvents":
+		return ec.fieldContext_TrustCenter_accessEvents(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type TrustCenter", field.Name)
 }
@@ -177529,6 +181695,8 @@ func (ec *executionContext) childFields_TrustCenterCompliance(ctx context.Contex
 		return ec.fieldContext_TrustCenterCompliance_standardID(ctx, field)
 	case "trustCenterID":
 		return ec.fieldContext_TrustCenterCompliance_trustCenterID(ctx, field)
+	case "dateAttained":
+		return ec.fieldContext_TrustCenterCompliance_dateAttained(ctx, field)
 	case "blockedGroups":
 		return ec.fieldContext_TrustCenterCompliance_blockedGroups(ctx, field)
 	case "editors":
@@ -177689,6 +181857,8 @@ func (ec *executionContext) childFields_TrustCenterDoc(ctx context.Context, fiel
 		return ec.fieldContext_TrustCenterDoc_approvalMethod(ctx, field)
 	case "standardID":
 		return ec.fieldContext_TrustCenterDoc_standardID(ctx, field)
+	case "lastUpdated":
+		return ec.fieldContext_TrustCenterDoc_lastUpdated(ctx, field)
 	case "trustCenterDocKind":
 		return ec.fieldContext_TrustCenterDoc_trustCenterDocKind(ctx, field)
 	case "blockedGroups":
@@ -178269,6 +182439,34 @@ func (ec *executionContext) childFields_TrustCenterSetting(ctx context.Context, 
 		return ec.fieldContext_TrustCenterSetting_enableAutoApproval(ctx, field)
 	case "autoApprovalRules":
 		return ec.fieldContext_TrustCenterSetting_autoApprovalRules(ctx, field)
+	case "productURL":
+		return ec.fieldContext_TrustCenterSetting_productURL(ctx, field)
+	case "secureConfigurationURL":
+		return ec.fieldContext_TrustCenterSetting_secureConfigurationURL(ctx, field)
+	case "programmaticAccessURL":
+		return ec.fieldContext_TrustCenterSetting_programmaticAccessURL(ctx, field)
+	case "contacts":
+		return ec.fieldContext_TrustCenterSetting_contacts(ctx, field)
+	case "serviceOverview":
+		return ec.fieldContext_TrustCenterSetting_serviceOverview(ctx, field)
+	case "serviceModel":
+		return ec.fieldContext_TrustCenterSetting_serviceModel(ctx, field)
+	case "deploymentModel":
+		return ec.fieldContext_TrustCenterSetting_deploymentModel(ctx, field)
+	case "businessCategory":
+		return ec.fieldContext_TrustCenterSetting_businessCategory(ctx, field)
+	case "certificationType":
+		return ec.fieldContext_TrustCenterSetting_certificationType(ctx, field)
+	case "certificationPath":
+		return ec.fieldContext_TrustCenterSetting_certificationPath(ctx, field)
+	case "certificationClass":
+		return ec.fieldContext_TrustCenterSetting_certificationClass(ctx, field)
+	case "services":
+		return ec.fieldContext_TrustCenterSetting_services(ctx, field)
+	case "apiAccessEnabled":
+		return ec.fieldContext_TrustCenterSetting_apiAccessEnabled(ctx, field)
+	case "fedrampChecksEnabled":
+		return ec.fieldContext_TrustCenterSetting_fedrampChecksEnabled(ctx, field)
 	case "disableDefaultDomain":
 		return ec.fieldContext_TrustCenterSetting_disableDefaultDomain(ctx, field)
 	case "blockedGroups":
@@ -179203,6 +183401,20 @@ func (ec *executionContext) childFields_Vulnerability(ctx context.Context, field
 		return ec.fieldContext_Vulnerability_dismissedReason(ctx, field)
 	case "dismissedComment":
 		return ec.fieldContext_Vulnerability_dismissedComment(ctx, field)
+	case "internetReachable":
+		return ec.fieldContext_Vulnerability_internetReachable(ctx, field)
+	case "likelyExploitable":
+		return ec.fieldContext_Vulnerability_likelyExploitable(ctx, field)
+	case "evaluatedAt":
+		return ec.fieldContext_Vulnerability_evaluatedAt(ctx, field)
+	case "dueAt":
+		return ec.fieldContext_Vulnerability_dueAt(ctx, field)
+	case "disposition":
+		return ec.fieldContext_Vulnerability_disposition(ctx, field)
+	case "acceptanceRationale":
+		return ec.fieldContext_Vulnerability_acceptanceRationale(ctx, field)
+	case "impactAssessment":
+		return ec.fieldContext_Vulnerability_impactAssessment(ctx, field)
 	case "fixedAt":
 		return ec.fieldContext_Vulnerability_fixedAt(ctx, field)
 	case "autoDismissedAt":

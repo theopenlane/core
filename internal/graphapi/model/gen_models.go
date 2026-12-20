@@ -72,6 +72,62 @@ type AccessGrantUpdatePayload struct {
 	AccessGrant *generated.AccessGrant `json:"accessGrant"`
 }
 
+// Return response for confirmAccessRequest mutation
+type AccessRequestConfirmPayload struct {
+	// Requested documents wait for the agreement, which the requester can sign now
+	SignatureRequired bool `json:"signatureRequired"`
+	// The requester or a requested document waits for a user to approve it
+	AwaitingApproval bool `json:"awaitingApproval"`
+	// The access grant of the requester gives access
+	AccessGranted bool `json:"accessGranted"`
+}
+
+// Return response for createBulkAccessRule mutation
+type AccessRuleBulkCreatePayload struct {
+	// Created accessRules
+	AccessRules []*generated.AccessRule `json:"accessRules,omitempty"`
+}
+
+// Return response for deleteBulkAccessRule mutation
+type AccessRuleBulkDeletePayload struct {
+	// Deleted accessRule IDs
+	DeletedIDs []string `json:"deletedIDs"`
+	// Error returned when the bulk delete is only partially applied
+	Error *string `json:"error,omitempty"`
+	// IDs of accessRules that were not deleted
+	NotDeletedIDs []string `json:"notDeletedIDs,omitempty"`
+}
+
+// Return response for updateBulkAccessRule mutation
+type AccessRuleBulkUpdatePayload struct {
+	// Updated accessRules
+	AccessRules []*generated.AccessRule `json:"accessRules,omitempty"`
+	// IDs of the updated accessRules
+	UpdatedIDs []string `json:"updatedIDs,omitempty"`
+	// IDs that were not updated
+	NotUpdatedIDs []string `json:"notUpdatedIDs"`
+	// Error message when the bulk update did not apply to every requested ID
+	Error *string `json:"error,omitempty"`
+}
+
+// Return response for createAccessRule mutation
+type AccessRuleCreatePayload struct {
+	// Created accessRule
+	AccessRule *generated.AccessRule `json:"accessRule"`
+}
+
+// Return response for deleteAccessRule mutation
+type AccessRuleDeletePayload struct {
+	// Deleted accessRule ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateAccessRule mutation
+type AccessRuleUpdatePayload struct {
+	// Updated accessRule
+	AccessRule *generated.AccessRule `json:"accessRule"`
+}
+
 // Return response for markNotificationsAsRead mutation
 type ActionNotificationsReadPayload struct {
 	// Updated notification IDs
@@ -1273,6 +1329,52 @@ type EmailTemplateDeletePayload struct {
 type EmailTemplateUpdatePayload struct {
 	// Updated emailTemplate
 	EmailTemplate *generated.EmailTemplate `json:"emailTemplate"`
+}
+
+// Return response for createBulkEnrichment mutation
+type EnrichmentBulkCreatePayload struct {
+	// Created enrichments
+	Enrichments []*generated.Enrichment `json:"enrichments,omitempty"`
+}
+
+// Return response for deleteBulkEnrichment mutation
+type EnrichmentBulkDeletePayload struct {
+	// Deleted enrichment IDs
+	DeletedIDs []string `json:"deletedIDs"`
+	// Error returned when the bulk delete is only partially applied
+	Error *string `json:"error,omitempty"`
+	// IDs of enrichments that were not deleted
+	NotDeletedIDs []string `json:"notDeletedIDs,omitempty"`
+}
+
+// Return response for updateBulkEnrichment mutation
+type EnrichmentBulkUpdatePayload struct {
+	// Updated enrichments
+	Enrichments []*generated.Enrichment `json:"enrichments,omitempty"`
+	// IDs of the updated enrichments
+	UpdatedIDs []string `json:"updatedIDs,omitempty"`
+	// IDs that were not updated
+	NotUpdatedIDs []string `json:"notUpdatedIDs"`
+	// Error message when the bulk update did not apply to every requested ID
+	Error *string `json:"error,omitempty"`
+}
+
+// Return response for createEnrichment mutation
+type EnrichmentCreatePayload struct {
+	// Created enrichment
+	Enrichment *generated.Enrichment `json:"enrichment"`
+}
+
+// Return response for deleteEnrichment mutation
+type EnrichmentDeletePayload struct {
+	// Deleted enrichment ID
+	DeletedID string `json:"deletedID"`
+}
+
+// Return response for updateEnrichment mutation
+type EnrichmentUpdatePayload struct {
+	// Updated enrichment
+	Enrichment *generated.Enrichment `json:"enrichment"`
 }
 
 // Return response for createBulkEntity mutation

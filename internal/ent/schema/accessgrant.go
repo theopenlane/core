@@ -9,6 +9,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 	"github.com/gertd/go-pluralize"
+	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/iam/entfga"
 
@@ -69,6 +70,25 @@ func (AccessGrant) Fields() []ent.Field {
 			Comment("company of the person the grant is for").
 			Optional().
 			Nillable(),
+		field.String("agency").
+			Comment("federal agency the email domain of the person is registered to, empty when it is not a federal domain").
+			Optional().
+			Annotations(
+				entgql.OrderField("agency"),
+				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
+			),
+		field.String("sub_agency").
+			Comment("organization within the agency the email domain of the person is registered to").
+			Optional().
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			),
+		field.String("access_rule_id").
+			Comment("ID of the access rule that approved the grant, empty when a user or a signed agreement approved it").
+			Optional().
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			),
 		field.Enum("status").
 			Comment("status of the grant, set when the grant is approved, completed by a signed agreement, or revoked").
 			GoType(enums.AccessGrantStatus("")).
@@ -174,6 +194,32 @@ func (a AccessGrant) Edges() []ent.Edge {
 				accessmap.EdgeViewCheck(TrustCenterDoc{}.Name()),
 			).
 			Through("access_grant_documents", AccessGrantDocument.Type),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema: a,
+			edgeSchema: AccessEvent{},
+			comment:    "the access served under the grant",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			},
+		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: a,
+			edgeSchema: AccessRule{},
+			field:      "access_rule_id",
+			comment:    "the access rule that approved the grant",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			},
+		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema:    a,
+			edgeSchema:    OauthToken{},
+			cascadeDelete: "AccessGrant",
+			comment:       "the credentials issued for the grant",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
+		}),
 		edge.To("granted_by_user", User.Type).
 			Field("granted_by_user_id").
 			Unique().
@@ -200,6 +246,7 @@ func (AccessGrant) Hooks() []ent.Hook {
 func (AccessGrant) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entfga.SelfAccessChecks(),
+		entx.NewExportable(),
 	}
 }
 

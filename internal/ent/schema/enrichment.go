@@ -6,7 +6,6 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"github.com/gertd/go-pluralize"
-	"github.com/theopenlane/iam/entfga"
 
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
@@ -133,9 +132,7 @@ func (e Enrichment) Edges() []ent.Edge {
 
 // Annotations of the Enrichment
 func (Enrichment) Annotations() []schema.Annotation {
-	return []schema.Annotation{
-		entfga.SelfAccessChecks(),
-	}
+	return []schema.Annotation{}
 }
 
 // Modules of the Enrichment

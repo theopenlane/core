@@ -745,6 +745,26 @@ func (_u *TrustCenterSettingUpdate) ClearAutoApprovalRules() *TrustCenterSetting
 	return _u
 }
 
+// SetPackageOverview sets the "package_overview" field.
+func (_u *TrustCenterSettingUpdate) SetPackageOverview(v models.CertificationPackageOverview) *TrustCenterSettingUpdate {
+	_u.mutation.SetPackageOverview(v)
+	return _u
+}
+
+// SetNillablePackageOverview sets the "package_overview" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillablePackageOverview(v *models.CertificationPackageOverview) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetPackageOverview(*v)
+	}
+	return _u
+}
+
+// ClearPackageOverview clears the value of the "package_overview" field.
+func (_u *TrustCenterSettingUpdate) ClearPackageOverview() *TrustCenterSettingUpdate {
+	_u.mutation.ClearPackageOverview()
+	return _u
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (_u *TrustCenterSettingUpdate) SetDisableDefaultDomain(v bool) *TrustCenterSettingUpdate {
 	_u.mutation.SetDisableDefaultDomain(v)
@@ -1276,6 +1296,12 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PackageOverview(); ok {
+		_spec.SetField(trustcentersetting.FieldPackageOverview, field.TypeJSON, value)
+	}
+	if _u.mutation.PackageOverviewCleared() {
+		_spec.ClearField(trustcentersetting.FieldPackageOverview, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
@@ -2252,6 +2278,26 @@ func (_u *TrustCenterSettingUpdateOne) ClearAutoApprovalRules() *TrustCenterSett
 	return _u
 }
 
+// SetPackageOverview sets the "package_overview" field.
+func (_u *TrustCenterSettingUpdateOne) SetPackageOverview(v models.CertificationPackageOverview) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetPackageOverview(v)
+	return _u
+}
+
+// SetNillablePackageOverview sets the "package_overview" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillablePackageOverview(v *models.CertificationPackageOverview) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetPackageOverview(*v)
+	}
+	return _u
+}
+
+// ClearPackageOverview clears the value of the "package_overview" field.
+func (_u *TrustCenterSettingUpdateOne) ClearPackageOverview() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearPackageOverview()
+	return _u
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (_u *TrustCenterSettingUpdateOne) SetDisableDefaultDomain(v bool) *TrustCenterSettingUpdateOne {
 	_u.mutation.SetDisableDefaultDomain(v)
@@ -2813,6 +2859,12 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	}
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PackageOverview(); ok {
+		_spec.SetField(trustcentersetting.FieldPackageOverview, field.TypeJSON, value)
+	}
+	if _u.mutation.PackageOverviewCleared() {
+		_spec.ClearField(trustcentersetting.FieldPackageOverview, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)

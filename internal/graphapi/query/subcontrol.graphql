@@ -1,12 +1,15 @@
 mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 	createBulkCSVSubcontrol(input: $input) {
 		subcontrols {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -37,6 +40,9 @@ mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -70,12 +76,15 @@ mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 	createBulkSubcontrol(input: $input) {
 		subcontrols {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -106,6 +115,9 @@ mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -139,12 +151,15 @@ mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 	createSubcontrol(input: $input) {
 		subcontrol {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -175,6 +190,9 @@ mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -259,12 +277,15 @@ query GetAllSubcontrols {
 }
 query GetSubcontrolByID ($subcontrolId: ID!) {
 	subcontrol(id: $subcontrolId) {
+		affectedParties
 		aliases
+		applicableClasses
 		assessmentMethods
 		assessmentObjectives
 		auditorReferenceID
 		category
 		categoryID
+		classRequirements
 		controlID
 		controlOriginID
 		controlOriginName
@@ -295,6 +316,9 @@ query GetSubcontrolByID ($subcontrolId: ID!) {
 		referenceFrameworkRevision
 		referenceID
 		references
+		requiredClasses
+		requirementDetails
+		requirementLevel
 		responsiblePartyID
 		source
 		sourceDefinitionID
@@ -380,12 +404,15 @@ query GetSubcontrols ($where: SubcontrolWhereInput) {
 mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInput!) {
 	updateSubcontrol(id: $updateSubcontrolId, input: $input) {
 		subcontrol {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -416,6 +443,9 @@ mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInp
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID

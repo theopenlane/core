@@ -135,6 +135,30 @@ func (f APITokenMutationRuleFunc) EvalMutation(ctx context.Context, m generated.
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.APITokenMutation", m)
 }
 
+// The AccessEventQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AccessEventQueryRuleFunc func(context.Context, *generated.AccessEventQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AccessEventQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.AccessEventQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.AccessEventQuery", q)
+}
+
+// The AccessEventMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AccessEventMutationRuleFunc func(context.Context, *generated.AccessEventMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AccessEventMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.AccessEventMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessEventMutation", m)
+}
+
 // The AccessGrantQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type AccessGrantQueryRuleFunc func(context.Context, *generated.AccessGrantQuery) error
@@ -181,6 +205,30 @@ func (f AccessGrantDocumentMutationRuleFunc) EvalMutation(ctx context.Context, m
 		return f(ctx, m)
 	}
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessGrantDocumentMutation", m)
+}
+
+// The AccessRuleQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type AccessRuleQueryRuleFunc func(context.Context, *generated.AccessRuleQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f AccessRuleQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.AccessRuleQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.AccessRuleQuery", q)
+}
+
+// The AccessRuleMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type AccessRuleMutationRuleFunc func(context.Context, *generated.AccessRuleMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f AccessRuleMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.AccessRuleMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessRuleMutation", m)
 }
 
 // The ActionPlanQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -709,6 +757,30 @@ func (f EmailVerificationTokenMutationRuleFunc) EvalMutation(ctx context.Context
 		return f(ctx, m)
 	}
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.EmailVerificationTokenMutation", m)
+}
+
+// The EnrichmentQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type EnrichmentQueryRuleFunc func(context.Context, *generated.EnrichmentQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f EnrichmentQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.EnrichmentQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.EnrichmentQuery", q)
+}
+
+// The EnrichmentMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type EnrichmentMutationRuleFunc func(context.Context, *generated.EnrichmentMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f EnrichmentMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.EnrichmentMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.EnrichmentMutation", m)
 }
 
 // The EntityQueryRuleFunc type is an adapter to allow the use of ordinary
@@ -2788,9 +2860,13 @@ func queryFilter(q generated.Query) (Filter, error) {
 	switch q := q.(type) {
 	case *generated.APITokenQuery:
 		return q.Filter(), nil
+	case *generated.AccessEventQuery:
+		return q.Filter(), nil
 	case *generated.AccessGrantQuery:
 		return q.Filter(), nil
 	case *generated.AccessGrantDocumentQuery:
+		return q.Filter(), nil
+	case *generated.AccessRuleQuery:
 		return q.Filter(), nil
 	case *generated.ActionPlanQuery:
 		return q.Filter(), nil
@@ -2835,6 +2911,8 @@ func queryFilter(q generated.Query) (Filter, error) {
 	case *generated.EmailTemplateQuery:
 		return q.Filter(), nil
 	case *generated.EmailVerificationTokenQuery:
+		return q.Filter(), nil
+	case *generated.EnrichmentQuery:
 		return q.Filter(), nil
 	case *generated.EntityQuery:
 		return q.Filter(), nil
@@ -3015,9 +3093,13 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	switch m := m.(type) {
 	case *generated.APITokenMutation:
 		return m.Filter(), nil
+	case *generated.AccessEventMutation:
+		return m.Filter(), nil
 	case *generated.AccessGrantMutation:
 		return m.Filter(), nil
 	case *generated.AccessGrantDocumentMutation:
+		return m.Filter(), nil
+	case *generated.AccessRuleMutation:
 		return m.Filter(), nil
 	case *generated.ActionPlanMutation:
 		return m.Filter(), nil
@@ -3062,6 +3144,8 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	case *generated.EmailTemplateMutation:
 		return m.Filter(), nil
 	case *generated.EmailVerificationTokenMutation:
+		return m.Filter(), nil
+	case *generated.EnrichmentMutation:
 		return m.Filter(), nil
 	case *generated.EntityMutation:
 		return m.Filter(), nil

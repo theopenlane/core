@@ -97,6 +97,37 @@ func (r *queryResolver) AccessGrantHistories(ctx context.Context, after *entgql.
 	return res, err
 }
 
+// AccessRuleHistories is the resolver for the accessRuleHistories field.
+func (r *queryResolver) AccessRuleHistories(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AccessRuleHistoryOrder, where *historygenerated.AccessRuleHistoryWhereInput) (*historygenerated.AccessRuleHistoryConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = &historygenerated.AccessRuleHistoryOrder{
+			Field:     historygenerated.AccessRuleHistoryOrderFieldCreatedAt,
+			Direction: entgql.OrderDirectionDesc,
+		}
+	}
+	query, err := withTransactionalMutation(ctx).AccessRuleHistory.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessrulehistory"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		historygenerated.WithAccessRuleHistoryOrder(orderBy),
+		historygenerated.WithAccessRuleHistoryFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessrulehistory"})
+	}
+
+	return res, err
+}
+
 // ActionPlanHistories is the resolver for the actionPlanHistories field.
 func (r *queryResolver) ActionPlanHistories(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ActionPlanHistoryOrder, where *historygenerated.ActionPlanHistoryWhereInput) (*historygenerated.ActionPlanHistoryConnection, error) {
 	// set page limit if nothing was set
@@ -572,6 +603,37 @@ func (r *queryResolver) EmailTemplateHistories(ctx context.Context, after *entgq
 		historygenerated.WithEmailTemplateHistoryFilter(where.Filter))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "emailtemplatehistory"})
+	}
+
+	return res, err
+}
+
+// EnrichmentHistories is the resolver for the enrichmentHistories field.
+func (r *queryResolver) EnrichmentHistories(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EnrichmentHistoryOrder, where *historygenerated.EnrichmentHistoryWhereInput) (*historygenerated.EnrichmentHistoryConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = &historygenerated.EnrichmentHistoryOrder{
+			Field:     historygenerated.EnrichmentHistoryOrderFieldCreatedAt,
+			Direction: entgql.OrderDirectionDesc,
+		}
+	}
+	query, err := withTransactionalMutation(ctx).EnrichmentHistory.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichmenthistory"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		historygenerated.WithEnrichmentHistoryOrder(orderBy),
+		historygenerated.WithEnrichmentHistoryFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichmenthistory"})
 	}
 
 	return res, err

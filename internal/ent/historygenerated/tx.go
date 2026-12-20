@@ -18,6 +18,8 @@ type Tx struct {
 	AccessGrantDocumentHistory *AccessGrantDocumentHistoryClient
 	// AccessGrantHistory is the client for interacting with the AccessGrantHistory builders.
 	AccessGrantHistory *AccessGrantHistoryClient
+	// AccessRuleHistory is the client for interacting with the AccessRuleHistory builders.
+	AccessRuleHistory *AccessRuleHistoryClient
 	// ActionPlanHistory is the client for interacting with the ActionPlanHistory builders.
 	ActionPlanHistory *ActionPlanHistoryClient
 	// AssessmentHistory is the client for interacting with the AssessmentHistory builders.
@@ -48,6 +50,8 @@ type Tx struct {
 	DocumentDataHistory *DocumentDataHistoryClient
 	// EmailTemplateHistory is the client for interacting with the EmailTemplateHistory builders.
 	EmailTemplateHistory *EmailTemplateHistoryClient
+	// EnrichmentHistory is the client for interacting with the EnrichmentHistory builders.
+	EnrichmentHistory *EnrichmentHistoryClient
 	// EntityHistory is the client for interacting with the EntityHistory builders.
 	EntityHistory *EntityHistoryClient
 	// EntityTypeHistory is the client for interacting with the EntityTypeHistory builders.
@@ -291,6 +295,7 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AccessGrantDocumentHistory = NewAccessGrantDocumentHistoryClient(tx.config)
 	tx.AccessGrantHistory = NewAccessGrantHistoryClient(tx.config)
+	tx.AccessRuleHistory = NewAccessRuleHistoryClient(tx.config)
 	tx.ActionPlanHistory = NewActionPlanHistoryClient(tx.config)
 	tx.AssessmentHistory = NewAssessmentHistoryClient(tx.config)
 	tx.AssessmentPolicyHistory = NewAssessmentPolicyHistoryClient(tx.config)
@@ -306,6 +311,7 @@ func (tx *Tx) init() {
 	tx.DiscussionHistory = NewDiscussionHistoryClient(tx.config)
 	tx.DocumentDataHistory = NewDocumentDataHistoryClient(tx.config)
 	tx.EmailTemplateHistory = NewEmailTemplateHistoryClient(tx.config)
+	tx.EnrichmentHistory = NewEnrichmentHistoryClient(tx.config)
 	tx.EntityHistory = NewEntityHistoryClient(tx.config)
 	tx.EntityTypeHistory = NewEntityTypeHistoryClient(tx.config)
 	tx.EvidenceHistory = NewEvidenceHistoryClient(tx.config)

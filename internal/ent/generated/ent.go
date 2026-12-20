@@ -12,8 +12,10 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -37,6 +39,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -183,8 +186,10 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			apitoken.Table:                    apitoken.ValidColumn,
+			accessevent.Table:                 accessevent.ValidColumn,
 			accessgrant.Table:                 accessgrant.ValidColumn,
 			accessgrantdocument.Table:         accessgrantdocument.ValidColumn,
+			accessrule.Table:                  accessrule.ValidColumn,
 			actionplan.Table:                  actionplan.ValidColumn,
 			assessment.Table:                  assessment.ValidColumn,
 			assessmentpolicy.Table:            assessmentpolicy.ValidColumn,
@@ -207,6 +212,7 @@ func checkColumn(t, c string) error {
 			documentdata.Table:                documentdata.ValidColumn,
 			emailtemplate.Table:               emailtemplate.ValidColumn,
 			emailverificationtoken.Table:      emailverificationtoken.ValidColumn,
+			enrichment.Table:                  enrichment.ValidColumn,
 			entity.Table:                      entity.ValidColumn,
 			entitytype.Table:                  entitytype.ValidColumn,
 			event.Table:                       event.ValidColumn,

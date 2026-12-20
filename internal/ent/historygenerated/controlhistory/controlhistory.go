@@ -112,6 +112,18 @@ const (
 	FieldTestingProcedures = "testing_procedures"
 	// FieldEvidenceRequests holds the string denoting the evidence_requests field in the database.
 	FieldEvidenceRequests = "evidence_requests"
+	// FieldRequirementLevel holds the string denoting the requirement_level field in the database.
+	FieldRequirementLevel = "requirement_level"
+	// FieldAffectedParties holds the string denoting the affected_parties field in the database.
+	FieldAffectedParties = "affected_parties"
+	// FieldApplicableClasses holds the string denoting the applicable_classes field in the database.
+	FieldApplicableClasses = "applicable_classes"
+	// FieldRequiredClasses holds the string denoting the required_classes field in the database.
+	FieldRequiredClasses = "required_classes"
+	// FieldClassRequirements holds the string denoting the class_requirements field in the database.
+	FieldClassRequirements = "class_requirements"
+	// FieldRequirementDetails holds the string denoting the requirement_details field in the database.
+	FieldRequirementDetails = "requirement_details"
 	// FieldControlOwnerID holds the string denoting the control_owner_id field in the database.
 	FieldControlOwnerID = "control_owner_id"
 	// FieldDelegateID holds the string denoting the delegate_id field in the database.
@@ -203,6 +215,12 @@ var Columns = []string{
 	FieldReferences,
 	FieldTestingProcedures,
 	FieldEvidenceRequests,
+	FieldRequirementLevel,
+	FieldAffectedParties,
+	FieldApplicableClasses,
+	FieldRequiredClasses,
+	FieldClassRequirements,
+	FieldRequirementDetails,
 	FieldControlOwnerID,
 	FieldDelegateID,
 	FieldOwnerID,
@@ -304,6 +322,16 @@ func SourceValidator(s enums.ControlSource) error {
 		return nil
 	default:
 		return fmt.Errorf("controlhistory: invalid enum value for source field: %q", s)
+	}
+}
+
+// RequirementLevelValidator is a validator for the "requirement_level" field enum values. It is called by the builders before save.
+func RequirementLevelValidator(rl enums.RequirementLevel) error {
+	switch rl.String() {
+	case "MUST", "MUST_NOT", "SHOULD", "SHOULD_NOT", "MAY":
+		return nil
+	default:
+		return fmt.Errorf("controlhistory: invalid enum value for requirement_level field: %q", rl)
 	}
 }
 
@@ -497,6 +525,11 @@ func BySubcategory(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubcategory, opts...).ToFunc()
 }
 
+// ByRequirementLevel orders the results by the requirement_level field.
+func ByRequirementLevel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRequirementLevel, opts...).ToFunc()
+}
+
 // ByControlOwnerID orders the results by the control_owner_id field.
 func ByControlOwnerID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldControlOwnerID, opts...).ToFunc()
@@ -618,6 +651,13 @@ var (
 	_ graphql.Marshaler = (*enums.ControlSource)(nil)
 	// enums.ControlSource must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.ControlSource)(nil)
+)
+
+var (
+	// enums.RequirementLevel must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.RequirementLevel)(nil)
+	// enums.RequirementLevel must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.RequirementLevel)(nil)
 )
 
 var (

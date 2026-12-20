@@ -1,6 +1,8 @@
 package schema
 
 import (
+	"time"
+
 	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
@@ -48,6 +50,13 @@ func (AccessEvent) Fields() []ent.Field {
 			Comment("identifier assigned where the access was served").
 			Immutable().
 			Optional(),
+		field.Time("occurred_at").
+			Comment("when the access was served").
+			Immutable().
+			Default(time.Now).
+			Annotations(
+				entgql.OrderField("occurred_at"),
+			),
 		field.Enum("action").
 			Comment("action taken").
 			GoType(enums.AccessEventAction("")).
@@ -57,6 +66,14 @@ func (AccessEvent) Fields() []ent.Field {
 			),
 		field.String("trust_center_id").
 			Comment("trust center served from").
+			Immutable().
+			Optional(),
+		field.String("access_grant_id").
+			Comment("access grant served under").
+			Immutable().
+			Optional(),
+		field.String("token_id").
+			Comment("id of the credential presented").
 			Immutable().
 			Optional(),
 		field.String("resource_type").
@@ -129,13 +146,21 @@ func (a AccessEvent) Edges() []ent.Edge {
 			immutable:  true,
 			comment:    "trust center served from",
 		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: a,
+			edgeSchema: AccessGrant{},
+			field:      "access_grant_id",
+			immutable:  true,
+			comment:    "access grant served under",
+		}),
 	}
 }
 
 // Indexes of the AccessEvent
 func (AccessEvent) Indexes() []ent.Index {
 	return []ent.Index{
-		index.Fields("trust_center_id", "created_at"),
+		index.Fields("trust_center_id", "occurred_at"),
+		index.Fields("access_grant_id", "occurred_at"),
 		index.Fields("event_id").
 			Unique(),
 	}

@@ -126,6 +126,21 @@ func CompanyName(v string) predicate.AccessGrant {
 	return predicate.AccessGrant(sql.FieldEQ(FieldCompanyName, v))
 }
 
+// Agency applies equality check predicate on the "agency" field. It's identical to AgencyEQ.
+func Agency(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldAgency, v))
+}
+
+// SubAgency applies equality check predicate on the "sub_agency" field. It's identical to SubAgencyEQ.
+func SubAgency(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldSubAgency, v))
+}
+
+// AccessRuleID applies equality check predicate on the "access_rule_id" field. It's identical to AccessRuleIDEQ.
+func AccessRuleID(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldAccessRuleID, v))
+}
+
 // GrantedAt applies equality check predicate on the "granted_at" field. It's identical to GrantedAtEQ.
 func GrantedAt(v time.Time) predicate.AccessGrant {
 	return predicate.AccessGrant(sql.FieldEQ(FieldGrantedAt, v))
@@ -976,6 +991,231 @@ func CompanyNameContainsFold(v string) predicate.AccessGrant {
 	return predicate.AccessGrant(sql.FieldContainsFold(FieldCompanyName, v))
 }
 
+// AgencyEQ applies the EQ predicate on the "agency" field.
+func AgencyEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldAgency, v))
+}
+
+// AgencyNEQ applies the NEQ predicate on the "agency" field.
+func AgencyNEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNEQ(FieldAgency, v))
+}
+
+// AgencyIn applies the In predicate on the "agency" field.
+func AgencyIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIn(FieldAgency, vs...))
+}
+
+// AgencyNotIn applies the NotIn predicate on the "agency" field.
+func AgencyNotIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotIn(FieldAgency, vs...))
+}
+
+// AgencyGT applies the GT predicate on the "agency" field.
+func AgencyGT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGT(FieldAgency, v))
+}
+
+// AgencyGTE applies the GTE predicate on the "agency" field.
+func AgencyGTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGTE(FieldAgency, v))
+}
+
+// AgencyLT applies the LT predicate on the "agency" field.
+func AgencyLT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLT(FieldAgency, v))
+}
+
+// AgencyLTE applies the LTE predicate on the "agency" field.
+func AgencyLTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLTE(FieldAgency, v))
+}
+
+// AgencyContains applies the Contains predicate on the "agency" field.
+func AgencyContains(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContains(FieldAgency, v))
+}
+
+// AgencyHasPrefix applies the HasPrefix predicate on the "agency" field.
+func AgencyHasPrefix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasPrefix(FieldAgency, v))
+}
+
+// AgencyHasSuffix applies the HasSuffix predicate on the "agency" field.
+func AgencyHasSuffix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasSuffix(FieldAgency, v))
+}
+
+// AgencyIsNil applies the IsNil predicate on the "agency" field.
+func AgencyIsNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIsNull(FieldAgency))
+}
+
+// AgencyNotNil applies the NotNil predicate on the "agency" field.
+func AgencyNotNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotNull(FieldAgency))
+}
+
+// AgencyEqualFold applies the EqualFold predicate on the "agency" field.
+func AgencyEqualFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEqualFold(FieldAgency, v))
+}
+
+// AgencyContainsFold applies the ContainsFold predicate on the "agency" field.
+func AgencyContainsFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContainsFold(FieldAgency, v))
+}
+
+// SubAgencyEQ applies the EQ predicate on the "sub_agency" field.
+func SubAgencyEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldSubAgency, v))
+}
+
+// SubAgencyNEQ applies the NEQ predicate on the "sub_agency" field.
+func SubAgencyNEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNEQ(FieldSubAgency, v))
+}
+
+// SubAgencyIn applies the In predicate on the "sub_agency" field.
+func SubAgencyIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIn(FieldSubAgency, vs...))
+}
+
+// SubAgencyNotIn applies the NotIn predicate on the "sub_agency" field.
+func SubAgencyNotIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotIn(FieldSubAgency, vs...))
+}
+
+// SubAgencyGT applies the GT predicate on the "sub_agency" field.
+func SubAgencyGT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGT(FieldSubAgency, v))
+}
+
+// SubAgencyGTE applies the GTE predicate on the "sub_agency" field.
+func SubAgencyGTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGTE(FieldSubAgency, v))
+}
+
+// SubAgencyLT applies the LT predicate on the "sub_agency" field.
+func SubAgencyLT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLT(FieldSubAgency, v))
+}
+
+// SubAgencyLTE applies the LTE predicate on the "sub_agency" field.
+func SubAgencyLTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLTE(FieldSubAgency, v))
+}
+
+// SubAgencyContains applies the Contains predicate on the "sub_agency" field.
+func SubAgencyContains(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContains(FieldSubAgency, v))
+}
+
+// SubAgencyHasPrefix applies the HasPrefix predicate on the "sub_agency" field.
+func SubAgencyHasPrefix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasPrefix(FieldSubAgency, v))
+}
+
+// SubAgencyHasSuffix applies the HasSuffix predicate on the "sub_agency" field.
+func SubAgencyHasSuffix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasSuffix(FieldSubAgency, v))
+}
+
+// SubAgencyIsNil applies the IsNil predicate on the "sub_agency" field.
+func SubAgencyIsNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIsNull(FieldSubAgency))
+}
+
+// SubAgencyNotNil applies the NotNil predicate on the "sub_agency" field.
+func SubAgencyNotNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotNull(FieldSubAgency))
+}
+
+// SubAgencyEqualFold applies the EqualFold predicate on the "sub_agency" field.
+func SubAgencyEqualFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEqualFold(FieldSubAgency, v))
+}
+
+// SubAgencyContainsFold applies the ContainsFold predicate on the "sub_agency" field.
+func SubAgencyContainsFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContainsFold(FieldSubAgency, v))
+}
+
+// AccessRuleIDEQ applies the EQ predicate on the "access_rule_id" field.
+func AccessRuleIDEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEQ(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDNEQ applies the NEQ predicate on the "access_rule_id" field.
+func AccessRuleIDNEQ(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNEQ(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDIn applies the In predicate on the "access_rule_id" field.
+func AccessRuleIDIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIn(FieldAccessRuleID, vs...))
+}
+
+// AccessRuleIDNotIn applies the NotIn predicate on the "access_rule_id" field.
+func AccessRuleIDNotIn(vs ...string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotIn(FieldAccessRuleID, vs...))
+}
+
+// AccessRuleIDGT applies the GT predicate on the "access_rule_id" field.
+func AccessRuleIDGT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGT(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDGTE applies the GTE predicate on the "access_rule_id" field.
+func AccessRuleIDGTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldGTE(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDLT applies the LT predicate on the "access_rule_id" field.
+func AccessRuleIDLT(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLT(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDLTE applies the LTE predicate on the "access_rule_id" field.
+func AccessRuleIDLTE(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldLTE(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDContains applies the Contains predicate on the "access_rule_id" field.
+func AccessRuleIDContains(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContains(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDHasPrefix applies the HasPrefix predicate on the "access_rule_id" field.
+func AccessRuleIDHasPrefix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasPrefix(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDHasSuffix applies the HasSuffix predicate on the "access_rule_id" field.
+func AccessRuleIDHasSuffix(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldHasSuffix(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDIsNil applies the IsNil predicate on the "access_rule_id" field.
+func AccessRuleIDIsNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldIsNull(FieldAccessRuleID))
+}
+
+// AccessRuleIDNotNil applies the NotNil predicate on the "access_rule_id" field.
+func AccessRuleIDNotNil() predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldNotNull(FieldAccessRuleID))
+}
+
+// AccessRuleIDEqualFold applies the EqualFold predicate on the "access_rule_id" field.
+func AccessRuleIDEqualFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldEqualFold(FieldAccessRuleID, v))
+}
+
+// AccessRuleIDContainsFold applies the ContainsFold predicate on the "access_rule_id" field.
+func AccessRuleIDContainsFold(v string) predicate.AccessGrant {
+	return predicate.AccessGrant(sql.FieldContainsFold(FieldAccessRuleID, v))
+}
+
 // StatusEQ applies the EQ predicate on the "status" field.
 func StatusEQ(v enums.AccessGrantStatus) predicate.AccessGrant {
 	vc := v
@@ -1537,6 +1777,75 @@ func HasTrustCenterDocs() predicate.AccessGrant {
 func HasTrustCenterDocsWith(preds ...predicate.TrustCenterDoc) predicate.AccessGrant {
 	return predicate.AccessGrant(func(s *sql.Selector) {
 		step := newTrustCenterDocsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessEvents applies the HasEdge predicate on the "access_events" edge.
+func HasAccessEvents() predicate.AccessGrant {
+	return predicate.AccessGrant(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AccessEventsTable, AccessEventsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessEventsWith applies the HasEdge predicate on the "access_events" edge with a given conditions (other predicates).
+func HasAccessEventsWith(preds ...predicate.AccessEvent) predicate.AccessGrant {
+	return predicate.AccessGrant(func(s *sql.Selector) {
+		step := newAccessEventsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessRule applies the HasEdge predicate on the "access_rule" edge.
+func HasAccessRule() predicate.AccessGrant {
+	return predicate.AccessGrant(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, AccessRuleTable, AccessRuleColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessRuleWith applies the HasEdge predicate on the "access_rule" edge with a given conditions (other predicates).
+func HasAccessRuleWith(preds ...predicate.AccessRule) predicate.AccessGrant {
+	return predicate.AccessGrant(func(s *sql.Selector) {
+		step := newAccessRuleStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOauthTokens applies the HasEdge predicate on the "oauth_tokens" edge.
+func HasOauthTokens() predicate.AccessGrant {
+	return predicate.AccessGrant(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, OauthTokensTable, OauthTokensColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOauthTokensWith applies the HasEdge predicate on the "oauth_tokens" edge with a given conditions (other predicates).
+func HasOauthTokensWith(preds ...predicate.OauthToken) predicate.AccessGrant {
+	return predicate.AccessGrant(func(s *sql.Selector) {
+		step := newOauthTokensStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

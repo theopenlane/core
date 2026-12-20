@@ -17,6 +17,55 @@ extend type Mutation{
         """
         id: ID!
     ): AccessGrantUpdatePayload!
+    """
+    Approve documents of an accessGrant. A document gives access once it is approved and, when it requires an agreement, the agreement is signed
+    """
+    approveAccessGrantDocuments(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        IDs of the trust center documents to approve, each must be named by the accessGrant
+        """
+        trustCenterDocIDs: [ID!]!
+    ): AccessGrantUpdatePayload!
+    """
+    Decline or revoke documents of an accessGrant, access to them is removed immediately
+    """
+    declineAccessGrantDocuments(
+        """
+        ID of the accessGrant
+        """
+        id: ID!
+        """
+        IDs of the trust center documents to decline, each must be named by the accessGrant
+        """
+        trustCenterDocIDs: [ID!]!
+    ): AccessGrantUpdatePayload!
+    """
+    Confirm the access request of the link the caller holds. The requested documents are added to the
+    access grant of the requester and the ones that need no approval are approved
+    """
+    confirmAccessRequest: AccessRequestConfirmPayload!
+}
+
+"""
+Return response for confirmAccessRequest mutation
+"""
+type AccessRequestConfirmPayload {
+    """
+    Requested documents wait for the agreement, which the requester can sign now
+    """
+    signatureRequired: Boolean!
+    """
+    The requester or a requested document waits for a user to approve it
+    """
+    awaitingApproval: Boolean!
+    """
+    The access grant of the requester gives access
+    """
+    accessGranted: Boolean!
 }
 
 extend input CreateAccessGrantInput {

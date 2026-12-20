@@ -134,9 +134,9 @@ models:
   EnrichmentContact:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentContact
-  EnrichmentIdentifier:
+  CertificationPackageOverview:
     model:
-      - github.com/theopenlane/core/common/models.EnrichmentIdentifier
+      - github.com/theopenlane/core/common/models.CertificationPackageOverview
   EnrichmentProduct:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentProduct

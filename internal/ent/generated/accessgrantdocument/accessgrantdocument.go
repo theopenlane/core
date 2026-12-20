@@ -42,6 +42,8 @@ const (
 	FieldApprovalMethod = "approval_method"
 	// FieldGrantedByUserID holds the string denoting the granted_by_user_id field in the database.
 	FieldGrantedByUserID = "granted_by_user_id"
+	// FieldAccessRuleID holds the string denoting the access_rule_id field in the database.
+	FieldAccessRuleID = "access_rule_id"
 	// FieldGrantedAt holds the string denoting the granted_at field in the database.
 	FieldGrantedAt = "granted_at"
 	// FieldRevokedAt holds the string denoting the revoked_at field in the database.
@@ -52,6 +54,8 @@ const (
 	EdgeAccessGrant = "access_grant"
 	// EdgeTrustCenterDoc holds the string denoting the trust_center_doc edge name in mutations.
 	EdgeTrustCenterDoc = "trust_center_doc"
+	// EdgeAccessRule holds the string denoting the access_rule edge name in mutations.
+	EdgeAccessRule = "access_rule"
 	// EdgeGrantedByUser holds the string denoting the granted_by_user edge name in mutations.
 	EdgeGrantedByUser = "granted_by_user"
 	// EdgeRevokedByUser holds the string denoting the revoked_by_user edge name in mutations.
@@ -72,6 +76,13 @@ const (
 	TrustCenterDocInverseTable = "trust_center_docs"
 	// TrustCenterDocColumn is the table column denoting the trust_center_doc relation/edge.
 	TrustCenterDocColumn = "trust_center_doc_id"
+	// AccessRuleTable is the table that holds the access_rule relation/edge.
+	AccessRuleTable = "access_grant_documents"
+	// AccessRuleInverseTable is the table name for the AccessRule entity.
+	// It exists in this package in order to avoid circular dependency with the "accessrule" package.
+	AccessRuleInverseTable = "access_rules"
+	// AccessRuleColumn is the table column denoting the access_rule relation/edge.
+	AccessRuleColumn = "access_rule_id"
 	// GrantedByUserTable is the table that holds the granted_by_user relation/edge.
 	GrantedByUserTable = "access_grant_documents"
 	// GrantedByUserInverseTable is the table name for the User entity.
@@ -103,6 +114,7 @@ var Columns = []string{
 	FieldApprovedAt,
 	FieldApprovalMethod,
 	FieldGrantedByUserID,
+	FieldAccessRuleID,
 	FieldGrantedAt,
 	FieldRevokedAt,
 	FieldRevokedByUserID,
@@ -228,6 +240,11 @@ func ByGrantedByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGrantedByUserID, opts...).ToFunc()
 }
 
+// ByAccessRuleID orders the results by the access_rule_id field.
+func ByAccessRuleID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessRuleID, opts...).ToFunc()
+}
+
 // ByGrantedAt orders the results by the granted_at field.
 func ByGrantedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGrantedAt, opts...).ToFunc()
@@ -257,6 +274,13 @@ func ByTrustCenterDocField(field string, opts ...sql.OrderTermOption) OrderOptio
 	}
 }
 
+// ByAccessRuleField orders the results by access_rule field.
+func ByAccessRuleField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessRuleStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByGrantedByUserField orders the results by granted_by_user field.
 func ByGrantedByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -282,6 +306,13 @@ func newTrustCenterDocStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TrustCenterDocInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, false, TrustCenterDocTable, TrustCenterDocColumn),
+	)
+}
+func newAccessRuleStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessRuleInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, AccessRuleTable, AccessRuleColumn),
 	)
 }
 func newGrantedByUserStep() *sqlgraph.Step {

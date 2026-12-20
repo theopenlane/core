@@ -74,9 +74,9 @@ EnrichmentContact JSON object
 """
 scalar EnrichmentContact
 """
-EnrichmentIdentifier JSON object
+CertificationPackageOverview JSON object
 """
-scalar EnrichmentIdentifier
+scalar CertificationPackageOverview
 """
 EnrichmentProduct JSON object
 """

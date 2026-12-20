@@ -3,4 +3,4 @@
 module base
 
 # marker type identifying which build of the model is deployed, see fga/modelversion
-type model_version_3c7812458b16
+type model_version_1ffd8aef574c

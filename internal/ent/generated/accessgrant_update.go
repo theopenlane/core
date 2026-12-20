@@ -12,8 +12,11 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -162,6 +165,66 @@ func (_u *AccessGrantUpdate) SetNillableCompanyName(v *string) *AccessGrantUpdat
 // ClearCompanyName clears the value of the "company_name" field.
 func (_u *AccessGrantUpdate) ClearCompanyName() *AccessGrantUpdate {
 	_u.mutation.ClearCompanyName()
+	return _u
+}
+
+// SetAgency sets the "agency" field.
+func (_u *AccessGrantUpdate) SetAgency(v string) *AccessGrantUpdate {
+	_u.mutation.SetAgency(v)
+	return _u
+}
+
+// SetNillableAgency sets the "agency" field if the given value is not nil.
+func (_u *AccessGrantUpdate) SetNillableAgency(v *string) *AccessGrantUpdate {
+	if v != nil {
+		_u.SetAgency(*v)
+	}
+	return _u
+}
+
+// ClearAgency clears the value of the "agency" field.
+func (_u *AccessGrantUpdate) ClearAgency() *AccessGrantUpdate {
+	_u.mutation.ClearAgency()
+	return _u
+}
+
+// SetSubAgency sets the "sub_agency" field.
+func (_u *AccessGrantUpdate) SetSubAgency(v string) *AccessGrantUpdate {
+	_u.mutation.SetSubAgency(v)
+	return _u
+}
+
+// SetNillableSubAgency sets the "sub_agency" field if the given value is not nil.
+func (_u *AccessGrantUpdate) SetNillableSubAgency(v *string) *AccessGrantUpdate {
+	if v != nil {
+		_u.SetSubAgency(*v)
+	}
+	return _u
+}
+
+// ClearSubAgency clears the value of the "sub_agency" field.
+func (_u *AccessGrantUpdate) ClearSubAgency() *AccessGrantUpdate {
+	_u.mutation.ClearSubAgency()
+	return _u
+}
+
+// SetAccessRuleID sets the "access_rule_id" field.
+func (_u *AccessGrantUpdate) SetAccessRuleID(v string) *AccessGrantUpdate {
+	_u.mutation.SetAccessRuleID(v)
+	return _u
+}
+
+// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
+func (_u *AccessGrantUpdate) SetNillableAccessRuleID(v *string) *AccessGrantUpdate {
+	if v != nil {
+		_u.SetAccessRuleID(*v)
+	}
+	return _u
+}
+
+// ClearAccessRuleID clears the value of the "access_rule_id" field.
+func (_u *AccessGrantUpdate) ClearAccessRuleID() *AccessGrantUpdate {
+	_u.mutation.ClearAccessRuleID()
 	return _u
 }
 
@@ -368,6 +431,41 @@ func (_u *AccessGrantUpdate) AddTrustCenterDocs(v ...*TrustCenterDoc) *AccessGra
 	return _u.AddTrustCenterDocIDs(ids...)
 }
 
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_u *AccessGrantUpdate) AddAccessEventIDs(ids ...string) *AccessGrantUpdate {
+	_u.mutation.AddAccessEventIDs(ids...)
+	return _u
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_u *AccessGrantUpdate) AddAccessEvents(v ...*AccessEvent) *AccessGrantUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessEventIDs(ids...)
+}
+
+// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
+func (_u *AccessGrantUpdate) SetAccessRule(v *AccessRule) *AccessGrantUpdate {
+	return _u.SetAccessRuleID(v.ID)
+}
+
+// AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
+func (_u *AccessGrantUpdate) AddOauthTokenIDs(ids ...string) *AccessGrantUpdate {
+	_u.mutation.AddOauthTokenIDs(ids...)
+	return _u
+}
+
+// AddOauthTokens adds the "oauth_tokens" edges to the OauthToken entity.
+func (_u *AccessGrantUpdate) AddOauthTokens(v ...*OauthToken) *AccessGrantUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOauthTokenIDs(ids...)
+}
+
 // SetGrantedByUser sets the "granted_by_user" edge to the User entity.
 func (_u *AccessGrantUpdate) SetGrantedByUser(v *User) *AccessGrantUpdate {
 	return _u.SetGrantedByUserID(v.ID)
@@ -417,6 +515,54 @@ func (_u *AccessGrantUpdate) RemoveTrustCenterDocs(v ...*TrustCenterDoc) *Access
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrustCenterDocIDs(ids...)
+}
+
+// ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
+func (_u *AccessGrantUpdate) ClearAccessEvents() *AccessGrantUpdate {
+	_u.mutation.ClearAccessEvents()
+	return _u
+}
+
+// RemoveAccessEventIDs removes the "access_events" edge to AccessEvent entities by IDs.
+func (_u *AccessGrantUpdate) RemoveAccessEventIDs(ids ...string) *AccessGrantUpdate {
+	_u.mutation.RemoveAccessEventIDs(ids...)
+	return _u
+}
+
+// RemoveAccessEvents removes "access_events" edges to AccessEvent entities.
+func (_u *AccessGrantUpdate) RemoveAccessEvents(v ...*AccessEvent) *AccessGrantUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessEventIDs(ids...)
+}
+
+// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
+func (_u *AccessGrantUpdate) ClearAccessRule() *AccessGrantUpdate {
+	_u.mutation.ClearAccessRule()
+	return _u
+}
+
+// ClearOauthTokens clears all "oauth_tokens" edges to the OauthToken entity.
+func (_u *AccessGrantUpdate) ClearOauthTokens() *AccessGrantUpdate {
+	_u.mutation.ClearOauthTokens()
+	return _u
+}
+
+// RemoveOauthTokenIDs removes the "oauth_tokens" edge to OauthToken entities by IDs.
+func (_u *AccessGrantUpdate) RemoveOauthTokenIDs(ids ...string) *AccessGrantUpdate {
+	_u.mutation.RemoveOauthTokenIDs(ids...)
+	return _u
+}
+
+// RemoveOauthTokens removes "oauth_tokens" edges to OauthToken entities.
+func (_u *AccessGrantUpdate) RemoveOauthTokens(v ...*OauthToken) *AccessGrantUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOauthTokenIDs(ids...)
 }
 
 // ClearGrantedByUser clears the "granted_by_user" edge to the User entity.
@@ -580,6 +726,18 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.CompanyNameCleared() {
 		_spec.ClearField(accessgrant.FieldCompanyName, field.TypeString)
 	}
+	if value, ok := _u.mutation.Agency(); ok {
+		_spec.SetField(accessgrant.FieldAgency, field.TypeString, value)
+	}
+	if _u.mutation.AgencyCleared() {
+		_spec.ClearField(accessgrant.FieldAgency, field.TypeString)
+	}
+	if value, ok := _u.mutation.SubAgency(); ok {
+		_spec.SetField(accessgrant.FieldSubAgency, field.TypeString, value)
+	}
+	if _u.mutation.SubAgencyCleared() {
+		_spec.ClearField(accessgrant.FieldSubAgency, field.TypeString)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(accessgrant.FieldStatus, field.TypeEnum, value)
 	}
@@ -685,6 +843,125 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		edge.Target.Fields = specE.Fields
 		if specE.ID.Value != nil {
 			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessEventsIDs(); len(nodes) > 0 && !_u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessRuleCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   accessgrant.AccessRuleTable,
+			Columns: []string{accessgrant.AccessRuleColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessRuleIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   accessgrant.AccessRuleTable,
+			Columns: []string{accessgrant.AccessRuleColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OauthTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOauthTokensIDs(); len(nodes) > 0 && !_u.mutation.OauthTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OauthTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
@@ -945,6 +1222,66 @@ func (_u *AccessGrantUpdateOne) ClearCompanyName() *AccessGrantUpdateOne {
 	return _u
 }
 
+// SetAgency sets the "agency" field.
+func (_u *AccessGrantUpdateOne) SetAgency(v string) *AccessGrantUpdateOne {
+	_u.mutation.SetAgency(v)
+	return _u
+}
+
+// SetNillableAgency sets the "agency" field if the given value is not nil.
+func (_u *AccessGrantUpdateOne) SetNillableAgency(v *string) *AccessGrantUpdateOne {
+	if v != nil {
+		_u.SetAgency(*v)
+	}
+	return _u
+}
+
+// ClearAgency clears the value of the "agency" field.
+func (_u *AccessGrantUpdateOne) ClearAgency() *AccessGrantUpdateOne {
+	_u.mutation.ClearAgency()
+	return _u
+}
+
+// SetSubAgency sets the "sub_agency" field.
+func (_u *AccessGrantUpdateOne) SetSubAgency(v string) *AccessGrantUpdateOne {
+	_u.mutation.SetSubAgency(v)
+	return _u
+}
+
+// SetNillableSubAgency sets the "sub_agency" field if the given value is not nil.
+func (_u *AccessGrantUpdateOne) SetNillableSubAgency(v *string) *AccessGrantUpdateOne {
+	if v != nil {
+		_u.SetSubAgency(*v)
+	}
+	return _u
+}
+
+// ClearSubAgency clears the value of the "sub_agency" field.
+func (_u *AccessGrantUpdateOne) ClearSubAgency() *AccessGrantUpdateOne {
+	_u.mutation.ClearSubAgency()
+	return _u
+}
+
+// SetAccessRuleID sets the "access_rule_id" field.
+func (_u *AccessGrantUpdateOne) SetAccessRuleID(v string) *AccessGrantUpdateOne {
+	_u.mutation.SetAccessRuleID(v)
+	return _u
+}
+
+// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
+func (_u *AccessGrantUpdateOne) SetNillableAccessRuleID(v *string) *AccessGrantUpdateOne {
+	if v != nil {
+		_u.SetAccessRuleID(*v)
+	}
+	return _u
+}
+
+// ClearAccessRuleID clears the value of the "access_rule_id" field.
+func (_u *AccessGrantUpdateOne) ClearAccessRuleID() *AccessGrantUpdateOne {
+	_u.mutation.ClearAccessRuleID()
+	return _u
+}
+
 // SetStatus sets the "status" field.
 func (_u *AccessGrantUpdateOne) SetStatus(v enums.AccessGrantStatus) *AccessGrantUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -1148,6 +1485,41 @@ func (_u *AccessGrantUpdateOne) AddTrustCenterDocs(v ...*TrustCenterDoc) *Access
 	return _u.AddTrustCenterDocIDs(ids...)
 }
 
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_u *AccessGrantUpdateOne) AddAccessEventIDs(ids ...string) *AccessGrantUpdateOne {
+	_u.mutation.AddAccessEventIDs(ids...)
+	return _u
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_u *AccessGrantUpdateOne) AddAccessEvents(v ...*AccessEvent) *AccessGrantUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessEventIDs(ids...)
+}
+
+// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
+func (_u *AccessGrantUpdateOne) SetAccessRule(v *AccessRule) *AccessGrantUpdateOne {
+	return _u.SetAccessRuleID(v.ID)
+}
+
+// AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
+func (_u *AccessGrantUpdateOne) AddOauthTokenIDs(ids ...string) *AccessGrantUpdateOne {
+	_u.mutation.AddOauthTokenIDs(ids...)
+	return _u
+}
+
+// AddOauthTokens adds the "oauth_tokens" edges to the OauthToken entity.
+func (_u *AccessGrantUpdateOne) AddOauthTokens(v ...*OauthToken) *AccessGrantUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddOauthTokenIDs(ids...)
+}
+
 // SetGrantedByUser sets the "granted_by_user" edge to the User entity.
 func (_u *AccessGrantUpdateOne) SetGrantedByUser(v *User) *AccessGrantUpdateOne {
 	return _u.SetGrantedByUserID(v.ID)
@@ -1197,6 +1569,54 @@ func (_u *AccessGrantUpdateOne) RemoveTrustCenterDocs(v ...*TrustCenterDoc) *Acc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTrustCenterDocIDs(ids...)
+}
+
+// ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
+func (_u *AccessGrantUpdateOne) ClearAccessEvents() *AccessGrantUpdateOne {
+	_u.mutation.ClearAccessEvents()
+	return _u
+}
+
+// RemoveAccessEventIDs removes the "access_events" edge to AccessEvent entities by IDs.
+func (_u *AccessGrantUpdateOne) RemoveAccessEventIDs(ids ...string) *AccessGrantUpdateOne {
+	_u.mutation.RemoveAccessEventIDs(ids...)
+	return _u
+}
+
+// RemoveAccessEvents removes "access_events" edges to AccessEvent entities.
+func (_u *AccessGrantUpdateOne) RemoveAccessEvents(v ...*AccessEvent) *AccessGrantUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessEventIDs(ids...)
+}
+
+// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
+func (_u *AccessGrantUpdateOne) ClearAccessRule() *AccessGrantUpdateOne {
+	_u.mutation.ClearAccessRule()
+	return _u
+}
+
+// ClearOauthTokens clears all "oauth_tokens" edges to the OauthToken entity.
+func (_u *AccessGrantUpdateOne) ClearOauthTokens() *AccessGrantUpdateOne {
+	_u.mutation.ClearOauthTokens()
+	return _u
+}
+
+// RemoveOauthTokenIDs removes the "oauth_tokens" edge to OauthToken entities by IDs.
+func (_u *AccessGrantUpdateOne) RemoveOauthTokenIDs(ids ...string) *AccessGrantUpdateOne {
+	_u.mutation.RemoveOauthTokenIDs(ids...)
+	return _u
+}
+
+// RemoveOauthTokens removes "oauth_tokens" edges to OauthToken entities.
+func (_u *AccessGrantUpdateOne) RemoveOauthTokens(v ...*OauthToken) *AccessGrantUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOauthTokenIDs(ids...)
 }
 
 // ClearGrantedByUser clears the "granted_by_user" edge to the User entity.
@@ -1390,6 +1810,18 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 	if _u.mutation.CompanyNameCleared() {
 		_spec.ClearField(accessgrant.FieldCompanyName, field.TypeString)
 	}
+	if value, ok := _u.mutation.Agency(); ok {
+		_spec.SetField(accessgrant.FieldAgency, field.TypeString, value)
+	}
+	if _u.mutation.AgencyCleared() {
+		_spec.ClearField(accessgrant.FieldAgency, field.TypeString)
+	}
+	if value, ok := _u.mutation.SubAgency(); ok {
+		_spec.SetField(accessgrant.FieldSubAgency, field.TypeString, value)
+	}
+	if _u.mutation.SubAgencyCleared() {
+		_spec.ClearField(accessgrant.FieldSubAgency, field.TypeString)
+	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(accessgrant.FieldStatus, field.TypeEnum, value)
 	}
@@ -1495,6 +1927,125 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 		edge.Target.Fields = specE.Fields
 		if specE.ID.Value != nil {
 			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessEventsIDs(); len(nodes) > 0 && !_u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.AccessEventsTable,
+			Columns: []string{accessgrant.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessRuleCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   accessgrant.AccessRuleTable,
+			Columns: []string{accessgrant.AccessRuleColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessRuleIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   accessgrant.AccessRuleTable,
+			Columns: []string{accessgrant.AccessRuleColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OauthTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedOauthTokensIDs(); len(nodes) > 0 && !_u.mutation.OauthTokensCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OauthTokensIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessgrant.OauthTokensTable,
+			Columns: []string{accessgrant.OauthTokensColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthtoken.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}

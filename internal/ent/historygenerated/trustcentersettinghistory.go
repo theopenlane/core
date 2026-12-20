@@ -109,6 +109,8 @@ type TrustCenterSettingHistory struct {
 	EnableAutoApproval bool `json:"enable_auto_approval,omitempty"`
 	// rules for approving trust center NDA requests
 	AutoApprovalRules models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
+	// published certification package overview
+	PackageOverview models.CertificationPackageOverview `json:"package_overview,omitempty"`
 	// if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	DisableDefaultDomain bool `json:"disable_default_domain,omitempty"`
 	selectValues         sql.SelectValues
@@ -119,7 +121,7 @@ func (*TrustCenterSettingHistory) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case trustcentersettinghistory.FieldAccessApprovalRules, trustcentersettinghistory.FieldAutoApprovalRules:
+		case trustcentersettinghistory.FieldAccessApprovalRules, trustcentersettinghistory.FieldAutoApprovalRules, trustcentersettinghistory.FieldPackageOverview:
 			values[i] = new([]byte)
 		case trustcentersettinghistory.FieldOperation:
 			values[i] = new(history.OpType)
@@ -424,6 +426,14 @@ func (_m *TrustCenterSettingHistory) assignValues(columns []string, values []any
 					return fmt.Errorf("unmarshal field auto_approval_rules: %w", err)
 				}
 			}
+		case trustcentersettinghistory.FieldPackageOverview:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field package_overview", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.PackageOverview); err != nil {
+					return fmt.Errorf("unmarshal field package_overview: %w", err)
+				}
+			}
 		case trustcentersettinghistory.FieldDisableDefaultDomain:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field disable_default_domain", values[i])
@@ -618,6 +628,9 @@ func (_m *TrustCenterSettingHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("auto_approval_rules=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AutoApprovalRules))
+	builder.WriteString(", ")
+	builder.WriteString("package_overview=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PackageOverview))
 	builder.WriteString(", ")
 	builder.WriteString("disable_default_domain=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DisableDefaultDomain))

@@ -18,6 +18,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
@@ -1427,6 +1428,21 @@ func (_c *EntityCreate) AddVendorRiskScores(v ...*VendorRiskScore) *EntityCreate
 	return _c.AddVendorRiskScoreIDs(ids...)
 }
 
+// AddEnrichmentIDs adds the "enrichments" edge to the Enrichment entity by IDs.
+func (_c *EntityCreate) AddEnrichmentIDs(ids ...string) *EntityCreate {
+	_c.mutation.AddEnrichmentIDs(ids...)
+	return _c
+}
+
+// AddEnrichments adds the "enrichments" edges to the Enrichment entity.
+func (_c *EntityCreate) AddEnrichments(v ...*Enrichment) *EntityCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddEnrichmentIDs(ids...)
+}
+
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (_c *EntityCreate) AddIntegrationIDs(ids ...string) *EntityCreate {
 	_c.mutation.AddIntegrationIDs(ids...)
@@ -2613,6 +2629,22 @@ func (_c *EntityCreate) createSpec() (*Entity, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(vendorriskscore.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.EnrichmentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   entity.EnrichmentsTable,
+			Columns: []string{entity.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

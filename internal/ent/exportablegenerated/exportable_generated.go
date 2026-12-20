@@ -12,7 +12,13 @@ type info struct {
 }
 
 // ExportableSchemas contains all schemas that have Exportable annotation
-var ExportableSchemas = map[string]info{"ASSESSMENT": info{
+var ExportableSchemas = map[string]info{"ACCESS_EVENT": info{
+	hasOwnerField:       true,
+	hasSystemOwnedField: false,
+}, "ACCESS_GRANT": info{
+	hasOwnerField:       true,
+	hasSystemOwnedField: false,
+}, "ASSESSMENT": info{
 	hasOwnerField:       true,
 	hasSystemOwnedField: true,
 }, "ASSET": info{

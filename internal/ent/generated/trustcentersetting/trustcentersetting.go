@@ -99,6 +99,8 @@ const (
 	FieldEnableAutoApproval = "enable_auto_approval"
 	// FieldAutoApprovalRules holds the string denoting the auto_approval_rules field in the database.
 	FieldAutoApprovalRules = "auto_approval_rules"
+	// FieldPackageOverview holds the string denoting the package_overview field in the database.
+	FieldPackageOverview = "package_overview"
 	// FieldDisableDefaultDomain holds the string denoting the disable_default_domain field in the database.
 	FieldDisableDefaultDomain = "disable_default_domain"
 	// EdgeBlockedGroups holds the string denoting the blocked_groups edge name in mutations.
@@ -211,6 +213,7 @@ var Columns = []string{
 	FieldNoindexDefaultDomain,
 	FieldEnableAutoApproval,
 	FieldAutoApprovalRules,
+	FieldPackageOverview,
 	FieldDisableDefaultDomain,
 }
 

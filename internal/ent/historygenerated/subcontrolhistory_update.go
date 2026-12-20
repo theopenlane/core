@@ -199,6 +199,24 @@ func (_u *SubcontrolHistoryUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.EvidenceRequestsCleared() {
 		_spec.ClearField(subcontrolhistory.FieldEvidenceRequests, field.TypeJSON)
 	}
+	if _u.mutation.RequirementLevelCleared() {
+		_spec.ClearField(subcontrolhistory.FieldRequirementLevel, field.TypeEnum)
+	}
+	if _u.mutation.AffectedPartiesCleared() {
+		_spec.ClearField(subcontrolhistory.FieldAffectedParties, field.TypeJSON)
+	}
+	if _u.mutation.ApplicableClassesCleared() {
+		_spec.ClearField(subcontrolhistory.FieldApplicableClasses, field.TypeJSON)
+	}
+	if _u.mutation.RequiredClassesCleared() {
+		_spec.ClearField(subcontrolhistory.FieldRequiredClasses, field.TypeJSON)
+	}
+	if _u.mutation.ClassRequirementsCleared() {
+		_spec.ClearField(subcontrolhistory.FieldClassRequirements, field.TypeJSON)
+	}
+	if _u.mutation.RequirementDetailsCleared() {
+		_spec.ClearField(subcontrolhistory.FieldRequirementDetails, field.TypeJSON)
+	}
 	if _u.mutation.ControlOwnerIDCleared() {
 		_spec.ClearField(subcontrolhistory.FieldControlOwnerID, field.TypeString)
 	}
@@ -451,6 +469,24 @@ func (_u *SubcontrolHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Subco
 	}
 	if _u.mutation.EvidenceRequestsCleared() {
 		_spec.ClearField(subcontrolhistory.FieldEvidenceRequests, field.TypeJSON)
+	}
+	if _u.mutation.RequirementLevelCleared() {
+		_spec.ClearField(subcontrolhistory.FieldRequirementLevel, field.TypeEnum)
+	}
+	if _u.mutation.AffectedPartiesCleared() {
+		_spec.ClearField(subcontrolhistory.FieldAffectedParties, field.TypeJSON)
+	}
+	if _u.mutation.ApplicableClassesCleared() {
+		_spec.ClearField(subcontrolhistory.FieldApplicableClasses, field.TypeJSON)
+	}
+	if _u.mutation.RequiredClassesCleared() {
+		_spec.ClearField(subcontrolhistory.FieldRequiredClasses, field.TypeJSON)
+	}
+	if _u.mutation.ClassRequirementsCleared() {
+		_spec.ClearField(subcontrolhistory.FieldClassRequirements, field.TypeJSON)
+	}
+	if _u.mutation.RequirementDetailsCleared() {
+		_spec.ClearField(subcontrolhistory.FieldRequirementDetails, field.TypeJSON)
 	}
 	if _u.mutation.ControlOwnerIDCleared() {
 		_spec.ClearField(subcontrolhistory.FieldControlOwnerID, field.TypeString)

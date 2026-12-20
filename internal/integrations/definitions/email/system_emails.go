@@ -661,23 +661,23 @@ var _ = RegisterEmailOperation(Operation[VerifyBillingRequest]{
 
 var _ = RegisterEmailOperation(Operation[TrustCenterNDARequestEmail]{
 	Op: TCNDARequestOp, Theme: baseTheme,
-	Description: "System email requesting an NDA signature before granting trust center access",
+	Description: "System email sending a requester the link that confirms their trust center access request and, when an agreement is required, opens it to sign",
 	PreHook:     resolveTrustCenterNDARequestFields,
 	Subject: func(_ RuntimeEmailConfig, req TrustCenterNDARequestEmail) string {
-		return req.OrgName + " Trust Center NDA Request"
+		return req.OrgName + " Trust Center Access Request"
 	},
 	Build: func(cfg RuntimeEmailConfig, req TrustCenterNDARequestEmail) render.ContentBody {
 		return render.ContentBody{
-			Preheader: "Review and sign the NDA to access " + req.OrgName + "'s Trust Center",
+			Preheader: "Confirm your request to access " + req.OrgName + "'s Trust Center",
 			Header:    defaultHeader(cfg),
 			Title:     "You requested access to " + req.OrgName + "'s Trust Center",
 			Intros: render.IntrosBlock{
 				Paragraphs: []string{
-					"Once you've signed the Non-Disclosure Agreement (NDA), you'll have access to protected Trust Center documents.",
+					"Confirm your email address to continue your request. If a document you requested requires a signed agreement, you can review and sign it on the next page.",
 				},
 			},
 			Actions: []render.Action{{
-				Button: render.Button{Text: "Sign NDA", Link: req.NDAURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
+				Button: render.Button{Text: "Continue Request", Link: req.NDAURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
 			}},
 		}
 	},

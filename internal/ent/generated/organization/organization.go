@@ -93,6 +93,8 @@ const (
 	EdgeDocumentDataCreators = "document_data_creators"
 	// EdgeEmailTemplateCreators holds the string denoting the email_template_creators edge name in mutations.
 	EdgeEmailTemplateCreators = "email_template_creators"
+	// EdgeEnrichmentCreators holds the string denoting the enrichment_creators edge name in mutations.
+	EdgeEnrichmentCreators = "enrichment_creators"
 	// EdgeEntityCreators holds the string denoting the entity_creators edge name in mutations.
 	EdgeEntityCreators = "entity_creators"
 	// EdgeEntityTypeCreators holds the string denoting the entity_type_creators edge name in mutations.
@@ -393,6 +395,12 @@ const (
 	EdgeShareLinkAccessEvents = "share_link_access_events"
 	// EdgeAccessGrants holds the string denoting the access_grants edge name in mutations.
 	EdgeAccessGrants = "access_grants"
+	// EdgeEnrichments holds the string denoting the enrichments edge name in mutations.
+	EdgeEnrichments = "enrichments"
+	// EdgeAccessEvents holds the string denoting the access_events edge name in mutations.
+	EdgeAccessEvents = "access_events"
+	// EdgeAccessRules holds the string denoting the access_rules edge name in mutations.
+	EdgeAccessRules = "access_rules"
 	// EdgeMembers holds the string denoting the members edge name in mutations.
 	EdgeMembers = "members"
 	// Table holds the table name of the organization in the database.
@@ -544,6 +552,13 @@ const (
 	EmailTemplateCreatorsInverseTable = "groups"
 	// EmailTemplateCreatorsColumn is the table column denoting the email_template_creators relation/edge.
 	EmailTemplateCreatorsColumn = "organization_email_template_creators"
+	// EnrichmentCreatorsTable is the table that holds the enrichment_creators relation/edge.
+	EnrichmentCreatorsTable = "groups"
+	// EnrichmentCreatorsInverseTable is the table name for the Group entity.
+	// It exists in this package in order to avoid circular dependency with the "group" package.
+	EnrichmentCreatorsInverseTable = "groups"
+	// EnrichmentCreatorsColumn is the table column denoting the enrichment_creators relation/edge.
+	EnrichmentCreatorsColumn = "organization_enrichment_creators"
 	// EntityCreatorsTable is the table that holds the entity_creators relation/edge.
 	EntityCreatorsTable = "groups"
 	// EntityCreatorsInverseTable is the table name for the Group entity.
@@ -1580,6 +1595,27 @@ const (
 	AccessGrantsInverseTable = "access_grants"
 	// AccessGrantsColumn is the table column denoting the access_grants relation/edge.
 	AccessGrantsColumn = "owner_id"
+	// EnrichmentsTable is the table that holds the enrichments relation/edge.
+	EnrichmentsTable = "enrichments"
+	// EnrichmentsInverseTable is the table name for the Enrichment entity.
+	// It exists in this package in order to avoid circular dependency with the "enrichment" package.
+	EnrichmentsInverseTable = "enrichments"
+	// EnrichmentsColumn is the table column denoting the enrichments relation/edge.
+	EnrichmentsColumn = "owner_id"
+	// AccessEventsTable is the table that holds the access_events relation/edge.
+	AccessEventsTable = "access_events"
+	// AccessEventsInverseTable is the table name for the AccessEvent entity.
+	// It exists in this package in order to avoid circular dependency with the "accessevent" package.
+	AccessEventsInverseTable = "access_events"
+	// AccessEventsColumn is the table column denoting the access_events relation/edge.
+	AccessEventsColumn = "owner_id"
+	// AccessRulesTable is the table that holds the access_rules relation/edge.
+	AccessRulesTable = "access_rules"
+	// AccessRulesInverseTable is the table name for the AccessRule entity.
+	// It exists in this package in order to avoid circular dependency with the "accessrule" package.
+	AccessRulesInverseTable = "access_rules"
+	// AccessRulesColumn is the table column denoting the access_rules relation/edge.
+	AccessRulesColumn = "owner_id"
 	// MembersTable is the table that holds the members relation/edge.
 	MembersTable = "org_memberships"
 	// MembersInverseTable is the table name for the OrgMembership entity.
@@ -1643,7 +1679,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [90]ent.Hook
+	Hooks        [91]ent.Hook
 	Interceptors [2]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -2056,6 +2092,20 @@ func ByEmailTemplateCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
 func ByEmailTemplateCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newEmailTemplateCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByEnrichmentCreatorsCount orders the results by enrichment_creators count.
+func ByEnrichmentCreatorsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEnrichmentCreatorsStep(), opts...)
+	}
+}
+
+// ByEnrichmentCreators orders the results by enrichment_creators terms.
+func ByEnrichmentCreators(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEnrichmentCreatorsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -4131,6 +4181,48 @@ func ByAccessGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByEnrichmentsCount orders the results by enrichments count.
+func ByEnrichmentsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEnrichmentsStep(), opts...)
+	}
+}
+
+// ByEnrichments orders the results by enrichments terms.
+func ByEnrichments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEnrichmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAccessEventsCount orders the results by access_events count.
+func ByAccessEventsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessEventsStep(), opts...)
+	}
+}
+
+// ByAccessEvents orders the results by access_events terms.
+func ByAccessEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessEventsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByAccessRulesCount orders the results by access_rules count.
+func ByAccessRulesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAccessRulesStep(), opts...)
+	}
+}
+
+// ByAccessRules orders the results by access_rules terms.
+func ByAccessRules(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessRulesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByMembersCount orders the results by members count.
 func ByMembersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -4289,6 +4381,13 @@ func newEmailTemplateCreatorsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(EmailTemplateCreatorsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, EmailTemplateCreatorsTable, EmailTemplateCreatorsColumn),
+	)
+}
+func newEnrichmentCreatorsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EnrichmentCreatorsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EnrichmentCreatorsTable, EnrichmentCreatorsColumn),
 	)
 }
 func newEntityCreatorsStep() *sqlgraph.Step {
@@ -5339,6 +5438,27 @@ func newAccessGrantsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccessGrantsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantsTable, AccessGrantsColumn),
+	)
+}
+func newEnrichmentsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EnrichmentsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EnrichmentsTable, EnrichmentsColumn),
+	)
+}
+func newAccessEventsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessEventsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AccessEventsTable, AccessEventsColumn),
+	)
+}
+func newAccessRulesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessRulesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AccessRulesTable, AccessRulesColumn),
 	)
 }
 func newMembersStep() *sqlgraph.Step {

@@ -479,8 +479,12 @@ var ContactFields = struct {
 
 // ControlFields indexes the provider-mappable fields of Control
 var ControlFields = struct {
+	// AffectedParties is the affected_parties field
+	AffectedParties FieldDescriptor
 	// Aliases is the aliases field
 	Aliases FieldDescriptor
+	// ApplicableClasses is the applicable_classes field
+	ApplicableClasses FieldDescriptor
 	// AssessmentMethods is the assessment_methods field
 	AssessmentMethods FieldDescriptor
 	// AssessmentObjectives is the assessment_objectives field
@@ -491,6 +495,8 @@ var ControlFields = struct {
 	Category FieldDescriptor
 	// CategoryID is the category_id field
 	CategoryID FieldDescriptor
+	// ClassRequirements is the class_requirements field
+	ClassRequirements FieldDescriptor
 	// ControlKindID is the control_kind_id field
 	ControlKindID FieldDescriptor
 	// ControlKindName is the control_kind_name field
@@ -541,6 +547,12 @@ var ControlFields = struct {
 	ReferenceID FieldDescriptor
 	// References is the references field
 	References FieldDescriptor
+	// RequiredClasses is the required_classes field
+	RequiredClasses FieldDescriptor
+	// RequirementDetails is the requirement_details field
+	RequirementDetails FieldDescriptor
+	// RequirementLevel is the requirement_level field
+	RequirementLevel FieldDescriptor
 	// ResponsiblePartyID is the responsible_party_id field
 	ResponsiblePartyID FieldDescriptor
 	// ScopeID is the scope_id field
@@ -566,12 +578,15 @@ var ControlFields = struct {
 	// TrustCenterVisibility is the trust_center_visibility field
 	TrustCenterVisibility FieldDescriptor
 }{
+	AffectedParties:            FieldDescriptor{Name: "affected_parties", Label: "AffectedParties", Type: "[]string", InputKey: "affected_parties", Clearable: true},
 	Aliases:                    FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true},
+	ApplicableClasses:          FieldDescriptor{Name: "applicable_classes", Label: "ApplicableClasses", Type: "[]string", InputKey: "applicable_classes", Clearable: true},
 	AssessmentMethods:          FieldDescriptor{Name: "assessment_methods", Label: "AssessmentMethods", Type: "[]models.AssessmentMethod", InputKey: "assessment_methods", Clearable: true},
 	AssessmentObjectives:       FieldDescriptor{Name: "assessment_objectives", Label: "AssessmentObjectives", Type: "[]models.AssessmentObjective", InputKey: "assessment_objectives", Clearable: true},
 	AuditorReferenceID:         FieldDescriptor{Name: "auditor_reference_id", Label: "AuditorReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "auditor_reference_id", Clearable: true},
 	Category:                   FieldDescriptor{Name: "category", Label: "Category", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category", Clearable: true},
 	CategoryID:                 FieldDescriptor{Name: "category_id", Label: "CategoryID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category_id", Clearable: true},
+	ClassRequirements:          FieldDescriptor{Name: "class_requirements", Label: "ClassRequirements", Type: "[]models.ControlClassRequirement", InputKey: "class_requirements", Clearable: true},
 	ControlKindID:              FieldDescriptor{Name: "control_kind_id", Label: "ControlKindID", Type: "string", MatchKey: true, InputKey: "control_kind_id", Clearable: true},
 	ControlKindName:            FieldDescriptor{Name: "control_kind_name", Label: "ControlKindName", Type: "string", MatchKey: true, InputKey: "control_kind_name", Clearable: true, CaseInsensitive: true},
 	ControlOriginID:            FieldDescriptor{Name: "control_origin_id", Label: "ControlOriginID", Type: "string", MatchKey: true, InputKey: "control_origin_id", Clearable: true},
@@ -597,6 +612,9 @@ var ControlFields = struct {
 	ReferenceFrameworkRevision: FieldDescriptor{Name: "reference_framework_revision", Label: "ReferenceFrameworkRevision", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_framework_revision", Clearable: true},
 	ReferenceID:                FieldDescriptor{Name: "reference_id", Label: "ReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_id", Clearable: true},
 	References:                 FieldDescriptor{Name: "references", Label: "References", Type: "[]models.Reference", InputKey: "references", Clearable: true},
+	RequiredClasses:            FieldDescriptor{Name: "required_classes", Label: "RequiredClasses", Type: "[]string", InputKey: "required_classes", Clearable: true},
+	RequirementDetails:         FieldDescriptor{Name: "requirement_details", Label: "RequirementDetails", Type: "models.ControlRequirementDetails", InputKey: "requirement_details", Clearable: true},
+	RequirementLevel:           FieldDescriptor{Name: "requirement_level", Label: "RequirementLevel", Type: "enums.RequirementLevel", InputKey: "requirement_level", Clearable: true},
 	ResponsiblePartyID:         FieldDescriptor{Name: "responsible_party_id", Label: "ResponsiblePartyID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "responsible_party_id", Clearable: true},
 	ScopeID:                    FieldDescriptor{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 	ScopeName:                  FieldDescriptor{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
@@ -2460,8 +2478,12 @@ var ScanFields = struct {
 
 // SubcontrolFields indexes the provider-mappable fields of Subcontrol
 var SubcontrolFields = struct {
+	// AffectedParties is the affected_parties field
+	AffectedParties FieldDescriptor
 	// Aliases is the aliases field
 	Aliases FieldDescriptor
+	// ApplicableClasses is the applicable_classes field
+	ApplicableClasses FieldDescriptor
 	// AssessmentMethods is the assessment_methods field
 	AssessmentMethods FieldDescriptor
 	// AssessmentObjectives is the assessment_objectives field
@@ -2472,6 +2494,8 @@ var SubcontrolFields = struct {
 	Category FieldDescriptor
 	// CategoryID is the category_id field
 	CategoryID FieldDescriptor
+	// ClassRequirements is the class_requirements field
+	ClassRequirements FieldDescriptor
 	// ControlID is the control_id field
 	ControlID FieldDescriptor
 	// ControlOriginID is the control_origin_id field
@@ -2516,6 +2540,12 @@ var SubcontrolFields = struct {
 	ReferenceID FieldDescriptor
 	// References is the references field
 	References FieldDescriptor
+	// RequiredClasses is the required_classes field
+	RequiredClasses FieldDescriptor
+	// RequirementDetails is the requirement_details field
+	RequirementDetails FieldDescriptor
+	// RequirementLevel is the requirement_level field
+	RequirementLevel FieldDescriptor
 	// ResponsiblePartyID is the responsible_party_id field
 	ResponsiblePartyID FieldDescriptor
 	// Source is the source field
@@ -2537,12 +2567,15 @@ var SubcontrolFields = struct {
 	// Title is the title field
 	Title FieldDescriptor
 }{
+	AffectedParties:            FieldDescriptor{Name: "affected_parties", Label: "AffectedParties", Type: "[]string", InputKey: "affected_parties", Clearable: true},
 	Aliases:                    FieldDescriptor{Name: "aliases", Label: "Aliases", Type: "[]string", InputKey: "aliases", Clearable: true},
+	ApplicableClasses:          FieldDescriptor{Name: "applicable_classes", Label: "ApplicableClasses", Type: "[]string", InputKey: "applicable_classes", Clearable: true},
 	AssessmentMethods:          FieldDescriptor{Name: "assessment_methods", Label: "AssessmentMethods", Type: "[]models.AssessmentMethod", InputKey: "assessment_methods", Clearable: true},
 	AssessmentObjectives:       FieldDescriptor{Name: "assessment_objectives", Label: "AssessmentObjectives", Type: "[]models.AssessmentObjective", InputKey: "assessment_objectives", Clearable: true},
 	AuditorReferenceID:         FieldDescriptor{Name: "auditor_reference_id", Label: "AuditorReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "auditor_reference_id", Clearable: true},
 	Category:                   FieldDescriptor{Name: "category", Label: "Category", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category", Clearable: true},
 	CategoryID:                 FieldDescriptor{Name: "category_id", Label: "CategoryID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "category_id", Clearable: true},
+	ClassRequirements:          FieldDescriptor{Name: "class_requirements", Label: "ClassRequirements", Type: "[]models.ControlClassRequirement", InputKey: "class_requirements", Clearable: true},
 	ControlID:                  FieldDescriptor{Name: "control_id", Label: "ControlID", Type: "string", MatchKey: true, InputKey: "control_id"},
 	ControlOriginID:            FieldDescriptor{Name: "control_origin_id", Label: "ControlOriginID", Type: "string", MatchKey: true, InputKey: "control_origin_id", Clearable: true},
 	ControlOriginName:          FieldDescriptor{Name: "control_origin_name", Label: "ControlOriginName", Type: "string", MatchKey: true, InputKey: "control_origin_name", Clearable: true, CaseInsensitive: true},
@@ -2565,6 +2598,9 @@ var SubcontrolFields = struct {
 	ReferenceFrameworkRevision: FieldDescriptor{Name: "reference_framework_revision", Label: "ReferenceFrameworkRevision", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_framework_revision", Clearable: true},
 	ReferenceID:                FieldDescriptor{Name: "reference_id", Label: "ReferenceID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "reference_id", Clearable: true},
 	References:                 FieldDescriptor{Name: "references", Label: "References", Type: "[]models.Reference", InputKey: "references", Clearable: true},
+	RequiredClasses:            FieldDescriptor{Name: "required_classes", Label: "RequiredClasses", Type: "[]string", InputKey: "required_classes", Clearable: true},
+	RequirementDetails:         FieldDescriptor{Name: "requirement_details", Label: "RequirementDetails", Type: "models.ControlRequirementDetails", InputKey: "requirement_details", Clearable: true},
+	RequirementLevel:           FieldDescriptor{Name: "requirement_level", Label: "RequirementLevel", Type: "enums.RequirementLevel", InputKey: "requirement_level", Clearable: true},
 	ResponsiblePartyID:         FieldDescriptor{Name: "responsible_party_id", Label: "ResponsiblePartyID", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "responsible_party_id", Clearable: true},
 	Source:                     FieldDescriptor{Name: "source", Label: "Source", Type: "enums.ControlSource", InputKey: "source", Clearable: true},
 	Status:                     FieldDescriptor{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},

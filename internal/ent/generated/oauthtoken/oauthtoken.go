@@ -54,10 +54,14 @@ const (
 	FieldUserID = "user_id"
 	// FieldOauthGrantID holds the string denoting the oauth_grant_id field in the database.
 	FieldOauthGrantID = "oauth_grant_id"
+	// FieldAccessGrantID holds the string denoting the access_grant_id field in the database.
+	FieldAccessGrantID = "access_grant_id"
 	// FieldParentTokenID holds the string denoting the parent_token_id field in the database.
 	FieldParentTokenID = "parent_token_id"
 	// EdgeOauthGrant holds the string denoting the oauth_grant edge name in mutations.
 	EdgeOauthGrant = "oauth_grant"
+	// EdgeAccessGrant holds the string denoting the access_grant edge name in mutations.
+	EdgeAccessGrant = "access_grant"
 	// Table holds the table name of the oauthtoken in the database.
 	Table = "oauth_tokens"
 	// OauthGrantTable is the table that holds the oauth_grant relation/edge.
@@ -67,6 +71,13 @@ const (
 	OauthGrantInverseTable = "oauth_grants"
 	// OauthGrantColumn is the table column denoting the oauth_grant relation/edge.
 	OauthGrantColumn = "oauth_grant_id"
+	// AccessGrantTable is the table that holds the access_grant relation/edge.
+	AccessGrantTable = "oauth_tokens"
+	// AccessGrantInverseTable is the table name for the AccessGrant entity.
+	// It exists in this package in order to avoid circular dependency with the "accessgrant" package.
+	AccessGrantInverseTable = "access_grants"
+	// AccessGrantColumn is the table column denoting the access_grant relation/edge.
+	AccessGrantColumn = "access_grant_id"
 )
 
 // Columns holds all SQL columns for oauthtoken fields.
@@ -90,6 +101,7 @@ var Columns = []string{
 	FieldScopes,
 	FieldUserID,
 	FieldOauthGrantID,
+	FieldAccessGrantID,
 	FieldParentTokenID,
 }
 
@@ -230,6 +242,11 @@ func ByOauthGrantID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOauthGrantID, opts...).ToFunc()
 }
 
+// ByAccessGrantID orders the results by the access_grant_id field.
+func ByAccessGrantID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessGrantID, opts...).ToFunc()
+}
+
 // ByParentTokenID orders the results by the parent_token_id field.
 func ByParentTokenID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldParentTokenID, opts...).ToFunc()
@@ -241,11 +258,25 @@ func ByOauthGrantField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newOauthGrantStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByAccessGrantField orders the results by access_grant field.
+func ByAccessGrantField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAccessGrantStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newOauthGrantStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OauthGrantInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, OauthGrantTable, OauthGrantColumn),
+	)
+}
+func newAccessGrantStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AccessGrantInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, AccessGrantTable, AccessGrantColumn),
 	)
 }
 

@@ -95,6 +95,10 @@ func (OauthToken) Fields() []ent.Field {
 		field.String("oauth_grant_id").
 			Comment("the grant the token was issued under, empty for pending requests").
 			Optional(),
+		field.String("access_grant_id").
+			Comment("the access grant the token was issued for, set instead of oauth_grant_id for a credential held by a person outside the organization").
+			Optional().
+			Immutable(),
 		field.String("parent_token_id").
 			Comment("the access token this one was exchanged from, so revoking the parent revokes it too").
 			Optional().
@@ -110,6 +114,12 @@ func (t OauthToken) Edges() []ent.Edge {
 			edgeSchema: OauthGrant{},
 			field:      "oauth_grant_id",
 		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: AccessGrant{},
+			field:      "access_grant_id",
+			immutable:  true,
+		}),
 	}
 }
 
@@ -117,6 +127,7 @@ func (t OauthToken) Edges() []ent.Edge {
 func (OauthToken) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("oauth_grant_id", "kind"),
+		index.Fields("access_grant_id", "kind"),
 		index.Fields("expires_at"),
 		index.Fields("parent_token_id"),
 	}

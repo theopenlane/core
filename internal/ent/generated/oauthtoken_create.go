@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/iam/oauthserver"
@@ -234,6 +235,20 @@ func (_c *OauthTokenCreate) SetNillableOauthGrantID(v *string) *OauthTokenCreate
 	return _c
 }
 
+// SetAccessGrantID sets the "access_grant_id" field.
+func (_c *OauthTokenCreate) SetAccessGrantID(v string) *OauthTokenCreate {
+	_c.mutation.SetAccessGrantID(v)
+	return _c
+}
+
+// SetNillableAccessGrantID sets the "access_grant_id" field if the given value is not nil.
+func (_c *OauthTokenCreate) SetNillableAccessGrantID(v *string) *OauthTokenCreate {
+	if v != nil {
+		_c.SetAccessGrantID(*v)
+	}
+	return _c
+}
+
 // SetParentTokenID sets the "parent_token_id" field.
 func (_c *OauthTokenCreate) SetParentTokenID(v string) *OauthTokenCreate {
 	_c.mutation.SetParentTokenID(v)
@@ -265,6 +280,11 @@ func (_c *OauthTokenCreate) SetNillableID(v *string) *OauthTokenCreate {
 // SetOauthGrant sets the "oauth_grant" edge to the OauthGrant entity.
 func (_c *OauthTokenCreate) SetOauthGrant(v *OauthGrant) *OauthTokenCreate {
 	return _c.SetOauthGrantID(v.ID)
+}
+
+// SetAccessGrant sets the "access_grant" edge to the AccessGrant entity.
+func (_c *OauthTokenCreate) SetAccessGrant(v *AccessGrant) *OauthTokenCreate {
+	return _c.SetAccessGrantID(v.ID)
 }
 
 // Mutation returns the OauthTokenMutation object of the builder.
@@ -486,6 +506,23 @@ func (_c *OauthTokenCreate) createSpec() (*OauthToken, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OauthGrantID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessGrantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   oauthtoken.AccessGrantTable,
+			Columns: []string{oauthtoken.AccessGrantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AccessGrantID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

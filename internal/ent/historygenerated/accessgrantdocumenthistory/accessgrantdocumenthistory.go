@@ -50,6 +50,8 @@ const (
 	FieldApprovalMethod = "approval_method"
 	// FieldGrantedByUserID holds the string denoting the granted_by_user_id field in the database.
 	FieldGrantedByUserID = "granted_by_user_id"
+	// FieldAccessRuleID holds the string denoting the access_rule_id field in the database.
+	FieldAccessRuleID = "access_rule_id"
 	// FieldGrantedAt holds the string denoting the granted_at field in the database.
 	FieldGrantedAt = "granted_at"
 	// FieldRevokedAt holds the string denoting the revoked_at field in the database.
@@ -78,6 +80,7 @@ var Columns = []string{
 	FieldApprovedAt,
 	FieldApprovalMethod,
 	FieldGrantedByUserID,
+	FieldAccessRuleID,
 	FieldGrantedAt,
 	FieldRevokedAt,
 	FieldRevokedByUserID,
@@ -227,6 +230,11 @@ func ByApprovalMethod(opts ...sql.OrderTermOption) OrderOption {
 // ByGrantedByUserID orders the results by the granted_by_user_id field.
 func ByGrantedByUserID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldGrantedByUserID, opts...).ToFunc()
+}
+
+// ByAccessRuleID orders the results by the access_rule_id field.
+func ByAccessRuleID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAccessRuleID, opts...).ToFunc()
 }
 
 // ByGrantedAt orders the results by the granted_at field.

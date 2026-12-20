@@ -102,6 +102,16 @@ func (ec *executionContext) marshalNChannel2string(ctx context.Context, sel ast.
 	return res
 }
 
+func (ec *executionContext) unmarshalNControlClassRequirement2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlClassRequirement(ctx context.Context, v any) (models.ControlClassRequirement, error) {
+	var res models.ControlClassRequirement
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNControlClassRequirement2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlClassRequirement(ctx context.Context, sel ast.SelectionSet, v models.ControlClassRequirement) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNDateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx context.Context, v any) (*models.DateTime, error) {
 	var res = new(models.DateTime)
 	err := res.UnmarshalGQL(v)
@@ -113,6 +123,66 @@ func (ec *executionContext) marshalNDateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcor
 		graphql.AddInvalidNullError(ctx, "DateTime!")
 		return graphql.Null
 	}
+	return v
+}
+
+func (ec *executionContext) unmarshalNEnrichmentCompliance2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompliance(ctx context.Context, v any) (models.EnrichmentCompliance, error) {
+	var res models.EnrichmentCompliance
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNEnrichmentCompliance2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompliance(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentCompliance) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNEnrichmentContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContact(ctx context.Context, v any) (models.EnrichmentContact, error) {
+	var res models.EnrichmentContact
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNEnrichmentContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContact(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentContact) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNEnrichmentDependency2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDependency(ctx context.Context, v any) (models.EnrichmentDependency, error) {
+	var res models.EnrichmentDependency
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNEnrichmentDependency2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDependency(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentDependency) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNEnrichmentDocument2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDocument(ctx context.Context, v any) (models.EnrichmentDocument, error) {
+	var res models.EnrichmentDocument
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNEnrichmentDocument2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDocument(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentDocument) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNEnrichmentLink2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentLink(ctx context.Context, v any) (models.EnrichmentLink, error) {
+	var res models.EnrichmentLink
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNEnrichmentLink2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentLink(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentLink) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNEnrichmentProduct2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentProduct(ctx context.Context, v any) (models.EnrichmentProduct, error) {
+	var res models.EnrichmentProduct
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNEnrichmentProduct2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentProduct(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentProduct) graphql.Marshaler {
 	return v
 }
 
@@ -177,6 +247,16 @@ func (ec *executionContext) unmarshalNRiskThresholdsConfig2githubᚗcomᚋtheope
 }
 
 func (ec *executionContext) marshalNRiskThresholdsConfig2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐRiskThresholdsConfig(ctx context.Context, sel ast.SelectionSet, v models.RiskThresholdsConfig) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNStandardDefinition2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐStandardDefinition(ctx context.Context, v any) (models.StandardDefinition, error) {
+	var res models.StandardDefinition
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNStandardDefinition2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐStandardDefinition(ctx context.Context, sel ast.SelectionSet, v models.StandardDefinition) graphql.Marshaler {
 	return v
 }
 
@@ -391,6 +471,32 @@ func (ec *executionContext) marshalOAssignmentOutcome2githubᚗcomᚋtheopenlane
 	return v
 }
 
+func (ec *executionContext) unmarshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, v any) (models.CertificationPackageOverview, error) {
+	var res models.CertificationPackageOverview
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, sel ast.SelectionSet, v models.CertificationPackageOverview) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOCertificationPackageOverview2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, v any) (*models.CertificationPackageOverview, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.CertificationPackageOverview)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOCertificationPackageOverview2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, sel ast.SelectionSet, v *models.CertificationPackageOverview) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalOChannel2ᚕstringᚄ(ctx context.Context, v any) ([]string, error) {
 	if v == nil {
 		return nil, nil
@@ -426,6 +532,67 @@ func (ec *executionContext) marshalOChannel2ᚕstringᚄ(ctx context.Context, se
 	return ret
 }
 
+func (ec *executionContext) unmarshalOControlClassRequirement2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlClassRequirementᚄ(ctx context.Context, v any) ([]models.ControlClassRequirement, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.ControlClassRequirement, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNControlClassRequirement2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlClassRequirement(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOControlClassRequirement2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlClassRequirementᚄ(ctx context.Context, sel ast.SelectionSet, v []models.ControlClassRequirement) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNControlClassRequirement2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlClassRequirement(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOControlRequirementDetails2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlRequirementDetails(ctx context.Context, v any) (models.ControlRequirementDetails, error) {
+	var res models.ControlRequirementDetails
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOControlRequirementDetails2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlRequirementDetails(ctx context.Context, sel ast.SelectionSet, v models.ControlRequirementDetails) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOControlRequirementDetails2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlRequirementDetails(ctx context.Context, v any) (*models.ControlRequirementDetails, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.ControlRequirementDetails)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOControlRequirementDetails2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐControlRequirementDetails(ctx context.Context, sel ast.SelectionSet, v *models.ControlRequirementDetails) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx context.Context, v any) (*models.DateTime, error) {
 	if v == nil {
 		return nil, nil
@@ -436,6 +603,294 @@ func (ec *executionContext) unmarshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋc
 }
 
 func (ec *executionContext) marshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx context.Context, sel ast.SelectionSet, v *models.DateTime) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOEnrichmentCompany2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompany(ctx context.Context, v any) (models.EnrichmentCompany, error) {
+	var res models.EnrichmentCompany
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEnrichmentCompany2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompany(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentCompany) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOEnrichmentCompany2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompany(ctx context.Context, v any) (*models.EnrichmentCompany, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.EnrichmentCompany)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEnrichmentCompany2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompany(ctx context.Context, sel ast.SelectionSet, v *models.EnrichmentCompany) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOEnrichmentCompliance2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentComplianceᚄ(ctx context.Context, v any) ([]models.EnrichmentCompliance, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.EnrichmentCompliance, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEnrichmentCompliance2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompliance(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOEnrichmentCompliance2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentComplianceᚄ(ctx context.Context, sel ast.SelectionSet, v []models.EnrichmentCompliance) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNEnrichmentCompliance2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentCompliance(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOEnrichmentContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContactᚄ(ctx context.Context, v any) ([]models.EnrichmentContact, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.EnrichmentContact, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEnrichmentContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContact(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOEnrichmentContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContactᚄ(ctx context.Context, sel ast.SelectionSet, v []models.EnrichmentContact) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNEnrichmentContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContact(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOEnrichmentContract2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContract(ctx context.Context, v any) (models.EnrichmentContract, error) {
+	var res models.EnrichmentContract
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEnrichmentContract2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContract(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentContract) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOEnrichmentContract2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContract(ctx context.Context, v any) (*models.EnrichmentContract, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.EnrichmentContract)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEnrichmentContract2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentContract(ctx context.Context, sel ast.SelectionSet, v *models.EnrichmentContract) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOEnrichmentDependency2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDependencyᚄ(ctx context.Context, v any) ([]models.EnrichmentDependency, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.EnrichmentDependency, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEnrichmentDependency2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDependency(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOEnrichmentDependency2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDependencyᚄ(ctx context.Context, sel ast.SelectionSet, v []models.EnrichmentDependency) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNEnrichmentDependency2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDependency(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOEnrichmentDocument2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDocumentᚄ(ctx context.Context, v any) ([]models.EnrichmentDocument, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.EnrichmentDocument, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEnrichmentDocument2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDocument(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOEnrichmentDocument2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDocumentᚄ(ctx context.Context, sel ast.SelectionSet, v []models.EnrichmentDocument) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNEnrichmentDocument2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentDocument(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOEnrichmentLink2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentLinkᚄ(ctx context.Context, v any) ([]models.EnrichmentLink, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.EnrichmentLink, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEnrichmentLink2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentLink(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOEnrichmentLink2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentLinkᚄ(ctx context.Context, sel ast.SelectionSet, v []models.EnrichmentLink) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNEnrichmentLink2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentLink(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOEnrichmentProduct2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentProductᚄ(ctx context.Context, v any) ([]models.EnrichmentProduct, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.EnrichmentProduct, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNEnrichmentProduct2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentProduct(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOEnrichmentProduct2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentProductᚄ(ctx context.Context, sel ast.SelectionSet, v []models.EnrichmentProduct) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNEnrichmentProduct2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentProduct(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOEnrichmentSecurity2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentSecurity(ctx context.Context, v any) (models.EnrichmentSecurity, error) {
+	var res models.EnrichmentSecurity
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEnrichmentSecurity2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentSecurity(ctx context.Context, sel ast.SelectionSet, v models.EnrichmentSecurity) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOEnrichmentSecurity2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentSecurity(ctx context.Context, v any) (*models.EnrichmentSecurity, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.EnrichmentSecurity)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEnrichmentSecurity2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐEnrichmentSecurity(ctx context.Context, sel ast.SelectionSet, v *models.EnrichmentSecurity) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}
@@ -648,6 +1103,41 @@ func (ec *executionContext) marshalOSSOAuthorizationMap2githubᚗcomᚋtheopenla
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) unmarshalOStandardDefinition2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐStandardDefinitionᚄ(ctx context.Context, v any) ([]models.StandardDefinition, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.StandardDefinition, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNStandardDefinition2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐStandardDefinition(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOStandardDefinition2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐStandardDefinitionᚄ(ctx context.Context, sel ast.SelectionSet, v []models.StandardDefinition) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNStandardDefinition2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐStandardDefinition(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalOTemplateProjectionConfig2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTemplateProjectionConfig(ctx context.Context, v any) (models.TemplateProjectionConfig, error) {

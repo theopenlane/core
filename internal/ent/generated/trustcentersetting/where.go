@@ -2621,6 +2621,16 @@ func AutoApprovalRulesNotNil() predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldAutoApprovalRules))
 }
 
+// PackageOverviewIsNil applies the IsNil predicate on the "package_overview" field.
+func PackageOverviewIsNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldIsNull(FieldPackageOverview))
+}
+
+// PackageOverviewNotNil applies the NotNil predicate on the "package_overview" field.
+func PackageOverviewNotNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldPackageOverview))
+}
+
 // DisableDefaultDomainEQ applies the EQ predicate on the "disable_default_domain" field.
 func DisableDefaultDomainEQ(v bool) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldDisableDefaultDomain, v))

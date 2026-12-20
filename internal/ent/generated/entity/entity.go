@@ -238,6 +238,8 @@ const (
 	EdgeAssessmentResponses = "assessment_responses"
 	// EdgeVendorRiskScores holds the string denoting the vendor_risk_scores edge name in mutations.
 	EdgeVendorRiskScores = "vendor_risk_scores"
+	// EdgeEnrichments holds the string denoting the enrichments edge name in mutations.
+	EdgeEnrichments = "enrichments"
 	// EdgeIntegrations holds the string denoting the integrations edge name in mutations.
 	EdgeIntegrations = "integrations"
 	// EdgeSubprocessors holds the string denoting the subprocessors edge name in mutations.
@@ -448,6 +450,13 @@ const (
 	VendorRiskScoresInverseTable = "vendor_risk_scores"
 	// VendorRiskScoresColumn is the table column denoting the vendor_risk_scores relation/edge.
 	VendorRiskScoresColumn = "entity_vendor_risk_scores"
+	// EnrichmentsTable is the table that holds the enrichments relation/edge.
+	EnrichmentsTable = "enrichments"
+	// EnrichmentsInverseTable is the table name for the Enrichment entity.
+	// It exists in this package in order to avoid circular dependency with the "enrichment" package.
+	EnrichmentsInverseTable = "enrichments"
+	// EnrichmentsColumn is the table column denoting the enrichments relation/edge.
+	EnrichmentsColumn = "entity_id"
 	// IntegrationsTable is the table that holds the integrations relation/edge. The primary key declared below.
 	IntegrationsTable = "entity_integrations"
 	// IntegrationsInverseTable is the table name for the Integration entity.
@@ -1492,6 +1501,20 @@ func ByVendorRiskScores(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 	}
 }
 
+// ByEnrichmentsCount orders the results by enrichments count.
+func ByEnrichmentsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newEnrichmentsStep(), opts...)
+	}
+}
+
+// ByEnrichments orders the results by enrichments terms.
+func ByEnrichments(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newEnrichmentsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByIntegrationsCount orders the results by integrations count.
 func ByIntegrationsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1923,6 +1946,13 @@ func newVendorRiskScoresStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(VendorRiskScoresInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, VendorRiskScoresTable, VendorRiskScoresColumn),
+	)
+}
+func newEnrichmentsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(EnrichmentsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, EnrichmentsTable, EnrichmentsColumn),
 	)
 }
 func newIntegrationsStep() *sqlgraph.Step {

@@ -1,0 +1,174 @@
+extend type Query {
+    """
+    Look up enrichment by ID
+    """
+     enrichment(
+        """
+        ID of the enrichment
+        """
+        id: ID!
+    ):  Enrichment!
+}
+
+extend type Mutation{
+    """
+    Create a new enrichment
+    """
+    createEnrichment(
+        """
+        values of the enrichment
+        """
+        input: CreateEnrichmentInput!
+    ): EnrichmentCreatePayload!
+    """
+    Create multiple new enrichments
+    """
+    createBulkEnrichment(
+        """
+        values of the enrichment
+        """
+        input: [CreateEnrichmentInput!]
+    ): EnrichmentBulkCreatePayload!
+    """
+    Create multiple new enrichments via file upload
+    """
+    createBulkCSVEnrichment(
+        """
+        csv file containing values of the enrichment
+        """
+        input: Upload!
+    ): EnrichmentBulkCreatePayload!
+    """
+    Update multiple existing enrichments
+    """
+    updateBulkEnrichment(
+        """
+        IDs of the enrichments to update
+        """
+        ids: [ID!]!
+        """
+        values to update the enrichments with
+        """
+        input: UpdateEnrichmentInput!
+    ): EnrichmentBulkUpdatePayload!
+    """
+    Update multiple existing enrichments via file upload
+    """
+    updateBulkCSVEnrichment(
+        """
+        csv file containing values of the enrichment, must include ID column
+        """
+        input: Upload!
+    ): EnrichmentBulkUpdatePayload!
+    """
+    Update an existing enrichment
+    """
+    updateEnrichment(
+        """
+        ID of the enrichment
+        """
+        id: ID!
+        """
+        New values for the enrichment
+        """
+        input: UpdateEnrichmentInput!
+    ): EnrichmentUpdatePayload!
+    """
+    Delete an existing enrichment
+    """
+    deleteEnrichment(
+        """
+        ID of the enrichment
+        """
+        id: ID!
+    ): EnrichmentDeletePayload!
+    """
+    Delete multiple enrichments
+    """
+    deleteBulkEnrichment(
+        """
+        IDs of the enrichments to delete
+        """
+        ids: [ID!]!
+    ): EnrichmentBulkDeletePayload!
+}
+
+"""
+Return response for createEnrichment mutation
+"""
+type EnrichmentCreatePayload {
+    """
+    Created enrichment
+    """
+    enrichment: Enrichment!
+}
+
+"""
+Return response for updateEnrichment mutation
+"""
+type EnrichmentUpdatePayload {
+    """
+    Updated enrichment
+    """
+    enrichment: Enrichment!
+}
+
+"""
+Return response for deleteEnrichment mutation
+"""
+type EnrichmentDeletePayload {
+    """
+    Deleted enrichment ID
+    """
+    deletedID: ID!
+}
+
+"""
+Return response for createBulkEnrichment mutation
+"""
+type EnrichmentBulkCreatePayload {
+    """
+    Created enrichments
+    """
+    enrichments: [Enrichment!]
+}
+
+"""
+Return response for updateBulkEnrichment mutation
+"""
+type EnrichmentBulkUpdatePayload {
+    """
+    Updated enrichments
+    """
+    enrichments: [Enrichment!]
+    """
+    IDs of the updated enrichments
+    """
+    updatedIDs: [ID!]
+    """
+    IDs that were not updated
+    """
+    notUpdatedIDs: [ID!]!
+    """
+    Error message when the bulk update did not apply to every requested ID
+    """
+    error: String
+}
+
+"""
+Return response for deleteBulkEnrichment mutation
+"""
+type EnrichmentBulkDeletePayload {
+    """
+    Deleted enrichment IDs
+    """
+    deletedIDs: [ID!]!
+    """
+    Error returned when the bulk delete is only partially applied
+    """
+    error: String
+    """
+    IDs of enrichments that were not deleted
+    """
+    notDeletedIDs: [ID!]
+}

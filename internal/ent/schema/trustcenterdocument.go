@@ -156,6 +156,14 @@ func (t TrustCenterDoc) Edges() []ent.Edge {
 			Through("access_grant_documents", AccessGrantDocument.Type),
 		edgeFromWithPagination(&edgeDefinition{
 			fromSchema: t,
+			edgeSchema: AccessRule{},
+			comment:    "the access rules that name the document",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
+		}),
+		edgeFromWithPagination(&edgeDefinition{
+			fromSchema: t,
 			edgeSchema: TrustCenterNDARequest{},
 			comment:    "the NDA requests that asked for the document",
 			annotations: []schema.Annotation{

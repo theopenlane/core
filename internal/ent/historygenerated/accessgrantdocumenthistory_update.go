@@ -97,6 +97,9 @@ func (_u *AccessGrantDocumentHistoryUpdate) sqlSave(ctx context.Context) (_node 
 	if _u.mutation.GrantedByUserIDCleared() {
 		_spec.ClearField(accessgrantdocumenthistory.FieldGrantedByUserID, field.TypeString)
 	}
+	if _u.mutation.AccessRuleIDCleared() {
+		_spec.ClearField(accessgrantdocumenthistory.FieldAccessRuleID, field.TypeString)
+	}
 	if _u.mutation.GrantedAtCleared() {
 		_spec.ClearField(accessgrantdocumenthistory.FieldGrantedAt, field.TypeTime)
 	}
@@ -223,6 +226,9 @@ func (_u *AccessGrantDocumentHistoryUpdateOne) sqlSave(ctx context.Context) (_no
 	}
 	if _u.mutation.GrantedByUserIDCleared() {
 		_spec.ClearField(accessgrantdocumenthistory.FieldGrantedByUserID, field.TypeString)
+	}
+	if _u.mutation.AccessRuleIDCleared() {
+		_spec.ClearField(accessgrantdocumenthistory.FieldAccessRuleID, field.TypeString)
 	}
 	if _u.mutation.GrantedAtCleared() {
 		_spec.ClearField(accessgrantdocumenthistory.FieldGrantedAt, field.TypeTime)

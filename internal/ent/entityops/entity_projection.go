@@ -388,12 +388,15 @@ type ContactProjection struct {
 type ControlProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                         string                             `json:"id,omitempty"`
+	AffectedParties            []string                           `json:"affected_parties,omitempty"`
 	Aliases                    []string                           `json:"aliases,omitempty"`
+	ApplicableClasses          []string                           `json:"applicable_classes,omitempty"`
 	AssessmentMethods          []models.AssessmentMethod          `json:"assessment_methods,omitempty"`
 	AssessmentObjectives       []models.AssessmentObjective       `json:"assessment_objectives,omitempty"`
 	AuditorReferenceID         string                             `json:"auditor_reference_id,omitempty"`
 	Category                   string                             `json:"category,omitempty"`
 	CategoryID                 string                             `json:"category_id,omitempty"`
+	ClassRequirements          []models.ControlClassRequirement   `json:"class_requirements,omitempty"`
 	ControlKindID              string                             `json:"control_kind_id,omitempty"`
 	ControlKindName            string                             `json:"control_kind_name,omitempty"`
 	ControlOriginID            string                             `json:"control_origin_id,omitempty"`
@@ -427,6 +430,9 @@ type ControlProjection struct {
 	ReferenceFrameworkRevision string                             `json:"reference_framework_revision,omitempty"`
 	ReferenceID                string                             `json:"reference_id,omitempty"`
 	References                 []models.Reference                 `json:"references,omitempty"`
+	RequiredClasses            []string                           `json:"required_classes,omitempty"`
+	RequirementDetails         models.ControlRequirementDetails   `json:"requirement_details,omitempty"`
+	RequirementLevel           enums.RequirementLevel             `json:"requirement_level,omitempty"`
 	ResponsiblePartyID         string                             `json:"responsible_party_id,omitempty"`
 	ScopeID                    string                             `json:"scope_id,omitempty"`
 	ScopeName                  string                             `json:"scope_name,omitempty"`
@@ -774,6 +780,35 @@ type EmailTemplateProjection struct {
 	Version                 int                              `json:"version,omitempty"`
 	WorkflowDefinitionID    string                           `json:"workflow_definition_id,omitempty"`
 	WorkflowInstanceID      string                           `json:"workflow_instance_id,omitempty"`
+}
+
+// EnrichmentProjection is the flat, CEL- and jsonschema-facing view of a Enrichment: its
+// readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
+// names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
+// the full generated.Enrichment whose edge graph cannot be reflected
+type EnrichmentProjection struct {
+	// ID is the entity identifier, exposed to expressions as "id"
+	ID                    string                        `json:"id,omitempty"`
+	Company               models.EnrichmentCompany      `json:"company,omitempty"`
+	Compliance            []models.EnrichmentCompliance `json:"compliance,omitempty"`
+	Contacts              []models.EnrichmentContact    `json:"contacts,omitempty"`
+	Contract              models.EnrichmentContract     `json:"contract,omitempty"`
+	CreatedAt             time.Time                     `json:"created_at,omitempty"`
+	CreatedBy             string                        `json:"created_by,omitempty"`
+	Dependencies          []models.EnrichmentDependency `json:"dependencies,omitempty"`
+	Documents             []models.EnrichmentDocument   `json:"documents,omitempty"`
+	EntityID              string                        `json:"entity_id,omitempty"`
+	Links                 []models.EnrichmentLink       `json:"links,omitempty"`
+	ObservedAt            models.DateTime               `json:"observed_at,omitempty"`
+	OwnerID               string                        `json:"owner_id,omitempty"`
+	Products              []models.EnrichmentProduct    `json:"products,omitempty"`
+	Security              models.EnrichmentSecurity     `json:"security,omitempty"`
+	Source                string                        `json:"source,omitempty"`
+	SourceURL             string                        `json:"source_url,omitempty"`
+	Tags                  []string                      `json:"tags,omitempty"`
+	UpdatedAt             time.Time                     `json:"updated_at,omitempty"`
+	UpdatedBy             string                        `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                        `json:"updated_by_impersonator,omitempty"`
 }
 
 // EntityProjection is the flat, CEL- and jsonschema-facing view of a Entity: its
@@ -1969,32 +2004,33 @@ type ScanProjection struct {
 // the full generated.Standard whose edge graph cannot be reflected
 type StandardProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                    string               `json:"id,omitempty"`
-	CreatedAt             time.Time            `json:"created_at,omitempty"`
-	CreatedBy             string               `json:"created_by,omitempty"`
-	Description           string               `json:"description,omitempty"`
-	Domains               []string             `json:"domains,omitempty"`
-	Framework             string               `json:"framework,omitempty"`
-	FreeToUse             bool                 `json:"free_to_use,omitempty"`
-	GoverningBody         string               `json:"governing_body,omitempty"`
-	GoverningBodyLogoURL  string               `json:"governing_body_logo_url,omitempty"`
-	InternalNotes         string               `json:"internal_notes,omitempty"`
-	IsPublic              bool                 `json:"is_public,omitempty"`
-	Link                  string               `json:"link,omitempty"`
-	LogoFileID            string               `json:"logo_file_id,omitempty"`
-	Name                  string               `json:"name,omitempty"`
-	OwnerID               string               `json:"owner_id,omitempty"`
-	Revision              string               `json:"revision,omitempty"`
-	ShortName             string               `json:"short_name,omitempty"`
-	StandardType          string               `json:"standard_type,omitempty"`
-	Status                enums.StandardStatus `json:"status,omitempty"`
-	SystemInternalID      string               `json:"system_internal_id,omitempty"`
-	SystemOwned           bool                 `json:"system_owned,omitempty"`
-	Tags                  []string             `json:"tags,omitempty"`
-	UpdatedAt             time.Time            `json:"updated_at,omitempty"`
-	UpdatedBy             string               `json:"updated_by,omitempty"`
-	UpdatedByImpersonator string               `json:"updated_by_impersonator,omitempty"`
-	Version               string               `json:"version,omitempty"`
+	ID                    string                      `json:"id,omitempty"`
+	CreatedAt             time.Time                   `json:"created_at,omitempty"`
+	CreatedBy             string                      `json:"created_by,omitempty"`
+	Definitions           []models.StandardDefinition `json:"definitions,omitempty"`
+	Description           string                      `json:"description,omitempty"`
+	Domains               []string                    `json:"domains,omitempty"`
+	Framework             string                      `json:"framework,omitempty"`
+	FreeToUse             bool                        `json:"free_to_use,omitempty"`
+	GoverningBody         string                      `json:"governing_body,omitempty"`
+	GoverningBodyLogoURL  string                      `json:"governing_body_logo_url,omitempty"`
+	InternalNotes         string                      `json:"internal_notes,omitempty"`
+	IsPublic              bool                        `json:"is_public,omitempty"`
+	Link                  string                      `json:"link,omitempty"`
+	LogoFileID            string                      `json:"logo_file_id,omitempty"`
+	Name                  string                      `json:"name,omitempty"`
+	OwnerID               string                      `json:"owner_id,omitempty"`
+	Revision              string                      `json:"revision,omitempty"`
+	ShortName             string                      `json:"short_name,omitempty"`
+	StandardType          string                      `json:"standard_type,omitempty"`
+	Status                enums.StandardStatus        `json:"status,omitempty"`
+	SystemInternalID      string                      `json:"system_internal_id,omitempty"`
+	SystemOwned           bool                        `json:"system_owned,omitempty"`
+	Tags                  []string                    `json:"tags,omitempty"`
+	UpdatedAt             time.Time                   `json:"updated_at,omitempty"`
+	UpdatedBy             string                      `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                      `json:"updated_by_impersonator,omitempty"`
+	Version               string                      `json:"version,omitempty"`
 }
 
 // SubcontrolProjection is the flat, CEL- and jsonschema-facing view of a Subcontrol: its
@@ -2004,12 +2040,15 @@ type StandardProjection struct {
 type SubcontrolProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                         string                            `json:"id,omitempty"`
+	AffectedParties            []string                          `json:"affected_parties,omitempty"`
 	Aliases                    []string                          `json:"aliases,omitempty"`
+	ApplicableClasses          []string                          `json:"applicable_classes,omitempty"`
 	AssessmentMethods          []models.AssessmentMethod         `json:"assessment_methods,omitempty"`
 	AssessmentObjectives       []models.AssessmentObjective      `json:"assessment_objectives,omitempty"`
 	AuditorReferenceID         string                            `json:"auditor_reference_id,omitempty"`
 	Category                   string                            `json:"category,omitempty"`
 	CategoryID                 string                            `json:"category_id,omitempty"`
+	ClassRequirements          []models.ControlClassRequirement  `json:"class_requirements,omitempty"`
 	ControlID                  string                            `json:"control_id,omitempty"`
 	ControlOriginID            string                            `json:"control_origin_id,omitempty"`
 	ControlOriginName          string                            `json:"control_origin_name,omitempty"`
@@ -2039,6 +2078,9 @@ type SubcontrolProjection struct {
 	ReferenceFrameworkRevision string                            `json:"reference_framework_revision,omitempty"`
 	ReferenceID                string                            `json:"reference_id,omitempty"`
 	References                 []models.Reference                `json:"references,omitempty"`
+	RequiredClasses            []string                          `json:"required_classes,omitempty"`
+	RequirementDetails         models.ControlRequirementDetails  `json:"requirement_details,omitempty"`
+	RequirementLevel           enums.RequirementLevel            `json:"requirement_level,omitempty"`
 	ResponsiblePartyID         string                            `json:"responsible_party_id,omitempty"`
 	Source                     enums.ControlSource               `json:"source,omitempty"`
 	SourceDefinitionID         string                            `json:"source_definition_id,omitempty"`

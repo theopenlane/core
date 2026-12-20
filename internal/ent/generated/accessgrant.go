@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -45,6 +46,12 @@ type AccessGrant struct {
 	Name string `json:"name,omitempty"`
 	// company of the person the grant is for
 	CompanyName *string `json:"company_name,omitempty"`
+	// federal agency the email domain of the person is registered to, empty when it is not a federal domain
+	Agency string `json:"agency,omitempty"`
+	// organization within the agency the email domain of the person is registered to
+	SubAgency string `json:"sub_agency,omitempty"`
+	// ID of the access rule that approved the grant, empty when a user or a signed agreement approved it
+	AccessRuleID string `json:"access_rule_id,omitempty"`
 	// status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
 	Status enums.AccessGrantStatus `json:"status,omitempty"`
 	// whether the grant covers every object included in full access grants or only the objects linked to it
@@ -79,6 +86,12 @@ type AccessGrantEdges struct {
 	TrustCenter *TrustCenter `json:"trust_center,omitempty"`
 	// the documents the grant covers when its scope is selected
 	TrustCenterDocs []*TrustCenterDoc `json:"trust_center_docs,omitempty"`
+	// the access served under the grant
+	AccessEvents []*AccessEvent `json:"access_events,omitempty"`
+	// the access rule that approved the grant
+	AccessRule *AccessRule `json:"access_rule,omitempty"`
+	// the credentials issued for the grant
+	OauthTokens []*OauthToken `json:"oauth_tokens,omitempty"`
 	// GrantedByUser holds the value of the granted_by_user edge.
 	GrantedByUser *User `json:"granted_by_user,omitempty"`
 	// RevokedByUser holds the value of the revoked_by_user edge.
@@ -87,11 +100,13 @@ type AccessGrantEdges struct {
 	AccessGrantDocuments []*AccessGrantDocument `json:"access_grant_documents,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [9]bool
 	// totalCount holds the count of the edges above.
-	totalCount [6]map[string]int
+	totalCount [8]map[string]int
 
 	namedTrustCenterDocs      map[string][]*TrustCenterDoc
+	namedAccessEvents         map[string][]*AccessEvent
+	namedOauthTokens          map[string][]*OauthToken
 	namedAccessGrantDocuments map[string][]*AccessGrantDocument
 }
 
@@ -126,12 +141,41 @@ func (e AccessGrantEdges) TrustCenterDocsOrErr() ([]*TrustCenterDoc, error) {
 	return nil, &NotLoadedError{edge: "trust_center_docs"}
 }
 
+// AccessEventsOrErr returns the AccessEvents value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccessGrantEdges) AccessEventsOrErr() ([]*AccessEvent, error) {
+	if e.loadedTypes[3] {
+		return e.AccessEvents, nil
+	}
+	return nil, &NotLoadedError{edge: "access_events"}
+}
+
+// AccessRuleOrErr returns the AccessRule value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e AccessGrantEdges) AccessRuleOrErr() (*AccessRule, error) {
+	if e.AccessRule != nil {
+		return e.AccessRule, nil
+	} else if e.loadedTypes[4] {
+		return nil, &NotFoundError{label: accessrule.Label}
+	}
+	return nil, &NotLoadedError{edge: "access_rule"}
+}
+
+// OauthTokensOrErr returns the OauthTokens value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccessGrantEdges) OauthTokensOrErr() ([]*OauthToken, error) {
+	if e.loadedTypes[5] {
+		return e.OauthTokens, nil
+	}
+	return nil, &NotLoadedError{edge: "oauth_tokens"}
+}
+
 // GrantedByUserOrErr returns the GrantedByUser value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e AccessGrantEdges) GrantedByUserOrErr() (*User, error) {
 	if e.GrantedByUser != nil {
 		return e.GrantedByUser, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[6] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "granted_by_user"}
@@ -142,7 +186,7 @@ func (e AccessGrantEdges) GrantedByUserOrErr() (*User, error) {
 func (e AccessGrantEdges) RevokedByUserOrErr() (*User, error) {
 	if e.RevokedByUser != nil {
 		return e.RevokedByUser, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[7] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "revoked_by_user"}
@@ -151,7 +195,7 @@ func (e AccessGrantEdges) RevokedByUserOrErr() (*User, error) {
 // AccessGrantDocumentsOrErr returns the AccessGrantDocuments value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccessGrantEdges) AccessGrantDocumentsOrErr() ([]*AccessGrantDocument, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[8] {
 		return e.AccessGrantDocuments, nil
 	}
 	return nil, &NotLoadedError{edge: "access_grant_documents"}
@@ -162,7 +206,7 @@ func (*AccessGrant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case accessgrant.FieldID, accessgrant.FieldCreatedBy, accessgrant.FieldUpdatedBy, accessgrant.FieldUpdatedByImpersonator, accessgrant.FieldDeletedBy, accessgrant.FieldOwnerID, accessgrant.FieldTrustCenterID, accessgrant.FieldEmail, accessgrant.FieldName, accessgrant.FieldCompanyName, accessgrant.FieldStatus, accessgrant.FieldScope, accessgrant.FieldApprovalMethod, accessgrant.FieldGrantedByUserID, accessgrant.FieldRevokedByUserID:
+		case accessgrant.FieldID, accessgrant.FieldCreatedBy, accessgrant.FieldUpdatedBy, accessgrant.FieldUpdatedByImpersonator, accessgrant.FieldDeletedBy, accessgrant.FieldOwnerID, accessgrant.FieldTrustCenterID, accessgrant.FieldEmail, accessgrant.FieldName, accessgrant.FieldCompanyName, accessgrant.FieldAgency, accessgrant.FieldSubAgency, accessgrant.FieldAccessRuleID, accessgrant.FieldStatus, accessgrant.FieldScope, accessgrant.FieldApprovalMethod, accessgrant.FieldGrantedByUserID, accessgrant.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
 		case accessgrant.FieldCreatedAt, accessgrant.FieldUpdatedAt, accessgrant.FieldDeletedAt, accessgrant.FieldGrantedAt, accessgrant.FieldEmailVerifiedAt, accessgrant.FieldAgreementSignedAt, accessgrant.FieldRevokedAt, accessgrant.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
@@ -261,6 +305,24 @@ func (_m *AccessGrant) assignValues(columns []string, values []any) error {
 				_m.CompanyName = new(string)
 				*_m.CompanyName = value.String
 			}
+		case accessgrant.FieldAgency:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field agency", values[i])
+			} else if value.Valid {
+				_m.Agency = value.String
+			}
+		case accessgrant.FieldSubAgency:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field sub_agency", values[i])
+			} else if value.Valid {
+				_m.SubAgency = value.String
+			}
+		case accessgrant.FieldAccessRuleID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field access_rule_id", values[i])
+			} else if value.Valid {
+				_m.AccessRuleID = value.String
+			}
 		case accessgrant.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
@@ -357,6 +419,21 @@ func (_m *AccessGrant) QueryTrustCenterDocs() *TrustCenterDocQuery {
 	return NewAccessGrantClient(_m.config).QueryTrustCenterDocs(_m)
 }
 
+// QueryAccessEvents queries the "access_events" edge of the AccessGrant entity.
+func (_m *AccessGrant) QueryAccessEvents() *AccessEventQuery {
+	return NewAccessGrantClient(_m.config).QueryAccessEvents(_m)
+}
+
+// QueryAccessRule queries the "access_rule" edge of the AccessGrant entity.
+func (_m *AccessGrant) QueryAccessRule() *AccessRuleQuery {
+	return NewAccessGrantClient(_m.config).QueryAccessRule(_m)
+}
+
+// QueryOauthTokens queries the "oauth_tokens" edge of the AccessGrant entity.
+func (_m *AccessGrant) QueryOauthTokens() *OauthTokenQuery {
+	return NewAccessGrantClient(_m.config).QueryOauthTokens(_m)
+}
+
 // QueryGrantedByUser queries the "granted_by_user" edge of the AccessGrant entity.
 func (_m *AccessGrant) QueryGrantedByUser() *UserQuery {
 	return NewAccessGrantClient(_m.config).QueryGrantedByUser(_m)
@@ -435,6 +512,15 @@ func (_m *AccessGrant) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
+	builder.WriteString("agency=")
+	builder.WriteString(_m.Agency)
+	builder.WriteString(", ")
+	builder.WriteString("sub_agency=")
+	builder.WriteString(_m.SubAgency)
+	builder.WriteString(", ")
+	builder.WriteString("access_rule_id=")
+	builder.WriteString(_m.AccessRuleID)
+	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
@@ -505,6 +591,54 @@ func (_m *AccessGrant) appendNamedTrustCenterDocs(name string, edges ...*TrustCe
 		_m.Edges.namedTrustCenterDocs[name] = []*TrustCenterDoc{}
 	} else {
 		_m.Edges.namedTrustCenterDocs[name] = append(_m.Edges.namedTrustCenterDocs[name], edges...)
+	}
+}
+
+// NamedAccessEvents returns the AccessEvents named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *AccessGrant) NamedAccessEvents(name string) ([]*AccessEvent, error) {
+	if _m.Edges.namedAccessEvents == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedAccessEvents[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *AccessGrant) appendNamedAccessEvents(name string, edges ...*AccessEvent) {
+	if _m.Edges.namedAccessEvents == nil {
+		_m.Edges.namedAccessEvents = make(map[string][]*AccessEvent)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedAccessEvents[name] = []*AccessEvent{}
+	} else {
+		_m.Edges.namedAccessEvents[name] = append(_m.Edges.namedAccessEvents[name], edges...)
+	}
+}
+
+// NamedOauthTokens returns the OauthTokens named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *AccessGrant) NamedOauthTokens(name string) ([]*OauthToken, error) {
+	if _m.Edges.namedOauthTokens == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedOauthTokens[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *AccessGrant) appendNamedOauthTokens(name string, edges ...*OauthToken) {
+	if _m.Edges.namedOauthTokens == nil {
+		_m.Edges.namedOauthTokens = make(map[string][]*OauthToken)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedOauthTokens[name] = []*OauthToken{}
+	} else {
+		_m.Edges.namedOauthTokens[name] = append(_m.Edges.namedOauthTokens[name], edges...)
 	}
 }
 

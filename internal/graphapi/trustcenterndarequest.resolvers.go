@@ -222,6 +222,8 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 			FirstName:     existing.FirstName,
 			LastName:      existing.LastName,
 			TrustCenterID: &tcID,
+			// a resend asks for nothing new, the default would widen a limited request to full access
+			AccessLevel: &existing.AccessLevel,
 		}); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to create trust center nda request for existing nda, this may cause the user to not receive a notification email with their new token")
 

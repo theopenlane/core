@@ -293,6 +293,7 @@ func (o Organization) Edges() []ent.Edge {
 		hiddenOwnerEdge(o, AccessGrant{}),
 		hiddenOwnerEdge(o, Enrichment{}),
 		hiddenOwnerEdge(o, AccessEvent{}),
+		hiddenOwnerEdge(o, AccessRule{}),
 	}
 }
 
