@@ -152,11 +152,6 @@ type AssessmentDeletePayload struct {
 	DeletedID string `json:"deletedID"`
 }
 
-// Return response for createAssessmentDomain mutation
-type AssessmentDomainCreatePayload struct {
-	CustomDomain *generated.CustomDomain `json:"customDomain"`
-}
-
 // AssessmentPoliciesInput is used to attach internal policies to an assessment
 // along with the assessment creation
 type AssessmentPoliciesInput struct {
@@ -824,10 +819,6 @@ type ControlUpdatePayload struct {
 	Control *generated.Control `json:"control"`
 }
 
-type CreateAssessmentDomainInput struct {
-	CnameRecord string `json:"cnameRecord"`
-}
-
 // Input for creating a questionnaire template from an assessment
 type CreateAssessmentTemplateInput struct {
 	// ID of the assessment to turn into a template
@@ -851,6 +842,13 @@ type CreateCampaignWithTargetsInput struct {
 type CreateControlWithSubcontrolsInput struct {
 	Control     *generated.CreateControlInput      `json:"control,omitempty"`
 	Subcontrols []*generated.CreateSubcontrolInput `json:"subcontrols,omitempty"`
+}
+
+type CreateDomainInput struct {
+	// what the domain is used for
+	Purpose enums.DomainPurpose `json:"purpose"`
+	// the hostname the organization points at the platform
+	CnameRecord string `json:"cnameRecord"`
 }
 
 type CreateFullProgramInput struct {
@@ -1183,6 +1181,11 @@ type DocumentDataDeletePayload struct {
 type DocumentDataUpdatePayload struct {
 	// Updated documentData
 	DocumentData *generated.DocumentData `json:"documentData"`
+}
+
+// Return response for createDomain mutation
+type DomainCreatePayload struct {
+	CustomDomain *generated.CustomDomain `json:"customDomain"`
 }
 
 // Return response for createBulkEmailTemplate mutation

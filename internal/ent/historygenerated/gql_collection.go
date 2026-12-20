@@ -8883,6 +8883,11 @@ func (_q *OrganizationBrandingSettingHistoryQuery) collectField(ctx context.Cont
 				selectedFields = append(selectedFields, organizationbrandingsettinghistory.FieldRemoveAssessmentBranding)
 				fieldSeen[organizationbrandingsettinghistory.FieldRemoveAssessmentBranding] = struct{}{}
 			}
+		case "removeShareLinkBranding":
+			if _, ok := fieldSeen[organizationbrandingsettinghistory.FieldRemoveShareLinkBranding]; !ok {
+				selectedFields = append(selectedFields, organizationbrandingsettinghistory.FieldRemoveShareLinkBranding)
+				fieldSeen[organizationbrandingsettinghistory.FieldRemoveShareLinkBranding] = struct{}{}
+			}
 		case "primaryColor":
 			if _, ok := fieldSeen[organizationbrandingsettinghistory.FieldPrimaryColor]; !ok {
 				selectedFields = append(selectedFields, organizationbrandingsettinghistory.FieldPrimaryColor)

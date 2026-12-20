@@ -823,55 +823,25 @@ var _ = RegisterEmailOperation(Operation[OrgDeletionNoticeEmail]{
 	},
 })
 
-var _ = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
+var shareLinkCodeEmail = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
 	Op: ShareLinkCodeOp, Theme: baseTheme,
 	Description: "System email delivering the verification code for a share link bound to the recipient's email address",
 	Subject: func(_ RuntimeEmailConfig, req ShareLinkCodeEmail) string {
-		return "Your verification code for a file shared by " + shareLinkSender(req.OrgName)
+		return defaultShareLinkCodeContent(req).Subject
 	},
 	Build: func(cfg RuntimeEmailConfig, req ShareLinkCodeEmail) render.ContentBody {
-		sender := shareLinkSender(req.OrgName)
-
-		return render.ContentBody{
-			Preheader: "Your verification code for a file shared by " + sender,
-			Header:    defaultHeader(cfg),
-			Title:     sender + " shared a file with you",
-			Intros: render.IntrosBlock{
-				Paragraphs: []string{
-					"Enter the code below on the share page to verify this email address and download " + shareLinkSubject(req.ShareName) + ".",
-				},
-			},
-			Actions: []render.Action{{
-				Instructions: "This code expires in " + strconv.Itoa(req.ExpiresInMinutes) + " minutes. If you did not request it, you can ignore this email.",
-				InviteCode:   req.Code,
-			}},
-		}
+		return shareLinkCodeBody(cfg, req, defaultShareLinkCodeContent(req))
 	},
 })
 
-var _ = RegisterEmailOperation(Operation[ShareLinkEmail]{
+var shareLinkEmail = RegisterEmailOperation(Operation[ShareLinkEmail]{
 	Op: ShareLinkOp, Theme: baseTheme,
 	Description: "System email delivering a share link to a recipient the share is bound to",
 	Subject: func(_ RuntimeEmailConfig, req ShareLinkEmail) string {
-		return shareLinkSender(req.OrgName) + " shared a file with you"
+		return defaultShareLinkContent(req).Subject
 	},
 	Build: func(cfg RuntimeEmailConfig, req ShareLinkEmail) render.ContentBody {
-		sender := shareLinkSender(req.OrgName)
-
-		return render.ContentBody{
-			Preheader: sender + " shared a file with you",
-			Header:    defaultHeader(cfg),
-			Title:     sender + " shared a file with you",
-			Intros: render.IntrosBlock{
-				Paragraphs: []string{
-					"Open the share page and enter this email address to receive a verification code and download " + shareLinkSubject(req.ShareName) + ".",
-				},
-			},
-			Actions: []render.Action{{
-				Instructions: "This link is addressed to you. Do not forward it.",
-				Button:       render.Button{Text: "Open Share", Link: req.URL},
-			}},
-		}
+		return shareLinkBody(cfg, req, defaultShareLinkContent(req), BrandOverrides{})
 	},
 })
 

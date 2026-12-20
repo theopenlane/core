@@ -103,6 +103,9 @@ func (_u *OrganizationBrandingSettingHistoryUpdate) sqlSave(ctx context.Context)
 	if _u.mutation.RemoveAssessmentBrandingCleared() {
 		_spec.ClearField(organizationbrandingsettinghistory.FieldRemoveAssessmentBranding, field.TypeBool)
 	}
+	if _u.mutation.RemoveShareLinkBrandingCleared() {
+		_spec.ClearField(organizationbrandingsettinghistory.FieldRemoveShareLinkBranding, field.TypeBool)
+	}
 	if _u.mutation.PrimaryColorCleared() {
 		_spec.ClearField(organizationbrandingsettinghistory.FieldPrimaryColor, field.TypeString)
 	}
@@ -241,6 +244,9 @@ func (_u *OrganizationBrandingSettingHistoryUpdateOne) sqlSave(ctx context.Conte
 	}
 	if _u.mutation.RemoveAssessmentBrandingCleared() {
 		_spec.ClearField(organizationbrandingsettinghistory.FieldRemoveAssessmentBranding, field.TypeBool)
+	}
+	if _u.mutation.RemoveShareLinkBrandingCleared() {
+		_spec.ClearField(organizationbrandingsettinghistory.FieldRemoveShareLinkBranding, field.TypeBool)
 	}
 	if _u.mutation.PrimaryColorCleared() {
 		_spec.ClearField(organizationbrandingsettinghistory.FieldPrimaryColor, field.TypeString)

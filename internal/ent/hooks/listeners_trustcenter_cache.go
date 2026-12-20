@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/theopenlane/core/v2/internal/domains"
 	"net"
 	"net/http"
 	"strconv"
@@ -24,7 +25,6 @@ import (
 	entgen "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
-	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
@@ -407,7 +407,7 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 		case enums.TrustCenterEnvironmentLive:
 			var customDomain string
 			if tc.CustomDomainID != nil {
-				customDomain, err = getVerifiedDomain(ctx, client, *tc.CustomDomainID, false)
+				customDomain, err = domains.VerifiedHostname(ctx, client, customdomain.ID(*tc.CustomDomainID))
 			}
 			if err != nil {
 				return err
@@ -419,7 +419,7 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 				continue
 			}
 
-			previewDomain, err := getVerifiedDomain(ctx, client, tc.PreviewDomainID, true)
+			previewDomain, err := domains.VerifiedHostname(ctx, client, customdomain.ID(tc.PreviewDomainID))
 			if err != nil {
 				return err
 			}
@@ -445,43 +445,6 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 // shared trustcenterurl package
 func buildTrustCenterURL(customDomain, slug string) string {
 	return trustcenterurl.BuildURL(customDomain, slug)
-}
-
-func getVerifiedDomain(ctx context.Context, client *entgen.Client, domainID string, isPreviewDomain bool) (string, error) {
-	logField := trustcenter.FieldCustomDomainID
-	if isPreviewDomain {
-		logField = trustcenter.FieldPreviewDomainID
-	}
-
-	ctx = logx.WithFields(ctx, map[string]any{logField: domainID})
-
-	cd, err := client.CustomDomain.Query().
-		Where(customdomain.ID(domainID)).
-		Select(customdomain.FieldCnameRecord, customdomain.FieldDNSVerificationID).
-		WithDNSVerification(func(q *entgen.DNSVerificationQuery) {
-			q.Select(dnsverification.FieldDNSVerificationStatus)
-		}).
-		Only(ctx)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to query custom domain for cache invalidation")
-
-		return "", err
-	}
-
-	dnsVerification, err := cd.Edges.DNSVerificationOrErr()
-	if err != nil || dnsVerification == nil {
-		logx.FromContext(ctx).Warn().Err(err).Msg("dns verification not found for custom domain, skipping custom domain cache refresh url")
-
-		return "", nil
-	}
-
-	if dnsVerification.DNSVerificationStatus != enums.DNSVerificationStatusActive {
-		logx.FromContext(ctx).Info().Str("dns_verification_status", dnsVerification.DNSVerificationStatus.String()).Msg("custom domain dns verification is not active, skipping custom domain cache refresh url")
-
-		return "", nil
-	}
-
-	return cd.CnameRecord, nil
 }
 
 // triggerCacheRefresh makes an HTTP request to the trust center URL with the fresh query parameter

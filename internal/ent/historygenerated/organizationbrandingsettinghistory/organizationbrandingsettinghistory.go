@@ -45,6 +45,8 @@ const (
 	FieldOrganizationID = "organization_id"
 	// FieldRemoveAssessmentBranding holds the string denoting the remove_assessment_branding field in the database.
 	FieldRemoveAssessmentBranding = "remove_assessment_branding"
+	// FieldRemoveShareLinkBranding holds the string denoting the remove_share_link_branding field in the database.
+	FieldRemoveShareLinkBranding = "remove_share_link_branding"
 	// FieldPrimaryColor holds the string denoting the primary_color field in the database.
 	FieldPrimaryColor = "primary_color"
 	// FieldSecondaryColor holds the string denoting the secondary_color field in the database.
@@ -75,6 +77,7 @@ var Columns = []string{
 	FieldTags,
 	FieldOrganizationID,
 	FieldRemoveAssessmentBranding,
+	FieldRemoveShareLinkBranding,
 	FieldPrimaryColor,
 	FieldSecondaryColor,
 	FieldBackgroundColor,
@@ -111,6 +114,8 @@ var (
 	DefaultTags []string
 	// DefaultRemoveAssessmentBranding holds the default value on creation for the "remove_assessment_branding" field.
 	DefaultRemoveAssessmentBranding bool
+	// DefaultRemoveShareLinkBranding holds the default value on creation for the "remove_share_link_branding" field.
+	DefaultRemoveShareLinkBranding bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -191,6 +196,11 @@ func ByOrganizationID(opts ...sql.OrderTermOption) OrderOption {
 // ByRemoveAssessmentBranding orders the results by the remove_assessment_branding field.
 func ByRemoveAssessmentBranding(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemoveAssessmentBranding, opts...).ToFunc()
+}
+
+// ByRemoveShareLinkBranding orders the results by the remove_share_link_branding field.
+func ByRemoveShareLinkBranding(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRemoveShareLinkBranding, opts...).ToFunc()
 }
 
 // ByPrimaryColor orders the results by the primary_color field.

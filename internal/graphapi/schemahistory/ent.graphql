@@ -4428,6 +4428,7 @@ CustomDomainHistoryDomainPurpose is enum for the field purpose
 enum CustomDomainHistoryDomainPurpose @goModel(model: "github.com/theopenlane/core/common/enums.DomainPurpose") {
   TRUSTCENTER
   ASSESSMENT
+  SHARELINK
 }
 """
 An edge in a connection.
@@ -11188,6 +11189,10 @@ type OrganizationBrandingSettingHistory implements Node {
   whether to hide the Openlane branding on the Organization's assessments
   """
   removeAssessmentBranding: Boolean
+  """
+  whether to hide the Openlane branding on the Organization's share link pages
+  """
+  removeShareLinkBranding: Boolean
   """
   the primary brand color of the Organization
   """

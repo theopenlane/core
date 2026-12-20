@@ -560,6 +560,7 @@ server:
         referrerpolicy: same-origin
         xframeoptions: SAMEORIGIN
         xssprotection: 1; mode=block
+    sharelinkcnametarget: cname.openlane-dns.com
     shutdowndelay: 0
     shutdowngraceperiod: 10000000000
     tls:

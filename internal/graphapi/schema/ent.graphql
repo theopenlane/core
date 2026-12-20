@@ -18080,6 +18080,10 @@ input CreateShareLinkInput {
   """
   name: String
   """
+  a message shown to recipients on the share page
+  """
+  message: String
+  """
   when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
   """
   expiresAt: Time
@@ -19709,6 +19713,7 @@ CustomDomainDomainPurpose is enum for the field purpose
 enum CustomDomainDomainPurpose @goModel(model: "github.com/theopenlane/core/common/enums.DomainPurpose") {
   TRUSTCENTER
   ASSESSMENT
+  SHARELINK
 }
 """
 An edge in a connection.
@@ -49399,6 +49404,10 @@ type OrganizationBrandingSetting implements Node @agentExcluded {
   """
   removeAssessmentBranding: Boolean
   """
+  whether to hide the Openlane branding on the Organization's share link pages
+  """
+  removeShareLinkBranding: Boolean
+  """
   the primary brand color of the Organization
   """
   primaryColor: String
@@ -49570,6 +49579,13 @@ input OrganizationBrandingSettingWhereInput {
   removeAssessmentBrandingNEQ: Boolean
   removeAssessmentBrandingIsNil: Boolean
   removeAssessmentBrandingNotNil: Boolean
+  """
+  remove_share_link_branding field predicates
+  """
+  removeShareLinkBranding: Boolean
+  removeShareLinkBrandingNEQ: Boolean
+  removeShareLinkBrandingIsNil: Boolean
+  removeShareLinkBrandingNotNil: Boolean
   """
   primary_color field predicates
   """
@@ -67097,6 +67113,10 @@ type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
   """
   name: String
   """
+  a message shown to recipients on the share page
+  """
+  message: String
+  """
   when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
   """
   expiresAt: Time
@@ -67589,6 +67609,20 @@ input ShareLinkWhereInput {
   nameNotNil: Boolean
   nameEqualFold: String
   nameContainsFold: String
+  """
+  message field predicates
+  """
+  message: String
+  messageNEQ: String
+  messageIn: [String!]
+  messageNotIn: [String!]
+  messageContains: String
+  messageHasPrefix: String
+  messageHasSuffix: String
+  messageIsNil: Boolean
+  messageNotNil: Boolean
+  messageEqualFold: String
+  messageContainsFold: String
   """
   expires_at field predicates
   """
@@ -85298,6 +85332,11 @@ input UpdateShareLinkInput {
   """
   name: String
   clearName: Boolean
+  """
+  a message shown to recipients on the share page
+  """
+  message: String
+  clearMessage: Boolean
   """
   the number of downloads the share link allows, zero for unlimited
   """

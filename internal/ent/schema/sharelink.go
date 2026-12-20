@@ -24,6 +24,8 @@ const (
 	defaultShareLinkMaxUses = unlimitedShareLinkUses
 	// defaultShareLinkDuration is the lifetime of a share link created without an expiry
 	defaultShareLinkDuration = 7 * 24 * time.Hour
+	// shareLinkMessageMaxLen is the longest message a share link shows its recipients on the share page
+	shareLinkMessageMaxLen = 1000
 )
 
 // ShareLink holds the schema definition for the ShareLink entity, an external link granting time-limited
@@ -66,6 +68,10 @@ func (ShareLink) Fields() []ent.Field {
 			Annotations(
 				entgql.OrderField("name"),
 			),
+		field.String("message").
+			Comment("a message shown to recipients on the share page").
+			MaxLen(shareLinkMessageMaxLen).
+			Optional(),
 		field.Time("expires_at").
 			Comment("when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out").
 			Default(defaultShareLinkExpiry).

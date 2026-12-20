@@ -5690,20 +5690,24 @@ func init() {
 	organizationbrandingsettingDescRemoveAssessmentBranding := organizationbrandingsettingFields[1].Descriptor()
 	// organizationbrandingsetting.DefaultRemoveAssessmentBranding holds the default value on creation for the remove_assessment_branding field.
 	organizationbrandingsetting.DefaultRemoveAssessmentBranding = organizationbrandingsettingDescRemoveAssessmentBranding.Default.(bool)
+	// organizationbrandingsettingDescRemoveShareLinkBranding is the schema descriptor for remove_share_link_branding field.
+	organizationbrandingsettingDescRemoveShareLinkBranding := organizationbrandingsettingFields[2].Descriptor()
+	// organizationbrandingsetting.DefaultRemoveShareLinkBranding holds the default value on creation for the remove_share_link_branding field.
+	organizationbrandingsetting.DefaultRemoveShareLinkBranding = organizationbrandingsettingDescRemoveShareLinkBranding.Default.(bool)
 	// organizationbrandingsettingDescPrimaryColor is the schema descriptor for primary_color field.
-	organizationbrandingsettingDescPrimaryColor := organizationbrandingsettingFields[2].Descriptor()
+	organizationbrandingsettingDescPrimaryColor := organizationbrandingsettingFields[3].Descriptor()
 	// organizationbrandingsetting.PrimaryColorValidator is a validator for the "primary_color" field. It is called by the builders before save.
 	organizationbrandingsetting.PrimaryColorValidator = organizationbrandingsettingDescPrimaryColor.Validators[0].(func(string) error)
 	// organizationbrandingsettingDescSecondaryColor is the schema descriptor for secondary_color field.
-	organizationbrandingsettingDescSecondaryColor := organizationbrandingsettingFields[3].Descriptor()
+	organizationbrandingsettingDescSecondaryColor := organizationbrandingsettingFields[4].Descriptor()
 	// organizationbrandingsetting.SecondaryColorValidator is a validator for the "secondary_color" field. It is called by the builders before save.
 	organizationbrandingsetting.SecondaryColorValidator = organizationbrandingsettingDescSecondaryColor.Validators[0].(func(string) error)
 	// organizationbrandingsettingDescBackgroundColor is the schema descriptor for background_color field.
-	organizationbrandingsettingDescBackgroundColor := organizationbrandingsettingFields[4].Descriptor()
+	organizationbrandingsettingDescBackgroundColor := organizationbrandingsettingFields[5].Descriptor()
 	// organizationbrandingsetting.BackgroundColorValidator is a validator for the "background_color" field. It is called by the builders before save.
 	organizationbrandingsetting.BackgroundColorValidator = organizationbrandingsettingDescBackgroundColor.Validators[0].(func(string) error)
 	// organizationbrandingsettingDescTextColor is the schema descriptor for text_color field.
-	organizationbrandingsettingDescTextColor := organizationbrandingsettingFields[5].Descriptor()
+	organizationbrandingsettingDescTextColor := organizationbrandingsettingFields[6].Descriptor()
 	// organizationbrandingsetting.TextColorValidator is a validator for the "text_color" field. It is called by the builders before save.
 	organizationbrandingsetting.TextColorValidator = organizationbrandingsettingDescTextColor.Validators[0].(func(string) error)
 	// organizationbrandingsettingDescID is the schema descriptor for id field.
@@ -7134,30 +7138,34 @@ func init() {
 	sharelinkDescOwnerID := sharelinkMixinFields6[0].Descriptor()
 	// sharelink.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
 	sharelink.OwnerIDValidator = sharelinkDescOwnerID.Validators[0].(func(string) error)
+	// sharelinkDescMessage is the schema descriptor for message field.
+	sharelinkDescMessage := sharelinkFields[1].Descriptor()
+	// sharelink.MessageValidator is a validator for the "message" field. It is called by the builders before save.
+	sharelink.MessageValidator = sharelinkDescMessage.Validators[0].(func(string) error)
 	// sharelinkDescExpiresAt is the schema descriptor for expires_at field.
-	sharelinkDescExpiresAt := sharelinkFields[1].Descriptor()
+	sharelinkDescExpiresAt := sharelinkFields[2].Descriptor()
 	// sharelink.DefaultExpiresAt holds the default value on creation for the expires_at field.
 	sharelink.DefaultExpiresAt = sharelinkDescExpiresAt.Default.(func() time.Time)
 	// sharelinkDescMaxUses is the schema descriptor for max_uses field.
-	sharelinkDescMaxUses := sharelinkFields[2].Descriptor()
+	sharelinkDescMaxUses := sharelinkFields[3].Descriptor()
 	// sharelink.DefaultMaxUses holds the default value on creation for the max_uses field.
 	sharelink.DefaultMaxUses = sharelinkDescMaxUses.Default.(int)
 	// sharelink.MaxUsesValidator is a validator for the "max_uses" field. It is called by the builders before save.
 	sharelink.MaxUsesValidator = sharelinkDescMaxUses.Validators[0].(func(int) error)
 	// sharelinkDescUseCount is the schema descriptor for use_count field.
-	sharelinkDescUseCount := sharelinkFields[3].Descriptor()
+	sharelinkDescUseCount := sharelinkFields[4].Descriptor()
 	// sharelink.DefaultUseCount holds the default value on creation for the use_count field.
 	sharelink.DefaultUseCount = sharelinkDescUseCount.Default.(int)
 	// sharelinkDescLandingPage is the schema descriptor for landing_page field.
-	sharelinkDescLandingPage := sharelinkFields[5].Descriptor()
+	sharelinkDescLandingPage := sharelinkFields[6].Descriptor()
 	// sharelink.DefaultLandingPage holds the default value on creation for the landing_page field.
 	sharelink.DefaultLandingPage = sharelinkDescLandingPage.Default.(bool)
 	// sharelinkDescRequireSession is the schema descriptor for require_session field.
-	sharelinkDescRequireSession := sharelinkFields[6].Descriptor()
+	sharelinkDescRequireSession := sharelinkFields[7].Descriptor()
 	// sharelink.DefaultRequireSession holds the default value on creation for the require_session field.
 	sharelink.DefaultRequireSession = sharelinkDescRequireSession.Default.(bool)
 	// sharelinkDescCodeAttempts is the schema descriptor for code_attempts field.
-	sharelinkDescCodeAttempts := sharelinkFields[9].Descriptor()
+	sharelinkDescCodeAttempts := sharelinkFields[10].Descriptor()
 	// sharelink.DefaultCodeAttempts holds the default value on creation for the code_attempts field.
 	sharelink.DefaultCodeAttempts = sharelinkDescCodeAttempts.Default.(int)
 	// sharelinkDescID is the schema descriptor for id field.

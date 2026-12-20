@@ -122,6 +122,11 @@ func RemoveAssessmentBranding(v bool) predicate.OrganizationBrandingSettingHisto
 	return predicate.OrganizationBrandingSettingHistory(sql.FieldEQ(FieldRemoveAssessmentBranding, v))
 }
 
+// RemoveShareLinkBranding applies equality check predicate on the "remove_share_link_branding" field. It's identical to RemoveShareLinkBrandingEQ.
+func RemoveShareLinkBranding(v bool) predicate.OrganizationBrandingSettingHistory {
+	return predicate.OrganizationBrandingSettingHistory(sql.FieldEQ(FieldRemoveShareLinkBranding, v))
+}
+
 // PrimaryColor applies equality check predicate on the "primary_color" field. It's identical to PrimaryColorEQ.
 func PrimaryColor(v string) predicate.OrganizationBrandingSettingHistory {
 	return predicate.OrganizationBrandingSettingHistory(sql.FieldEQ(FieldPrimaryColor, v))
@@ -835,6 +840,26 @@ func RemoveAssessmentBrandingIsNil() predicate.OrganizationBrandingSettingHistor
 // RemoveAssessmentBrandingNotNil applies the NotNil predicate on the "remove_assessment_branding" field.
 func RemoveAssessmentBrandingNotNil() predicate.OrganizationBrandingSettingHistory {
 	return predicate.OrganizationBrandingSettingHistory(sql.FieldNotNull(FieldRemoveAssessmentBranding))
+}
+
+// RemoveShareLinkBrandingEQ applies the EQ predicate on the "remove_share_link_branding" field.
+func RemoveShareLinkBrandingEQ(v bool) predicate.OrganizationBrandingSettingHistory {
+	return predicate.OrganizationBrandingSettingHistory(sql.FieldEQ(FieldRemoveShareLinkBranding, v))
+}
+
+// RemoveShareLinkBrandingNEQ applies the NEQ predicate on the "remove_share_link_branding" field.
+func RemoveShareLinkBrandingNEQ(v bool) predicate.OrganizationBrandingSettingHistory {
+	return predicate.OrganizationBrandingSettingHistory(sql.FieldNEQ(FieldRemoveShareLinkBranding, v))
+}
+
+// RemoveShareLinkBrandingIsNil applies the IsNil predicate on the "remove_share_link_branding" field.
+func RemoveShareLinkBrandingIsNil() predicate.OrganizationBrandingSettingHistory {
+	return predicate.OrganizationBrandingSettingHistory(sql.FieldIsNull(FieldRemoveShareLinkBranding))
+}
+
+// RemoveShareLinkBrandingNotNil applies the NotNil predicate on the "remove_share_link_branding" field.
+func RemoveShareLinkBrandingNotNil() predicate.OrganizationBrandingSettingHistory {
+	return predicate.OrganizationBrandingSettingHistory(sql.FieldNotNull(FieldRemoveShareLinkBranding))
 }
 
 // PrimaryColorEQ applies the EQ predicate on the "primary_color" field.

@@ -20,6 +20,7 @@ query GetAllOrganizationBrandingSettingHistories ($first: Int, $last: Int, $afte
 				primaryColor
 				ref
 				removeAssessmentBranding
+				removeShareLinkBranding
 				secondaryColor
 				tags
 				textColor
@@ -52,6 +53,7 @@ query GetOrganizationBrandingSettingHistories ($first: Int, $last: Int, $after: 
 				primaryColor
 				ref
 				removeAssessmentBranding
+				removeShareLinkBranding
 				secondaryColor
 				tags
 				textColor

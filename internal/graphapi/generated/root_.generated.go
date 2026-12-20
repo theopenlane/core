@@ -445,10 +445,6 @@ type ComplexityRoot struct {
 		DeletedID func(childComplexity int) int
 	}
 
-	AssessmentDomainCreatePayload struct {
-		CustomDomain func(childComplexity int) int
-	}
-
 	AssessmentEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
@@ -2056,6 +2052,10 @@ type ComplexityRoot struct {
 
 	DocumentDataUpdatePayload struct {
 		DocumentData func(childComplexity int) int
+	}
+
+	DomainCreatePayload struct {
+		CustomDomain func(childComplexity int) int
 	}
 
 	EmailTemplate struct {
@@ -3738,7 +3738,6 @@ type ComplexityRoot struct {
 		CreateAccessGrant                        func(childComplexity int, input generated.CreateAccessGrantInput) int
 		CreateActionPlan                         func(childComplexity int, input generated.CreateActionPlanInput) int
 		CreateAssessment                         func(childComplexity int, input generated.CreateAssessmentInput) int
-		CreateAssessmentDomain                   func(childComplexity int, input model.CreateAssessmentDomainInput) int
 		CreateAssessmentPolicy                   func(childComplexity int, input generated.CreateAssessmentPolicyInput) int
 		CreateAssessmentResponse                 func(childComplexity int, input generated.CreateAssessmentResponseInput) int
 		CreateAssessmentTemplate                 func(childComplexity int, input model.CreateAssessmentTemplateInput) int
@@ -3888,6 +3887,7 @@ type ComplexityRoot struct {
 		CreateDirectoryMembership                func(childComplexity int, input generated.CreateDirectoryMembershipInput) int
 		CreateDiscussion                         func(childComplexity int, input generated.CreateDiscussionInput) int
 		CreateDocumentData                       func(childComplexity int, input generated.CreateDocumentDataInput) int
+		CreateDomain                             func(childComplexity int, input model.CreateDomainInput) int
 		CreateEmailTemplate                      func(childComplexity int, input generated.CreateEmailTemplateInput) int
 		CreateEntity                             func(childComplexity int, input generated.CreateEntityInput, entityTypeName *string, entityFiles []*graphql.Upload, entityFilesMetadata []*model.FileMetadataInput, logoFile *graphql.Upload, logoFileMetadata *model.FileMetadataInput) int
 		CreateEntityType                         func(childComplexity int, input generated.CreateEntityTypeInput) int
@@ -4925,6 +4925,7 @@ type ComplexityRoot struct {
 		OrganizationID           func(childComplexity int) int
 		PrimaryColor             func(childComplexity int) int
 		RemoveAssessmentBranding func(childComplexity int) int
+		RemoveShareLinkBranding  func(childComplexity int) int
 		SecondaryColor           func(childComplexity int) int
 		Tags                     func(childComplexity int) int
 		TextColor                func(childComplexity int) int
@@ -6570,6 +6571,7 @@ type ComplexityRoot struct {
 		ID                    func(childComplexity int) int
 		LandingPage           func(childComplexity int) int
 		MaxUses               func(childComplexity int) int
+		Message               func(childComplexity int) int
 		Name                  func(childComplexity int) int
 		Owner                 func(childComplexity int) int
 		OwnerID               func(childComplexity int) int
@@ -10471,13 +10473,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AssessmentDeletePayload.DeletedID(childComplexity), true
-
-	case "AssessmentDomainCreatePayload.customDomain":
-		if e.ComplexityRoot.AssessmentDomainCreatePayload.CustomDomain == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AssessmentDomainCreatePayload.CustomDomain(childComplexity), true
 
 	case "AssessmentEdge.cursor":
 		if e.ComplexityRoot.AssessmentEdge.Cursor == nil {
@@ -17883,6 +17878,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DocumentDataUpdatePayload.DocumentData(childComplexity), true
+
+	case "DomainCreatePayload.customDomain":
+		if e.ComplexityRoot.DomainCreatePayload.CustomDomain == nil {
+			break
+		}
+
+		return e.ComplexityRoot.DomainCreatePayload.CustomDomain(childComplexity), true
 
 	case "EmailTemplate.active":
 		if e.ComplexityRoot.EmailTemplate.Active == nil {
@@ -26520,17 +26522,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateAssessment(childComplexity, args["input"].(generated.CreateAssessmentInput)), true
-	case "Mutation.createAssessmentDomain":
-		if e.ComplexityRoot.Mutation.CreateAssessmentDomain == nil {
-			break
-		}
-
-		args, err := ec.field_Mutation_createAssessmentDomain_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Mutation.CreateAssessmentDomain(childComplexity, args["input"].(model.CreateAssessmentDomainInput)), true
 	case "Mutation.createAssessmentPolicy":
 		if e.ComplexityRoot.Mutation.CreateAssessmentPolicy == nil {
 			break
@@ -28170,6 +28161,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateDocumentData(childComplexity, args["input"].(generated.CreateDocumentDataInput)), true
+	case "Mutation.createDomain":
+		if e.ComplexityRoot.Mutation.CreateDomain == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createDomain_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateDomain(childComplexity, args["input"].(model.CreateDomainInput)), true
 	case "Mutation.createEmailTemplate":
 		if e.ComplexityRoot.Mutation.CreateEmailTemplate == nil {
 			break
@@ -36073,6 +36075,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.OrganizationBrandingSetting.RemoveAssessmentBranding(childComplexity), true
+	case "OrganizationBrandingSetting.removeShareLinkBranding":
+		if e.ComplexityRoot.OrganizationBrandingSetting.RemoveShareLinkBranding == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSetting.RemoveShareLinkBranding(childComplexity), true
 	case "OrganizationBrandingSetting.secondaryColor":
 		if e.ComplexityRoot.OrganizationBrandingSetting.SecondaryColor == nil {
 			break
@@ -45672,6 +45680,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ShareLink.MaxUses(childComplexity), true
+	case "ShareLink.message":
+		if e.ComplexityRoot.ShareLink.Message == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ShareLink.Message(childComplexity), true
 	case "ShareLink.name":
 		if e.ComplexityRoot.ShareLink.Name == nil {
 			break
@@ -55557,7 +55571,6 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CreateAPITokenInput", ec.unmarshalInputCreateAPITokenInput),
 			graphql.NewInputUnmarshaler("CreateAccessGrantInput", ec.unmarshalInputCreateAccessGrantInput),
 			graphql.NewInputUnmarshaler("CreateActionPlanInput", ec.unmarshalInputCreateActionPlanInput),
-			graphql.NewInputUnmarshaler("CreateAssessmentDomainInput", ec.unmarshalInputCreateAssessmentDomainInput),
 			graphql.NewInputUnmarshaler("CreateAssessmentInput", ec.unmarshalInputCreateAssessmentInput),
 			graphql.NewInputUnmarshaler("CreateAssessmentPolicyInput", ec.unmarshalInputCreateAssessmentPolicyInput),
 			graphql.NewInputUnmarshaler("CreateAssessmentResponseInput", ec.unmarshalInputCreateAssessmentResponseInput),
@@ -55580,6 +55593,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("CreateDirectoryMembershipInput", ec.unmarshalInputCreateDirectoryMembershipInput),
 			graphql.NewInputUnmarshaler("CreateDiscussionInput", ec.unmarshalInputCreateDiscussionInput),
 			graphql.NewInputUnmarshaler("CreateDocumentDataInput", ec.unmarshalInputCreateDocumentDataInput),
+			graphql.NewInputUnmarshaler("CreateDomainInput", ec.unmarshalInputCreateDomainInput),
 			graphql.NewInputUnmarshaler("CreateEmailTemplateInput", ec.unmarshalInputCreateEmailTemplateInput),
 			graphql.NewInputUnmarshaler("CreateEntityInput", ec.unmarshalInputCreateEntityInput),
 			graphql.NewInputUnmarshaler("CreateEntityTypeInput", ec.unmarshalInputCreateEntityTypeInput),
@@ -56841,29 +56855,6 @@ type AssessmentBulkDeletePayload {
     Error message when the bulk delete did not apply to every requested ID
     """
     error: String
-}
-`, BuiltIn: false},
-	{Name: "../schema/assessmentdomain.graphql", Input: `extend type Mutation{
-    """
-    Create a new assessmentDomain
-    """
-    createAssessmentDomain(
-        """
-        values of the assessmentDomain
-        """
-        input: CreateAssessmentDomainInput!
-    ): AssessmentDomainCreatePayload!
-}
-
-"""
-Return response for createAssessmentDomain mutation
-"""
-type AssessmentDomainCreatePayload {
-    customDomain: CustomDomain!
-}
-
-input CreateAssessmentDomainInput {
-    cnameRecord: String!
 }
 `, BuiltIn: false},
 	{Name: "../schema/assessmentextended.graphql", Input: `extend type Assessment {
@@ -60358,6 +60349,36 @@ type DocumentDataBulkUpdatePayload {
     Error message when the bulk update did not apply to every requested ID
     """
     error: String
+}
+`, BuiltIn: false},
+	{Name: "../schema/domain.graphql", Input: `extend type Mutation{
+    """
+    Create the organization's custom domain for a purpose
+    """
+    createDomain(
+        """
+        values of the domain
+        """
+        input: CreateDomainInput!
+    ): DomainCreatePayload!
+}
+
+"""
+Return response for createDomain mutation
+"""
+type DomainCreatePayload {
+    customDomain: CustomDomain!
+}
+
+input CreateDomainInput {
+    """
+    what the domain is used for
+    """
+    purpose: CustomDomainDomainPurpose!
+    """
+    the hostname the organization points at the platform
+    """
+    cnameRecord: String!
 }
 `, BuiltIn: false},
 	{Name: "../schema/domainscanextended.graphql", Input: `"""
@@ -78901,6 +78922,10 @@ input CreateShareLinkInput {
   """
   name: String
   """
+  a message shown to recipients on the share page
+  """
+  message: String
+  """
   when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
   """
   expiresAt: Time
@@ -80530,6 +80555,7 @@ CustomDomainDomainPurpose is enum for the field purpose
 enum CustomDomainDomainPurpose @goModel(model: "github.com/theopenlane/core/common/enums.DomainPurpose") {
   TRUSTCENTER
   ASSESSMENT
+  SHARELINK
 }
 """
 An edge in a connection.
@@ -110220,6 +110246,10 @@ type OrganizationBrandingSetting implements Node @agentExcluded {
   """
   removeAssessmentBranding: Boolean
   """
+  whether to hide the Openlane branding on the Organization's share link pages
+  """
+  removeShareLinkBranding: Boolean
+  """
   the primary brand color of the Organization
   """
   primaryColor: String
@@ -110391,6 +110421,13 @@ input OrganizationBrandingSettingWhereInput {
   removeAssessmentBrandingNEQ: Boolean
   removeAssessmentBrandingIsNil: Boolean
   removeAssessmentBrandingNotNil: Boolean
+  """
+  remove_share_link_branding field predicates
+  """
+  removeShareLinkBranding: Boolean
+  removeShareLinkBrandingNEQ: Boolean
+  removeShareLinkBrandingIsNil: Boolean
+  removeShareLinkBrandingNotNil: Boolean
   """
   primary_color field predicates
   """
@@ -127918,6 +127955,10 @@ type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
   """
   name: String
   """
+  a message shown to recipients on the share page
+  """
+  message: String
+  """
   when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
   """
   expiresAt: Time
@@ -128410,6 +128451,20 @@ input ShareLinkWhereInput {
   nameNotNil: Boolean
   nameEqualFold: String
   nameContainsFold: String
+  """
+  message field predicates
+  """
+  message: String
+  messageNEQ: String
+  messageIn: [String!]
+  messageNotIn: [String!]
+  messageContains: String
+  messageHasPrefix: String
+  messageHasSuffix: String
+  messageIsNil: Boolean
+  messageNotNil: Boolean
+  messageEqualFold: String
+  messageContainsFold: String
   """
   expires_at field predicates
   """
@@ -146119,6 +146174,11 @@ input UpdateShareLinkInput {
   """
   name: String
   clearName: Boolean
+  """
+  a message shown to recipients on the share page
+  """
+  message: String
+  clearMessage: Boolean
   """
   the number of downloads the share link allows, zero for unlimited
   """
@@ -169976,14 +170036,6 @@ func (ec *executionContext) childFields_AssessmentDeletePayload(ctx context.Cont
 	return nil, fmt.Errorf("no field named %q was found under type AssessmentDeletePayload", field.Name)
 }
 
-func (ec *executionContext) childFields_AssessmentDomainCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "customDomain":
-		return ec.fieldContext_AssessmentDomainCreatePayload_customDomain(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type AssessmentDomainCreatePayload", field.Name)
-}
-
 func (ec *executionContext) childFields_AssessmentEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "node":
@@ -173200,6 +173252,14 @@ func (ec *executionContext) childFields_DocumentDataUpdatePayload(ctx context.Co
 		return ec.fieldContext_DocumentDataUpdatePayload_documentData(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type DocumentDataUpdatePayload", field.Name)
+}
+
+func (ec *executionContext) childFields_DomainCreatePayload(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "customDomain":
+		return ec.fieldContext_DomainCreatePayload_customDomain(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type DomainCreatePayload", field.Name)
 }
 
 func (ec *executionContext) childFields_EmailTemplate(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -177690,6 +177750,8 @@ func (ec *executionContext) childFields_OrganizationBrandingSetting(ctx context.
 		return ec.fieldContext_OrganizationBrandingSetting_organizationID(ctx, field)
 	case "removeAssessmentBranding":
 		return ec.fieldContext_OrganizationBrandingSetting_removeAssessmentBranding(ctx, field)
+	case "removeShareLinkBranding":
+		return ec.fieldContext_OrganizationBrandingSetting_removeShareLinkBranding(ctx, field)
 	case "primaryColor":
 		return ec.fieldContext_OrganizationBrandingSetting_primaryColor(ctx, field)
 	case "secondaryColor":
@@ -180434,6 +180496,8 @@ func (ec *executionContext) childFields_ShareLink(ctx context.Context, field gra
 		return ec.fieldContext_ShareLink_ownerID(ctx, field)
 	case "name":
 		return ec.fieldContext_ShareLink_name(ctx, field)
+	case "message":
+		return ec.fieldContext_ShareLink_message(ctx, field)
 	case "expiresAt":
 		return ec.fieldContext_ShareLink_expiresAt(ctx, field)
 	case "maxUses":

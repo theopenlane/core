@@ -24,13 +24,13 @@ import (
 
 // region    **************************** field.gotpl *****************************
 
-func (ec *executionContext) _AssessmentDomainCreatePayload_customDomain(ctx context.Context, field graphql.CollectedField, obj *model.AssessmentDomainCreatePayload) (ret graphql.Marshaler) {
+func (ec *executionContext) _DomainCreatePayload_customDomain(ctx context.Context, field graphql.CollectedField, obj *model.DomainCreatePayload) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AssessmentDomainCreatePayload_customDomain(ctx, field)
+			return ec.fieldContext_DomainCreatePayload_customDomain(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			return obj.CustomDomain, nil
@@ -43,9 +43,9 @@ func (ec *executionContext) _AssessmentDomainCreatePayload_customDomain(ctx cont
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_AssessmentDomainCreatePayload_customDomain(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_DomainCreatePayload_customDomain(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "AssessmentDomainCreatePayload",
+		Object:     "DomainCreatePayload",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
@@ -60,8 +60,8 @@ func (ec *executionContext) fieldContext_AssessmentDomainCreatePayload_customDom
 
 // region    **************************** input.gotpl *****************************
 
-func (ec *executionContext) unmarshalInputCreateAssessmentDomainInput(ctx context.Context, obj any) (model.CreateAssessmentDomainInput, error) {
-	var it model.CreateAssessmentDomainInput
+func (ec *executionContext) unmarshalInputCreateDomainInput(ctx context.Context, obj any) (model.CreateDomainInput, error) {
+	var it model.CreateDomainInput
 	if obj == nil {
 		return it, nil
 	}
@@ -71,13 +71,20 @@ func (ec *executionContext) unmarshalInputCreateAssessmentDomainInput(ctx contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"cnameRecord"}
+	fieldsInOrder := [...]string{"purpose", "cnameRecord"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
 			continue
 		}
 		switch k {
+		case "purpose":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("purpose"))
+			data, err := ec.unmarshalNCustomDomainDomainPurpose2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐDomainPurpose(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Purpose = data
 		case "cnameRecord":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("cnameRecord"))
 			data, err := ec.unmarshalNString2string(ctx, v)
@@ -90,15 +97,15 @@ func (ec *executionContext) unmarshalInputCreateAssessmentDomainInput(ctx contex
 	return it, nil
 }
 
-// UnmarshalCreateAssessmentDomainInput unmarshals raw into the CreateAssessmentDomainInput input type, using the
+// UnmarshalCreateDomainInput unmarshals raw into the CreateDomainInput input type, using the
 // unmarshaler bound to ctx's request. Call it from a resolver to decode an input
 // object that was not passed as a field argument.
 //
 // ctx must come from a gqlgen request; outside one there is no unmarshaler to use
 // and the returned error says so.
-func UnmarshalCreateAssessmentDomainInput(ctx context.Context, raw any) (model.CreateAssessmentDomainInput, error) {
-	var out model.CreateAssessmentDomainInput
-	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateAssessmentDomainInput", raw, &out)
+func UnmarshalCreateDomainInput(ctx context.Context, raw any) (model.CreateDomainInput, error) {
+	var out model.CreateDomainInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateDomainInput", raw, &out)
 	return out, err
 }
 
@@ -110,19 +117,19 @@ func UnmarshalCreateAssessmentDomainInput(ctx context.Context, raw any) (model.C
 
 // region    **************************** object.gotpl ****************************
 
-var assessmentDomainCreatePayloadImplementors = []string{"AssessmentDomainCreatePayload"}
+var domainCreatePayloadImplementors = []string{"DomainCreatePayload"}
 
-func (ec *executionContext) _AssessmentDomainCreatePayload(ctx context.Context, sel ast.SelectionSet, obj *model.AssessmentDomainCreatePayload) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, assessmentDomainCreatePayloadImplementors)
+func (ec *executionContext) _DomainCreatePayload(ctx context.Context, sel ast.SelectionSet, obj *model.DomainCreatePayload) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, domainCreatePayloadImplementors)
 
 	out := graphql.NewFieldSet(fields)
 	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("AssessmentDomainCreatePayload")
+			out.Values[i] = graphql.MarshalString("DomainCreatePayload")
 		case "customDomain":
-			out.Values[i] = ec._AssessmentDomainCreatePayload_customDomain(ctx, field, obj)
+			out.Values[i] = ec._DomainCreatePayload_customDomain(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -147,17 +154,17 @@ func (ec *executionContext) _AssessmentDomainCreatePayload(ctx context.Context, 
 
 // region    ***************************** type.gotpl *****************************
 
-func (ec *executionContext) marshalNAssessmentDomainCreatePayload2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐAssessmentDomainCreatePayload(ctx context.Context, sel ast.SelectionSet, v *model.AssessmentDomainCreatePayload) graphql.Marshaler {
-	if v == nil {
-		graphql.AddInvalidNullError(ctx, "AssessmentDomainCreatePayload!")
-		return graphql.Null
-	}
-	return ec._AssessmentDomainCreatePayload(ctx, sel, v)
+func (ec *executionContext) unmarshalNCreateDomainInput2githubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCreateDomainInput(ctx context.Context, v any) (model.CreateDomainInput, error) {
+	res, err := ec.unmarshalInputCreateDomainInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
 }
 
-func (ec *executionContext) unmarshalNCreateAssessmentDomainInput2githubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCreateAssessmentDomainInput(ctx context.Context, v any) (model.CreateAssessmentDomainInput, error) {
-	res, err := ec.unmarshalInputCreateAssessmentDomainInput(ctx, v)
-	return res, graphql.ErrorOnPath(ctx, err)
+func (ec *executionContext) marshalNDomainCreatePayload2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐDomainCreatePayload(ctx context.Context, sel ast.SelectionSet, v *model.DomainCreatePayload) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "DomainCreatePayload!")
+		return graphql.Null
+	}
+	return ec._DomainCreatePayload(ctx, sel, v)
 }
 
 // endregion ***************************** type.gotpl *****************************

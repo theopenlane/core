@@ -60681,6 +60681,11 @@ func (_q *OrganizationBrandingSettingQuery) collectField(ctx context.Context, on
 				selectedFields = append(selectedFields, organizationbrandingsetting.FieldRemoveAssessmentBranding)
 				fieldSeen[organizationbrandingsetting.FieldRemoveAssessmentBranding] = struct{}{}
 			}
+		case "removeShareLinkBranding":
+			if _, ok := fieldSeen[organizationbrandingsetting.FieldRemoveShareLinkBranding]; !ok {
+				selectedFields = append(selectedFields, organizationbrandingsetting.FieldRemoveShareLinkBranding)
+				fieldSeen[organizationbrandingsetting.FieldRemoveShareLinkBranding] = struct{}{}
+			}
 		case "primaryColor":
 			if _, ok := fieldSeen[organizationbrandingsetting.FieldPrimaryColor]; !ok {
 				selectedFields = append(selectedFields, organizationbrandingsetting.FieldPrimaryColor)
@@ -79861,6 +79866,11 @@ func (_q *ShareLinkQuery) collectField(ctx context.Context, oneNode bool, opCtx 
 			if _, ok := fieldSeen[sharelink.FieldName]; !ok {
 				selectedFields = append(selectedFields, sharelink.FieldName)
 				fieldSeen[sharelink.FieldName] = struct{}{}
+			}
+		case "message":
+			if _, ok := fieldSeen[sharelink.FieldMessage]; !ok {
+				selectedFields = append(selectedFields, sharelink.FieldMessage)
+				fieldSeen[sharelink.FieldMessage] = struct{}{}
 			}
 		case "expiresAt":
 			if _, ok := fieldSeen[sharelink.FieldExpiresAt]; !ok {

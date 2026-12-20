@@ -15,13 +15,14 @@ import (
 	"github.com/theopenlane/core/v2/internal/testutils"
 )
 
-func TestMutationCreateAssessmentDomain(t *testing.T) {
+func TestMutationCreateDomain(t *testing.T) {
 	t.Parallel()
 
 	org := suite.SeedFreshMinimalOrgUsers(t, false)
 
 	t.Run("mappable domain does not exist", func(t *testing.T) {
-		_, err := suite.Client.API.CreateAssessmentDomain(org.Owner.UserCtx, testclient.CreateAssessmentDomainInput{
+		_, err := suite.Client.API.CreateDomain(org.Owner.UserCtx, testclient.CreateDomainInput{
+			Purpose:     enums.DomainPurposeAssessment,
 			CnameRecord: gofakeit.DomainName(),
 		})
 		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
@@ -32,15 +33,16 @@ func TestMutationCreateAssessmentDomain(t *testing.T) {
 	t.Run("happy path, can create an assessment domain", func(t *testing.T) {
 		domain := gofakeit.DomainName()
 
-		resp, err := suite.Client.API.CreateAssessmentDomain(org.Owner.UserCtx, testclient.CreateAssessmentDomainInput{
+		resp, err := suite.Client.API.CreateDomain(org.Owner.UserCtx, testclient.CreateDomainInput{
+			Purpose:     enums.DomainPurposeAssessment,
 			CnameRecord: domain,
 		})
 
 		assert.NilError(t, err)
 		assert.Assert(t, resp != nil)
-		assert.Check(t, is.Equal(domain, resp.CreateAssessmentDomain.CustomDomain.CnameRecord))
+		assert.Check(t, is.Equal(domain, resp.CreateDomain.CustomDomain.CnameRecord))
 
-		customDomain, err := suite.Client.API.GetCustomDomainByID(org.Owner.UserCtx, resp.CreateAssessmentDomain.CustomDomain.ID)
+		customDomain, err := suite.Client.API.GetCustomDomainByID(org.Owner.UserCtx, resp.CreateDomain.CustomDomain.ID)
 		assert.NilError(t, err)
 
 		assert.Check(t, is.Equal(enums.DomainPurposeAssessment, lo.FromPtr(customDomain.CustomDomain.GetPurpose())))
@@ -50,7 +52,8 @@ func TestMutationCreateAssessmentDomain(t *testing.T) {
 
 	t.Run("member does not have permission to create an assessment domain", func(t *testing.T) {
 		newOrg := suite.SeedFreshMinimalOrgUsers(t, false)
-		_, err := suite.Client.API.CreateAssessmentDomain(newOrg.Member.UserCtx, testclient.CreateAssessmentDomainInput{
+		_, err := suite.Client.API.CreateDomain(newOrg.Member.UserCtx, testclient.CreateDomainInput{
+			Purpose:     enums.DomainPurposeAssessment,
 			CnameRecord: gofakeit.DomainName(),
 		})
 		assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
@@ -61,13 +64,15 @@ func TestMutationCreateAssessmentDomain(t *testing.T) {
 	t.Run("only one assessment domain can be added in an organization", func(t *testing.T) {
 		newOrg := suite.SeedFreshMinimalOrgUsers(t, false)
 
-		resp, err := suite.Client.API.CreateAssessmentDomain(newOrg.Owner.UserCtx, testclient.CreateAssessmentDomainInput{
+		resp, err := suite.Client.API.CreateDomain(newOrg.Owner.UserCtx, testclient.CreateDomainInput{
+			Purpose:     enums.DomainPurposeAssessment,
 			CnameRecord: gofakeit.DomainName(),
 		})
 		assert.NilError(t, err)
 		assert.Assert(t, resp != nil)
 
-		_, err = suite.Client.API.CreateAssessmentDomain(newOrg.Owner.UserCtx, testclient.CreateAssessmentDomainInput{
+		_, err = suite.Client.API.CreateDomain(newOrg.Owner.UserCtx, testclient.CreateDomainInput{
+			Purpose:     enums.DomainPurposeAssessment,
 			CnameRecord: gofakeit.DomainName(),
 		})
 		assert.ErrorContains(t, err, "customdomain already exists")

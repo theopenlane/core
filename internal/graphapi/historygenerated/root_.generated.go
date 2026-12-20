@@ -1728,6 +1728,7 @@ type ComplexityRoot struct {
 		PrimaryColor             func(childComplexity int) int
 		Ref                      func(childComplexity int) int
 		RemoveAssessmentBranding func(childComplexity int) int
+		RemoveShareLinkBranding  func(childComplexity int) int
 		SecondaryColor           func(childComplexity int) int
 		Tags                     func(childComplexity int) int
 		TextColor                func(childComplexity int) int
@@ -11726,6 +11727,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.OrganizationBrandingSettingHistory.RemoveAssessmentBranding(childComplexity), true
+	case "OrganizationBrandingSettingHistory.removeShareLinkBranding":
+		if e.ComplexityRoot.OrganizationBrandingSettingHistory.RemoveShareLinkBranding == nil {
+			break
+		}
+
+		return e.ComplexityRoot.OrganizationBrandingSettingHistory.RemoveShareLinkBranding(childComplexity), true
 	case "OrganizationBrandingSettingHistory.secondaryColor":
 		if e.ComplexityRoot.OrganizationBrandingSettingHistory.SecondaryColor == nil {
 			break
@@ -25103,6 +25110,7 @@ CustomDomainHistoryDomainPurpose is enum for the field purpose
 enum CustomDomainHistoryDomainPurpose @goModel(model: "github.com/theopenlane/core/common/enums.DomainPurpose") {
   TRUSTCENTER
   ASSESSMENT
+  SHARELINK
 }
 """
 An edge in a connection.
@@ -31863,6 +31871,10 @@ type OrganizationBrandingSettingHistory implements Node {
   whether to hide the Openlane branding on the Organization's assessments
   """
   removeAssessmentBranding: Boolean
+  """
+  whether to hide the Openlane branding on the Organization's share link pages
+  """
+  removeShareLinkBranding: Boolean
   """
   the primary brand color of the Organization
   """
@@ -48045,6 +48057,8 @@ func (ec *executionContext) childFields_OrganizationBrandingSettingHistory(ctx c
 		return ec.fieldContext_OrganizationBrandingSettingHistory_organizationID(ctx, field)
 	case "removeAssessmentBranding":
 		return ec.fieldContext_OrganizationBrandingSettingHistory_removeAssessmentBranding(ctx, field)
+	case "removeShareLinkBranding":
+		return ec.fieldContext_OrganizationBrandingSettingHistory_removeShareLinkBranding(ctx, field)
 	case "primaryColor":
 		return ec.fieldContext_OrganizationBrandingSettingHistory_primaryColor(ctx, field)
 	case "secondaryColor":

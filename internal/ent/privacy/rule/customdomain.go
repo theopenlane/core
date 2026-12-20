@@ -5,9 +5,9 @@ import (
 
 	"entgo.io/ent"
 
-	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 
+	"github.com/theopenlane/core/v2/internal/domains"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
@@ -24,12 +24,10 @@ func DenyIfMissingCustomDomainFeature() privacy.CustomDomainMutationRuleFunc {
 
 		purpose, _ := m.Purpose()
 
-		// TODO(adelowo): if we ever add more purposes, we should auto-generate the mapping
-		// for purposes <> module instead
-		feature := models.CatalogTrustCenterModule
-
-		if purpose == enums.DomainPurposeAssessment {
-			feature = models.CatalogAssessmentCustomDomainAddon
+		// a domain created without a purpose defaults to the trust center
+		feature, ok := domains.Module(purpose)
+		if !ok {
+			feature = models.CatalogTrustCenterModule
 		}
 
 		ok, err := HasFeature(ctx, feature.String())

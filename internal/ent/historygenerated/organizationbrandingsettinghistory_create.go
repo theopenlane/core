@@ -189,6 +189,20 @@ func (_c *OrganizationBrandingSettingHistoryCreate) SetNillableRemoveAssessmentB
 	return _c
 }
 
+// SetRemoveShareLinkBranding sets the "remove_share_link_branding" field.
+func (_c *OrganizationBrandingSettingHistoryCreate) SetRemoveShareLinkBranding(v bool) *OrganizationBrandingSettingHistoryCreate {
+	_c.mutation.SetRemoveShareLinkBranding(v)
+	return _c
+}
+
+// SetNillableRemoveShareLinkBranding sets the "remove_share_link_branding" field if the given value is not nil.
+func (_c *OrganizationBrandingSettingHistoryCreate) SetNillableRemoveShareLinkBranding(v *bool) *OrganizationBrandingSettingHistoryCreate {
+	if v != nil {
+		_c.SetRemoveShareLinkBranding(*v)
+	}
+	return _c
+}
+
 // SetPrimaryColor sets the "primary_color" field.
 func (_c *OrganizationBrandingSettingHistoryCreate) SetPrimaryColor(v string) *OrganizationBrandingSettingHistoryCreate {
 	_c.mutation.SetPrimaryColor(v)
@@ -339,6 +353,10 @@ func (_c *OrganizationBrandingSettingHistoryCreate) defaults() error {
 		v := organizationbrandingsettinghistory.DefaultRemoveAssessmentBranding
 		_c.mutation.SetRemoveAssessmentBranding(v)
 	}
+	if _, ok := _c.mutation.RemoveShareLinkBranding(); !ok {
+		v := organizationbrandingsettinghistory.DefaultRemoveShareLinkBranding
+		_c.mutation.SetRemoveShareLinkBranding(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if organizationbrandingsettinghistory.DefaultID == nil {
 			return fmt.Errorf("historygenerated: uninitialized organizationbrandingsettinghistory.DefaultID (forgotten import historygenerated/runtime?)")
@@ -448,6 +466,10 @@ func (_c *OrganizationBrandingSettingHistoryCreate) createSpec() (*OrganizationB
 	if value, ok := _c.mutation.RemoveAssessmentBranding(); ok {
 		_spec.SetField(organizationbrandingsettinghistory.FieldRemoveAssessmentBranding, field.TypeBool, value)
 		_node.RemoveAssessmentBranding = value
+	}
+	if value, ok := _c.mutation.RemoveShareLinkBranding(); ok {
+		_spec.SetField(organizationbrandingsettinghistory.FieldRemoveShareLinkBranding, field.TypeBool, value)
+		_node.RemoveShareLinkBranding = value
 	}
 	if value, ok := _c.mutation.PrimaryColor(); ok {
 		_spec.SetField(organizationbrandingsettinghistory.FieldPrimaryColor, field.TypeString, value)
