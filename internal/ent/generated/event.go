@@ -74,7 +74,7 @@ type EventEdges struct {
 	// type was loaded (or requested) in eager-loading or not.
 	loadedTypes [12]bool
 	// totalCount holds the count of the edges above.
-	totalCount [12]map[string]int
+	totalCount [11]map[string]int
 
 	namedUsers                map[string][]*User
 	namedGroups               map[string][]*Group

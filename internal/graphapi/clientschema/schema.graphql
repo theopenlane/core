@@ -16901,7 +16901,6 @@ input CreateEventInput {
 	organizationIDs: [ID!]
 	inviteIDs: [ID!]
 	personalAccessTokenIDs: [ID!]
-	secretIDs: [ID!]
 	subscriberIDs: [ID!]
 	fileIDs: [ID!]
 	orgSubscriptionIDs: [ID!]
@@ -17138,7 +17137,6 @@ input CreateFileInput {
 	scanIDs: [ID!]
 	eventIDs: [ID!]
 	integrationIDs: [ID!]
-	secretIDs: [ID!]
 	trustCenterEntityIDs: [ID!]
 	trustCenterDocIDs: [ID!]
 	originalTrustCenterDocIDs: [ID!]
@@ -30747,37 +30745,6 @@ type Event implements Node {
 		"""
 		where: PersonalAccessTokenWhereInput
 	): PersonalAccessTokenConnection!
-	secrets(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	orgMemberships(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -31193,11 +31160,6 @@ input EventWhereInput {
 	"""
 	hasPersonalAccessTokens: Boolean
 	hasPersonalAccessTokensWith: [PersonalAccessTokenWhereInput!]
-	"""
-	secrets edge predicates
-	"""
-	hasSecrets: Boolean
-	hasSecretsWith: [HushWhereInput!]
 	"""
 	org_memberships edge predicates
 	"""
@@ -33155,37 +33117,6 @@ type File implements Node @modules(names: ["any_module"]) {
 		"""
 		where: IntegrationWhereInput
 	): IntegrationConnection!
-	secrets(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	trustCenterEntities(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -33787,11 +33718,6 @@ input FileWhereInput {
 	"""
 	hasIntegrations: Boolean
 	hasIntegrationsWith: [IntegrationWhereInput!]
-	"""
-	secrets edge predicates
-	"""
-	hasSecrets: Boolean
-	hasSecretsWith: [HushWhereInput!]
 	"""
 	trust_center_entities edge predicates
 	"""
@@ -39728,68 +39654,13 @@ type Hush implements Node @agentExcluded {
 	): EventConnection!
 }
 """
-Return response for deleteBulkHush mutation
-"""
-type HushBulkDeletePayload {
-	"""
-	Deleted hush IDs
-	"""
-	deletedIDs: [ID!]!
-	"""
-	IDs that were not deleted
-	"""
-	notDeletedIDs: [ID!]!
-	"""
-	Error message when the bulk delete did not apply to every requested ID
-	"""
-	error: String
-}
-"""
-Return response for updateBulkHush mutation
-"""
-type HushBulkUpdatePayload {
-	"""
-	Updated hushs
-	"""
-	hushes: [Hush!]
-	"""
-	IDs of the updated hushs
-	"""
-	updatedIDs: [ID!]
-	"""
-	IDs that were not updated
-	"""
-	notUpdatedIDs: [ID!]!
-	"""
-	Error message when the bulk update did not apply to every requested ID
-	"""
-	error: String
-}
-"""
-A connection to a list of items.
-"""
-type HushConnection {
-	"""
-	A list of edges.
-	"""
-	edges: [HushEdge]
-	"""
-	Information to aid in pagination.
-	"""
-	pageInfo: PageInfo!
-	"""
-	Identifies the total count of items in the connection.
-	"""
-	totalCount: Int!
-}
-"""
 Return response for createHush mutation
 """
 type HushCreatePayload {
 	"""
-	Created hush
+	Created hush ID
 	"""
-	hush: Hush!
+	createdID: ID!
 }
 """
 Return response for deleteHush mutation
@@ -39799,19 +39670,6 @@ type HushDeletePayload {
 	Deleted hush ID
 	"""
 	deletedID: ID!
-}
-"""
-An edge in a connection.
-"""
-type HushEdge {
-	"""
-	The item at the end of the edge.
-	"""
-	node: Hush
-	"""
-	A cursor for use in pagination.
-	"""
-	cursor: Cursor!
 }
 """
 Ordering options for Hush connections
@@ -39842,9 +39700,9 @@ Return response for updateHush mutation
 """
 type HushUpdatePayload {
 	"""
-	Updated hush
+	Updated hush ID
 	"""
-	hush: Hush!
+	updatedID: ID!
 }
 """
 HushWhereInput is used for filtering Hush objects.
@@ -42006,37 +41864,6 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
 	owner: Organization
 	environment: CustomTypeEnum
 	scope: CustomTypeEnum
-	secrets(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	files(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -43923,11 +43750,6 @@ input IntegrationWhereInput {
 	"""
 	hasScope: Boolean
 	hasScopeWith: [CustomTypeEnumWhereInput!]
-	"""
-	secrets edge predicates
-	"""
-	hasSecrets: Boolean
-	hasSecretsWith: [HushWhereInput!]
 	"""
 	files edge predicates
 	"""
@@ -49700,20 +49522,6 @@ type Mutation {
 		input: CreateHushInput!
 	): HushCreatePayload!
 	"""
-	Update multiple existing hushs
-	"""
-	updateBulkHush(
-		"""
-		IDs of the hushs to update
-		"""
-		ids: [ID!]!
-
-		"""
-		values to update the hushs with
-		"""
-		input: UpdateHushInput!
-	): HushBulkUpdatePayload!
-	"""
 	Update an existing hush
 	"""
 	updateHush(
@@ -49736,15 +49544,6 @@ type Mutation {
 		"""
 		id: ID!
 	): HushDeletePayload!
-	"""
-	Delete multiple hushs
-	"""
-	deleteBulkHush(
-		"""
-		IDs of the hushs to delete
-		"""
-		ids: [ID!]!
-	): HushBulkDeletePayload!
 	"""
 	Create a new identityHolder
 	"""
@@ -69214,37 +69013,6 @@ type Query {
 		"""
 		where: GroupSettingWhereInput
 	): GroupSettingConnection!
-	hushes(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	identityHolders(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -71829,15 +71597,6 @@ type Query {
 		"""
 		id: ID!
 	): GroupSetting!
-	"""
-	Look up hush by ID
-	"""
-	hush(
-		"""
-		ID of the hush
-		"""
-		id: ID!
-	): Hush!
 	"""
 	Look up identityHolder by ID
 	"""
@@ -97235,9 +96994,6 @@ input UpdateEventInput {
 	addPersonalAccessTokenIDs: [ID!]
 	removePersonalAccessTokenIDs: [ID!]
 	clearPersonalAccessTokens: Boolean
-	addSecretIDs: [ID!]
-	removeSecretIDs: [ID!]
-	clearSecrets: Boolean
 	addSubscriberIDs: [ID!]
 	removeSubscriberIDs: [ID!]
 	clearSubscribers: Boolean
@@ -97574,9 +97330,6 @@ input UpdateFileInput {
 	addIntegrationIDs: [ID!]
 	removeIntegrationIDs: [ID!]
 	clearIntegrations: Boolean
-	addSecretIDs: [ID!]
-	removeSecretIDs: [ID!]
-	clearSecrets: Boolean
 	addTrustCenterEntityIDs: [ID!]
 	removeTrustCenterEntityIDs: [ID!]
 	clearTrustCenterEntities: Boolean

@@ -57,30 +57,6 @@ query GetIntegrationByID ($integrationId: ID!) {
 		updatedByImpersonator
 	}
 }
-query GetIntegrationByIDWithSecrets ($integrationId: ID!) {
-	integration(id: $integrationId) {
-		description
-		id
-		kind
-		name
-		ownerID
-		secrets {
-			edges {
-				node {
-					id
-					name
-					kind
-				}
-			}
-		}
-		createdAt
-		createdBy
-		updatedAt
-		updatedBy
-		integrationType
-		metadata
-	}
-}
 query GetIntegrations ($where: IntegrationWhereInput) {
 	integrations(where: $where) {
 		edges {
@@ -92,15 +68,6 @@ query GetIntegrations ($where: IntegrationWhereInput) {
 				ownerID
 				owner {
 					id
-				}
-				secrets {
-					edges {
-						node {
-							id
-							name
-							kind
-						}
-					}
 				}
 				createdAt
 				createdBy

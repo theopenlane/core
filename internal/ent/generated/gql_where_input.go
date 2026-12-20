@@ -39037,10 +39037,6 @@ type EventWhereInput struct {
 	HasPersonalAccessTokens     *bool                            `json:"hasPersonalAccessTokens,omitempty"`
 	HasPersonalAccessTokensWith []*PersonalAccessTokenWhereInput `json:"hasPersonalAccessTokensWith,omitempty"`
 
-	// "secrets" edge predicates.
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
-
 	// "org_memberships" edge predicates.
 	HasOrgMemberships     *bool                      `json:"hasOrgMemberships,omitempty"`
 	HasOrgMembershipsWith []*OrgMembershipWhereInput `json:"hasOrgMembershipsWith,omitempty"`
@@ -39473,25 +39469,6 @@ func (i *EventWhereInput) P() (predicate.Event, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, event.HasPersonalAccessTokensWith(with...))
-	}
-	if i.HasSecrets != nil {
-		p := event.HasSecrets()
-		if !*i.HasSecrets {
-			p = event.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasSecretsWith) > 0 {
-		with := make([]predicate.Hush, 0, len(i.HasSecretsWith))
-		with = append(with, hush.DeletedAtIsNil())
-		for _, w := range i.HasSecretsWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasSecretsWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, event.HasSecretsWith(with...))
 	}
 	if i.HasOrgMemberships != nil {
 		p := event.HasOrgMemberships()
@@ -42447,10 +42424,6 @@ type FileWhereInput struct {
 	HasIntegrations     *bool                    `json:"hasIntegrations,omitempty"`
 	HasIntegrationsWith []*IntegrationWhereInput `json:"hasIntegrationsWith,omitempty"`
 
-	// "secrets" edge predicates.
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
-
 	// "trust_center_entities" edge predicates.
 	HasTrustCenterEntities     *bool                          `json:"hasTrustCenterEntities,omitempty"`
 	HasTrustCenterEntitiesWith []*TrustCenterEntityWhereInput `json:"hasTrustCenterEntitiesWith,omitempty"`
@@ -43779,25 +43752,6 @@ func (i *FileWhereInput) P() (predicate.File, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, file.HasIntegrationsWith(with...))
-	}
-	if i.HasSecrets != nil {
-		p := file.HasSecrets()
-		if !*i.HasSecrets {
-			p = file.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasSecretsWith) > 0 {
-		with := make([]predicate.Hush, 0, len(i.HasSecretsWith))
-		with = append(with, hush.DeletedAtIsNil())
-		for _, w := range i.HasSecretsWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasSecretsWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, file.HasSecretsWith(with...))
 	}
 	if i.HasTrustCenterEntities != nil {
 		p := file.HasTrustCenterEntitiesWith(
@@ -55168,10 +55122,6 @@ type IntegrationWhereInput struct {
 	HasScope     *bool                       `json:"hasScope,omitempty"`
 	HasScopeWith []*CustomTypeEnumWhereInput `json:"hasScopeWith,omitempty"`
 
-	// "secrets" edge predicates.
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
-
 	// "files" edge predicates.
 	HasFiles     *bool             `json:"hasFiles,omitempty"`
 	HasFilesWith []*FileWhereInput `json:"hasFilesWith,omitempty"`
@@ -56093,25 +56043,6 @@ func (i *IntegrationWhereInput) P() (predicate.Integration, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, integration.HasScopeWith(with...))
-	}
-	if i.HasSecrets != nil {
-		p := integration.HasSecrets()
-		if !*i.HasSecrets {
-			p = integration.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasSecretsWith) > 0 {
-		with := make([]predicate.Hush, 0, len(i.HasSecretsWith))
-		with = append(with, hush.DeletedAtIsNil())
-		for _, w := range i.HasSecretsWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasSecretsWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, integration.HasSecretsWith(with...))
 	}
 	if i.HasFiles != nil {
 		p := integration.HasFiles()
