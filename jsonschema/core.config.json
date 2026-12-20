@@ -427,7 +427,7 @@
         },
         "sharelinkcnametarget": {
           "type": "string",
-          "description": "ShareLinkCnameTarget is the cname target for the share link domains.\nUsed for mapping vanity domains for share link pages; it shares the trust center zone, where the file worker\ntakes the share paths"
+          "description": "ShareLinkCnameTarget is the cname target for the share link domains"
         },
         "trustcenterpreviewzoneid": {
           "type": "string",
