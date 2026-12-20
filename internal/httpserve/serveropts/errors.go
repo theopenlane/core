@@ -6,4 +6,4 @@ import "errors"
 var ErrNoSigningKeys = errors.New("no signing keys found in key directory")
 
 // ErrBackfillRequiresGala is returned when startup backfills are enabled without the gala runtime
-var ErrBackfillRequiresGala = errors.New("backfill enabled without gala runtime: enable workflows.gala or disable backfill")
+var ErrBackfillRequiresGala = errors.New("backfill enabled without gala runtime: enable gala or disable backfill")

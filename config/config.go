@@ -84,6 +84,8 @@ type Config struct {
 	Integrations catalog.Config `json:"integrations" koanf:"integrations"`
 	// Workflows contains the configuration for the workflows engine
 	Workflows workflows.Config `json:"workflows" koanf:"workflows"`
+	// Gala contains the configuration for the durable event runtime
+	Gala Gala `json:"gala" koanf:"gala"`
 	// Cloudflare contains configuration for Cloudflare integration
 	Cloudflare handlers.CloudflareConfig `json:"cloudflare" koanf:"cloudflare"`
 	// Shortlinks contains configuration for the URL shortening service
@@ -99,6 +101,18 @@ type Config struct {
 type Backfill struct {
 	// Enabled runs the backfill routines on server startup, this only setups up the main job, all configured backfills will run based on their settings
 	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
+}
+
+// Gala configures the durable event runtime that carries mutation events and integration operations
+type Gala struct {
+	// Enabled starts the gala runtime and its queue workers
+	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
+	// WorkerCount sets the queue worker concurrency
+	WorkerCount int `json:"workercount" koanf:"workercount" default:"10"`
+	// MaxRetries sets the max attempts for a gala dispatch job
+	MaxRetries int `json:"maxretries" koanf:"maxretries" default:"5"`
+	// QueueName is the queue used for durable gala dispatch jobs
+	QueueName string `json:"queuename" koanf:"queuename" default:"events"`
 }
 
 // Server settings for the echo server

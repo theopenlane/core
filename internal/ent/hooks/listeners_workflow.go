@@ -12,8 +12,16 @@ import (
 	"github.com/theopenlane/core/v2/pkg/gala"
 )
 
-// init registers the workflow listeners so gala setup picks them up automatically
-func init() { registerListeners(WorkflowListeners) }
+// init registers the workflow listeners so gala setup picks them up when the workflow engine is on
+func init() {
+	registerListeners(func() []gala.Registration {
+		if !workflowEngineEnabled() {
+			return nil
+		}
+
+		return WorkflowListeners()
+	})
+}
 
 // workflowMutationListenerLabel identifies the workflow mutation listener family in
 // dependency-resolution skip logs

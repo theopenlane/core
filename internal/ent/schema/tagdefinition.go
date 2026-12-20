@@ -127,7 +127,6 @@ func (TagDefinition) Annotations() []schema.Annotation {
 func (TagDefinition) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookTagDefinition(),
-		hooks.HookTagDefinitionDelete(),
 	}
 }
 

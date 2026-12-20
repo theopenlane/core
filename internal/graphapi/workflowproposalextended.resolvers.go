@@ -328,5 +328,9 @@ func (r *queryResolver) WorkflowProposalsForObject(ctx context.Context, objectTy
 
 // Preview is the resolver for the preview field.
 func (r *workflowProposalResolver) Preview(ctx context.Context, obj *generated.WorkflowProposal) (*model.WorkflowProposalPreview, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	return r.workflowProposalPreview(ctx, obj)
 }

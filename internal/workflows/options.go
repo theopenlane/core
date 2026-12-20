@@ -12,8 +12,6 @@ type Config struct {
 	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
 	// CEL contains configuration for CEL evaluation and validation
 	CEL CELConfig `json:"cel" koanf:"cel"`
-	// Gala controls gala runtime wiring for workflow and mutation eventing.
-	Gala GalaConfig `json:"gala" koanf:"gala"`
 	// WebhookAllowPrivateAddresses permits webhook actions to target localhost and non-public addresses
 	WebhookAllowPrivateAddresses bool `json:"webhookallowprivateaddresses" koanf:"webhookallowprivateaddresses" default:"false"`
 	// RuntimeDefinitions holds in-memory workflow definitions that participate in
@@ -49,20 +47,6 @@ type CELConfig struct {
 	EvalOptimize bool `json:"evaloptimize" koanf:"evaloptimize" default:"true"`
 	// TrackState enables evaluation state tracking for debugging
 	TrackState bool `json:"trackstate" koanf:"trackstate" default:"false"`
-}
-
-// GalaConfig controls optional gala runtime wiring.
-type GalaConfig struct {
-	// Enabled toggles gala worker and runtime initialization.
-	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
-	// WorkerCount configures queue worker concurrency when gala workers are enabled.
-	WorkerCount int `json:"workercount" koanf:"workercount" default:"10"`
-	// MaxRetries sets River job max attempts for gala dispatch jobs.
-	MaxRetries int `json:"maxretries" koanf:"maxretries" default:"5"`
-	// FailOnEnqueueError is kept for backward config compatibility and currently has no runtime effect.
-	FailOnEnqueueError bool `json:"failonenqueueerror" koanf:"failonenqueueerror" default:"false"`
-	// QueueName optionally overrides queue selection for durable gala dispatch jobs.
-	QueueName string `json:"queuename" koanf:"queuename" default:"events"`
 }
 
 // NewDefaultConfig creates a new workflows config with default values applied.
@@ -197,7 +181,6 @@ func WithConfig(cfg Config) ConfigOpts {
 	return func(c *Config) {
 		c.Enabled = cfg.Enabled
 		c.CEL = cfg.CEL
-		c.Gala = cfg.Gala
 		c.WebhookAllowPrivateAddresses = cfg.WebhookAllowPrivateAddresses
 		c.RuntimeDefinitions = cfg.RuntimeDefinitions
 	}
