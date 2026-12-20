@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
 	"github.com/theopenlane/core/v2/internal/integrations/providerkit"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 )
@@ -24,7 +25,7 @@ var OSVSyncOp = types.OperationPayloadOf[OSVSync]().
 
 // runOSVSync runs one sync cycle and encodes the refreshed count for adaptive scheduling
 func runOSVSync(ctx context.Context, req types.OperationRequest, cfg OSVSync) (json.RawMessage, error) {
-	syncer, err := newOSVSyncer(osvMirror{store: runtimeBucket(req.Services)}, cfg.MaxRecords)
+	syncer, err := newOSVSyncer(osvMirror{store: objectstore.NewRuntimeBucket(req.Services)}, cfg.MaxRecords)
 	if err != nil {
 		return nil, err
 	}

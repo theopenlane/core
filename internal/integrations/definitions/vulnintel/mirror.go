@@ -57,6 +57,14 @@ func (s mirrorSeed) next() (string, bool) {
 	})
 }
 
+// bucketStore reads and writes documents by object key
+type bucketStore interface {
+	// Read returns the document under the key, found is false when there is none
+	Read(ctx context.Context, key string) (document json.RawMessage, found bool, err error)
+	// Write stores the document under the key
+	Write(ctx context.Context, key string, document any) error
+}
+
 // osvMirror keeps a copy of the OSV database in the objectstore runtime bucket, seeded once and then kept current from
 // OSV's modified index by the sync operation
 type osvMirror struct {

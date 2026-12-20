@@ -13,10 +13,6 @@ var (
 	ErrOSVRecordInvalid = errors.New("vulnintel: osv record invalid")
 	// ErrOSVArchive indicates an ecosystem archive could not be downloaded and buffered
 	ErrOSVArchive = errors.New("vulnintel: osv archive download failed")
-	// ErrMirrorRead indicates a document could not be read from the mirror bucket
-	ErrMirrorRead = errors.New("vulnintel: mirror read failed")
-	// ErrMirrorWrite indicates a document could not be written to the mirror bucket
-	ErrMirrorWrite = errors.New("vulnintel: mirror write failed")
 	// ErrResultEncode indicates an operation result could not be serialized
 	ErrResultEncode = errors.New("vulnintel: result encode failed")
 )

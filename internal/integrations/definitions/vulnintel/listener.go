@@ -3,6 +3,7 @@ package vulnintel
 import (
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/objectstore"
 	"github.com/theopenlane/core/v2/internal/integrations/enrichment"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
 )
@@ -34,5 +35,5 @@ func (f enricherFactory) build(services types.RuntimeServices) enrichment.Enrich
 		return enricher
 	}
 
-	return &mirroredOSVEnricher{osvEnricher: enricher, mirror: osvMirror{store: runtimeBucket(services)}}
+	return &mirroredOSVEnricher{osvEnricher: enricher, mirror: osvMirror{store: objectstore.NewRuntimeBucket(services)}}
 }

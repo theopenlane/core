@@ -31,6 +31,10 @@ var (
 	ErrContentEncode = errors.New("objectstore: content encode failed")
 	// ErrObjectUploadFailed indicates the document could not be written to the bucket
 	ErrObjectUploadFailed = errors.New("objectstore: object upload failed")
+	// ErrRuntimeReadFailed indicates a document could not be read from the runtime bucket
+	ErrRuntimeReadFailed = errors.New("objectstore: runtime bucket read failed")
+	// ErrRuntimeWriteFailed indicates a document could not be written to the runtime bucket
+	ErrRuntimeWriteFailed = errors.New("objectstore: runtime bucket write failed")
 	// ErrResultEncode indicates an operation result could not be serialized
 	ErrResultEncode = errors.New("objectstore: result encode failed")
 	// ErrEntityTypeSeed indicates the entity type the mapping links to could not be found or created
