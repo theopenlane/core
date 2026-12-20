@@ -1225,40 +1225,6 @@ func (r *queryResolver) GroupSettings(ctx context.Context, after *entgql.Cursor[
 	return res, err
 }
 
-// Hushes is the resolver for the hushes field.
-func (r *queryResolver) Hushes(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.HushOrder, where *generated.HushWhereInput) (*generated.HushConnection, error) {
-	// set page limit if nothing was set
-	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
-
-	if orderBy == nil {
-		orderBy = []*generated.HushOrder{
-			{
-				Field:     generated.HushOrderFieldCreatedAt,
-				Direction: entgql.OrderDirectionDesc,
-			},
-		}
-	}
-
-	query, err := withTransactionalMutation(ctx).Hush.Query().CollectFields(ctx)
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "hush"})
-	}
-
-	res, err := query.Paginate(
-		ctx,
-		after,
-		first,
-		before,
-		last,
-		generated.WithHushOrder(orderBy),
-		generated.WithHushFilter(where.Filter))
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "hush"})
-	}
-
-	return res, err
-}
-
 // IdentityHolders is the resolver for the identityHolders field.
 func (r *queryResolver) IdentityHolders(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.IdentityHolderOrder, where *generated.IdentityHolderWhereInput) (*generated.IdentityHolderConnection, error) {
 	// set page limit if nothing was set

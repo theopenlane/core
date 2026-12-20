@@ -9320,7 +9320,6 @@ type CreateEventInput struct {
 	OrganizationIDs        []string               `json:"organization_ids,omitempty"`
 	InviteIDs              []string               `json:"invite_ids,omitempty"`
 	PersonalAccessTokenIDs []string               `json:"personal_access_token_ids,omitempty"`
-	SecretIDs              []string               `json:"secret_ids,omitempty"`
 	SubscriberIDs          []string               `json:"subscriber_ids,omitempty"`
 	FileIDs                []string               `json:"file_ids,omitempty"`
 	OrgSubscriptionIDs     []string               `json:"org_subscription_ids,omitempty"`
@@ -9358,9 +9357,6 @@ func (i *CreateEventInput) Mutate(m *EventMutation) {
 	}
 	if v := i.PersonalAccessTokenIDs; len(v) > 0 {
 		m.AddPersonalAccessTokenIDs(v...)
-	}
-	if v := i.SecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
 	}
 	if v := i.SubscriberIDs; len(v) > 0 {
 		m.AddSubscriberIDs(v...)
@@ -9409,9 +9405,6 @@ type UpdateEventInput struct {
 	ClearPersonalAccessTokens    bool
 	AddPersonalAccessTokenIDs    []string `json:"add_personal_access_token_ids,omitempty"`
 	RemovePersonalAccessTokenIDs []string `json:"remove_personal_access_token_ids,omitempty"`
-	ClearSecrets                 bool
-	AddSecretIDs                 []string `json:"add_secret_ids,omitempty"`
-	RemoveSecretIDs              []string `json:"remove_secret_ids,omitempty"`
 	ClearSubscribers             bool
 	AddSubscriberIDs             []string `json:"add_subscriber_ids,omitempty"`
 	RemoveSubscriberIDs          []string `json:"remove_subscriber_ids,omitempty"`
@@ -9508,15 +9501,6 @@ func (i *UpdateEventInput) Mutate(m *EventMutation) {
 	}
 	if v := i.RemovePersonalAccessTokenIDs; len(v) > 0 {
 		m.RemovePersonalAccessTokenIDs(v...)
-	}
-	if i.ClearSecrets {
-		m.ClearSecrets()
-	}
-	if v := i.AddSecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
-	}
-	if v := i.RemoveSecretIDs; len(v) > 0 {
-		m.RemoveSecretIDs(v...)
 	}
 	if i.ClearSubscribers {
 		m.ClearSubscribers()
@@ -10205,7 +10189,6 @@ type CreateFileInput struct {
 	ScanIDs                   []string               `json:"scan_ids,omitempty"`
 	EventIDs                  []string               `json:"event_ids,omitempty"`
 	IntegrationIDs            []string               `json:"integration_ids,omitempty"`
-	SecretIDs                 []string               `json:"secret_ids,omitempty"`
 	TrustCenterEntityIDs      []string               `json:"trust_center_entity_ids,omitempty"`
 	TrustCenterDocIDs         []string               `json:"trust_center_doc_ids,omitempty"`
 	OriginalTrustCenterDocIDs []string               `json:"original_trust_center_doc_ids,omitempty"`
@@ -10327,9 +10310,6 @@ func (i *CreateFileInput) Mutate(m *FileMutation) {
 	if v := i.IntegrationIDs; len(v) > 0 {
 		m.AddIntegrationIDs(v...)
 	}
-	if v := i.SecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
-	}
 	if v := i.TrustCenterEntityIDs; len(v) > 0 {
 		m.AddTrustCenterEntityIDs(v...)
 	}
@@ -10441,9 +10421,6 @@ type UpdateFileInput struct {
 	ClearIntegrations               bool
 	AddIntegrationIDs               []string `json:"add_integration_ids,omitempty"`
 	RemoveIntegrationIDs            []string `json:"remove_integration_ids,omitempty"`
-	ClearSecrets                    bool
-	AddSecretIDs                    []string `json:"add_secret_ids,omitempty"`
-	RemoveSecretIDs                 []string `json:"remove_secret_ids,omitempty"`
 	ClearTrustCenterEntities        bool
 	AddTrustCenterEntityIDs         []string `json:"add_trust_center_entity_ids,omitempty"`
 	RemoveTrustCenterEntityIDs      []string `json:"remove_trust_center_entity_ids,omitempty"`
@@ -10732,15 +10709,6 @@ func (i *UpdateFileInput) Mutate(m *FileMutation) {
 	}
 	if v := i.RemoveIntegrationIDs; len(v) > 0 {
 		m.RemoveIntegrationIDs(v...)
-	}
-	if i.ClearSecrets {
-		m.ClearSecrets()
-	}
-	if v := i.AddSecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
-	}
-	if v := i.RemoveSecretIDs; len(v) > 0 {
-		m.RemoveSecretIDs(v...)
 	}
 	if i.ClearTrustCenterEntities {
 		m.ClearTrustCenterEntities()

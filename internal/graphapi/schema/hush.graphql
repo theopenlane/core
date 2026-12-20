@@ -1,17 +1,3 @@
-extend type Query {
-    """
-    Look up hush by ID
-    """
-     hush(
-        """
-        ID of the hush
-        """
-        id: ID!
-    ):  Hush!
-}
-
-
-
 extend type Mutation{
     """
     Create a new hush
@@ -22,19 +8,6 @@ extend type Mutation{
         """
         input: CreateHushInput!
     ): HushCreatePayload!
-    """
-    Update multiple existing hushs
-    """
-    updateBulkHush(
-        """
-        IDs of the hushs to update
-        """
-        ids: [ID!]!
-        """
-        values to update the hushs with
-        """
-        input: UpdateHushInput!
-    ): HushBulkUpdatePayload!
     """
     Update an existing hush
     """
@@ -57,15 +30,6 @@ extend type Mutation{
         """
         id: ID!
     ): HushDeletePayload!
-    """
-    Delete multiple hushs
-    """
-    deleteBulkHush(
-        """
-        IDs of the hushs to delete
-        """
-        ids: [ID!]!
-    ): HushBulkDeletePayload!
 }
 
 """
@@ -73,9 +37,9 @@ Return response for createHush mutation
 """
 type HushCreatePayload {
     """
-    Created hush
+    Created hush ID
     """
-    hush: Hush!
+    createdID: ID!
 }
 
 """
@@ -83,9 +47,9 @@ Return response for updateHush mutation
 """
 type HushUpdatePayload {
     """
-    Updated hush
+    Updated hush ID
     """
-    hush: Hush!
+    updatedID: ID!
 }
 
 """
@@ -96,44 +60,4 @@ type HushDeletePayload {
     Deleted hush ID
     """
     deletedID: ID!
-}
-
-"""
-Return response for updateBulkHush mutation
-"""
-type HushBulkUpdatePayload {
-    """
-    Updated hushs
-    """
-    hushes: [Hush!]
-    """
-    IDs of the updated hushs
-    """
-    updatedIDs: [ID!]
-    """
-    IDs that were not updated
-    """
-    notUpdatedIDs: [ID!]!
-    """
-    Error message when the bulk update did not apply to every requested ID
-    """
-    error: String
-}
-
-"""
-Return response for deleteBulkHush mutation
-"""
-type HushBulkDeletePayload {
-    """
-    Deleted hush IDs
-    """
-    deletedIDs: [ID!]!
-    """
-    IDs that were not deleted
-    """
-    notDeletedIDs: [ID!]!
-    """
-    Error message when the bulk delete did not apply to every requested ID
-    """
-    error: String
 }
