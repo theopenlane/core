@@ -2677,6 +2677,11 @@
           "type": "integer",
           "description": "Maximum OSV advisory lookups per enrichment run",
           "default": 500
+        },
+        "mirrorenabled": {
+          "type": "boolean",
+          "description": "Seed and sync the OSV mirror in the objectstore runtime bucket",
+          "default": false
         }
       },
       "additionalProperties": false,

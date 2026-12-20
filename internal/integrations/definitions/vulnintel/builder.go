@@ -10,7 +10,8 @@ var DefinitionID = types.NewDefinitionRef("def_01K0VULNINTEL0000000000001")
 
 // Builder returns the vulnerability intelligence definition, hidden and with no connections since it only listens for
 // vulnerability ingests from other definitions and enriches them from the public OSV database
-func Builder(cfg Config) registry.Builder {
+// the OSV mirror sync runs only when enabled and the objectstore runtime bucket holding the mirror is provisioned
+func Builder(cfg Config, mirrorProvisioned bool) registry.Builder {
 	return registry.Builder(func() (types.Definition, error) {
 		osv, err := newOSVClient()
 		if err != nil {
@@ -27,10 +28,10 @@ func Builder(cfg Config) registry.Builder {
 			Active:      true,
 			Visible:     false,
 			Operations: []types.OperationRegistration{
-				OSVSyncOp.Description("Seed the OSV mirror, then apply the advisories OSV modified since the last sync").Registration(),
+				OSVSyncOp.DisabledForAll(!cfg.mirrored(mirrorProvisioned)).Description("Seed the OSV mirror, then apply the advisories OSV modified since the last sync").Registration(),
 			},
 			GalaListeners: []types.GalaListenerRegistration{
-				enrichmentListener(cfg, osv),
+				enrichmentListener(cfg, osv, cfg.mirrored(mirrorProvisioned)),
 			},
 		}, nil
 	})

@@ -953,6 +953,8 @@ coreConfiguration:
     vulnintel:
       # -- Maximum OSV advisory lookups per enrichment run
       maxlookups: 500  # @schema type:integer; default:500
+      # -- Seed and sync the OSV mirror in the objectstore runtime bucket
+      mirrorenabled: false  # @schema type:boolean; default:false
   # -- Workflows contains the configuration for the workflows engine
   workflows:
     enabled: false  # @schema type:boolean; default:false

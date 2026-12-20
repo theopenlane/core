@@ -18,6 +18,11 @@ type osvEnricher struct {
 	services types.RuntimeServices
 	// osv looks advisories up
 	osv *osvClient
+}
+
+// mirroredOSVEnricher is the osvEnricher reading the OSV mirror before the OSV API
+type mirroredOSVEnricher struct {
+	*osvEnricher
 	// mirror holds the OSV advisories, written only by the sync operation
 	mirror osvMirror
 }
@@ -25,7 +30,7 @@ type osvEnricher struct {
 // ensure the interfaces are satisfied
 var (
 	_ enrichment.Enricher[*generated.Vulnerability, osvRecord] = (*osvEnricher)(nil)
-	_ enrichment.LocalSource[osvRecord]                        = (*osvEnricher)(nil)
+	_ enrichment.LocalSource[osvRecord]                        = (*mirroredOSVEnricher)(nil)
 )
 
 // Page implements enrichment.Enricher by loading the installation's open vulnerabilities that carry an advisory id
@@ -59,7 +64,7 @@ func (e *osvEnricher) Key(vuln *generated.Vulnerability) (string, bool) {
 }
 
 // LookupLocal implements enrichment.LocalSource by reading the advisory from the mirror
-func (e *osvEnricher) LookupLocal(ctx context.Context, id string) (osvRecord, bool, error) {
+func (e *mirroredOSVEnricher) LookupLocal(ctx context.Context, id string) (osvRecord, bool, error) {
 	document, found, err := e.mirror.recordDocument(ctx, id)
 	if err != nil || !found {
 		return osvRecord{}, false, err

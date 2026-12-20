@@ -57,7 +57,7 @@ func Builders(cfg Config, federationIssuer string, devMode bool) []registry.Buil
 		slack.Builder(cfg.Slack, &cfg.SlackRuntime, devMode),
 		system.Builder(cfg.PaymentReminder, cfg.OrganizationDelete, cfg.IntegrationLifecycle, cfg.FileOrphan),
 		tailscale.Builder(),
-		vulnintel.Builder(cfg.VulnIntel),
+		vulnintel.Builder(cfg.VulnIntel, cfg.ObjectStoreRuntime.Provisioned()),
 		webhook.Builder(devMode),
 		zitadel.Builder(devMode),
 	}
