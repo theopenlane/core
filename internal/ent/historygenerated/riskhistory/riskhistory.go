@@ -122,10 +122,6 @@ const (
 	FieldBusinessCosts = "business_costs"
 	// FieldBusinessCostsJSON holds the string denoting the business_costs_json field in the database.
 	FieldBusinessCostsJSON = "business_costs_json"
-	// FieldStakeholderID holds the string denoting the stakeholder_id field in the database.
-	FieldStakeholderID = "stakeholder_id"
-	// FieldDelegateID holds the string denoting the delegate_id field in the database.
-	FieldDelegateID = "delegate_id"
 	// FieldMitigatedAt holds the string denoting the mitigated_at field in the database.
 	FieldMitigatedAt = "mitigated_at"
 	// FieldReviewRequired holds the string denoting the review_required field in the database.
@@ -204,8 +200,6 @@ var Columns = []string{
 	FieldDetailsJSON,
 	FieldBusinessCosts,
 	FieldBusinessCostsJSON,
-	FieldStakeholderID,
-	FieldDelegateID,
 	FieldMitigatedAt,
 	FieldReviewRequired,
 	FieldLastReviewedAt,
@@ -580,16 +574,6 @@ func ByDetails(opts ...sql.OrderTermOption) OrderOption {
 // ByBusinessCosts orders the results by the business_costs field.
 func ByBusinessCosts(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBusinessCosts, opts...).ToFunc()
-}
-
-// ByStakeholderID orders the results by the stakeholder_id field.
-func ByStakeholderID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStakeholderID, opts...).ToFunc()
-}
-
-// ByDelegateID orders the results by the delegate_id field.
-func ByDelegateID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDelegateID, opts...).ToFunc()
 }
 
 // ByMitigatedAt orders the results by the mitigated_at field.

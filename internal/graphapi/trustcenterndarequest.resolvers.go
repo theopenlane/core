@@ -7,12 +7,17 @@ package graphapi
 
 import (
 	"context"
+	"strings"
 
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/csvgenerated"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/iam/auth"
@@ -52,6 +57,21 @@ func (r *mutationResolver) CreateTrustCenterNDARequest(ctx context.Context, inpu
 	res, err := withTransactionalMutation(ctx).TrustCenterNDARequest.Create().SetInput(input).Save(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
+	}
+
+	// an anonymous requester is given back only what they submitted, so the reply is the same
+	// whether or not the email already has a request
+	if auth.IsAnonymousFromContext(ctx) {
+		res = &generated.TrustCenterNDARequest{
+			TrustCenterID: *input.TrustCenterID,
+			Email:         input.Email,
+			FirstName:     input.FirstName,
+			LastName:      input.LastName,
+			CompanyName:   input.CompanyName,
+			Reason:        input.Reason,
+			AccessLevel:   lo.FromPtrOr(input.AccessLevel, enums.TrustCenterNDARequestAccessLevelFull),
+			Status:        enums.TrustCenterNDARequestStatusRequested,
+		}
 	}
 
 	return &model.TrustCenterNDARequestCreatePayload{
@@ -166,6 +186,27 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 	tcID, ok := auth.ActiveTrustCenterIDKey.Get(ctx)
 	if !ok || tcID == "" {
 		return nil, rout.ErrPermissionDenied
+	}
+
+	orgID, err := auth.GetOrganizationIDFromContext(ctx)
+	if err != nil {
+		return nil, rout.ErrPermissionDenied
+	}
+
+	// a person with an active grant is sent a link for it; the caller is anonymous and cannot read grants
+	grant, err := withTransactionalMutation(ctx).AccessGrant.Query().Where(
+		accessgrant.EmailEQ(strings.ToLower(email)),
+		accessgrant.TrustCenterID(tcID),
+		accessgrant.StatusEQ(enums.AccessGrantStatusActive),
+	).Only(utils.WithOrgInternalReadCaller(ctx, orgID))
+	if err == nil {
+		if err := hooks.SendAccessGrantLink(ctx, grant); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")
+		}
+
+		return &model.TrustCenterAccessTokenPayload{
+			Success: true,
+		}, nil
 	}
 
 	existing, err := withTransactionalMutation(ctx).TrustCenterNDARequest.Query().Where(

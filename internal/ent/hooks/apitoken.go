@@ -11,8 +11,8 @@ import (
 
 	"github.com/theopenlane/iam/auth"
 
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/common/models"
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/logx"
@@ -127,7 +127,7 @@ func oldScopesIfModified(ctx context.Context, m scopedMutation) ([]string, bool,
 
 // writeServiceSubjectTuples writes the scope tuples and self tuple of a new service subject
 func writeServiceSubjectTuples(ctx context.Context, authz fgax.Client, scopes []string, orgID, subjectID string) error {
-	tuples, err := createScopeTuples(ctx, scopes, orgID, subjectID)
+	tuples, err := scopeTuples(ctx, scopes, orgID, subjectID)
 	if err != nil {
 		return err
 	}
@@ -152,19 +152,14 @@ func writeServiceSubjectTuples(ctx context.Context, authz fgax.Client, scopes []
 // syncScopeTuples writes and deletes the scope tuples of a service subject (an api token
 // or an organization application install) when its scopes change from oldScopes to newScopes
 func syncScopeTuples(ctx context.Context, authz fgax.Client, oldScopes, newScopes []string, orgID, subjectID string) error {
-	scopeSet, err := fgamodel.DefaultServiceScopeSet()
-	if err != nil {
-		return fmt.Errorf("failed to load available token scopes from model: %w", err)
-	}
-
 	added, removed := diffScopes(oldScopes, newScopes)
 
-	addTuples, err := scopeTuples(ctx, added, orgID, subjectID, scopeSet)
+	addTuples, err := scopeTuples(ctx, added, orgID, subjectID)
 	if err != nil {
 		return err
 	}
 
-	removeTuples, err := scopeTuples(ctx, removed, orgID, subjectID, scopeSet)
+	removeTuples, err := scopeTuples(ctx, removed, orgID, subjectID)
 	if err != nil {
 		return err
 	}
@@ -182,22 +177,12 @@ func syncScopeTuples(ctx context.Context, authz fgax.Client, oldScopes, newScope
 	return nil
 }
 
-// / createScopeTuples creates the relationship tuples for the token
-func createScopeTuples(ctx context.Context, scopes []string, orgID, tokenID string) ([]fgax.TupleKey, error) {
-	scopeSet, err := fgamodel.DefaultServiceScopeSet()
-	if err != nil {
-		return nil, fmt.Errorf("failed to load available token scopes from model: %w", err)
-	}
-
-	return scopeTuples(ctx, scopes, orgID, tokenID, scopeSet)
-}
-
 // scopeTuples creates relationship tuples for the given scopes
-func scopeTuples(ctx context.Context, scopes []string, orgID, tokenID string, scopeSet map[string]struct{}) ([]fgax.TupleKey, error) {
+func scopeTuples(ctx context.Context, scopes []string, orgID, tokenID string) ([]fgax.TupleKey, error) {
 	var tuples []fgax.TupleKey
 
 	for _, scope := range scopes {
-		relation := fgamodel.NormalizeScope(scope)
+		relation := fgax.NormalizeScope(scope)
 
 		if relation == "" {
 			logx.FromContext(ctx).Warn().Str("scope", scope).Msg("ignoring empty scope on api token")
@@ -205,7 +190,7 @@ func scopeTuples(ctx context.Context, scopes []string, orgID, tokenID string, sc
 			continue
 		}
 
-		if _, ok := scopeSet[relation]; !ok {
+		if !fgascopes.IsServiceScope(relation) {
 			return nil, fmt.Errorf("%w: %q (%s)", ErrInvalidScope, scope, relation)
 		}
 

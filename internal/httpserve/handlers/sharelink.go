@@ -22,6 +22,7 @@ import (
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
@@ -159,6 +160,33 @@ func shareLinkSharingEnabled(ctx context.Context, settings *ent.OrganizationSett
 	return setting.ExternalSharingEnabled, nil
 }
 
+// shareLinkBranding returns the brand colors and font of the organization owning the share link
+func shareLinkBranding(ctx context.Context, settings *ent.OrganizationBrandingSettingClient, link *ent.ShareLink) models.ShareLinkBranding {
+	setting, err := settings.Query().
+		Where(organizationbrandingsetting.OrganizationID(link.OwnerID)).
+		Select(
+			organizationbrandingsetting.FieldPrimaryColor,
+			organizationbrandingsetting.FieldBackgroundColor,
+			organizationbrandingsetting.FieldTextColor,
+			organizationbrandingsetting.FieldFontFamily,
+			organizationbrandingsetting.FieldRemoveShareLinkBranding,
+		).
+		Only(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Warn().Err(err).Msg("error loading share link organization branding")
+
+		return models.ShareLinkBranding{}
+	}
+
+	return models.ShareLinkBranding{
+		PrimaryColor:    setting.PrimaryColor,
+		BackgroundColor: setting.BackgroundColor,
+		TextColor:       setting.TextColor,
+		FontFamily:      setting.FontFamily,
+		RemoveBranding:  setting.RemoveShareLinkBranding,
+	}
+}
+
 // ShareLinkResolveHandler describes a share link to the file worker once the share token verifies: 404 for an unknown
 // share or token, 410 with the reason when the share is revoked, expired, or exhausted; it never counts a use, and lists
 // the files of a recipient-bound share only when the request carries its share-verified token
@@ -222,6 +250,9 @@ func (h *Handler) ShareLinkResolveHandler(ctx echo.Context) error {
 		Files: lo.Map(files, func(f *ent.File, _ int) models.ShareLinkResolveFile {
 			return models.ShareLinkResolveFile{ID: f.ID, Name: f.ProvidedFileName, ContentType: f.DetectedContentType}
 		}),
+		Message:  link.Message,
+		Logo:     h.resolveOrgLogo(orgCtx, link.OwnerID),
+		Branding: shareLinkBranding(orgCtx, client.OrganizationBrandingSetting, link),
 	})
 }
 
@@ -305,7 +336,8 @@ func (h *Handler) ShareLinkCodeHandler(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	if err := h.sendEmail(orgCtx, email.ShareLinkCodeOp.Name(), email.ShareLinkCodeEmail{
+	if err := h.sendEmail(orgCtx, email.SendShareLinkCodeOp.Name(), email.SendShareLinkCodeRequest{
+		OwnerID:          link.OwnerID,
 		Email:            proxy.NormalizeRecipientEmail(in.Email),
 		OrgName:          shareLinkOrgName(orgCtx, link),
 		ShareName:        link.Name,

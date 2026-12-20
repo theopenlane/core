@@ -13,7 +13,7 @@ func (CreateCustomDomainArgs) Kind() string { return "create_custom_domain" }
 
 // InsertOpts provides the default configuration when processing this job.
 func (CreateCustomDomainArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{Queue: QueueTrustcenter}
+	return river.InsertOpts{Queue: QueueDomains}
 }
 
 // CreatePreviewDomainArgs for the worker to process the preview domain creation
@@ -51,7 +51,7 @@ func (DeleteCustomDomainArgs) Kind() string { return "delete_custom_domain" }
 
 // InsertOpts provides the default configuration when processing this job.
 func (DeleteCustomDomainArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{Queue: QueueTrustcenter}
+	return river.InsertOpts{Queue: QueueDomains}
 }
 
 // DeletePreviewDomainArgs for the worker to process the preview domain deletion
@@ -80,7 +80,7 @@ func (ValidateCustomDomainArgs) Kind() string { return "validate_custom_domain" 
 
 // InsertOpts provides the default configuration when processing this job.
 func (ValidateCustomDomainArgs) InsertOpts() river.InsertOpts {
-	return river.InsertOpts{Queue: QueueTrustcenter}
+	return river.InsertOpts{Queue: QueueDomains}
 }
 
 // ValidatePreviewDomainArgs for the worker to process the preview domain creation

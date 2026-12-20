@@ -152,7 +152,7 @@ const DefaultPurpose enums.DomainPurpose = "TRUSTCENTER"
 // PurposeValidator is a validator for the "purpose" field enum values. It is called by the builders before save.
 func PurposeValidator(pu enums.DomainPurpose) error {
 	switch pu.String() {
-	case "TRUSTCENTER", "ASSESSMENT":
+	case "TRUSTCENTER", "ASSESSMENT", "SHARELINK":
 		return nil
 	default:
 		return fmt.Errorf("customdomainhistory: invalid enum value for purpose field: %q", pu)

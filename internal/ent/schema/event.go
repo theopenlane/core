@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
@@ -61,7 +62,11 @@ func (e Event) Edges() []ent.Edge {
 		defaultEdgeFromWithPagination(e, Organization{}),
 		defaultEdgeFromWithPagination(e, Invite{}),
 		defaultEdgeFromWithPagination(e, PersonalAccessToken{}),
-		defaultEdgeFromWithPagination(e, Hush{}),
+		edgeFromWithPagination(&edgeDefinition{
+			fromSchema:  e,
+			edgeSchema:  Hush{},
+			annotations: []schema.Annotation{entgql.Skip(entgql.SkipAll)},
+		}),
 		defaultEdgeFromWithPagination(e, OrgMembership{}),
 		defaultEdgeFromWithPagination(e, GroupMembership{}),
 		defaultEdgeFromWithPagination(e, Subscriber{}),

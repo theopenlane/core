@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/theopenlane/core/v2/internal/domains"
 	"net"
 	"net/http"
 	"strconv"
@@ -22,11 +23,12 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	entgen "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
-	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subprocessor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentercompliance"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersubprocessor"
@@ -52,6 +54,7 @@ func TrustCenterCacheListeners() []gala.Registration {
 		entityops.SchemaTrustCenterSubprocessor,
 		entityops.SchemaTrustCenterCompliance,
 		entityops.SchemaTrustCenterFAQ,
+		entityops.SchemaTemplate,
 	}, entityops.MutationListener{
 		Operations:  entityops.AllMutationOps,
 		ContextKeys: trustCenterSoftDeleteKeys,
@@ -81,6 +84,7 @@ func TrustCenterCacheListeners() []gala.Registration {
 			Operations: entityops.AllMutationOps,
 			Fields: []string{
 				subprocessor.FieldName,
+				subprocessor.FieldDescription,
 				subprocessor.FieldLogoFileID,
 				subprocessor.FieldLogoRemoteURL,
 			},
@@ -92,11 +96,13 @@ func TrustCenterCacheListeners() []gala.Registration {
 			Operations: entityops.AllMutationOps,
 			Fields: []string{
 				standard.FieldName,
+				standard.FieldShortName,
 				standard.FieldLogoFileID,
 			},
 			ContextKeys: trustCenterSoftDeleteKeys,
 			Handle:      handleStandardMutationGala,
 		},
+		trustCenterControlCacheListener(),
 		entityops.MutationListener{
 			Schema:      entityops.SchemaTrustCenter,
 			Operations:  entityops.AllMutationOps,
@@ -202,7 +208,8 @@ func handleTrustCenterDocMutationGala(inv entityops.Invocation, payload entityop
 			}
 		}
 	case entityops.OpUpdate, entityops.OpUpdateOne:
-		if payload.FieldChanged(trustcenterdoc.FieldVisibility) {
+		// the site shows what a document requires
+		if payload.FieldChanged(trustcenterdoc.FieldVisibility) || payload.FieldChanged(trustcenterdoc.FieldAgreementRequired) || payload.FieldChanged(trustcenterdoc.FieldApprovalMethod) {
 			shouldClearCache = true
 		}
 	}
@@ -262,9 +269,79 @@ func handleStandardMutationGala(inv entityops.Invocation, _ entityops.MutationPa
 		return err
 	}
 
-	refreshLinkedTrustCenters(inv, lo.Map(trustCenterDocs, func(tcd *entgen.TrustCenterDoc, _ int) string {
+	complianceTrustCenterIDs, err := inv.Client.TrustCenterCompliance.Query().
+		Where(trustcentercompliance.StandardID(inv.EntityID)).
+		Select(trustcentercompliance.FieldTrustCenterID).
+		Strings(inv.Context)
+	if err != nil {
+		logx.FromContext(inv.Context).Warn().Err(err).Str("standard_id", inv.EntityID).Msg("failed to query trust center compliances")
+
+		return err
+	}
+
+	refreshLinkedTrustCenters(inv, append(lo.Map(trustCenterDocs, func(tcd *entgen.TrustCenterDoc, _ int) string {
 		return tcd.TrustCenterID
-	}), "standard mutation")
+	}), complianceTrustCenterIDs...), "standard mutation")
+
+	return nil
+}
+
+// trustCenterControlCacheListener refreshes the trust center cache when a trust center control changes
+func trustCenterControlCacheListener() entityops.MutationListener {
+	return entityops.MutationListener{
+		Schema:     entityops.SchemaControl,
+		Operations: entityops.AllMutationOps,
+		Fields: []string{
+			control.FieldTrustCenterVisibility,
+			control.FieldTitle,
+			control.FieldDescription,
+			control.FieldCategory,
+			control.FieldRefCode,
+		},
+		RowMatch: []entityops.FieldMatch{
+			{Field: control.FieldIsTrustCenterControl, In: []string{"true"}},
+			{Field: control.FieldOwnerID, In: []string{""}, Negate: true},
+		},
+		ContextKeys: trustCenterSoftDeleteKeys,
+		Handle:      handleControlMutationGala,
+	}
+}
+
+// handleControlMutationGala refreshes the owning org's trust center when a trust center control changes,
+// skipping creates that are not publicly visible
+func handleControlMutationGala(inv entityops.Invocation, payload entityops.MutationPayload) error {
+	if payload.Operation == entityops.OpCreate {
+		rawVisibility, _ := payload.Value(control.FieldTrustCenterVisibility)
+
+		visibility, ok := entityops.ParseEnum(
+			rawVisibility,
+			enums.ToTrustCenterControlVisibility,
+			enums.TrustCenterControlVisibilityInvalid,
+		)
+		if !ok || visibility != enums.TrustCenterControlVisibilityPubliclyVisible {
+			return nil
+		}
+	}
+
+	fields, err := jsonx.Decode[map[string]any](inv.Row)
+	if err != nil {
+		logx.FromContext(inv.Context).Warn().Err(err).Str("control_id", inv.EntityID).Msg("failed to decode control for trust center cache invalidation")
+
+		return err
+	}
+
+	ownerID, _ := fields[control.FieldOwnerID].(string)
+
+	trustCenterIDs, err := inv.Client.TrustCenter.Query().
+		Where(trustcenter.OwnerID(ownerID)).
+		IDs(inv.Context)
+	if err != nil {
+		logx.FromContext(inv.Context).Warn().Err(err).Str("control_id", inv.EntityID).Msg("failed to query trust centers for control")
+
+		return err
+	}
+
+	refreshLinkedTrustCenters(inv, trustCenterIDs, "control mutation")
 
 	return nil
 }
@@ -330,7 +407,7 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 		case enums.TrustCenterEnvironmentLive:
 			var customDomain string
 			if tc.CustomDomainID != nil {
-				customDomain, err = getVerifiedDomain(ctx, client, *tc.CustomDomainID, false)
+				customDomain, err = domains.VerifiedHostname(ctx, client, customdomain.ID(*tc.CustomDomainID))
 			}
 			if err != nil {
 				return err
@@ -342,7 +419,7 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 				continue
 			}
 
-			previewDomain, err := getVerifiedDomain(ctx, client, tc.PreviewDomainID, true)
+			previewDomain, err := domains.VerifiedHostname(ctx, client, customdomain.ID(tc.PreviewDomainID))
 			if err != nil {
 				return err
 			}
@@ -368,43 +445,6 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 // shared trustcenterurl package
 func buildTrustCenterURL(customDomain, slug string) string {
 	return trustcenterurl.BuildURL(customDomain, slug)
-}
-
-func getVerifiedDomain(ctx context.Context, client *entgen.Client, domainID string, isPreviewDomain bool) (string, error) {
-	logField := trustcenter.FieldCustomDomainID
-	if isPreviewDomain {
-		logField = trustcenter.FieldPreviewDomainID
-	}
-
-	ctx = logx.WithFields(ctx, map[string]any{logField: domainID})
-
-	cd, err := client.CustomDomain.Query().
-		Where(customdomain.ID(domainID)).
-		Select(customdomain.FieldCnameRecord, customdomain.FieldDNSVerificationID).
-		WithDNSVerification(func(q *entgen.DNSVerificationQuery) {
-			q.Select(dnsverification.FieldDNSVerificationStatus)
-		}).
-		Only(ctx)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to query custom domain for cache invalidation")
-
-		return "", err
-	}
-
-	dnsVerification, err := cd.Edges.DNSVerificationOrErr()
-	if err != nil || dnsVerification == nil {
-		logx.FromContext(ctx).Warn().Err(err).Msg("dns verification not found for custom domain, skipping custom domain cache refresh url")
-
-		return "", nil
-	}
-
-	if dnsVerification.DNSVerificationStatus != enums.DNSVerificationStatusActive {
-		logx.FromContext(ctx).Info().Str("dns_verification_status", dnsVerification.DNSVerificationStatus.String()).Msg("custom domain dns verification is not active, skipping custom domain cache refresh url")
-
-		return "", nil
-	}
-
-	return cd.CnameRecord, nil
 }
 
 // triggerCacheRefresh makes an HTTP request to the trust center URL with the fresh query parameter

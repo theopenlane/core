@@ -24,7 +24,7 @@ func (h *Handler) IssueOAuthTokens(ctx context.Context, grant *ent.OauthGrant, r
 	redeemed := &ent.OauthToken{
 		ClientID: grant.ClientID,
 		Resource: resource,
-		UserID:   grant.UserID,
+		UserID:   grant.InstalledByUserID,
 		Edges:    ent.OauthTokenEdges{OauthGrant: grant},
 	}
 

@@ -19,6 +19,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/theopenlane/core/v2/internal/ent/entconfig"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -152,6 +154,10 @@ type Client struct {
 	Schema *migrate.Schema
 	// APIToken is the client for interacting with the APIToken builders.
 	APIToken *APITokenClient
+	// AccessGrant is the client for interacting with the AccessGrant builders.
+	AccessGrant *AccessGrantClient
+	// AccessGrantDocument is the client for interacting with the AccessGrantDocument builders.
+	AccessGrantDocument *AccessGrantDocumentClient
 	// ActionPlan is the client for interacting with the ActionPlan builders.
 	ActionPlan *ActionPlanClient
 	// Assessment is the client for interacting with the Assessment builders.
@@ -387,6 +393,8 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.APIToken = NewAPITokenClient(c.config)
+	c.AccessGrant = NewAccessGrantClient(c.config)
+	c.AccessGrantDocument = NewAccessGrantDocumentClient(c.config)
 	c.ActionPlan = NewActionPlanClient(c.config)
 	c.Assessment = NewAssessmentClient(c.config)
 	c.AssessmentPolicy = NewAssessmentPolicyClient(c.config)
@@ -693,6 +701,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:                         ctx,
 		config:                      cfg,
 		APIToken:                    NewAPITokenClient(cfg),
+		AccessGrant:                 NewAccessGrantClient(cfg),
+		AccessGrantDocument:         NewAccessGrantDocumentClient(cfg),
 		ActionPlan:                  NewActionPlanClient(cfg),
 		Assessment:                  NewAssessmentClient(cfg),
 		AssessmentPolicy:            NewAssessmentPolicyClient(cfg),
@@ -820,6 +830,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:                         ctx,
 		config:                      cfg,
 		APIToken:                    NewAPITokenClient(cfg),
+		AccessGrant:                 NewAccessGrantClient(cfg),
+		AccessGrantDocument:         NewAccessGrantDocumentClient(cfg),
 		ActionPlan:                  NewActionPlanClient(cfg),
 		Assessment:                  NewAssessmentClient(cfg),
 		AssessmentPolicy:            NewAssessmentPolicyClient(cfg),
@@ -956,29 +968,30 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.ActionPlan, c.Assessment, c.AssessmentPolicy,
-		c.AssessmentResponse, c.Asset, c.Campaign, c.CampaignTarget, c.CheckResult,
-		c.Contact, c.Control, c.ControlImplementation, c.ControlObjective,
-		c.CustomDomain, c.CustomTypeEnum, c.DNSVerification, c.DirectoryAccount,
-		c.DirectoryGroup, c.DirectoryMembership, c.Discussion, c.DocumentData,
-		c.EmailTemplate, c.EmailVerificationToken, c.Entity, c.EntityType, c.Event,
-		c.Evidence, c.Export, c.File, c.FileDownloadToken, c.Finding, c.FindingControl,
-		c.Group, c.GroupMembership, c.GroupSetting, c.Hush, c.IdentityHolder,
-		c.ImpersonationEvent, c.Integration, c.IntegrationRun, c.IntegrationWebhook,
-		c.InternalPolicy, c.Invite, c.MappableDomain, c.MappedControl, c.Narrative,
-		c.Note, c.Notification, c.NotificationPreference, c.NotificationTemplate,
-		c.OauthGrant, c.OauthToken, c.Onboarding, c.OrgMembership, c.OrgModule,
-		c.OrgPrice, c.OrgProduct, c.OrgSubscription, c.Organization,
-		c.OrganizationBrandingSetting, c.OrganizationSetting, c.PasswordResetToken,
-		c.PersonalAccessToken, c.Platform, c.Procedure, c.Program, c.ProgramMembership,
-		c.Remediation, c.Report, c.ReportMembership, c.Review, c.Risk, c.SLADefinition,
-		c.Scan, c.ShareLink, c.ShareLinkAccessEvent, c.Standard, c.Subcontrol,
-		c.Subprocessor, c.Subscriber, c.SystemDetail, c.TFASetting, c.TagDefinition,
-		c.Task, c.Template, c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc,
-		c.TrustCenterEntity, c.TrustCenterFAQ, c.TrustCenterNDARequest,
-		c.TrustCenterSetting, c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig,
-		c.UsageLimit, c.User, c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig,
-		c.Vulnerability, c.Webauthn, c.WorkflowAssignment, c.WorkflowAssignmentTarget,
+		c.APIToken, c.AccessGrant, c.AccessGrantDocument, c.ActionPlan, c.Assessment,
+		c.AssessmentPolicy, c.AssessmentResponse, c.Asset, c.Campaign,
+		c.CampaignTarget, c.CheckResult, c.Contact, c.Control, c.ControlImplementation,
+		c.ControlObjective, c.CustomDomain, c.CustomTypeEnum, c.DNSVerification,
+		c.DirectoryAccount, c.DirectoryGroup, c.DirectoryMembership, c.Discussion,
+		c.DocumentData, c.EmailTemplate, c.EmailVerificationToken, c.Entity,
+		c.EntityType, c.Event, c.Evidence, c.Export, c.File, c.FileDownloadToken,
+		c.Finding, c.FindingControl, c.Group, c.GroupMembership, c.GroupSetting,
+		c.Hush, c.IdentityHolder, c.ImpersonationEvent, c.Integration,
+		c.IntegrationRun, c.IntegrationWebhook, c.InternalPolicy, c.Invite,
+		c.MappableDomain, c.MappedControl, c.Narrative, c.Note, c.Notification,
+		c.NotificationPreference, c.NotificationTemplate, c.OauthGrant, c.OauthToken,
+		c.Onboarding, c.OrgMembership, c.OrgModule, c.OrgPrice, c.OrgProduct,
+		c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
+		c.OrganizationSetting, c.PasswordResetToken, c.PersonalAccessToken, c.Platform,
+		c.Procedure, c.Program, c.ProgramMembership, c.Remediation, c.Report,
+		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.ShareLink,
+		c.ShareLinkAccessEvent, c.Standard, c.Subcontrol, c.Subprocessor, c.Subscriber,
+		c.SystemDetail, c.TFASetting, c.TagDefinition, c.Task, c.Template,
+		c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc, c.TrustCenterEntity,
+		c.TrustCenterFAQ, c.TrustCenterNDARequest, c.TrustCenterSetting,
+		c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig, c.UsageLimit, c.User,
+		c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig, c.Vulnerability,
+		c.Webauthn, c.WorkflowAssignment, c.WorkflowAssignmentTarget,
 		c.WorkflowDefinition, c.WorkflowEvent, c.WorkflowInstance, c.WorkflowObjectRef,
 		c.WorkflowProposal,
 	} {
@@ -990,29 +1003,30 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.ActionPlan, c.Assessment, c.AssessmentPolicy,
-		c.AssessmentResponse, c.Asset, c.Campaign, c.CampaignTarget, c.CheckResult,
-		c.Contact, c.Control, c.ControlImplementation, c.ControlObjective,
-		c.CustomDomain, c.CustomTypeEnum, c.DNSVerification, c.DirectoryAccount,
-		c.DirectoryGroup, c.DirectoryMembership, c.Discussion, c.DocumentData,
-		c.EmailTemplate, c.EmailVerificationToken, c.Entity, c.EntityType, c.Event,
-		c.Evidence, c.Export, c.File, c.FileDownloadToken, c.Finding, c.FindingControl,
-		c.Group, c.GroupMembership, c.GroupSetting, c.Hush, c.IdentityHolder,
-		c.ImpersonationEvent, c.Integration, c.IntegrationRun, c.IntegrationWebhook,
-		c.InternalPolicy, c.Invite, c.MappableDomain, c.MappedControl, c.Narrative,
-		c.Note, c.Notification, c.NotificationPreference, c.NotificationTemplate,
-		c.OauthGrant, c.OauthToken, c.Onboarding, c.OrgMembership, c.OrgModule,
-		c.OrgPrice, c.OrgProduct, c.OrgSubscription, c.Organization,
-		c.OrganizationBrandingSetting, c.OrganizationSetting, c.PasswordResetToken,
-		c.PersonalAccessToken, c.Platform, c.Procedure, c.Program, c.ProgramMembership,
-		c.Remediation, c.Report, c.ReportMembership, c.Review, c.Risk, c.SLADefinition,
-		c.Scan, c.ShareLink, c.ShareLinkAccessEvent, c.Standard, c.Subcontrol,
-		c.Subprocessor, c.Subscriber, c.SystemDetail, c.TFASetting, c.TagDefinition,
-		c.Task, c.Template, c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc,
-		c.TrustCenterEntity, c.TrustCenterFAQ, c.TrustCenterNDARequest,
-		c.TrustCenterSetting, c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig,
-		c.UsageLimit, c.User, c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig,
-		c.Vulnerability, c.Webauthn, c.WorkflowAssignment, c.WorkflowAssignmentTarget,
+		c.APIToken, c.AccessGrant, c.AccessGrantDocument, c.ActionPlan, c.Assessment,
+		c.AssessmentPolicy, c.AssessmentResponse, c.Asset, c.Campaign,
+		c.CampaignTarget, c.CheckResult, c.Contact, c.Control, c.ControlImplementation,
+		c.ControlObjective, c.CustomDomain, c.CustomTypeEnum, c.DNSVerification,
+		c.DirectoryAccount, c.DirectoryGroup, c.DirectoryMembership, c.Discussion,
+		c.DocumentData, c.EmailTemplate, c.EmailVerificationToken, c.Entity,
+		c.EntityType, c.Event, c.Evidence, c.Export, c.File, c.FileDownloadToken,
+		c.Finding, c.FindingControl, c.Group, c.GroupMembership, c.GroupSetting,
+		c.Hush, c.IdentityHolder, c.ImpersonationEvent, c.Integration,
+		c.IntegrationRun, c.IntegrationWebhook, c.InternalPolicy, c.Invite,
+		c.MappableDomain, c.MappedControl, c.Narrative, c.Note, c.Notification,
+		c.NotificationPreference, c.NotificationTemplate, c.OauthGrant, c.OauthToken,
+		c.Onboarding, c.OrgMembership, c.OrgModule, c.OrgPrice, c.OrgProduct,
+		c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
+		c.OrganizationSetting, c.PasswordResetToken, c.PersonalAccessToken, c.Platform,
+		c.Procedure, c.Program, c.ProgramMembership, c.Remediation, c.Report,
+		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.ShareLink,
+		c.ShareLinkAccessEvent, c.Standard, c.Subcontrol, c.Subprocessor, c.Subscriber,
+		c.SystemDetail, c.TFASetting, c.TagDefinition, c.Task, c.Template,
+		c.TrustCenter, c.TrustCenterCompliance, c.TrustCenterDoc, c.TrustCenterEntity,
+		c.TrustCenterFAQ, c.TrustCenterNDARequest, c.TrustCenterSetting,
+		c.TrustCenterSubprocessor, c.TrustCenterWatermarkConfig, c.UsageLimit, c.User,
+		c.UserSetting, c.VendorRiskScore, c.VendorScoringConfig, c.Vulnerability,
+		c.Webauthn, c.WorkflowAssignment, c.WorkflowAssignmentTarget,
 		c.WorkflowDefinition, c.WorkflowEvent, c.WorkflowInstance, c.WorkflowObjectRef,
 		c.WorkflowProposal,
 	} {
@@ -1101,6 +1115,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *APITokenMutation:
 		return c.APIToken.mutate(ctx, m)
+	case *AccessGrantMutation:
+		return c.AccessGrant.mutate(ctx, m)
+	case *AccessGrantDocumentMutation:
+		return c.AccessGrantDocument.mutate(ctx, m)
 	case *ActionPlanMutation:
 		return c.ActionPlan.mutate(ctx, m)
 	case *AssessmentMutation:
@@ -1468,6 +1486,435 @@ func (c *APITokenClient) mutate(ctx context.Context, m *APITokenMutation) (Value
 		return (&APITokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("generated: unknown APIToken mutation op: %q", m.Op())
+	}
+}
+
+// AccessGrantClient is a client for the AccessGrant schema.
+type AccessGrantClient struct {
+	config
+}
+
+// NewAccessGrantClient returns a client for the AccessGrant from the given config.
+func NewAccessGrantClient(c config) *AccessGrantClient {
+	return &AccessGrantClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `accessgrant.Hooks(f(g(h())))`.
+func (c *AccessGrantClient) Use(hooks ...Hook) {
+	c.hooks.AccessGrant = append(c.hooks.AccessGrant, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `accessgrant.Intercept(f(g(h())))`.
+func (c *AccessGrantClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AccessGrant = append(c.inters.AccessGrant, interceptors...)
+}
+
+// Create returns a builder for creating a AccessGrant entity.
+func (c *AccessGrantClient) Create() *AccessGrantCreate {
+	mutation := newAccessGrantMutation(c.config, OpCreate)
+	return &AccessGrantCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AccessGrant entities.
+func (c *AccessGrantClient) CreateBulk(builders ...*AccessGrantCreate) *AccessGrantCreateBulk {
+	return &AccessGrantCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AccessGrantClient) MapCreateBulk(slice any, setFunc func(*AccessGrantCreate, int)) *AccessGrantCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AccessGrantCreateBulk{err: fmt.Errorf("calling to AccessGrantClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AccessGrantCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AccessGrantCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AccessGrant.
+func (c *AccessGrantClient) Update() *AccessGrantUpdate {
+	mutation := newAccessGrantMutation(c.config, OpUpdate)
+	return &AccessGrantUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AccessGrantClient) UpdateOne(_m *AccessGrant) *AccessGrantUpdateOne {
+	mutation := newAccessGrantMutation(c.config, OpUpdateOne, withAccessGrant(_m))
+	return &AccessGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AccessGrantClient) UpdateOneID(id string) *AccessGrantUpdateOne {
+	mutation := newAccessGrantMutation(c.config, OpUpdateOne, withAccessGrantID(id))
+	return &AccessGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AccessGrant.
+func (c *AccessGrantClient) Delete() *AccessGrantDelete {
+	mutation := newAccessGrantMutation(c.config, OpDelete)
+	return &AccessGrantDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AccessGrantClient) DeleteOne(_m *AccessGrant) *AccessGrantDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AccessGrantClient) DeleteOneID(id string) *AccessGrantDeleteOne {
+	builder := c.Delete().Where(accessgrant.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AccessGrantDeleteOne{builder}
+}
+
+// Query returns a query builder for AccessGrant.
+func (c *AccessGrantClient) Query() *AccessGrantQuery {
+	return &AccessGrantQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAccessGrant},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AccessGrant entity by its id.
+func (c *AccessGrantClient) Get(ctx context.Context, id string) (*AccessGrant, error) {
+	return c.Query().Where(accessgrant.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AccessGrantClient) GetX(ctx context.Context, id string) *AccessGrant {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOwner queries the owner edge of a AccessGrant.
+func (c *AccessGrantClient) QueryOwner(_m *AccessGrant) *OrganizationQuery {
+	query := (&OrganizationClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
+			sqlgraph.To(organization.Table, organization.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, accessgrant.OwnerTable, accessgrant.OwnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTrustCenter queries the trust_center edge of a AccessGrant.
+func (c *AccessGrantClient) QueryTrustCenter(_m *AccessGrant) *TrustCenterQuery {
+	query := (&TrustCenterClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
+			sqlgraph.To(trustcenter.Table, trustcenter.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, accessgrant.TrustCenterTable, accessgrant.TrustCenterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTrustCenterDocs queries the trust_center_docs edge of a AccessGrant.
+func (c *AccessGrantClient) QueryTrustCenterDocs(_m *AccessGrant) *TrustCenterDocQuery {
+	query := (&TrustCenterDocClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
+			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, false, accessgrant.TrustCenterDocsTable, accessgrant.TrustCenterDocsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryGrantedByUser queries the granted_by_user edge of a AccessGrant.
+func (c *AccessGrantClient) QueryGrantedByUser(_m *AccessGrant) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, accessgrant.GrantedByUserTable, accessgrant.GrantedByUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRevokedByUser queries the revoked_by_user edge of a AccessGrant.
+func (c *AccessGrantClient) QueryRevokedByUser(_m *AccessGrant) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, accessgrant.RevokedByUserTable, accessgrant.RevokedByUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccessGrantDocuments queries the access_grant_documents edge of a AccessGrant.
+func (c *AccessGrantClient) QueryAccessGrantDocuments(_m *AccessGrant) *AccessGrantDocumentQuery {
+	query := (&AccessGrantDocumentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
+			sqlgraph.To(accessgrantdocument.Table, accessgrantdocument.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, accessgrant.AccessGrantDocumentsTable, accessgrant.AccessGrantDocumentsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AccessGrantClient) Hooks() []Hook {
+	hooks := c.hooks.AccessGrant
+	return append(hooks[:len(hooks):len(hooks)], accessgrant.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *AccessGrantClient) Interceptors() []Interceptor {
+	inters := c.inters.AccessGrant
+	return append(inters[:len(inters):len(inters)], accessgrant.Interceptors[:]...)
+}
+
+func (c *AccessGrantClient) mutate(ctx context.Context, m *AccessGrantMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AccessGrantCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AccessGrantUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AccessGrantUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AccessGrantDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("generated: unknown AccessGrant mutation op: %q", m.Op())
+	}
+}
+
+// AccessGrantDocumentClient is a client for the AccessGrantDocument schema.
+type AccessGrantDocumentClient struct {
+	config
+}
+
+// NewAccessGrantDocumentClient returns a client for the AccessGrantDocument from the given config.
+func NewAccessGrantDocumentClient(c config) *AccessGrantDocumentClient {
+	return &AccessGrantDocumentClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `accessgrantdocument.Hooks(f(g(h())))`.
+func (c *AccessGrantDocumentClient) Use(hooks ...Hook) {
+	c.hooks.AccessGrantDocument = append(c.hooks.AccessGrantDocument, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `accessgrantdocument.Intercept(f(g(h())))`.
+func (c *AccessGrantDocumentClient) Intercept(interceptors ...Interceptor) {
+	c.inters.AccessGrantDocument = append(c.inters.AccessGrantDocument, interceptors...)
+}
+
+// Create returns a builder for creating a AccessGrantDocument entity.
+func (c *AccessGrantDocumentClient) Create() *AccessGrantDocumentCreate {
+	mutation := newAccessGrantDocumentMutation(c.config, OpCreate)
+	return &AccessGrantDocumentCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of AccessGrantDocument entities.
+func (c *AccessGrantDocumentClient) CreateBulk(builders ...*AccessGrantDocumentCreate) *AccessGrantDocumentCreateBulk {
+	return &AccessGrantDocumentCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *AccessGrantDocumentClient) MapCreateBulk(slice any, setFunc func(*AccessGrantDocumentCreate, int)) *AccessGrantDocumentCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &AccessGrantDocumentCreateBulk{err: fmt.Errorf("calling to AccessGrantDocumentClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*AccessGrantDocumentCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &AccessGrantDocumentCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for AccessGrantDocument.
+func (c *AccessGrantDocumentClient) Update() *AccessGrantDocumentUpdate {
+	mutation := newAccessGrantDocumentMutation(c.config, OpUpdate)
+	return &AccessGrantDocumentUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *AccessGrantDocumentClient) UpdateOne(_m *AccessGrantDocument) *AccessGrantDocumentUpdateOne {
+	mutation := newAccessGrantDocumentMutation(c.config, OpUpdateOne, withAccessGrantDocument(_m))
+	return &AccessGrantDocumentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *AccessGrantDocumentClient) UpdateOneID(id string) *AccessGrantDocumentUpdateOne {
+	mutation := newAccessGrantDocumentMutation(c.config, OpUpdateOne, withAccessGrantDocumentID(id))
+	return &AccessGrantDocumentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for AccessGrantDocument.
+func (c *AccessGrantDocumentClient) Delete() *AccessGrantDocumentDelete {
+	mutation := newAccessGrantDocumentMutation(c.config, OpDelete)
+	return &AccessGrantDocumentDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *AccessGrantDocumentClient) DeleteOne(_m *AccessGrantDocument) *AccessGrantDocumentDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *AccessGrantDocumentClient) DeleteOneID(id string) *AccessGrantDocumentDeleteOne {
+	builder := c.Delete().Where(accessgrantdocument.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &AccessGrantDocumentDeleteOne{builder}
+}
+
+// Query returns a query builder for AccessGrantDocument.
+func (c *AccessGrantDocumentClient) Query() *AccessGrantDocumentQuery {
+	return &AccessGrantDocumentQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeAccessGrantDocument},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a AccessGrantDocument entity by its id.
+func (c *AccessGrantDocumentClient) Get(ctx context.Context, id string) (*AccessGrantDocument, error) {
+	return c.Query().Where(accessgrantdocument.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *AccessGrantDocumentClient) GetX(ctx context.Context, id string) *AccessGrantDocument {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAccessGrant queries the access_grant edge of a AccessGrantDocument.
+func (c *AccessGrantDocumentClient) QueryAccessGrant(_m *AccessGrantDocument) *AccessGrantQuery {
+	query := (&AccessGrantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, id),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, accessgrantdocument.AccessGrantTable, accessgrantdocument.AccessGrantColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTrustCenterDoc queries the trust_center_doc edge of a AccessGrantDocument.
+func (c *AccessGrantDocumentClient) QueryTrustCenterDoc(_m *AccessGrantDocument) *TrustCenterDocQuery {
+	query := (&TrustCenterDocClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, id),
+			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, accessgrantdocument.TrustCenterDocTable, accessgrantdocument.TrustCenterDocColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryGrantedByUser queries the granted_by_user edge of a AccessGrantDocument.
+func (c *AccessGrantDocumentClient) QueryGrantedByUser(_m *AccessGrantDocument) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, accessgrantdocument.GrantedByUserTable, accessgrantdocument.GrantedByUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryRevokedByUser queries the revoked_by_user edge of a AccessGrantDocument.
+func (c *AccessGrantDocumentClient) QueryRevokedByUser(_m *AccessGrantDocument) *UserQuery {
+	query := (&UserClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, id),
+			sqlgraph.To(user.Table, user.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, accessgrantdocument.RevokedByUserTable, accessgrantdocument.RevokedByUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *AccessGrantDocumentClient) Hooks() []Hook {
+	hooks := c.hooks.AccessGrantDocument
+	return append(hooks[:len(hooks):len(hooks)], accessgrantdocument.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *AccessGrantDocumentClient) Interceptors() []Interceptor {
+	return c.inters.AccessGrantDocument
+}
+
+func (c *AccessGrantDocumentClient) mutate(ctx context.Context, m *AccessGrantDocumentMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&AccessGrantDocumentCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&AccessGrantDocumentUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&AccessGrantDocumentUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&AccessGrantDocumentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("generated: unknown AccessGrantDocument mutation op: %q", m.Op())
 	}
 }
 
@@ -19864,6 +20311,22 @@ func (c *OrganizationClient) GetX(ctx context.Context, id string) *Organization 
 	return obj
 }
 
+// QueryAccessGrantCreators queries the access_grant_creators edge of a Organization.
+func (c *OrganizationClient) QueryAccessGrantCreators(_m *Organization) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessGrantCreatorsTable, organization.AccessGrantCreatorsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryActionPlanCreators queries the action_plan_creators edge of a Organization.
 func (c *OrganizationClient) QueryActionPlanCreators(_m *Organization) *GroupQuery {
 	query := (&GroupClient{config: c.config}).Query()
@@ -22561,6 +23024,22 @@ func (c *OrganizationClient) QueryShareLinkAccessEvents(_m *Organization) *Share
 			sqlgraph.From(organization.Table, organization.FieldID, id),
 			sqlgraph.To(sharelinkaccessevent.Table, sharelinkaccessevent.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.ShareLinkAccessEventsTable, organization.ShareLinkAccessEventsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccessGrants queries the access_grants edge of a Organization.
+func (c *OrganizationClient) QueryAccessGrants(_m *Organization) *AccessGrantQuery {
+	query := (&AccessGrantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, id),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessGrantsTable, organization.AccessGrantsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -26956,22 +27435,6 @@ func (c *ReviewClient) QueryTasks(_m *Review) *TaskQuery {
 	return query
 }
 
-// QueryReviewer queries the reviewer edge of a Review.
-func (c *ReviewClient) QueryReviewer(_m *Review) *UserQuery {
-	query := (&UserClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(review.Table, review.FieldID, id),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewerTable, review.ReviewerColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryComments queries the comments edge of a Review.
 func (c *ReviewClient) QueryComments(_m *Review) *NoteQuery {
 	query := (&NoteClient{config: c.config}).Query()
@@ -27587,22 +28050,6 @@ func (c *RiskClient) QueryEntities(_m *Risk) *EntityQuery {
 	return query
 }
 
-// QueryLegacyEntities queries the legacy_entities edge of a Risk.
-func (c *RiskClient) QueryLegacyEntities(_m *Risk) *EntityQuery {
-	query := (&EntityClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(risk.Table, risk.FieldID, id),
-			sqlgraph.To(entity.Table, entity.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, risk.LegacyEntitiesTable, risk.LegacyEntitiesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryScans queries the scans edge of a Risk.
 func (c *RiskClient) QueryScans(_m *Risk) *ScanQuery {
 	query := (&ScanClient{config: c.config}).Query()
@@ -27612,38 +28059,6 @@ func (c *RiskClient) QueryScans(_m *Risk) *ScanQuery {
 			sqlgraph.From(risk.Table, risk.FieldID, id),
 			sqlgraph.To(scan.Table, scan.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, risk.ScansTable, risk.ScansColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryStakeholder queries the stakeholder edge of a Risk.
-func (c *RiskClient) QueryStakeholder(_m *Risk) *GroupQuery {
-	query := (&GroupClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(risk.Table, risk.FieldID, id),
-			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, risk.StakeholderTable, risk.StakeholderColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryDelegate queries the delegate edge of a Risk.
-func (c *RiskClient) QueryDelegate(_m *Risk) *GroupQuery {
-	query := (&GroupClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(risk.Table, risk.FieldID, id),
-			sqlgraph.To(group.Table, group.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, risk.DelegateTable, risk.DelegateColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -31957,6 +32372,22 @@ func (c *TrustCenterClient) QueryTrustCenterNdaRequests(_m *TrustCenter) *TrustC
 	return query
 }
 
+// QueryAccessGrants queries the access_grants edge of a TrustCenter.
+func (c *TrustCenterClient) QueryAccessGrants(_m *TrustCenter) *AccessGrantQuery {
+	query := (&AccessGrantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenter.Table, trustcenter.FieldID, id),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, trustcenter.AccessGrantsTable, trustcenter.AccessGrantsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryTrustCenterFaqs queries the trust_center_faqs edge of a TrustCenter.
 func (c *TrustCenterClient) QueryTrustCenterFaqs(_m *TrustCenter) *TrustCenterFAQQuery {
 	query := (&TrustCenterFAQClient{config: c.config}).Query()
@@ -32460,6 +32891,54 @@ func (c *TrustCenterDocClient) QueryOriginalFile(_m *TrustCenterDoc) *FileQuery 
 			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, id),
 			sqlgraph.To(file.Table, file.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trustcenterdoc.OriginalFileTable, trustcenterdoc.OriginalFileColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccessGrants queries the access_grants edge of a TrustCenterDoc.
+func (c *TrustCenterDocClient) QueryAccessGrants(_m *TrustCenterDoc) *AccessGrantQuery {
+	query := (&AccessGrantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, id),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, trustcenterdoc.AccessGrantsTable, trustcenterdoc.AccessGrantsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTrustCenterNdaRequests queries the trust_center_nda_requests edge of a TrustCenterDoc.
+func (c *TrustCenterDocClient) QueryTrustCenterNdaRequests(_m *TrustCenterDoc) *TrustCenterNDARequestQuery {
+	query := (&TrustCenterNDARequestClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, id),
+			sqlgraph.To(trustcenterndarequest.Table, trustcenterndarequest.FieldID),
+			sqlgraph.Edge(sqlgraph.M2M, true, trustcenterdoc.TrustCenterNdaRequestsTable, trustcenterdoc.TrustCenterNdaRequestsPrimaryKey...),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccessGrantDocuments queries the access_grant_documents edge of a TrustCenterDoc.
+func (c *TrustCenterDocClient) QueryAccessGrantDocuments(_m *TrustCenterDoc) *AccessGrantDocumentQuery {
+	query := (&AccessGrantDocumentClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, id),
+			sqlgraph.To(accessgrantdocument.Table, accessgrantdocument.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, true, trustcenterdoc.AccessGrantDocumentsTable, trustcenterdoc.AccessGrantDocumentsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -33088,7 +33567,7 @@ func (c *TrustCenterNDARequestClient) QueryTrustCenterDocs(_m *TrustCenterNDAReq
 		step := sqlgraph.NewStep(
 			sqlgraph.From(trustcenterndarequest.Table, trustcenterndarequest.FieldID, id),
 			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, trustcenterndarequest.TrustCenterDocsTable, trustcenterndarequest.TrustCenterDocsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, trustcenterndarequest.TrustCenterDocsTable, trustcenterndarequest.TrustCenterDocsPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -33137,6 +33616,22 @@ func (c *TrustCenterNDARequestClient) QueryApprovedByUser(_m *TrustCenterNDARequ
 			sqlgraph.From(trustcenterndarequest.Table, trustcenterndarequest.FieldID, id),
 			sqlgraph.To(user.Table, user.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trustcenterndarequest.ApprovedByUserTable, trustcenterndarequest.ApprovedByUserColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccessGrant queries the access_grant edge of a TrustCenterNDARequest.
+func (c *TrustCenterNDARequestClient) QueryAccessGrant(_m *TrustCenterNDARequest) *AccessGrantQuery {
+	query := (&AccessGrantClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcenterndarequest.Table, trustcenterndarequest.FieldID, id),
+			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trustcenterndarequest.AccessGrantTable, trustcenterndarequest.AccessGrantColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -33368,6 +33863,22 @@ func (c *TrustCenterSettingClient) QueryNdaApproverGroup(_m *TrustCenterSetting)
 			sqlgraph.From(trustcentersetting.Table, trustcentersetting.FieldID, id),
 			sqlgraph.To(group.Table, group.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, trustcentersetting.NdaApproverGroupTable, trustcentersetting.NdaApproverGroupColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryAccessApproverGroup queries the access_approver_group edge of a TrustCenterSetting.
+func (c *TrustCenterSettingClient) QueryAccessApproverGroup(_m *TrustCenterSetting) *GroupQuery {
+	query := (&GroupClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(trustcentersetting.Table, trustcentersetting.FieldID, id),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, trustcentersetting.AccessApproverGroupTable, trustcentersetting.AccessApproverGroupColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -38044,48 +38555,50 @@ func (c *WorkflowProposalClient) mutate(ctx context.Context, m *WorkflowProposal
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, ActionPlan, Assessment, AssessmentPolicy, AssessmentResponse, Asset,
-		Campaign, CampaignTarget, CheckResult, Contact, Control, ControlImplementation,
-		ControlObjective, CustomDomain, CustomTypeEnum, DNSVerification,
-		DirectoryAccount, DirectoryGroup, DirectoryMembership, Discussion,
-		DocumentData, EmailTemplate, EmailVerificationToken, Entity, EntityType, Event,
-		Evidence, Export, File, FileDownloadToken, Finding, FindingControl, Group,
-		GroupMembership, GroupSetting, Hush, IdentityHolder, ImpersonationEvent,
-		Integration, IntegrationRun, IntegrationWebhook, InternalPolicy, Invite,
-		MappableDomain, MappedControl, Narrative, Note, Notification,
-		NotificationPreference, NotificationTemplate, OauthGrant, OauthToken,
-		Onboarding, OrgMembership, OrgModule, OrgPrice, OrgProduct, OrgSubscription,
-		Organization, OrganizationBrandingSetting, OrganizationSetting,
-		PasswordResetToken, PersonalAccessToken, Platform, Procedure, Program,
-		ProgramMembership, Remediation, Report, ReportMembership, Review, Risk,
-		SLADefinition, Scan, ShareLink, ShareLinkAccessEvent, Standard, Subcontrol,
-		Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition, Task,
-		Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
-		TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
+		APIToken, AccessGrant, AccessGrantDocument, ActionPlan, Assessment,
+		AssessmentPolicy, AssessmentResponse, Asset, Campaign, CampaignTarget,
+		CheckResult, Contact, Control, ControlImplementation, ControlObjective,
+		CustomDomain, CustomTypeEnum, DNSVerification, DirectoryAccount,
+		DirectoryGroup, DirectoryMembership, Discussion, DocumentData, EmailTemplate,
+		EmailVerificationToken, Entity, EntityType, Event, Evidence, Export, File,
+		FileDownloadToken, Finding, FindingControl, Group, GroupMembership,
+		GroupSetting, Hush, IdentityHolder, ImpersonationEvent, Integration,
+		IntegrationRun, IntegrationWebhook, InternalPolicy, Invite, MappableDomain,
+		MappedControl, Narrative, Note, Notification, NotificationPreference,
+		NotificationTemplate, OauthGrant, OauthToken, Onboarding, OrgMembership,
+		OrgModule, OrgPrice, OrgProduct, OrgSubscription, Organization,
+		OrganizationBrandingSetting, OrganizationSetting, PasswordResetToken,
+		PersonalAccessToken, Platform, Procedure, Program, ProgramMembership,
+		Remediation, Report, ReportMembership, Review, Risk, SLADefinition, Scan,
+		ShareLink, ShareLinkAccessEvent, Standard, Subcontrol, Subprocessor,
+		Subscriber, SystemDetail, TFASetting, TagDefinition, Task, Template,
+		TrustCenter, TrustCenterCompliance, TrustCenterDoc, TrustCenterEntity,
+		TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
 		TrustCenterSubprocessor, TrustCenterWatermarkConfig, UsageLimit, User,
 		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
 		WorkflowAssignment, WorkflowAssignmentTarget, WorkflowDefinition,
 		WorkflowEvent, WorkflowInstance, WorkflowObjectRef, WorkflowProposal []ent.Hook
 	}
 	inters struct {
-		APIToken, ActionPlan, Assessment, AssessmentPolicy, AssessmentResponse, Asset,
-		Campaign, CampaignTarget, CheckResult, Contact, Control, ControlImplementation,
-		ControlObjective, CustomDomain, CustomTypeEnum, DNSVerification,
-		DirectoryAccount, DirectoryGroup, DirectoryMembership, Discussion,
-		DocumentData, EmailTemplate, EmailVerificationToken, Entity, EntityType, Event,
-		Evidence, Export, File, FileDownloadToken, Finding, FindingControl, Group,
-		GroupMembership, GroupSetting, Hush, IdentityHolder, ImpersonationEvent,
-		Integration, IntegrationRun, IntegrationWebhook, InternalPolicy, Invite,
-		MappableDomain, MappedControl, Narrative, Note, Notification,
-		NotificationPreference, NotificationTemplate, OauthGrant, OauthToken,
-		Onboarding, OrgMembership, OrgModule, OrgPrice, OrgProduct, OrgSubscription,
-		Organization, OrganizationBrandingSetting, OrganizationSetting,
-		PasswordResetToken, PersonalAccessToken, Platform, Procedure, Program,
-		ProgramMembership, Remediation, Report, ReportMembership, Review, Risk,
-		SLADefinition, Scan, ShareLink, ShareLinkAccessEvent, Standard, Subcontrol,
-		Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition, Task,
-		Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
-		TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
+		APIToken, AccessGrant, AccessGrantDocument, ActionPlan, Assessment,
+		AssessmentPolicy, AssessmentResponse, Asset, Campaign, CampaignTarget,
+		CheckResult, Contact, Control, ControlImplementation, ControlObjective,
+		CustomDomain, CustomTypeEnum, DNSVerification, DirectoryAccount,
+		DirectoryGroup, DirectoryMembership, Discussion, DocumentData, EmailTemplate,
+		EmailVerificationToken, Entity, EntityType, Event, Evidence, Export, File,
+		FileDownloadToken, Finding, FindingControl, Group, GroupMembership,
+		GroupSetting, Hush, IdentityHolder, ImpersonationEvent, Integration,
+		IntegrationRun, IntegrationWebhook, InternalPolicy, Invite, MappableDomain,
+		MappedControl, Narrative, Note, Notification, NotificationPreference,
+		NotificationTemplate, OauthGrant, OauthToken, Onboarding, OrgMembership,
+		OrgModule, OrgPrice, OrgProduct, OrgSubscription, Organization,
+		OrganizationBrandingSetting, OrganizationSetting, PasswordResetToken,
+		PersonalAccessToken, Platform, Procedure, Program, ProgramMembership,
+		Remediation, Report, ReportMembership, Review, Risk, SLADefinition, Scan,
+		ShareLink, ShareLinkAccessEvent, Standard, Subcontrol, Subprocessor,
+		Subscriber, SystemDetail, TFASetting, TagDefinition, Task, Template,
+		TrustCenter, TrustCenterCompliance, TrustCenterDoc, TrustCenterEntity,
+		TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
 		TrustCenterSubprocessor, TrustCenterWatermarkConfig, UsageLimit, User,
 		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
 		WorkflowAssignment, WorkflowAssignmentTarget, WorkflowDefinition,

@@ -25,9 +25,9 @@ import (
 
 // CreateTrustCenterDomain is the resolver for the createTrustCenterDomain field.
 func (r *mutationResolver) CreateTrustCenterDomain(ctx context.Context, input model.CreateTrustCenterDomainInput) (*model.TrustCenterDomainCreatePayload, error) {
-	cnameTarget := r.trustCenterCnameTarget
+	cnameTarget := r.domainTargets[enums.DomainPurposeTrustcenter]
 	if cnameTarget == "" {
-		return nil, parseRequestError(ctx, common.ErrMissingTrustCenterCnameTarget, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
+		return nil, parseRequestError(ctx, common.ErrMissingDomainCnameTarget, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
 	}
 
 	transactionCtx := withTransactionalMutation(ctx)

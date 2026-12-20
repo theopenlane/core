@@ -162,6 +162,11 @@ func FileID(v string) predicate.TrustCenterNDARequest {
 	return predicate.TrustCenterNDARequest(sql.FieldEQ(FieldFileID, v))
 }
 
+// AccessGrantID applies equality check predicate on the "access_grant_id" field. It's identical to AccessGrantIDEQ.
+func AccessGrantID(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldEQ(FieldAccessGrantID, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.TrustCenterNDARequest {
 	return predicate.TrustCenterNDARequest(sql.FieldEQ(FieldCreatedAt, v))
@@ -1467,6 +1472,81 @@ func FileIDContainsFold(v string) predicate.TrustCenterNDARequest {
 	return predicate.TrustCenterNDARequest(sql.FieldContainsFold(FieldFileID, v))
 }
 
+// AccessGrantIDEQ applies the EQ predicate on the "access_grant_id" field.
+func AccessGrantIDEQ(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldEQ(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDNEQ applies the NEQ predicate on the "access_grant_id" field.
+func AccessGrantIDNEQ(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldNEQ(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDIn applies the In predicate on the "access_grant_id" field.
+func AccessGrantIDIn(vs ...string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldIn(FieldAccessGrantID, vs...))
+}
+
+// AccessGrantIDNotIn applies the NotIn predicate on the "access_grant_id" field.
+func AccessGrantIDNotIn(vs ...string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldNotIn(FieldAccessGrantID, vs...))
+}
+
+// AccessGrantIDGT applies the GT predicate on the "access_grant_id" field.
+func AccessGrantIDGT(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldGT(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDGTE applies the GTE predicate on the "access_grant_id" field.
+func AccessGrantIDGTE(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldGTE(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDLT applies the LT predicate on the "access_grant_id" field.
+func AccessGrantIDLT(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldLT(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDLTE applies the LTE predicate on the "access_grant_id" field.
+func AccessGrantIDLTE(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldLTE(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDContains applies the Contains predicate on the "access_grant_id" field.
+func AccessGrantIDContains(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldContains(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDHasPrefix applies the HasPrefix predicate on the "access_grant_id" field.
+func AccessGrantIDHasPrefix(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldHasPrefix(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDHasSuffix applies the HasSuffix predicate on the "access_grant_id" field.
+func AccessGrantIDHasSuffix(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldHasSuffix(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDIsNil applies the IsNil predicate on the "access_grant_id" field.
+func AccessGrantIDIsNil() predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldIsNull(FieldAccessGrantID))
+}
+
+// AccessGrantIDNotNil applies the NotNil predicate on the "access_grant_id" field.
+func AccessGrantIDNotNil() predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldNotNull(FieldAccessGrantID))
+}
+
+// AccessGrantIDEqualFold applies the EqualFold predicate on the "access_grant_id" field.
+func AccessGrantIDEqualFold(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldEqualFold(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDContainsFold applies the ContainsFold predicate on the "access_grant_id" field.
+func AccessGrantIDContainsFold(v string) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(sql.FieldContainsFold(FieldAccessGrantID, v))
+}
+
 // HasBlockedGroups applies the HasEdge predicate on the "blocked_groups" edge.
 func HasBlockedGroups() predicate.TrustCenterNDARequest {
 	return predicate.TrustCenterNDARequest(func(s *sql.Selector) {
@@ -1541,7 +1621,7 @@ func HasTrustCenterDocs() predicate.TrustCenterNDARequest {
 	return predicate.TrustCenterNDARequest(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, TrustCenterDocsTable, TrustCenterDocsColumn),
+			sqlgraph.Edge(sqlgraph.M2M, false, TrustCenterDocsTable, TrustCenterDocsPrimaryKey...),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
@@ -1620,6 +1700,29 @@ func HasApprovedByUser() predicate.TrustCenterNDARequest {
 func HasApprovedByUserWith(preds ...predicate.User) predicate.TrustCenterNDARequest {
 	return predicate.TrustCenterNDARequest(func(s *sql.Selector) {
 		step := newApprovedByUserStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessGrant applies the HasEdge predicate on the "access_grant" edge.
+func HasAccessGrant() predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, AccessGrantTable, AccessGrantColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessGrantWith applies the HasEdge predicate on the "access_grant" edge with a given conditions (other predicates).
+func HasAccessGrantWith(preds ...predicate.AccessGrant) predicate.TrustCenterNDARequest {
+	return predicate.TrustCenterNDARequest(func(s *sql.Selector) {
+		step := newAccessGrantStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

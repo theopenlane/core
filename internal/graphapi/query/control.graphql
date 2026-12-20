@@ -49,7 +49,6 @@ mutation CreateBulkCSVControl ($input: Upload!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			standardID
 			status
 			subcategory
@@ -117,7 +116,6 @@ mutation CreateBulkControl ($input: [CreateControlInput!]) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			standardID
 			status
 			subcategory
@@ -185,7 +183,6 @@ mutation CreateControl ($input: CreateControlInput!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			standardID
 			status
 			subcategory
@@ -407,7 +404,6 @@ query GetControlByID ($controlId: ID!) {
 		sourceDefinitionVersion
 		sourceInstanceID
 		sourceKey
-		sourceName
 		standardID
 		status
 		subcategory
@@ -548,7 +544,6 @@ query GetControls ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 				sourceDefinitionVersion
 				sourceInstanceID
 				sourceKey
-				sourceName
 				standardID
 				status
 				subcategory
@@ -711,7 +706,6 @@ mutation UpdateBulkControl ($ids: [ID!]!, $input: UpdateControlInput!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			standardID
 			status
 			subcategory
@@ -824,7 +818,6 @@ mutation UpdateControl ($updateControlId: ID!, $input: UpdateControlInput!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			sourceName
 			standardID
 			status
 			subcategory

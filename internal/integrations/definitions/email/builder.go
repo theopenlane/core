@@ -40,6 +40,8 @@ func Builder(cfg *RuntimeEmailConfig, devMode bool) registry.Builder {
 				SendEmailOp.Description("Send a single templated email").Registration(),
 				SendCampaignOp.Description("Dispatch an email campaign").Registration(),
 				SendQuestionnaireCampaignOp.Description("Dispatch a questionnaire campaign").Registration(),
+				SendShareLinkOp.Description("Send a share link to a recipient it is bound to").Registration(),
+				SendShareLinkCodeOp.Description("Send a share link verification code").Registration(),
 				RecurringCampaignOp.Description("Dispatch due recurring campaigns").Registration(),
 				TrustCenterNotificationOp.Description("Notify trust center subscribers about stable posts and subprocessor changes").Registration(),
 			),

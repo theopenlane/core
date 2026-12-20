@@ -18,9 +18,9 @@ import (
 	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/fgascopes"
 	coremodels "github.com/theopenlane/core/common/models"
 	models "github.com/theopenlane/core/common/openapi"
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
@@ -35,7 +35,7 @@ import (
 const oauthConsolePath = "/oauth/consent"
 
 // installOrgAppRelation is the permission to install an organization app, the same as creating an API token
-var installOrgAppRelation = rule.CanCreatePrefix + strcase.SnakeCase(ent.TypeAPIToken)
+var installOrgAppRelation = fgax.ScopeRelation(fgax.CanCreate, strcase.SnakeCase(ent.TypeAPIToken))
 
 // oauthInstall is a validated consent decision
 type oauthInstall struct {
@@ -51,12 +51,7 @@ func (h *Handler) oauthIssuer() string {
 
 // OAuthServerMetadataHandler serves RFC 8414 authorization server metadata
 func (h *Handler) OAuthServerMetadataHandler(ctx echo.Context) error {
-	scopes, err := fgamodel.ScopeList()
-	if err != nil {
-		logx.FromContext(ctx.Request().Context()).Error().Err(err).Msg("oauth metadata: unable to list scopes")
-	}
-
-	return ctx.JSON(http.StatusOK, iamoauth.NewMetadata(h.oauthIssuer(), scopes))
+	return ctx.JSON(http.StatusOK, iamoauth.NewMetadata(h.oauthIssuer(), fgax.ScopeList(fgascopes.ServiceScopes)))
 }
 
 // OAuthAuthorizeHandler validates an authorization request, stores it, and sends the browser to the consent screen
@@ -768,12 +763,22 @@ const OAuthIntrospectPath = "/oauth2/introspect"
 
 // OAuthIntrospection is an RFC 7662 introspection response, an inactive token carries only active false
 type OAuthIntrospection struct {
-	Active    bool   `json:"active"`
-	Scope     string `json:"scope,omitempty"`
-	ClientID  string `json:"client_id,omitempty"`
+	// Active reports whether the token is valid for the calling app
+	Active bool `json:"active"`
+	// Scope is the space-separated list of scopes granted to the token
+	Scope string `json:"scope,omitempty"`
+	// ClientID is the OAuth client the token was issued to
+	ClientID string `json:"client_id,omitempty"`
+	// TokenType is the token type, always Bearer
 	TokenType string `json:"token_type,omitempty"`
-	Exp       int64  `json:"exp,omitempty"`
-	Aud       string `json:"aud,omitempty"`
+	// Exp is the token expiry as a unix timestamp
+	Exp int64 `json:"exp,omitempty"`
+	// Aud is the resource the token was issued for
+	Aud string `json:"aud,omitempty"`
+	// Sub is the user who consented to the token
+	Sub string `json:"sub,omitempty"`
+	// OrganizationID is the organization the token's grant belongs to
+	OrganizationID string `json:"organization_id,omitempty"`
 }
 
 const (
@@ -932,12 +937,14 @@ func (h *Handler) OAuthIntrospectHandler(ctx echo.Context) error {
 	}
 
 	return ctx.JSON(http.StatusOK, OAuthIntrospection{
-		Active:    true,
-		Scope:     iamoauth.FormatScope(grant.Scopes),
-		ClientID:  token.ClientID,
-		TokenType: iamoauth.TokenTypeBearer,
-		Exp:       token.ExpiresAt.Unix(),
-		Aud:       token.Resource,
+		Active:         true,
+		Scope:          iamoauth.FormatScope(grant.Scopes),
+		ClientID:       token.ClientID,
+		TokenType:      iamoauth.TokenTypeBearer,
+		Exp:            token.ExpiresAt.Unix(),
+		Aud:            token.Resource,
+		Sub:            token.UserID,
+		OrganizationID: grant.OwnerID,
 	})
 }
 

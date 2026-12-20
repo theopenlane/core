@@ -177,6 +177,110 @@ func (c *APITokenUpdateOne) SetInput(i UpdateAPITokenInput) *APITokenUpdateOne {
 	return c
 }
 
+// CreateAccessGrantInput represents a mutation input for creating accessgrants.
+type CreateAccessGrantInput struct {
+	Email             string                  `json:"email,omitempty"`
+	Name              *string                 `json:"name,omitempty"`
+	CompanyName       *string                 `json:"company_name,omitempty"`
+	Scope             *enums.AccessGrantScope `json:"scope,omitempty"`
+	ExpiresAt         *time.Time              `json:"expires_at,omitempty"`
+	OwnerID           *string                 `json:"owner_id,omitempty"`
+	TrustCenterID     *string                 `json:"trust_center_id,omitempty"`
+	TrustCenterDocIDs []string                `json:"trust_center_doc_ids,omitempty"`
+}
+
+// Mutate applies the CreateAccessGrantInput on the AccessGrantMutation builder.
+func (i *CreateAccessGrantInput) Mutate(m *AccessGrantMutation) {
+	m.SetEmail(i.Email)
+	if v := i.Name; v != nil {
+		m.SetName(*v)
+	}
+	if v := i.CompanyName; v != nil {
+		m.SetCompanyName(*v)
+	}
+	if v := i.Scope; v != nil {
+		m.SetScope(*v)
+	}
+	if v := i.ExpiresAt; v != nil {
+		m.SetExpiresAt(*v)
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+	if v := i.TrustCenterID; v != nil {
+		m.SetTrustCenterID(*v)
+	}
+	if v := i.TrustCenterDocIDs; len(v) > 0 {
+		m.AddTrustCenterDocIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the CreateAccessGrantInput on the AccessGrantCreate builder.
+func (c *AccessGrantCreate) SetInput(i CreateAccessGrantInput) *AccessGrantCreate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// UpdateAccessGrantInput represents a mutation input for updating accessgrants.
+type UpdateAccessGrantInput struct {
+	ClearName               bool
+	Name                    *string `json:"name,omitempty"`
+	ClearCompanyName        bool
+	CompanyName             *string                 `json:"company_name,omitempty"`
+	Scope                   *enums.AccessGrantScope `json:"scope,omitempty"`
+	ClearExpiresAt          bool
+	ExpiresAt               *time.Time `json:"expires_at,omitempty"`
+	ClearTrustCenterDocs    bool
+	AddTrustCenterDocIDs    []string `json:"add_trust_center_doc_ids,omitempty"`
+	RemoveTrustCenterDocIDs []string `json:"remove_trust_center_doc_ids,omitempty"`
+}
+
+// Mutate applies the UpdateAccessGrantInput on the AccessGrantMutation builder.
+func (i *UpdateAccessGrantInput) Mutate(m *AccessGrantMutation) {
+	if i.ClearName {
+		m.ClearName()
+	}
+	if v := i.Name; v != nil {
+		m.SetName(*v)
+	}
+	if i.ClearCompanyName {
+		m.ClearCompanyName()
+	}
+	if v := i.CompanyName; v != nil {
+		m.SetCompanyName(*v)
+	}
+	if v := i.Scope; v != nil {
+		m.SetScope(*v)
+	}
+	if i.ClearExpiresAt {
+		m.ClearExpiresAt()
+	}
+	if v := i.ExpiresAt; v != nil {
+		m.SetExpiresAt(*v)
+	}
+	if i.ClearTrustCenterDocs {
+		m.ClearTrustCenterDocs()
+	}
+	if v := i.AddTrustCenterDocIDs; len(v) > 0 {
+		m.AddTrustCenterDocIDs(v...)
+	}
+	if v := i.RemoveTrustCenterDocIDs; len(v) > 0 {
+		m.RemoveTrustCenterDocIDs(v...)
+	}
+}
+
+// SetInput applies the change-set in the UpdateAccessGrantInput on the AccessGrantUpdate builder.
+func (c *AccessGrantUpdate) SetInput(i UpdateAccessGrantInput) *AccessGrantUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateAccessGrantInput on the AccessGrantUpdateOne builder.
+func (c *AccessGrantUpdateOne) SetInput(i UpdateAccessGrantInput) *AccessGrantUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
+
 // CreateActionPlanInput represents a mutation input for creating actionplans.
 type CreateActionPlanInput struct {
 	Tags                            []string                      `json:"tags,omitempty"`
@@ -3639,7 +3743,6 @@ type CreateControlInput struct {
 	ImplementationDescription  *string                             `json:"implementation_description,omitempty"`
 	PublicRepresentation       *string                             `json:"public_representation,omitempty"`
 	Source                     *enums.ControlSource                `json:"source,omitempty"`
-	SourceName                 *string                             `json:"source_name,omitempty"`
 	ReferenceFramework         *string                             `json:"reference_framework,omitempty"`
 	ReferenceFrameworkRevision *string                             `json:"reference_framework_revision,omitempty"`
 	Category                   *string                             `json:"category,omitempty"`
@@ -3744,9 +3847,6 @@ func (i *CreateControlInput) Mutate(m *ControlMutation) {
 	}
 	if v := i.Source; v != nil {
 		m.SetSource(*v)
-	}
-	if v := i.SourceName; v != nil {
-		m.SetSourceName(*v)
 	}
 	if v := i.ReferenceFramework; v != nil {
 		m.SetReferenceFramework(*v)
@@ -3964,8 +4064,6 @@ type UpdateControlInput struct {
 	PublicRepresentation            *string `json:"public_representation,omitempty"`
 	ClearSource                     bool
 	Source                          *enums.ControlSource `json:"source,omitempty"`
-	ClearSourceName                 bool
-	SourceName                      *string `json:"source_name,omitempty"`
 	ClearReferenceFrameworkRevision bool
 	ReferenceFrameworkRevision      *string `json:"reference_framework_revision,omitempty"`
 	ClearCategory                   bool
@@ -4211,12 +4309,6 @@ func (i *UpdateControlInput) Mutate(m *ControlMutation) {
 	}
 	if v := i.Source; v != nil {
 		m.SetSource(*v)
-	}
-	if i.ClearSourceName {
-		m.ClearSourceName()
-	}
-	if v := i.SourceName; v != nil {
-		m.SetSourceName(*v)
 	}
 	if i.ClearReferenceFrameworkRevision {
 		m.ClearReferenceFrameworkRevision()
@@ -9228,7 +9320,6 @@ type CreateEventInput struct {
 	OrganizationIDs        []string               `json:"organization_ids,omitempty"`
 	InviteIDs              []string               `json:"invite_ids,omitempty"`
 	PersonalAccessTokenIDs []string               `json:"personal_access_token_ids,omitempty"`
-	SecretIDs              []string               `json:"secret_ids,omitempty"`
 	SubscriberIDs          []string               `json:"subscriber_ids,omitempty"`
 	FileIDs                []string               `json:"file_ids,omitempty"`
 	OrgSubscriptionIDs     []string               `json:"org_subscription_ids,omitempty"`
@@ -9266,9 +9357,6 @@ func (i *CreateEventInput) Mutate(m *EventMutation) {
 	}
 	if v := i.PersonalAccessTokenIDs; len(v) > 0 {
 		m.AddPersonalAccessTokenIDs(v...)
-	}
-	if v := i.SecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
 	}
 	if v := i.SubscriberIDs; len(v) > 0 {
 		m.AddSubscriberIDs(v...)
@@ -9317,9 +9405,6 @@ type UpdateEventInput struct {
 	ClearPersonalAccessTokens    bool
 	AddPersonalAccessTokenIDs    []string `json:"add_personal_access_token_ids,omitempty"`
 	RemovePersonalAccessTokenIDs []string `json:"remove_personal_access_token_ids,omitempty"`
-	ClearSecrets                 bool
-	AddSecretIDs                 []string `json:"add_secret_ids,omitempty"`
-	RemoveSecretIDs              []string `json:"remove_secret_ids,omitempty"`
 	ClearSubscribers             bool
 	AddSubscriberIDs             []string `json:"add_subscriber_ids,omitempty"`
 	RemoveSubscriberIDs          []string `json:"remove_subscriber_ids,omitempty"`
@@ -9416,15 +9501,6 @@ func (i *UpdateEventInput) Mutate(m *EventMutation) {
 	}
 	if v := i.RemovePersonalAccessTokenIDs; len(v) > 0 {
 		m.RemovePersonalAccessTokenIDs(v...)
-	}
-	if i.ClearSecrets {
-		m.ClearSecrets()
-	}
-	if v := i.AddSecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
-	}
-	if v := i.RemoveSecretIDs; len(v) > 0 {
-		m.RemoveSecretIDs(v...)
 	}
 	if i.ClearSubscribers {
 		m.ClearSubscribers()
@@ -10113,7 +10189,6 @@ type CreateFileInput struct {
 	ScanIDs                   []string               `json:"scan_ids,omitempty"`
 	EventIDs                  []string               `json:"event_ids,omitempty"`
 	IntegrationIDs            []string               `json:"integration_ids,omitempty"`
-	SecretIDs                 []string               `json:"secret_ids,omitempty"`
 	TrustCenterEntityIDs      []string               `json:"trust_center_entity_ids,omitempty"`
 	TrustCenterDocIDs         []string               `json:"trust_center_doc_ids,omitempty"`
 	OriginalTrustCenterDocIDs []string               `json:"original_trust_center_doc_ids,omitempty"`
@@ -10235,9 +10310,6 @@ func (i *CreateFileInput) Mutate(m *FileMutation) {
 	if v := i.IntegrationIDs; len(v) > 0 {
 		m.AddIntegrationIDs(v...)
 	}
-	if v := i.SecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
-	}
 	if v := i.TrustCenterEntityIDs; len(v) > 0 {
 		m.AddTrustCenterEntityIDs(v...)
 	}
@@ -10349,9 +10421,6 @@ type UpdateFileInput struct {
 	ClearIntegrations               bool
 	AddIntegrationIDs               []string `json:"add_integration_ids,omitempty"`
 	RemoveIntegrationIDs            []string `json:"remove_integration_ids,omitempty"`
-	ClearSecrets                    bool
-	AddSecretIDs                    []string `json:"add_secret_ids,omitempty"`
-	RemoveSecretIDs                 []string `json:"remove_secret_ids,omitempty"`
 	ClearTrustCenterEntities        bool
 	AddTrustCenterEntityIDs         []string `json:"add_trust_center_entity_ids,omitempty"`
 	RemoveTrustCenterEntityIDs      []string `json:"remove_trust_center_entity_ids,omitempty"`
@@ -10640,15 +10709,6 @@ func (i *UpdateFileInput) Mutate(m *FileMutation) {
 	}
 	if v := i.RemoveIntegrationIDs; len(v) > 0 {
 		m.RemoveIntegrationIDs(v...)
-	}
-	if i.ClearSecrets {
-		m.ClearSecrets()
-	}
-	if v := i.AddSecretIDs; len(v) > 0 {
-		m.AddSecretIDs(v...)
-	}
-	if v := i.RemoveSecretIDs; len(v) > 0 {
-		m.RemoveSecretIDs(v...)
 	}
 	if i.ClearTrustCenterEntities {
 		m.ClearTrustCenterEntities()
@@ -13313,10 +13373,8 @@ type CreateIdentityHolderInput struct {
 	WorkflowEligibleMarker        *bool                     `json:"workflow_eligible_marker,omitempty"`
 	FullName                      string                    `json:"full_name,omitempty"`
 	Email                         string                    `json:"email,omitempty"`
-	AlternateEmail                *string                   `json:"alternate_email,omitempty"`
 	EmailAliases                  []string                  `json:"email_aliases,omitempty"`
 	PhoneNumber                   *string                   `json:"phone_number,omitempty"`
-	IsOpenlaneUser                *bool                     `json:"is_openlane_user,omitempty"`
 	IdentityHolderType            *enums.IdentityHolderType `json:"identity_holder_type,omitempty"`
 	Status                        *enums.UserStatus         `json:"status,omitempty"`
 	IsActive                      *bool                     `json:"is_active,omitempty"`
@@ -13382,17 +13440,11 @@ func (i *CreateIdentityHolderInput) Mutate(m *IdentityHolderMutation) {
 	}
 	m.SetFullName(i.FullName)
 	m.SetEmail(i.Email)
-	if v := i.AlternateEmail; v != nil {
-		m.SetAlternateEmail(*v)
-	}
 	if v := i.EmailAliases; v != nil {
 		m.SetEmailAliases(v)
 	}
 	if v := i.PhoneNumber; v != nil {
 		m.SetPhoneNumber(*v)
-	}
-	if v := i.IsOpenlaneUser; v != nil {
-		m.SetIsOpenlaneUser(*v)
 	}
 	if v := i.IdentityHolderType; v != nil {
 		m.SetIdentityHolderType(*v)
@@ -13542,15 +13594,11 @@ type UpdateIdentityHolderInput struct {
 	WorkflowEligibleMarker           *bool   `json:"workflow_eligible_marker,omitempty"`
 	FullName                         *string `json:"full_name,omitempty"`
 	Email                            *string `json:"email,omitempty"`
-	ClearAlternateEmail              bool
-	AlternateEmail                   *string `json:"alternate_email,omitempty"`
 	ClearEmailAliases                bool
 	EmailAliases                     []string `json:"email_aliases,omitempty"`
 	AppendEmailAliases               []string
 	ClearPhoneNumber                 bool
-	PhoneNumber                      *string `json:"phone_number,omitempty"`
-	ClearIsOpenlaneUser              bool
-	IsOpenlaneUser                   *bool                     `json:"is_openlane_user,omitempty"`
+	PhoneNumber                      *string                   `json:"phone_number,omitempty"`
 	IdentityHolderType               *enums.IdentityHolderType `json:"identity_holder_type,omitempty"`
 	Status                           *enums.UserStatus         `json:"status,omitempty"`
 	IsActive                         *bool                     `json:"is_active,omitempty"`
@@ -13697,12 +13745,6 @@ func (i *UpdateIdentityHolderInput) Mutate(m *IdentityHolderMutation) {
 	if v := i.Email; v != nil {
 		m.SetEmail(*v)
 	}
-	if i.ClearAlternateEmail {
-		m.ClearAlternateEmail()
-	}
-	if v := i.AlternateEmail; v != nil {
-		m.SetAlternateEmail(*v)
-	}
 	if i.ClearEmailAliases {
 		m.ClearEmailAliases()
 	}
@@ -13717,12 +13759,6 @@ func (i *UpdateIdentityHolderInput) Mutate(m *IdentityHolderMutation) {
 	}
 	if v := i.PhoneNumber; v != nil {
 		m.SetPhoneNumber(*v)
-	}
-	if i.ClearIsOpenlaneUser {
-		m.ClearIsOpenlaneUser()
-	}
-	if v := i.IsOpenlaneUser; v != nil {
-		m.SetIsOpenlaneUser(*v)
 	}
 	if v := i.IdentityHolderType; v != nil {
 		m.SetIdentityHolderType(*v)
@@ -16750,6 +16786,7 @@ type CreateOrganizationInput struct {
 	PersonalOrg                          *bool      `json:"personal_org,omitempty"`
 	AvatarRemoteURL                      *string    `json:"avatar_remote_url,omitempty"`
 	AvatarUpdatedAt                      *time.Time `json:"avatar_updated_at,omitempty"`
+	AccessGrantCreatorIDs                []string   `json:"access_grant_creator_ids,omitempty"`
 	ActionPlanCreatorIDs                 []string   `json:"action_plan_creator_ids,omitempty"`
 	APITokenCreatorIDs                   []string   `json:"api_token_creator_ids,omitempty"`
 	AssessmentCreatorIDs                 []string   `json:"assessment_creator_ids,omitempty"`
@@ -16863,6 +16900,9 @@ func (i *CreateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.AvatarUpdatedAt; v != nil {
 		m.SetAvatarUpdatedAt(*v)
+	}
+	if v := i.AccessGrantCreatorIDs; len(v) > 0 {
+		m.AddAccessGrantCreatorIDs(v...)
 	}
 	if v := i.ActionPlanCreatorIDs; len(v) > 0 {
 		m.AddActionPlanCreatorIDs(v...)
@@ -17157,6 +17197,9 @@ type UpdateOrganizationInput struct {
 	AvatarRemoteURL                            *string `json:"avatar_remote_url,omitempty"`
 	ClearAvatarUpdatedAt                       bool
 	AvatarUpdatedAt                            *time.Time `json:"avatar_updated_at,omitempty"`
+	ClearAccessGrantCreators                   bool
+	AddAccessGrantCreatorIDs                   []string `json:"add_access_grant_creator_ids,omitempty"`
+	RemoveAccessGrantCreatorIDs                []string `json:"remove_access_grant_creator_ids,omitempty"`
 	ClearActionPlanCreators                    bool
 	AddActionPlanCreatorIDs                    []string `json:"add_action_plan_creator_ids,omitempty"`
 	RemoveActionPlanCreatorIDs                 []string `json:"remove_action_plan_creator_ids,omitempty"`
@@ -17457,6 +17500,15 @@ func (i *UpdateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.AvatarUpdatedAt; v != nil {
 		m.SetAvatarUpdatedAt(*v)
+	}
+	if i.ClearAccessGrantCreators {
+		m.ClearAccessGrantCreators()
+	}
+	if v := i.AddAccessGrantCreatorIDs; len(v) > 0 {
+		m.AddAccessGrantCreatorIDs(v...)
+	}
+	if v := i.RemoveAccessGrantCreatorIDs; len(v) > 0 {
+		m.RemoveAccessGrantCreatorIDs(v...)
 	}
 	if i.ClearActionPlanCreators {
 		m.ClearActionPlanCreators()
@@ -22377,13 +22429,9 @@ type CreateReviewInput struct {
 	ScopeName                     *string                `json:"scope_name,omitempty"`
 	ExternalOwnerID               *string                `json:"external_owner_id,omitempty"`
 	Title                         string                 `json:"title,omitempty"`
-	State                         *string                `json:"state,omitempty"`
 	Status                        *enums.ReviewStatus    `json:"status,omitempty"`
-	Category                      *string                `json:"category,omitempty"`
-	Classification                *string                `json:"classification,omitempty"`
 	Summary                       *string                `json:"summary,omitempty"`
 	Details                       *string                `json:"details,omitempty"`
-	Reporter                      *string                `json:"reporter,omitempty"`
 	Approved                      *bool                  `json:"approved,omitempty"`
 	ReviewedAt                    *models.DateTime       `json:"reviewed_at,omitempty"`
 	ReportedAt                    *models.DateTime       `json:"reported_at,omitempty"`
@@ -22422,7 +22470,6 @@ type CreateReviewInput struct {
 	AssetIDs                      []string               `json:"asset_ids,omitempty"`
 	EntityIDs                     []string               `json:"entity_ids,omitempty"`
 	TaskIDs                       []string               `json:"task_ids,omitempty"`
-	ReviewerID                    *string                `json:"reviewer_id,omitempty"`
 	CommentIDs                    []string               `json:"comment_ids,omitempty"`
 	FileIDs                       []string               `json:"file_ids,omitempty"`
 	PlatformIDs                   []string               `json:"platform_ids,omitempty"`
@@ -22472,26 +22519,14 @@ func (i *CreateReviewInput) Mutate(m *ReviewMutation) {
 		m.SetExternalOwnerID(*v)
 	}
 	m.SetTitle(i.Title)
-	if v := i.State; v != nil {
-		m.SetState(*v)
-	}
 	if v := i.Status; v != nil {
 		m.SetStatus(*v)
-	}
-	if v := i.Category; v != nil {
-		m.SetCategory(*v)
-	}
-	if v := i.Classification; v != nil {
-		m.SetClassification(*v)
 	}
 	if v := i.Summary; v != nil {
 		m.SetSummary(*v)
 	}
 	if v := i.Details; v != nil {
 		m.SetDetails(*v)
-	}
-	if v := i.Reporter; v != nil {
-		m.SetReporter(*v)
 	}
 	if v := i.Approved; v != nil {
 		m.SetApproved(*v)
@@ -22607,9 +22642,6 @@ func (i *CreateReviewInput) Mutate(m *ReviewMutation) {
 	if v := i.TaskIDs; len(v) > 0 {
 		m.AddTaskIDs(v...)
 	}
-	if v := i.ReviewerID; v != nil {
-		m.SetReviewerID(*v)
-	}
 	if v := i.CommentIDs; len(v) > 0 {
 		m.AddCommentIDs(v...)
 	}
@@ -22663,20 +22695,12 @@ type UpdateReviewInput struct {
 	ClearExternalOwnerID             bool
 	ExternalOwnerID                  *string `json:"external_owner_id,omitempty"`
 	Title                            *string `json:"title,omitempty"`
-	ClearState                       bool
-	State                            *string `json:"state,omitempty"`
 	ClearStatus                      bool
 	Status                           *enums.ReviewStatus `json:"status,omitempty"`
-	ClearCategory                    bool
-	Category                         *string `json:"category,omitempty"`
-	ClearClassification              bool
-	Classification                   *string `json:"classification,omitempty"`
 	ClearSummary                     bool
 	Summary                          *string `json:"summary,omitempty"`
 	ClearDetails                     bool
 	Details                          *string `json:"details,omitempty"`
-	ClearReporter                    bool
-	Reporter                         *string `json:"reporter,omitempty"`
 	ClearApproved                    bool
 	Approved                         *bool `json:"approved,omitempty"`
 	ClearReviewedAt                  bool
@@ -22766,8 +22790,6 @@ type UpdateReviewInput struct {
 	ClearTasks                       bool
 	AddTaskIDs                       []string `json:"add_task_ids,omitempty"`
 	RemoveTaskIDs                    []string `json:"remove_task_ids,omitempty"`
-	ClearReviewer                    bool
-	ReviewerID                       *string `json:"reviewer_id,omitempty"`
 	ClearComments                    bool
 	AddCommentIDs                    []string `json:"add_comment_ids,omitempty"`
 	RemoveCommentIDs                 []string `json:"remove_comment_ids,omitempty"`
@@ -22871,29 +22893,11 @@ func (i *UpdateReviewInput) Mutate(m *ReviewMutation) {
 	if v := i.Title; v != nil {
 		m.SetTitle(*v)
 	}
-	if i.ClearState {
-		m.ClearState()
-	}
-	if v := i.State; v != nil {
-		m.SetState(*v)
-	}
 	if i.ClearStatus {
 		m.ClearStatus()
 	}
 	if v := i.Status; v != nil {
 		m.SetStatus(*v)
-	}
-	if i.ClearCategory {
-		m.ClearCategory()
-	}
-	if v := i.Category; v != nil {
-		m.SetCategory(*v)
-	}
-	if i.ClearClassification {
-		m.ClearClassification()
-	}
-	if v := i.Classification; v != nil {
-		m.SetClassification(*v)
 	}
 	if i.ClearSummary {
 		m.ClearSummary()
@@ -22906,12 +22910,6 @@ func (i *UpdateReviewInput) Mutate(m *ReviewMutation) {
 	}
 	if v := i.Details; v != nil {
 		m.SetDetails(*v)
-	}
-	if i.ClearReporter {
-		m.ClearReporter()
-	}
-	if v := i.Reporter; v != nil {
-		m.SetReporter(*v)
 	}
 	if i.ClearApproved {
 		m.ClearApproved()
@@ -23180,12 +23178,6 @@ func (i *UpdateReviewInput) Mutate(m *ReviewMutation) {
 	if v := i.RemoveTaskIDs; len(v) > 0 {
 		m.RemoveTaskIDs(v...)
 	}
-	if i.ClearReviewer {
-		m.ClearReviewer()
-	}
-	if v := i.ReviewerID; v != nil {
-		m.SetReviewerID(*v)
-	}
 	if i.ClearComments {
 		m.ClearComments()
 	}
@@ -23305,10 +23297,7 @@ type CreateRiskInput struct {
 	TaskIDs                     []string              `json:"task_ids,omitempty"`
 	AssetIDs                    []string              `json:"asset_ids,omitempty"`
 	EntityIDs                   []string              `json:"entity_ids,omitempty"`
-	LegacyEntityIDs             []string              `json:"legacy_entity_ids,omitempty"`
 	ScanIDs                     []string              `json:"scan_ids,omitempty"`
-	StakeholderID               *string               `json:"stakeholder_id,omitempty"`
-	DelegateID                  *string               `json:"delegate_id,omitempty"`
 	CommentIDs                  []string              `json:"comment_ids,omitempty"`
 	DiscussionIDs               []string              `json:"discussion_ids,omitempty"`
 	ReviewIDs                   []string              `json:"review_ids,omitempty"`
@@ -23492,17 +23481,8 @@ func (i *CreateRiskInput) Mutate(m *RiskMutation) {
 	if v := i.EntityIDs; len(v) > 0 {
 		m.AddEntityIDs(v...)
 	}
-	if v := i.LegacyEntityIDs; len(v) > 0 {
-		m.AddLegacyEntityIDs(v...)
-	}
 	if v := i.ScanIDs; len(v) > 0 {
 		m.AddScanIDs(v...)
-	}
-	if v := i.StakeholderID; v != nil {
-		m.SetStakeholderID(*v)
-	}
-	if v := i.DelegateID; v != nil {
-		m.SetDelegateID(*v)
 	}
 	if v := i.CommentIDs; len(v) > 0 {
 		m.AddCommentIDs(v...)
@@ -23666,16 +23646,9 @@ type UpdateRiskInput struct {
 	ClearEntities                  bool
 	AddEntityIDs                   []string `json:"add_entity_ids,omitempty"`
 	RemoveEntityIDs                []string `json:"remove_entity_ids,omitempty"`
-	ClearLegacyEntities            bool
-	AddLegacyEntityIDs             []string `json:"add_legacy_entity_ids,omitempty"`
-	RemoveLegacyEntityIDs          []string `json:"remove_legacy_entity_ids,omitempty"`
 	ClearScans                     bool
 	AddScanIDs                     []string `json:"add_scan_ids,omitempty"`
 	RemoveScanIDs                  []string `json:"remove_scan_ids,omitempty"`
-	ClearStakeholder               bool
-	StakeholderID                  *string `json:"stakeholder_id,omitempty"`
-	ClearDelegate                  bool
-	DelegateID                     *string `json:"delegate_id,omitempty"`
 	ClearComments                  bool
 	AddCommentIDs                  []string `json:"add_comment_ids,omitempty"`
 	RemoveCommentIDs               []string `json:"remove_comment_ids,omitempty"`
@@ -24094,15 +24067,6 @@ func (i *UpdateRiskInput) Mutate(m *RiskMutation) {
 	if v := i.RemoveEntityIDs; len(v) > 0 {
 		m.RemoveEntityIDs(v...)
 	}
-	if i.ClearLegacyEntities {
-		m.ClearLegacyEntities()
-	}
-	if v := i.AddLegacyEntityIDs; len(v) > 0 {
-		m.AddLegacyEntityIDs(v...)
-	}
-	if v := i.RemoveLegacyEntityIDs; len(v) > 0 {
-		m.RemoveLegacyEntityIDs(v...)
-	}
 	if i.ClearScans {
 		m.ClearScans()
 	}
@@ -24111,18 +24075,6 @@ func (i *UpdateRiskInput) Mutate(m *RiskMutation) {
 	}
 	if v := i.RemoveScanIDs; len(v) > 0 {
 		m.RemoveScanIDs(v...)
-	}
-	if i.ClearStakeholder {
-		m.ClearStakeholder()
-	}
-	if v := i.StakeholderID; v != nil {
-		m.SetStakeholderID(*v)
-	}
-	if i.ClearDelegate {
-		m.ClearDelegate()
-	}
-	if v := i.DelegateID; v != nil {
-		m.SetDelegateID(*v)
 	}
 	if i.ClearComments {
 		m.ClearComments()
@@ -24912,6 +24864,7 @@ func (c *ScanUpdateOne) SetInput(i UpdateScanInput) *ScanUpdateOne {
 // CreateShareLinkInput represents a mutation input for creating sharelinks.
 type CreateShareLinkInput struct {
 	Name            *string    `json:"name,omitempty"`
+	Message         *string    `json:"message,omitempty"`
 	ExpiresAt       *time.Time `json:"expires_at,omitempty"`
 	MaxUses         *int       `json:"max_uses,omitempty"`
 	RecipientEmails []string   `json:"recipient_emails,omitempty"`
@@ -24927,6 +24880,9 @@ type CreateShareLinkInput struct {
 func (i *CreateShareLinkInput) Mutate(m *ShareLinkMutation) {
 	if v := i.Name; v != nil {
 		m.SetName(*v)
+	}
+	if v := i.Message; v != nil {
+		m.SetMessage(*v)
 	}
 	if v := i.ExpiresAt; v != nil {
 		m.SetExpiresAt(*v)
@@ -24961,6 +24917,8 @@ func (c *ShareLinkCreate) SetInput(i CreateShareLinkInput) *ShareLinkCreate {
 type UpdateShareLinkInput struct {
 	ClearName      bool
 	Name           *string `json:"name,omitempty"`
+	ClearMessage   bool
+	Message        *string `json:"message,omitempty"`
 	ClearMaxUses   bool
 	MaxUses        *int `json:"max_uses,omitempty"`
 	ClearRevokedAt bool
@@ -24976,6 +24934,12 @@ func (i *UpdateShareLinkInput) Mutate(m *ShareLinkMutation) {
 	}
 	if v := i.Name; v != nil {
 		m.SetName(*v)
+	}
+	if i.ClearMessage {
+		m.ClearMessage()
+	}
+	if v := i.Message; v != nil {
+		m.SetMessage(*v)
 	}
 	if i.ClearMaxUses {
 		m.ClearMaxUses()
@@ -25353,7 +25317,6 @@ type CreateSubcontrolInput struct {
 	ImplementationDescription  *string                            `json:"implementation_description,omitempty"`
 	PublicRepresentation       *string                            `json:"public_representation,omitempty"`
 	Source                     *enums.ControlSource               `json:"source,omitempty"`
-	SourceName                 *string                            `json:"source_name,omitempty"`
 	ReferenceFramework         *string                            `json:"reference_framework,omitempty"`
 	ReferenceFrameworkRevision *string                            `json:"reference_framework_revision,omitempty"`
 	Category                   *string                            `json:"category,omitempty"`
@@ -25447,9 +25410,6 @@ func (i *CreateSubcontrolInput) Mutate(m *SubcontrolMutation) {
 	}
 	if v := i.Source; v != nil {
 		m.SetSource(*v)
-	}
-	if v := i.SourceName; v != nil {
-		m.SetSourceName(*v)
 	}
 	if v := i.ReferenceFramework; v != nil {
 		m.SetReferenceFramework(*v)
@@ -25632,8 +25592,6 @@ type UpdateSubcontrolInput struct {
 	PublicRepresentation            *string `json:"public_representation,omitempty"`
 	ClearSource                     bool
 	Source                          *enums.ControlSource `json:"source,omitempty"`
-	ClearSourceName                 bool
-	SourceName                      *string `json:"source_name,omitempty"`
 	ClearReferenceFrameworkRevision bool
 	ReferenceFrameworkRevision      *string `json:"reference_framework_revision,omitempty"`
 	ClearCategory                   bool
@@ -25850,12 +25808,6 @@ func (i *UpdateSubcontrolInput) Mutate(m *SubcontrolMutation) {
 	}
 	if v := i.Source; v != nil {
 		m.SetSource(*v)
-	}
-	if i.ClearSourceName {
-		m.ClearSourceName()
-	}
-	if v := i.SourceName; v != nil {
-		m.SetSourceName(*v)
 	}
 	if i.ClearReferenceFrameworkRevision {
 		m.ClearReferenceFrameworkRevision()
@@ -28435,6 +28387,8 @@ type CreateTrustCenterDocInput struct {
 	WatermarkingEnabled    *bool                                `json:"watermarking_enabled,omitempty"`
 	WatermarkStatus        *enums.WatermarkStatus               `json:"watermark_status,omitempty"`
 	Visibility             *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
+	AgreementRequired      *bool                                `json:"agreement_required,omitempty"`
+	ApprovalMethod         *enums.AccessGrantApprovalMethod     `json:"approval_method,omitempty"`
 	TrustCenterDocKindID   *string                              `json:"trust_center_doc_kind_id,omitempty"`
 	BlockedGroupIDs        []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs              []string                             `json:"editor_ids,omitempty"`
@@ -28461,6 +28415,12 @@ func (i *CreateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	}
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
+	}
+	if v := i.AgreementRequired; v != nil {
+		m.SetAgreementRequired(*v)
+	}
+	if v := i.ApprovalMethod; v != nil {
+		m.SetApprovalMethod(*v)
 	}
 	if v := i.TrustCenterDocKindID; v != nil {
 		m.SetTrustCenterDocKindID(*v)
@@ -28505,6 +28465,8 @@ type UpdateTrustCenterDocInput struct {
 	WatermarkStatus             *enums.WatermarkStatus `json:"watermark_status,omitempty"`
 	ClearVisibility             bool
 	Visibility                  *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
+	AgreementRequired           *bool                                `json:"agreement_required,omitempty"`
+	ApprovalMethod              *enums.AccessGrantApprovalMethod     `json:"approval_method,omitempty"`
 	ClearTrustCenterDocKind     bool
 	TrustCenterDocKindID        *string `json:"trust_center_doc_kind_id,omitempty"`
 	ClearBlockedGroups          bool
@@ -28558,6 +28520,12 @@ func (i *UpdateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	}
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
+	}
+	if v := i.AgreementRequired; v != nil {
+		m.SetAgreementRequired(*v)
+	}
+	if v := i.ApprovalMethod; v != nil {
+		m.SetApprovalMethod(*v)
 	}
 	if i.ClearTrustCenterDocKind {
 		m.ClearTrustCenterDocKind()
@@ -29086,6 +29054,7 @@ type CreateTrustCenterSettingInput struct {
 	NdaApprovalRequired                   *bool                                `json:"nda_approval_required,omitempty"`
 	AllowSubscribers                      *bool                                `json:"allow_subscribers,omitempty"`
 	NotifySubscribersOnSubprocessorChange *bool                                `json:"notify_subscribers_on_subprocessor_change,omitempty"`
+	AccessApprovalRules                   *models.TrustCenterNDARequestSetting `json:"access_approval_rules,omitempty"`
 	StatusPageURL                         *string                              `json:"status_page_url,omitempty"`
 	NoindexDefaultDomain                  *bool                                `json:"noindex_default_domain,omitempty"`
 	EnableAutoApproval                    *bool                                `json:"enable_auto_approval,omitempty"`
@@ -29097,6 +29066,7 @@ type CreateTrustCenterSettingInput struct {
 	FaviconFileID                         *string                              `json:"favicon_file_id,omitempty"`
 	HeroImageFileID                       *string                              `json:"hero_image_file_id,omitempty"`
 	NdaApproverGroupID                    *string                              `json:"nda_approver_group_id,omitempty"`
+	AccessApproverGroupID                 *string                              `json:"access_approver_group_id,omitempty"`
 }
 
 // Mutate applies the CreateTrustCenterSettingInput on the TrustCenterSettingMutation builder.
@@ -29164,6 +29134,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.NotifySubscribersOnSubprocessorChange; v != nil {
 		m.SetNotifySubscribersOnSubprocessorChange(*v)
 	}
+	if v := i.AccessApprovalRules; v != nil {
+		m.SetAccessApprovalRules(*v)
+	}
 	if v := i.StatusPageURL; v != nil {
 		m.SetStatusPageURL(*v)
 	}
@@ -29196,6 +29169,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.NdaApproverGroupID; v != nil {
 		m.SetNdaApproverGroupID(*v)
+	}
+	if v := i.AccessApproverGroupID; v != nil {
+		m.SetAccessApproverGroupID(*v)
 	}
 }
 
@@ -29245,6 +29221,8 @@ type UpdateTrustCenterSettingInput struct {
 	AllowSubscribers                           *bool `json:"allow_subscribers,omitempty"`
 	ClearNotifySubscribersOnSubprocessorChange bool
 	NotifySubscribersOnSubprocessorChange      *bool `json:"notify_subscribers_on_subprocessor_change,omitempty"`
+	ClearAccessApprovalRules                   bool
+	AccessApprovalRules                        *models.TrustCenterNDARequestSetting `json:"access_approval_rules,omitempty"`
 	ClearStatusPageURL                         bool
 	StatusPageURL                              *string `json:"status_page_url,omitempty"`
 	ClearNoindexDefaultDomain                  bool
@@ -29269,6 +29247,8 @@ type UpdateTrustCenterSettingInput struct {
 	HeroImageFileID                            *string `json:"hero_image_file_id,omitempty"`
 	ClearNdaApproverGroup                      bool
 	NdaApproverGroupID                         *string `json:"nda_approver_group_id,omitempty"`
+	ClearAccessApproverGroup                   bool
+	AccessApproverGroupID                      *string `json:"access_approver_group_id,omitempty"`
 }
 
 // Mutate applies the UpdateTrustCenterSettingInput on the TrustCenterSettingMutation builder.
@@ -29387,6 +29367,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.NotifySubscribersOnSubprocessorChange; v != nil {
 		m.SetNotifySubscribersOnSubprocessorChange(*v)
 	}
+	if i.ClearAccessApprovalRules {
+		m.ClearAccessApprovalRules()
+	}
+	if v := i.AccessApprovalRules; v != nil {
+		m.SetAccessApprovalRules(*v)
+	}
 	if i.ClearStatusPageURL {
 		m.ClearStatusPageURL()
 	}
@@ -29458,6 +29444,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.NdaApproverGroupID; v != nil {
 		m.SetNdaApproverGroupID(*v)
+	}
+	if i.ClearAccessApproverGroup {
+		m.ClearAccessApproverGroup()
+	}
+	if v := i.AccessApproverGroupID; v != nil {
+		m.SetAccessApproverGroupID(*v)
 	}
 }
 

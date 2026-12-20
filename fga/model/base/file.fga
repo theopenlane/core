@@ -17,7 +17,7 @@ type file
     define audit_log_viewer: (([user, service, group#member] or audit_log_viewer from parent or audit_log_viewer from parent_context) and can_view) or can_view
 
     # special handling for trust center documents - only NDA signed users can view files
-    define tc_doc_viewer: nda_signed from tc_doc_parent or member from tc_doc_parent
+    define tc_doc_viewer: grantee from tc_doc_parent or nda_signed from tc_doc_parent or member from tc_doc_parent
     define tc_doc_editor: can_edit from tc_doc_parent
     define tc_doc_deleter: can_delete from tc_doc_parent
 
@@ -30,4 +30,3 @@ type file
     # NOTE: organization is generally not considered a parent, but for backwards compatibility with files, we are keeping this here - do not replicate on other models
     define parent: [user, program, organization, group, control, procedure, template, document_data, contact, internal_policy, narrative, evidence, note, trust_center_setting, subprocessor, export, trust_center_watermark_config, standard,trust_center_entity, entity, identity_holder, trust_center_subprocessor, scan, platform, review, remediation, finding, vulnerability]
     define tc_doc_parent: [trust_center_doc]
-

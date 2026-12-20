@@ -21,7 +21,25 @@ tasks:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     cmds:
       - go run fga/generate/main.go
+      - task: generate:scopes
       - task: generate:version
+
+  generate:scopes:
+    desc: writes the model's service scopes and organization roles into common/fgascopes
+    dir: ../
+    env:
+      GOFLAGS: "{{.GO_INLINE_FLAG}}"
+    sources:
+      - fga/model/generated/crud.fga
+      - fga/model/roles/roles.fga
+      - fga/model/helpers.go
+      - fga/generate/scopes/main.go
+      - fga/generate/modelparse/**/*.go
+    generates:
+      - common/fgascopes/fgascopes_generated.go
+    method: checksum
+    cmds:
+      - go run fga/generate/scopes/main.go
 
   ci:
     desc: a task that runs during CI to confirm there are no changes after running generate

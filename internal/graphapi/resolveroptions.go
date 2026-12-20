@@ -2,6 +2,7 @@ package graphapi
 
 import (
 	"context"
+	"github.com/theopenlane/core/v2/internal/domains"
 	"time"
 
 	"github.com/99designs/gqlgen/graphql"
@@ -14,21 +15,15 @@ import (
 	"github.com/theopenlane/utils/mapx"
 )
 
-// WithTrustCenterCnameTarget sets the trust center cname target for the resolver
-func (r Resolver) WithTrustCenterCnameTarget(cname string) *Resolver {
-	r.trustCenterCnameTarget = cname
+// WithDomainTargets sets the cname target customer domains of each purpose point at
+func (r Resolver) WithDomainTargets(targets domains.Targets) *Resolver {
+	r.domainTargets = targets
 
 	return &r
 }
 
 func (r Resolver) WithTrustCenterPreviewZoneID(zoneID string) *Resolver {
 	r.trustCenterPreviewZoneID = zoneID
-
-	return &r
-}
-
-func (r Resolver) WithAssessmentCnameTarget(cname string) *Resolver {
-	r.assessmentCnameTarget = cname
 
 	return &r
 }

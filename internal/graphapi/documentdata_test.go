@@ -2,17 +2,13 @@ package graphapi_test
 
 import (
 	"context"
-	"fmt"
 	"testing"
 
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
-	"github.com/theopenlane/iam/auth"
-	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
-	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
 
 func TestDocumentDataAnonymousTrustCenterAccess(t *testing.T) {
@@ -21,14 +17,11 @@ func TestDocumentDataAnonymousTrustCenterAccess(t *testing.T) {
 
 	pdfHash := th.GetMD5Hash(t, th.PdfFilePath)
 
-	newAnonCtx := func(email string) (context.Context, string) {
-		anonUserID := fmt.Sprintf("%s%s", authmanager.AnonTrustCenterJWTPrefix, ulids.New().String())
-		caller := auth.NewTrustCenterCaller(trustCenter.OwnerID, anonUserID, "Anon User", email)
-		return th.NewAnonTrustCenterCtxFromCaller(caller, trustCenter.ID), anonUserID
-	}
+	// submitNDA requests access from a browsing session and signs with the link minted for the request
+	submitNDA := func(email string) (context.Context, string) {
+		requesterCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
 
-	submitNDA := func(ctx context.Context, anonUserID, email string) string {
-		_, err := suite.Client.API.CreateTrustCenterNDARequest(ctx, testclient.CreateTrustCenterNDARequestInput{
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(requesterCtx, testclient.CreateTrustCenterNDARequestInput{
 			FirstName:     "Anon",
 			LastName:      "User",
 			CompanyName:   new("Test Company"),
@@ -36,6 +29,10 @@ func TestDocumentDataAnonymousTrustCenterAccess(t *testing.T) {
 			TrustCenterID: &trustCenter.ID,
 		})
 		assert.NilError(t, err)
+
+		requestID := th.NDARequestID(tcOrg.Owner.UserCtx, t, trustCenter.ID, email)
+		ctx, signer := th.CreateAnonymousTrustCenterContextForSubject(trustCenter.ID, trustCenter.OwnerID, requestID, email)
+		anonUserID := signer.SubjectID
 
 		th.ExpectAttestedUpload(t, suite.Client.MockProvider)
 
@@ -63,14 +60,11 @@ func TestDocumentDataAnonymousTrustCenterAccess(t *testing.T) {
 		})
 		assert.NilError(t, err)
 
-		return resp.SubmitTrustCenterNDAResponse.DocumentData.ID
+		return ctx, resp.SubmitTrustCenterNDAResponse.DocumentData.ID
 	}
 
-	anonCtx1, anonUserID1 := newAnonCtx("anon1@example.com")
-	anonCtx2, anonUserID2 := newAnonCtx("anon2@example.com")
-
-	docDataID1 := submitNDA(anonCtx1, anonUserID1, "anon1@example.com")
-	docDataID2 := submitNDA(anonCtx2, anonUserID2, "anon2@example.com")
+	anonCtx1, docDataID1 := submitNDA("anon1@example.com")
+	_, docDataID2 := submitNDA("anon2@example.com")
 
 	testCases := []struct {
 		name        string

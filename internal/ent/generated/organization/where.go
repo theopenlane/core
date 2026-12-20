@@ -1260,6 +1260,29 @@ func SlugNameContainsFold(v string) predicate.Organization {
 	return predicate.Organization(sql.FieldContainsFold(FieldSlugName, v))
 }
 
+// HasAccessGrantCreators applies the HasEdge predicate on the "access_grant_creators" edge.
+func HasAccessGrantCreators() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantCreatorsTable, AccessGrantCreatorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessGrantCreatorsWith applies the HasEdge predicate on the "access_grant_creators" edge with a given conditions (other predicates).
+func HasAccessGrantCreatorsWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newAccessGrantCreatorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasActionPlanCreators applies the HasEdge predicate on the "action_plan_creators" edge.
 func HasActionPlanCreators() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
@@ -5139,6 +5162,29 @@ func HasShareLinkAccessEvents() predicate.Organization {
 func HasShareLinkAccessEventsWith(preds ...predicate.ShareLinkAccessEvent) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := newShareLinkAccessEventsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessGrants applies the HasEdge predicate on the "access_grants" edge.
+func HasAccessGrants() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AccessGrantsTable, AccessGrantsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessGrantsWith applies the HasEdge predicate on the "access_grants" edge with a given conditions (other predicates).
+func HasAccessGrantsWith(preds ...predicate.AccessGrant) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newAccessGrantsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

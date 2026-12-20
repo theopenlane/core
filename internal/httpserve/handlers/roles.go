@@ -7,9 +7,8 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
+	"github.com/theopenlane/core/common/fgascopes"
 	models "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/fga/generate/modelparse"
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/logx"
 )
@@ -17,16 +16,10 @@ import (
 // RolesHandler lists available roles that can be assigned to users in addition to the base organization role
 func (h *Handler) RolesHandler(ctx echo.Context) error {
 	return ProcessAuthenticatedRequest(ctx, h,
-		func(reqCtx context.Context, _ *models.RolesRequest, _ *auth.Caller) (*models.RolesResponse, error) {
-			roles, err := fgamodel.OrganizationRoles()
-			if err != nil {
-				logx.FromContext(reqCtx).Error().Err(err).Msg("error retrieving api roles")
-				return nil, ErrProcessingRequest
-			}
-
+		func(_ context.Context, _ *models.RolesRequest, _ *auth.Caller) (*models.RolesResponse, error) {
 			resp := &models.RolesResponse{
 				Success: true,
-				Roles:   convertOrgRolesToOpenAPI(roles),
+				Roles:   fgascopes.OrganizationRoles,
 			}
 
 			return resp, nil
@@ -64,23 +57,12 @@ func (h *Handler) AccountRolesMeHandler(ctx echo.Context) error {
 		return h.BadRequest(ctx, ErrInvalidInput)
 	}
 
-	roles, err := fgamodel.OrganizationRoles()
-	if err != nil {
-		logx.FromContext(reqCtx).Error().Err(err).Msg("error retrieving organization roles")
-		return h.InternalServerError(ctx, ErrProcessingRequest)
-	}
-
-	ids := make([]string, 0, len(roles))
-	for _, role := range roles {
-		ids = append(ids, role.ID)
-	}
-
 	req := fgax.ListAccess{
 		SubjectType: caller.SubjectType(),
 		SubjectID:   caller.SubjectID,
 		ObjectID:    orgID,
 		ObjectType:  fgax.Kind(generated.TypeOrganization),
-		Relations:   ids,
+		Relations:   fgascopes.OrganizationRoleIDs,
 	}
 
 	assignedRoles, err := h.DBClient.Authz.ListRelations(reqCtx, req)
@@ -91,7 +73,7 @@ func (h *Handler) AccountRolesMeHandler(ctx echo.Context) error {
 
 	return h.Success(ctx, models.AccountRolesMeResponse{
 		Success:        true,
-		Roles:          convertOrgRolesToOpenAPI(fgamodel.FilterOrganizationRoles(roles, assignedRoles)),
+		Roles:          fgascopes.FilterOrganizationRoles(assignedRoles),
 		OrganizationID: orgID,
 	})
 }
@@ -154,19 +136,6 @@ func isCallerAdmin(caller *auth.Caller) bool {
 	}
 
 	return false
-}
-
-func convertOrgRolesToOpenAPI(roles []modelparse.OrganizationRole) []models.OrganizationRole {
-	resp := make([]models.OrganizationRole, 0, len(roles))
-	for _, role := range roles {
-		resp = append(resp, models.OrganizationRole{
-			ID:          role.ID,
-			Name:        role.Name,
-			Description: role.Description,
-		})
-	}
-
-	return resp
 }
 
 func convertOrgRolesToTuples(orgID, role string, userIDs, groupIDs []string) []fgax.TupleKey {

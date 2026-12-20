@@ -49,6 +49,13 @@ func (OrganizationBrandingSetting) Fields() []ent.Field {
 			Annotations(
 				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 			),
+		field.Bool("remove_share_link_branding").
+			Comment("whether to hide the Openlane branding on the Organization's share link pages").
+			Default(false).
+			Optional().
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
+			),
 		field.String("primary_color").
 			Comment("the primary brand color of the Organization").
 			Validate(validator.HexColorValidator).

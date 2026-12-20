@@ -23,7 +23,10 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/contextx"
 
+	"github.com/theopenlane/celx"
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -107,7 +110,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowinstance"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowproposal"
-	"github.com/theopenlane/core/v2/pkg/celx"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/jsonx"
@@ -2240,6 +2242,53 @@ var (
 			ref := SchemaRef{Schema: "api_token", Operation: refOpLoad, EntityID: entityID}
 
 			entity, err := client.APIToken.Get(ctx, entityID)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrLoadFailed, err)
+			}
+
+			data, err := json.Marshal(entity)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrMarshalFailed, err)
+			}
+
+			return data, nil
+		},
+	}
+	SchemaAccessGrant = &Schema{
+		SchemaDescriptor: SchemaDescriptor{
+			Name:   "AccessGrant",
+			Snake:  "access_grant",
+			Lower:  "accessgrant",
+			Plural: "access_grants",
+		},
+		OwnerField: accessgrant.FieldOwnerID,
+		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
+			ref := SchemaRef{Schema: "access_grant", Operation: refOpLoad, EntityID: entityID}
+
+			entity, err := client.AccessGrant.Get(ctx, entityID)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrLoadFailed, err)
+			}
+
+			data, err := json.Marshal(entity)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrMarshalFailed, err)
+			}
+
+			return data, nil
+		},
+	}
+	SchemaAccessGrantDocument = &Schema{
+		SchemaDescriptor: SchemaDescriptor{
+			Name:   "AccessGrantDocument",
+			Snake:  "access_grant_document",
+			Lower:  "accessgrantdocument",
+			Plural: "access_grant_documents",
+		},
+		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
+			ref := SchemaRef{Schema: "access_grant_document", Operation: refOpLoad, EntityID: entityID}
+
+			entity, err := client.AccessGrantDocument.Get(ctx, entityID)
 			if err != nil {
 				return nil, logError(ctx, ref, ErrLoadFailed, err)
 			}
@@ -7556,7 +7605,7 @@ var (
 			Lower:  "trustcenterndarequest",
 			Plural: "trust_center_nda_requests",
 		},
-		AnonymousInputFields: []string{"trustCenterID", "firstName", "lastName", "email", "companyName", "reason", "accessLevel"},
+		AnonymousInputFields: []string{"trustCenterID", "firstName", "lastName", "email", "companyName", "reason", "accessLevel", "trustCenterDocIDs"},
 		ConsoleRoute:         &ConsoleRoute{Base: "trust-center/NDAs"},
 		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
 			ref := SchemaRef{Schema: "trust_center_nda_request", Operation: refOpLoad, EntityID: entityID}
@@ -8499,6 +8548,47 @@ func init() {
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
+	SchemaAccessGrant.Fields = []FieldDescriptor{
+		{Name: "agreement_signed_at", Label: "AgreementSignedAt", Type: "time.Time", Clearable: true},
+		{Name: "approval_method", Label: "ApprovalMethod", Type: "enums.AccessGrantApprovalMethod", Clearable: true},
+		{Name: "company_name", Label: "CompanyName", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "email", Label: "Email", Type: "string", MatchKey: true},
+		{Name: "email_verified_at", Label: "EmailVerifiedAt", Type: "time.Time", Clearable: true},
+		{Name: "expires_at", Label: "ExpiresAt", Type: "time.Time", Clearable: true},
+		{Name: "granted_at", Label: "GrantedAt", Type: "time.Time", Clearable: true},
+		{Name: "granted_by_user_id", Label: "GrantedByUserID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "name", Label: "Name", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "revoked_at", Label: "RevokedAt", Type: "time.Time", Clearable: true},
+		{Name: "revoked_by_user_id", Label: "RevokedByUserID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "scope", Label: "Scope", Type: "enums.AccessGrantScope"},
+		{Name: "status", Label: "Status", Type: "enums.AccessGrantStatus"},
+		{Name: "trust_center_id", Label: "TrustCenterID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+	}
+	SchemaAccessGrantDocument.Fields = []FieldDescriptor{
+		{Name: "access_grant_id", Label: "AccessGrantID", Type: "string", MatchKey: true},
+		{Name: "approval_method", Label: "ApprovalMethod", Type: "enums.AccessGrantApprovalMethod", Clearable: true},
+		{Name: "approved_at", Label: "ApprovedAt", Type: "time.Time", Clearable: true},
+		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "granted_at", Label: "GrantedAt", Type: "time.Time", Clearable: true},
+		{Name: "granted_by_user_id", Label: "GrantedByUserID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "requested_at", Label: "RequestedAt", Type: "time.Time"},
+		{Name: "revoked_at", Label: "RevokedAt", Type: "time.Time", Clearable: true},
+		{Name: "revoked_by_user_id", Label: "RevokedByUserID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "status", Label: "Status", Type: "enums.AccessGrantStatus"},
+		{Name: "trust_center_doc_id", Label: "TrustCenterDocID", Type: "string", MatchKey: true},
+		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+	}
 	SchemaActionPlan.Fields = []FieldDescriptor{
 		{Name: "action_plan_kind_id", Label: "ActionPlanKindID", Type: "string", MatchKey: true, InputKey: "action_plan_kind_id", Clearable: true},
 		{Name: "action_plan_kind_name", Label: "ActionPlanKindName", Type: "string", MatchKey: true, InputKey: "action_plan_kind_name", Clearable: true, CaseInsensitive: true},
@@ -8874,7 +8964,6 @@ func init() {
 		{Name: "source_definition_version", Label: "SourceDefinitionVersion", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
 		{Name: "standard_id", Label: "StandardID", Type: "string", MatchKey: true, InputKey: "standard_id", Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
 		{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
@@ -9615,7 +9704,6 @@ func init() {
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaIdentityHolder.Fields = []FieldDescriptor{
-		{Name: "alternate_email", Label: "AlternateEmail", Type: "string", MatchKey: true, InputKey: "alternate_email", Clearable: true},
 		{Name: "avatar_remote_url", Label: "AvatarRemoteURL", Type: "string", MatchKey: true, InputKey: "avatar_remote_url", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -9640,7 +9728,7 @@ func init() {
 		{Name: "internal_owner_identity_holder_id", Label: "InternalOwnerIdentityHolderID", Type: "string", MatchKey: true, InputKey: "internal_owner_identity_holder_id", Clearable: true},
 		{Name: "internal_owner_user_id", Label: "InternalOwnerUserID", Type: "string", MatchKey: true, InputKey: "internal_owner_user_id", Clearable: true},
 		{Name: "is_active", Label: "IsActive", Type: "bool", WorkflowEligible: true, InputKey: "is_active"},
-		{Name: "is_openlane_user", Label: "IsOpenlaneUser", Type: "bool", InputKey: "is_openlane_user", Clearable: true},
+		{Name: "is_openlane_user", Label: "IsOpenlaneUser", Type: "bool", Clearable: true},
 		{Name: "location", Label: "Location", Type: "string", MatchKey: true, InputKey: "location", Clearable: true},
 		{Name: "managed_by", Label: "ManagedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "metadata", Label: "Metadata", Type: "map[string]interface {}", InputKey: "metadata", Clearable: true},
@@ -10187,6 +10275,7 @@ func init() {
 		{Name: "organization_id", Label: "OrganizationID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "primary_color", Label: "PrimaryColor", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "remove_assessment_branding", Label: "RemoveAssessmentBranding", Type: "bool", Clearable: true},
+		{Name: "remove_share_link_branding", Label: "RemoveShareLinkBranding", Type: "bool", Clearable: true},
 		{Name: "secondary_color", Label: "SecondaryColor", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "tags", Label: "Tags", Type: "[]string", Clearable: true},
 		{Name: "text_color", Label: "TextColor", Type: "string", MatchKey: true, Clearable: true},
@@ -10520,8 +10609,6 @@ func init() {
 	SchemaReview.Fields = []FieldDescriptor{
 		{Name: "approved", Label: "Approved", Type: "bool", InputKey: "approved", Clearable: true},
 		{Name: "approved_at", Label: "ApprovedAt", Type: "models.DateTime", InputKey: "approved_at", Clearable: true},
-		{Name: "category", Label: "Category", Type: "string", MatchKey: true, InputKey: "category", Clearable: true},
-		{Name: "classification", Label: "Classification", Type: "string", MatchKey: true, InputKey: "classification", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
@@ -10547,7 +10634,6 @@ func init() {
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "raw_payload", Label: "RawPayload", Type: "map[string]interface {}", InputKey: "raw_payload", Clearable: true},
 		{Name: "reported_at", Label: "ReportedAt", Type: "models.DateTime", InputKey: "reported_at", Clearable: true},
-		{Name: "reporter", Label: "Reporter", Type: "string", MatchKey: true, InputKey: "reporter", Clearable: true},
 		{Name: "review_classification_id", Label: "ReviewClassificationID", Type: "string", MatchKey: true, InputKey: "review_classification_id", Clearable: true},
 		{Name: "review_classification_name", Label: "ReviewClassificationName", Type: "string", MatchKey: true, InputKey: "review_classification_name", Clearable: true, CaseInsensitive: true},
 		{Name: "review_kind_id", Label: "ReviewKindID", Type: "string", MatchKey: true, InputKey: "review_kind_id", Clearable: true},
@@ -10559,7 +10645,6 @@ func init() {
 		{Name: "reviewed_by_group_id", Label: "ReviewedByGroupID", Type: "string", MatchKey: true, InputKey: "reviewed_by_group_id", Clearable: true},
 		{Name: "reviewed_by_identity_holder_id", Label: "ReviewedByIdentityHolderID", Type: "string", MatchKey: true, InputKey: "reviewed_by_identity_holder_id", Clearable: true},
 		{Name: "reviewed_by_user_id", Label: "ReviewedByUserID", Type: "string", MatchKey: true, InputKey: "reviewed_by_user_id", Clearable: true},
-		{Name: "reviewer_id", Label: "ReviewerID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "scope_id", Label: "ScopeID", Type: "string", MatchKey: true, InputKey: "scope_id", Clearable: true},
 		{Name: "scope_name", Label: "ScopeName", Type: "string", MatchKey: true, InputKey: "scope_name", Clearable: true, CaseInsensitive: true},
 		{Name: "source", Label: "Source", Type: "string", MatchKey: true, InputKey: "source", Clearable: true},
@@ -10567,7 +10652,6 @@ func init() {
 		{Name: "source_definition_version", Label: "SourceDefinitionVersion", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "state", Label: "State", Type: "string", MatchKey: true, InputKey: "state", Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.ReviewStatus", InputKey: "status", Clearable: true},
 		{Name: "summary", Label: "Summary", Type: "string", MatchKey: true, InputKey: "summary", Clearable: true},
 		{Name: "system_internal_id", Label: "SystemInternalID", Type: "string", MatchKey: true, InputKey: "system_internal_id", Clearable: true},
@@ -10584,7 +10668,6 @@ func init() {
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "delegate_group_id", Label: "DelegateGroupID", Type: "string", MatchKey: true, InputKey: "delegate_group_id", Clearable: true},
-		{Name: "delegate_id", Label: "DelegateID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "delegate_identity_holder_id", Label: "DelegateIdentityHolderID", Type: "string", MatchKey: true, InputKey: "delegate_identity_holder_id", Clearable: true},
 		{Name: "delegate_name", Label: "DelegateName", Type: "string", MatchKey: true, InputKey: "delegate_name", Clearable: true},
 		{Name: "delegate_user_id", Label: "DelegateUserID", Type: "string", MatchKey: true, InputKey: "delegate_user_id", Clearable: true},
@@ -10629,7 +10712,6 @@ func init() {
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "stakeholder_group_id", Label: "StakeholderGroupID", Type: "string", MatchKey: true, InputKey: "stakeholder_group_id", Clearable: true},
-		{Name: "stakeholder_id", Label: "StakeholderID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "stakeholder_identity_holder_id", Label: "StakeholderIdentityHolderID", Type: "string", MatchKey: true, InputKey: "stakeholder_identity_holder_id", Clearable: true},
 		{Name: "stakeholder_name", Label: "StakeholderName", Type: "string", MatchKey: true, InputKey: "stakeholder_name", Clearable: true},
 		{Name: "stakeholder_user_id", Label: "StakeholderUserID", Type: "string", MatchKey: true, InputKey: "stakeholder_user_id", Clearable: true},
@@ -10710,6 +10792,7 @@ func init() {
 		{Name: "expires_at", Label: "ExpiresAt", Type: "time.Time", Clearable: true},
 		{Name: "landing_page", Label: "LandingPage", Type: "bool", Clearable: true},
 		{Name: "max_uses", Label: "MaxUses", Type: "int", Clearable: true},
+		{Name: "message", Label: "Message", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "name", Label: "Name", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "recipient_emails", Label: "RecipientEmails", Type: "[]string", Clearable: true},
@@ -10809,7 +10892,6 @@ func init() {
 		{Name: "source_definition_version", Label: "SourceDefinitionVersion", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true, Volatile: true},
 		{Name: "source_instance_id", Label: "SourceInstanceID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "source_key", Label: "SourceKey", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "source_name", Label: "SourceName", Type: "string", MatchKey: true, InputKey: "source_name", Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.ControlStatus", WorkflowEligible: true, InputKey: "status", Clearable: true, WebhookPayload: true},
 		{Name: "subcategory", Label: "Subcategory", Type: "string", WorkflowEligible: true, MatchKey: true, InputKey: "subcategory", Clearable: true},
 		{Name: "subcontrol_kind_id", Label: "SubcontrolKindID", Type: "string", MatchKey: true, InputKey: "subcontrol_kind_id", Clearable: true},
@@ -11043,6 +11125,8 @@ func init() {
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaTrustCenterDoc.Fields = []FieldDescriptor{
+		{Name: "agreement_required", Label: "AgreementRequired", Type: "bool"},
+		{Name: "approval_method", Label: "ApprovalMethod", Type: "enums.AccessGrantApprovalMethod"},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
@@ -11092,6 +11176,7 @@ func init() {
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaTrustCenterNDARequest.Fields = []FieldDescriptor{
+		{Name: "access_grant_id", Label: "AccessGrantID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "access_level", Label: "AccessLevel", Type: "enums.TrustCenterNDARequestAccessLevel", Clearable: true},
 		{Name: "approved_at", Label: "ApprovedAt", Type: "models.DateTime", Clearable: true},
 		{Name: "approved_by_user_id", Label: "ApprovedByUserID", Type: "string", MatchKey: true, Clearable: true},
@@ -11117,6 +11202,8 @@ func init() {
 	}
 	SchemaTrustCenterSetting.Fields = []FieldDescriptor{
 		{Name: "accent_color", Label: "AccentColor", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "access_approval_rules", Label: "AccessApprovalRules", Type: "models.TrustCenterNDARequestSetting", Clearable: true},
+		{Name: "access_approver_group_id", Label: "AccessApproverGroupID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "allow_subscribers", Label: "AllowSubscribers", Type: "bool", Clearable: true},
 		{Name: "auto_approval_rules", Label: "AutoApprovalRules", Type: "models.TrustCenterNDARequestSetting", Clearable: true},
 		{Name: "background_color", Label: "BackgroundColor", Type: "string", MatchKey: true, Clearable: true},
@@ -11601,6 +11688,136 @@ func init() {
 			Unique:      true,
 			CreateField: "owner_id",
 			Field:       "owner_id",
+		},
+	}
+	SchemaAccessGrant.Edges = []EdgeDescriptor{
+		{
+			Name:        "access_grant_documents",
+			Label:       "AccessGrantDocuments",
+			Target:      SchemaAccessGrantDocument,
+			TargetType:  "AccessGrantDocument",
+			CreateField: "access_grant_document_ids",
+			AddField:    "add_access_grant_document_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.AccessGrant.Query().
+					Where(predicate.AccessGrant(sql.FieldEQ("id", sourceID))).
+					QueryAccessGrantDocuments().
+					Where(predicate.AccessGrantDocument(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "granted_by_user",
+			Label:       "GrantedByUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "granted_by_user_id",
+			Field:       "granted_by_user_id",
+		},
+		{
+			Name:        "owner",
+			Label:       "Owner",
+			Target:      SchemaOrganization,
+			TargetType:  "Organization",
+			Unique:      true,
+			CreateField: "owner_id",
+			Field:       "owner_id",
+		},
+		{
+			Name:        "revoked_by_user",
+			Label:       "RevokedByUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "revoked_by_user_id",
+			Field:       "revoked_by_user_id",
+		},
+		{
+			Name:        "trust_center",
+			Label:       "TrustCenter",
+			Target:      SchemaTrustCenter,
+			TargetType:  "TrustCenter",
+			Unique:      true,
+			CreateField: "trust_center_id",
+			Field:       "trust_center_id",
+		},
+		{
+			Name:        "trust_center_docs",
+			Label:       "TrustCenterDocs",
+			Target:      SchemaTrustCenterDoc,
+			TargetType:  "TrustCenterDoc",
+			CreateField: "trust_center_doc_ids",
+			Through:     true,
+			LinkThrough: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) error {
+				existing, err := client.AccessGrantDocument.Query().
+					Where(accessgrantdocument.AccessGrantID(sourceID), accessgrantdocument.TrustCenterDocIDIn(targetIDs...)).
+					All(ctx)
+				if err != nil {
+					return err
+				}
+
+				linked := make(map[string]struct{}, len(existing))
+				for _, row := range existing {
+					linked[row.TrustCenterDocID] = struct{}{}
+				}
+
+				for _, targetID := range targetIDs {
+					if _, ok := linked[targetID]; ok {
+						continue
+					}
+
+					if err := client.AccessGrantDocument.Create().SetAccessGrantID(sourceID).SetTrustCenterDocID(targetID).Exec(ctx); err != nil && !generated.IsConstraintError(err) {
+						return err
+					}
+				}
+
+				return nil
+			},
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.AccessGrantDocument.Query().
+					Where(accessgrantdocument.AccessGrantID(sourceID), accessgrantdocument.TrustCenterDocIDIn(targetIDs...)).
+					Select(accessgrantdocument.FieldTrustCenterDocID).
+					Strings(ctx)
+			},
+		},
+	}
+	SchemaAccessGrantDocument.Edges = []EdgeDescriptor{
+		{
+			Name:        "access_grant",
+			Label:       "AccessGrant",
+			Target:      SchemaAccessGrant,
+			TargetType:  "AccessGrant",
+			Unique:      true,
+			CreateField: "access_grant_id",
+			Field:       "access_grant_id",
+		},
+		{
+			Name:        "granted_by_user",
+			Label:       "GrantedByUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "granted_by_user_id",
+			Field:       "granted_by_user_id",
+		},
+		{
+			Name:        "revoked_by_user",
+			Label:       "RevokedByUser",
+			Target:      SchemaUser,
+			TargetType:  "User",
+			Unique:      true,
+			CreateField: "revoked_by_user_id",
+			Field:       "revoked_by_user_id",
+		},
+		{
+			Name:        "trust_center_doc",
+			Label:       "TrustCenterDoc",
+			Target:      SchemaTrustCenterDoc,
+			TargetType:  "TrustCenterDoc",
+			Unique:      true,
+			CreateField: "trust_center_doc_id",
+			Field:       "trust_center_doc_id",
 		},
 	}
 	SchemaActionPlan.Edges = []EdgeDescriptor{
@@ -20794,6 +21011,36 @@ func init() {
 	}
 	SchemaOrganization.Edges = []EdgeDescriptor{
 		{
+			Name:        "access_grant_creators",
+			Label:       "AccessGrantCreators",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			CreateField: "access_grant_creator_ids",
+			AddField:    "add_access_grant_creator_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Organization.Query().
+					Where(predicate.Organization(sql.FieldEQ("id", sourceID))).
+					QueryAccessGrantCreators().
+					Where(predicate.Group(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "access_grants",
+			Label:       "AccessGrants",
+			Target:      SchemaAccessGrant,
+			TargetType:  "AccessGrant",
+			CreateField: "access_grant_ids",
+			AddField:    "add_access_grant_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.Organization.Query().
+					Where(predicate.Organization(sql.FieldEQ("id", sourceID))).
+					QueryAccessGrants().
+					Where(predicate.AccessGrant(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
 			Name:        "action_plan_creators",
 			Label:       "ActionPlanCreators",
 			Target:      SchemaGroup,
@@ -25704,15 +25951,6 @@ func init() {
 			Field:       "reviewed_by_user_id",
 		},
 		{
-			Name:        "reviewer",
-			Label:       "Reviewer",
-			Target:      SchemaUser,
-			TargetType:  "User",
-			Unique:      true,
-			CreateField: "reviewer_id",
-			Field:       "reviewer_id",
-		},
-		{
 			Name:        "risks",
 			Label:       "Risks",
 			Target:      SchemaRisk,
@@ -25881,15 +26119,6 @@ func init() {
 			},
 		},
 		{
-			Name:        "delegate",
-			Label:       "Delegate",
-			Target:      SchemaGroup,
-			TargetType:  "Group",
-			Unique:      true,
-			CreateField: "delegate_id",
-			Field:       "delegate_id",
-		},
-		{
 			Name:        "delegate_group",
 			Label:       "DelegateGroup",
 			Target:      SchemaGroup,
@@ -26017,21 +26246,6 @@ func init() {
 					Where(predicate.Risk(sql.FieldEQ("id", sourceID))).
 					QueryInternalPolicies().
 					Where(predicate.InternalPolicy(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
-		},
-		{
-			Name:        "legacy_entities",
-			Label:       "LegacyEntities",
-			Target:      SchemaEntity,
-			TargetType:  "Entity",
-			CreateField: "legacy_entity_ids",
-			AddField:    "add_legacy_entity_ids",
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.Risk.Query().
-					Where(predicate.Risk(sql.FieldEQ("id", sourceID))).
-					QueryLegacyEntities().
-					Where(predicate.Entity(sql.FieldIn("id", targetIDs...))).
 					IDs(ctx)
 			},
 		},
@@ -26165,15 +26379,6 @@ func init() {
 			Unique:      true,
 			CreateField: "scope_id",
 			Field:       "scope_id",
-		},
-		{
-			Name:        "stakeholder",
-			Label:       "Stakeholder",
-			Target:      SchemaGroup,
-			TargetType:  "Group",
-			Unique:      true,
-			CreateField: "stakeholder_id",
-			Field:       "stakeholder_id",
 		},
 		{
 			Name:        "stakeholder_group",
@@ -28043,6 +28248,21 @@ func init() {
 	}
 	SchemaTrustCenter.Edges = []EdgeDescriptor{
 		{
+			Name:        "access_grants",
+			Label:       "AccessGrants",
+			Target:      SchemaAccessGrant,
+			TargetType:  "AccessGrant",
+			CreateField: "access_grant_ids",
+			AddField:    "add_access_grant_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.TrustCenter.Query().
+					Where(predicate.TrustCenter(sql.FieldEQ("id", sourceID))).
+					QueryAccessGrants().
+					Where(predicate.AccessGrant(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
 			Name:        "blocked_groups",
 			Label:       "BlockedGroups",
 			Target:      SchemaGroup,
@@ -28344,6 +28564,60 @@ func init() {
 	}
 	SchemaTrustCenterDoc.Edges = []EdgeDescriptor{
 		{
+			Name:        "access_grant_documents",
+			Label:       "AccessGrantDocuments",
+			Target:      SchemaAccessGrantDocument,
+			TargetType:  "AccessGrantDocument",
+			CreateField: "access_grant_document_ids",
+			AddField:    "add_access_grant_document_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.TrustCenterDoc.Query().
+					Where(predicate.TrustCenterDoc(sql.FieldEQ("id", sourceID))).
+					QueryAccessGrantDocuments().
+					Where(predicate.AccessGrantDocument(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
+		},
+		{
+			Name:        "access_grants",
+			Label:       "AccessGrants",
+			Target:      SchemaAccessGrant,
+			TargetType:  "AccessGrant",
+			CreateField: "access_grant_ids",
+			Through:     true,
+			LinkThrough: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) error {
+				existing, err := client.AccessGrantDocument.Query().
+					Where(accessgrantdocument.TrustCenterDocID(sourceID), accessgrantdocument.AccessGrantIDIn(targetIDs...)).
+					All(ctx)
+				if err != nil {
+					return err
+				}
+
+				linked := make(map[string]struct{}, len(existing))
+				for _, row := range existing {
+					linked[row.AccessGrantID] = struct{}{}
+				}
+
+				for _, targetID := range targetIDs {
+					if _, ok := linked[targetID]; ok {
+						continue
+					}
+
+					if err := client.AccessGrantDocument.Create().SetTrustCenterDocID(sourceID).SetAccessGrantID(targetID).Exec(ctx); err != nil && !generated.IsConstraintError(err) {
+						return err
+					}
+				}
+
+				return nil
+			},
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.AccessGrantDocument.Query().
+					Where(accessgrantdocument.TrustCenterDocID(sourceID), accessgrantdocument.AccessGrantIDIn(targetIDs...)).
+					Select(accessgrantdocument.FieldAccessGrantID).
+					Strings(ctx)
+			},
+		},
+		{
 			Name:        "blocked_groups",
 			Label:       "BlockedGroups",
 			Target:      SchemaGroup,
@@ -28417,6 +28691,22 @@ func init() {
 			Unique:      true,
 			CreateField: "trust_center_doc_kind_id",
 			Field:       "trust_center_doc_kind_id",
+		},
+		{
+			Name:        "trust_center_nda_requests",
+			Label:       "TrustCenterNdaRequests",
+			Target:      SchemaTrustCenterNDARequest,
+			TargetType:  "TrustCenterNDARequest",
+			CreateField: "trust_center_nda_request_ids",
+			AddField:    "add_trust_center_nda_request_ids",
+			ManyToMany:  true,
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.TrustCenterDoc.Query().
+					Where(predicate.TrustCenterDoc(sql.FieldEQ("id", sourceID))).
+					QueryTrustCenterNdaRequests().
+					Where(predicate.TrustCenterNDARequest(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 	}
 	SchemaTrustCenterEntity.Edges = []EdgeDescriptor{
@@ -28539,6 +28829,15 @@ func init() {
 	}
 	SchemaTrustCenterNDARequest.Edges = []EdgeDescriptor{
 		{
+			Name:        "access_grant",
+			Label:       "AccessGrant",
+			Target:      SchemaAccessGrant,
+			TargetType:  "AccessGrant",
+			Unique:      true,
+			CreateField: "access_grant_id",
+			Field:       "access_grant_id",
+		},
+		{
 			Name:        "approved_by_user",
 			Label:       "ApprovedByUser",
 			Target:      SchemaUser,
@@ -28611,6 +28910,7 @@ func init() {
 			TargetType:  "TrustCenterDoc",
 			CreateField: "trust_center_doc_ids",
 			AddField:    "add_trust_center_doc_ids",
+			ManyToMany:  true,
 			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
 				return client.TrustCenterNDARequest.Query().
 					Where(predicate.TrustCenterNDARequest(sql.FieldEQ("id", sourceID))).
@@ -28621,6 +28921,15 @@ func init() {
 		},
 	}
 	SchemaTrustCenterSetting.Edges = []EdgeDescriptor{
+		{
+			Name:        "access_approver_group",
+			Label:       "AccessApproverGroup",
+			Target:      SchemaGroup,
+			TargetType:  "Group",
+			Unique:      true,
+			CreateField: "access_approver_group_id",
+			Field:       "access_approver_group_id",
+		},
 		{
 			Name:        "blocked_groups",
 			Label:       "BlockedGroups",
@@ -32887,13 +33196,6 @@ func init() {
 		input, err := jsonx.Decode[generated.CreateIdentityHolderInput](payload)
 		if err != nil {
 			return nil, logError(ctx, ref, ErrDecodeFailed, err)
-		}
-
-		if input.AlternateEmail != nil {
-			if err := identityholder.AlternateEmailValidator(*input.AlternateEmail); err != nil {
-				logSanitizedIngestField(ctx, "identity_holder", "alternate_email", err)
-				input.AlternateEmail = nil
-			}
 		}
 
 		if input.AvatarRemoteURL != nil {
@@ -38636,6 +38938,8 @@ func applyThroughEdgeIDs(ctx context.Context, client *generated.Client, s *Schem
 
 var allSchemas = []*Schema{
 	SchemaAPIToken,
+	SchemaAccessGrant,
+	SchemaAccessGrantDocument,
 	SchemaActionPlan,
 	SchemaAssessment,
 	SchemaAssessmentPolicy,

@@ -214,6 +214,15 @@ func (t TrustCenter) Edges() []ent.Edge {
 		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema:    t,
+			edgeSchema:    AccessGrant{},
+			cascadeDelete: "TrustCenter",
+			// a grant belongs to one trust center for its lifetime and its tuples are synced by its own hook
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
+			},
+		}),
+		edgeToWithPagination(&edgeDefinition{
+			fromSchema:    t,
 			name:          "faqs",
 			edgeSchema:    TrustCenterFAQ{},
 			cascadeDelete: "TrustCenter",

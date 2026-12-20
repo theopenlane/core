@@ -399,6 +399,780 @@ input APITokenWhereInput {
 	"""
 	scopesHas: String
 }
+type AccessGrant implements Node @modules(names: ["any_module"]) {
+	id: ID!
+	createdAt: Time
+	updatedAt: Time
+	createdBy: String
+	updatedBy: String
+	"""
+	the real user acting through an impersonation session when the record was last mutated, if any
+	"""
+	updatedByImpersonator: String
+	"""
+	the ID of the organization owner of the object
+	"""
+	ownerID: ID
+	"""
+	ID of the trust center the grant belongs to, a credential issued for the grant only works for this trust center
+	"""
+	trustCenterID: ID
+	"""
+	email address of the person the grant is for, stored as a bare lower case address
+	"""
+	email: String!
+	"""
+	name of the person the grant is for
+	"""
+	name: String
+	"""
+	company of the person the grant is for
+	"""
+	companyName: String
+	"""
+	status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
+	"""
+	status: AccessGrantAccessGrantStatus!
+	"""
+	whether the grant covers every object included in full access grants or only the objects linked to it
+	"""
+	scope: AccessGrantAccessGrantScope!
+	"""
+	how the grant was approved
+	"""
+	approvalMethod: AccessGrantAccessGrantApprovalMethod
+	"""
+	when the grant was approved
+	"""
+	grantedAt: Time
+	"""
+	ID of the user who approved the grant, empty when it was approved automatically
+	"""
+	grantedByUserID: ID
+	"""
+	when the person first proved control of the email address
+	"""
+	emailVerifiedAt: Time
+	"""
+	when the person signed the agreement the grant requires
+	"""
+	agreementSignedAt: Time
+	"""
+	when the grant was revoked
+	"""
+	revokedAt: Time
+	"""
+	ID of the user who revoked the grant
+	"""
+	revokedByUserID: ID
+	"""
+	when the grant stops giving access, empty for no expiry
+	"""
+	expiresAt: Time
+	owner: Organization
+	trustCenter: TrustCenter
+	trustCenterDocs(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for TrustCenterDocs returned from the connection.
+		"""
+		orderBy: [TrustCenterDocOrder!]
+
+		"""
+		Filtering options for TrustCenterDocs returned from the connection.
+		"""
+		where: TrustCenterDocWhereInput
+	): TrustCenterDocConnection!
+	grantedByUser: User
+	revokedByUser: User
+	accessGrantDocuments(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for AccessGrantDocuments returned from the connection.
+		"""
+		orderBy: [AccessGrantDocumentOrder!]
+
+		"""
+		Filtering options for AccessGrantDocuments returned from the connection.
+		"""
+		where: AccessGrantDocumentWhereInput
+	): AccessGrantDocumentConnection!
+}
+"""
+AccessGrantAccessGrantApprovalMethod is enum for the field approval_method
+"""
+enum AccessGrantAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+	MANUAL
+	AUTOMATIC
+}
+"""
+AccessGrantAccessGrantScope is enum for the field scope
+"""
+enum AccessGrantAccessGrantScope @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantScope") {
+	ALL
+	SELECTED
+}
+"""
+AccessGrantAccessGrantStatus is enum for the field status
+"""
+enum AccessGrantAccessGrantStatus @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantStatus") {
+	PENDING
+	ACTIVE
+	REVOKED
+}
+"""
+A connection to a list of items.
+"""
+type AccessGrantConnection {
+	"""
+	A list of edges.
+	"""
+	edges: [AccessGrantEdge]
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of items in the connection.
+	"""
+	totalCount: Int!
+}
+"""
+Return response for createAccessGrant mutation
+"""
+type AccessGrantCreatePayload {
+	"""
+	Created accessGrant
+	"""
+	accessGrant: AccessGrant!
+}
+"""
+Return response for deleteAccessGrant mutation
+"""
+type AccessGrantDeletePayload {
+	"""
+	Deleted accessGrant ID
+	"""
+	deletedID: ID!
+}
+type AccessGrantDocument implements Node @modules(names: ["any_module"]) {
+	id: ID!
+	createdAt: Time
+	updatedAt: Time
+	createdBy: String
+	updatedBy: String
+	"""
+	the real user acting through an impersonation session when the record was last mutated, if any
+	"""
+	updatedByImpersonator: String
+	"""
+	the access grant that names the document
+	"""
+	accessGrantID: ID!
+	"""
+	the document the access grant names
+	"""
+	trustCenterDocID: ID!
+	"""
+	whether the access grant gives access to the document
+	"""
+	status: AccessGrantDocumentAccessGrantStatus!
+	"""
+	when the document was added to the access grant
+	"""
+	requestedAt: Time!
+	"""
+	when the document was approved for the access grant, which can be before it gives access
+	"""
+	approvedAt: Time
+	"""
+	how the document was approved for the access grant
+	"""
+	approvalMethod: AccessGrantDocumentAccessGrantApprovalMethod
+	"""
+	the user who approved the document for the access grant, empty when it was approved automatically
+	"""
+	grantedByUserID: ID
+	"""
+	when the access grant began giving access to the document
+	"""
+	grantedAt: Time
+	"""
+	when access to the document was revoked or declined
+	"""
+	revokedAt: Time
+	"""
+	the user who revoked or declined access to the document
+	"""
+	revokedByUserID: ID
+	accessGrant: AccessGrant!
+	trustCenterDoc: TrustCenterDoc!
+	grantedByUser: User
+	revokedByUser: User
+}
+"""
+AccessGrantDocumentAccessGrantApprovalMethod is enum for the field approval_method
+"""
+enum AccessGrantDocumentAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+	MANUAL
+	AUTOMATIC
+}
+"""
+AccessGrantDocumentAccessGrantStatus is enum for the field status
+"""
+enum AccessGrantDocumentAccessGrantStatus @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantStatus") {
+	PENDING
+	ACTIVE
+	REVOKED
+}
+"""
+A connection to a list of items.
+"""
+type AccessGrantDocumentConnection {
+	"""
+	A list of edges.
+	"""
+	edges: [AccessGrantDocumentEdge]
+	"""
+	Information to aid in pagination.
+	"""
+	pageInfo: PageInfo!
+	"""
+	Identifies the total count of items in the connection.
+	"""
+	totalCount: Int!
+}
+"""
+An edge in a connection.
+"""
+type AccessGrantDocumentEdge {
+	"""
+	The item at the end of the edge.
+	"""
+	node: AccessGrantDocument
+	"""
+	A cursor for use in pagination.
+	"""
+	cursor: Cursor!
+}
+"""
+Ordering options for AccessGrantDocument connections
+"""
+input AccessGrantDocumentOrder {
+	"""
+	The ordering direction.
+	"""
+	direction: OrderDirection! = ASC
+	"""
+	The field by which to order AccessGrantDocuments.
+	"""
+	field: AccessGrantDocumentOrderField!
+}
+"""
+Properties by which AccessGrantDocument connections can be ordered.
+"""
+enum AccessGrantDocumentOrderField {
+	created_at
+	updated_at
+	granted_at
+}
+"""
+AccessGrantDocumentWhereInput is used for filtering AccessGrantDocument objects.
+Input was generated by ent.
+"""
+input AccessGrantDocumentWhereInput {
+	not: AccessGrantDocumentWhereInput
+	and: [AccessGrantDocumentWhereInput!]
+	or: [AccessGrantDocumentWhereInput!]
+	"""
+	id field predicates
+	"""
+	id: ID
+	idNEQ: ID
+	idIn: [ID!]
+	idNotIn: [ID!]
+	idEqualFold: ID
+	idContainsFold: ID
+	"""
+	created_at field predicates
+	"""
+	createdAt: Time
+	createdAtGT: Time
+	createdAtGTE: Time
+	createdAtLT: Time
+	createdAtLTE: Time
+	createdAtIsNil: Boolean
+	createdAtNotNil: Boolean
+	"""
+	updated_at field predicates
+	"""
+	updatedAt: Time
+	updatedAtGT: Time
+	updatedAtGTE: Time
+	updatedAtLT: Time
+	updatedAtLTE: Time
+	updatedAtIsNil: Boolean
+	updatedAtNotNil: Boolean
+	"""
+	created_by field predicates
+	"""
+	createdBy: String
+	createdByNEQ: String
+	createdByIn: [String!]
+	createdByNotIn: [String!]
+	createdByContains: String
+	createdByHasPrefix: String
+	createdByHasSuffix: String
+	createdByIsNil: Boolean
+	createdByNotNil: Boolean
+	createdByEqualFold: String
+	createdByContainsFold: String
+	"""
+	updated_by field predicates
+	"""
+	updatedBy: String
+	updatedByNEQ: String
+	updatedByIn: [String!]
+	updatedByNotIn: [String!]
+	updatedByContains: String
+	updatedByHasPrefix: String
+	updatedByHasSuffix: String
+	updatedByIsNil: Boolean
+	updatedByNotNil: Boolean
+	updatedByEqualFold: String
+	updatedByContainsFold: String
+	"""
+	updated_by_impersonator field predicates
+	"""
+	updatedByImpersonator: String
+	updatedByImpersonatorNEQ: String
+	updatedByImpersonatorIn: [String!]
+	updatedByImpersonatorNotIn: [String!]
+	updatedByImpersonatorContains: String
+	updatedByImpersonatorHasPrefix: String
+	updatedByImpersonatorHasSuffix: String
+	updatedByImpersonatorIsNil: Boolean
+	updatedByImpersonatorNotNil: Boolean
+	updatedByImpersonatorEqualFold: String
+	updatedByImpersonatorContainsFold: String
+	"""
+	status field predicates
+	"""
+	status: AccessGrantDocumentAccessGrantStatus
+	statusNEQ: AccessGrantDocumentAccessGrantStatus
+	statusIn: [AccessGrantDocumentAccessGrantStatus!]
+	statusNotIn: [AccessGrantDocumentAccessGrantStatus!]
+	"""
+	requested_at field predicates
+	"""
+	requestedAt: Time
+	requestedAtGT: Time
+	requestedAtGTE: Time
+	requestedAtLT: Time
+	requestedAtLTE: Time
+	"""
+	approved_at field predicates
+	"""
+	approvedAt: Time
+	approvedAtGT: Time
+	approvedAtGTE: Time
+	approvedAtLT: Time
+	approvedAtLTE: Time
+	approvedAtIsNil: Boolean
+	approvedAtNotNil: Boolean
+	"""
+	approval_method field predicates
+	"""
+	approvalMethod: AccessGrantDocumentAccessGrantApprovalMethod
+	approvalMethodNEQ: AccessGrantDocumentAccessGrantApprovalMethod
+	approvalMethodIn: [AccessGrantDocumentAccessGrantApprovalMethod!]
+	approvalMethodNotIn: [AccessGrantDocumentAccessGrantApprovalMethod!]
+	approvalMethodIsNil: Boolean
+	approvalMethodNotNil: Boolean
+	"""
+	granted_at field predicates
+	"""
+	grantedAt: Time
+	grantedAtGT: Time
+	grantedAtGTE: Time
+	grantedAtLT: Time
+	grantedAtLTE: Time
+	grantedAtIsNil: Boolean
+	grantedAtNotNil: Boolean
+	"""
+	revoked_at field predicates
+	"""
+	revokedAt: Time
+	revokedAtGT: Time
+	revokedAtGTE: Time
+	revokedAtLT: Time
+	revokedAtLTE: Time
+	revokedAtIsNil: Boolean
+	revokedAtNotNil: Boolean
+}
+"""
+An edge in a connection.
+"""
+type AccessGrantEdge {
+	"""
+	The item at the end of the edge.
+	"""
+	node: AccessGrant
+	"""
+	A cursor for use in pagination.
+	"""
+	cursor: Cursor!
+}
+"""
+Ordering options for AccessGrant connections
+"""
+input AccessGrantOrder {
+	"""
+	The ordering direction.
+	"""
+	direction: OrderDirection! = ASC
+	"""
+	The field by which to order AccessGrants.
+	"""
+	field: AccessGrantOrderField!
+}
+"""
+Properties by which AccessGrant connections can be ordered.
+"""
+enum AccessGrantOrderField {
+	created_at
+	updated_at
+	email
+	status
+	granted_at
+	expires_at
+}
+"""
+Return response for updateAccessGrant mutation
+"""
+type AccessGrantUpdatePayload {
+	"""
+	Updated accessGrant
+	"""
+	accessGrant: AccessGrant!
+}
+"""
+AccessGrantWhereInput is used for filtering AccessGrant objects.
+Input was generated by ent.
+"""
+input AccessGrantWhereInput {
+	not: AccessGrantWhereInput
+	and: [AccessGrantWhereInput!]
+	or: [AccessGrantWhereInput!]
+	"""
+	id field predicates
+	"""
+	id: ID
+	idNEQ: ID
+	idIn: [ID!]
+	idNotIn: [ID!]
+	idEqualFold: ID
+	idContainsFold: ID
+	"""
+	created_at field predicates
+	"""
+	createdAt: Time
+	createdAtGT: Time
+	createdAtGTE: Time
+	createdAtLT: Time
+	createdAtLTE: Time
+	createdAtIsNil: Boolean
+	createdAtNotNil: Boolean
+	"""
+	updated_at field predicates
+	"""
+	updatedAt: Time
+	updatedAtGT: Time
+	updatedAtGTE: Time
+	updatedAtLT: Time
+	updatedAtLTE: Time
+	updatedAtIsNil: Boolean
+	updatedAtNotNil: Boolean
+	"""
+	created_by field predicates
+	"""
+	createdBy: String
+	createdByNEQ: String
+	createdByIn: [String!]
+	createdByNotIn: [String!]
+	createdByContains: String
+	createdByHasPrefix: String
+	createdByHasSuffix: String
+	createdByIsNil: Boolean
+	createdByNotNil: Boolean
+	createdByEqualFold: String
+	createdByContainsFold: String
+	"""
+	updated_by field predicates
+	"""
+	updatedBy: String
+	updatedByNEQ: String
+	updatedByIn: [String!]
+	updatedByNotIn: [String!]
+	updatedByContains: String
+	updatedByHasPrefix: String
+	updatedByHasSuffix: String
+	updatedByIsNil: Boolean
+	updatedByNotNil: Boolean
+	updatedByEqualFold: String
+	updatedByContainsFold: String
+	"""
+	updated_by_impersonator field predicates
+	"""
+	updatedByImpersonator: String
+	updatedByImpersonatorNEQ: String
+	updatedByImpersonatorIn: [String!]
+	updatedByImpersonatorNotIn: [String!]
+	updatedByImpersonatorContains: String
+	updatedByImpersonatorHasPrefix: String
+	updatedByImpersonatorHasSuffix: String
+	updatedByImpersonatorIsNil: Boolean
+	updatedByImpersonatorNotNil: Boolean
+	updatedByImpersonatorEqualFold: String
+	updatedByImpersonatorContainsFold: String
+	"""
+	owner_id field predicates
+	"""
+	ownerID: ID
+	ownerIDNEQ: ID
+	ownerIDIn: [ID!]
+	ownerIDNotIn: [ID!]
+	ownerIDContains: ID
+	ownerIDHasPrefix: ID
+	ownerIDHasSuffix: ID
+	ownerIDIsNil: Boolean
+	ownerIDNotNil: Boolean
+	ownerIDEqualFold: ID
+	ownerIDContainsFold: ID
+	"""
+	trust_center_id field predicates
+	"""
+	trustCenterID: ID
+	trustCenterIDNEQ: ID
+	trustCenterIDIn: [ID!]
+	trustCenterIDNotIn: [ID!]
+	trustCenterIDContains: ID
+	trustCenterIDHasPrefix: ID
+	trustCenterIDHasSuffix: ID
+	trustCenterIDIsNil: Boolean
+	trustCenterIDNotNil: Boolean
+	trustCenterIDEqualFold: ID
+	trustCenterIDContainsFold: ID
+	"""
+	email field predicates
+	"""
+	email: String
+	emailNEQ: String
+	emailIn: [String!]
+	emailNotIn: [String!]
+	emailContains: String
+	emailHasPrefix: String
+	emailHasSuffix: String
+	emailEqualFold: String
+	emailContainsFold: String
+	"""
+	name field predicates
+	"""
+	name: String
+	nameNEQ: String
+	nameIn: [String!]
+	nameNotIn: [String!]
+	nameContains: String
+	nameHasPrefix: String
+	nameHasSuffix: String
+	nameIsNil: Boolean
+	nameNotNil: Boolean
+	nameEqualFold: String
+	nameContainsFold: String
+	"""
+	company_name field predicates
+	"""
+	companyName: String
+	companyNameNEQ: String
+	companyNameIn: [String!]
+	companyNameNotIn: [String!]
+	companyNameContains: String
+	companyNameHasPrefix: String
+	companyNameHasSuffix: String
+	companyNameIsNil: Boolean
+	companyNameNotNil: Boolean
+	companyNameEqualFold: String
+	companyNameContainsFold: String
+	"""
+	status field predicates
+	"""
+	status: AccessGrantAccessGrantStatus
+	statusNEQ: AccessGrantAccessGrantStatus
+	statusIn: [AccessGrantAccessGrantStatus!]
+	statusNotIn: [AccessGrantAccessGrantStatus!]
+	"""
+	scope field predicates
+	"""
+	scope: AccessGrantAccessGrantScope
+	scopeNEQ: AccessGrantAccessGrantScope
+	scopeIn: [AccessGrantAccessGrantScope!]
+	scopeNotIn: [AccessGrantAccessGrantScope!]
+	"""
+	approval_method field predicates
+	"""
+	approvalMethod: AccessGrantAccessGrantApprovalMethod
+	approvalMethodNEQ: AccessGrantAccessGrantApprovalMethod
+	approvalMethodIn: [AccessGrantAccessGrantApprovalMethod!]
+	approvalMethodNotIn: [AccessGrantAccessGrantApprovalMethod!]
+	approvalMethodIsNil: Boolean
+	approvalMethodNotNil: Boolean
+	"""
+	granted_at field predicates
+	"""
+	grantedAt: Time
+	grantedAtGT: Time
+	grantedAtGTE: Time
+	grantedAtLT: Time
+	grantedAtLTE: Time
+	grantedAtIsNil: Boolean
+	grantedAtNotNil: Boolean
+	"""
+	granted_by_user_id field predicates
+	"""
+	grantedByUserID: ID
+	grantedByUserIDNEQ: ID
+	grantedByUserIDIn: [ID!]
+	grantedByUserIDNotIn: [ID!]
+	grantedByUserIDContains: ID
+	grantedByUserIDHasPrefix: ID
+	grantedByUserIDHasSuffix: ID
+	grantedByUserIDIsNil: Boolean
+	grantedByUserIDNotNil: Boolean
+	grantedByUserIDEqualFold: ID
+	grantedByUserIDContainsFold: ID
+	"""
+	email_verified_at field predicates
+	"""
+	emailVerifiedAt: Time
+	emailVerifiedAtGT: Time
+	emailVerifiedAtGTE: Time
+	emailVerifiedAtLT: Time
+	emailVerifiedAtLTE: Time
+	emailVerifiedAtIsNil: Boolean
+	emailVerifiedAtNotNil: Boolean
+	"""
+	agreement_signed_at field predicates
+	"""
+	agreementSignedAt: Time
+	agreementSignedAtGT: Time
+	agreementSignedAtGTE: Time
+	agreementSignedAtLT: Time
+	agreementSignedAtLTE: Time
+	agreementSignedAtIsNil: Boolean
+	agreementSignedAtNotNil: Boolean
+	"""
+	revoked_at field predicates
+	"""
+	revokedAt: Time
+	revokedAtGT: Time
+	revokedAtGTE: Time
+	revokedAtLT: Time
+	revokedAtLTE: Time
+	revokedAtIsNil: Boolean
+	revokedAtNotNil: Boolean
+	"""
+	revoked_by_user_id field predicates
+	"""
+	revokedByUserID: ID
+	revokedByUserIDNEQ: ID
+	revokedByUserIDIn: [ID!]
+	revokedByUserIDNotIn: [ID!]
+	revokedByUserIDContains: ID
+	revokedByUserIDHasPrefix: ID
+	revokedByUserIDHasSuffix: ID
+	revokedByUserIDIsNil: Boolean
+	revokedByUserIDNotNil: Boolean
+	revokedByUserIDEqualFold: ID
+	revokedByUserIDContainsFold: ID
+	"""
+	expires_at field predicates
+	"""
+	expiresAt: Time
+	expiresAtGT: Time
+	expiresAtGTE: Time
+	expiresAtLT: Time
+	expiresAtLTE: Time
+	expiresAtIsNil: Boolean
+	expiresAtNotNil: Boolean
+	"""
+	owner edge predicates
+	"""
+	hasOwner: Boolean
+	hasOwnerWith: [OrganizationWhereInput!]
+	"""
+	trust_center edge predicates
+	"""
+	hasTrustCenter: Boolean
+	hasTrustCenterWith: [TrustCenterWhereInput!]
+	"""
+	trust_center_docs edge predicates
+	"""
+	hasTrustCenterDocs: Boolean
+	hasTrustCenterDocsWith: [TrustCenterDocWhereInput!]
+	"""
+	granted_by_user edge predicates
+	"""
+	hasGrantedByUser: Boolean
+	hasGrantedByUserWith: [UserWhereInput!]
+	"""
+	revoked_by_user edge predicates
+	"""
+	hasRevokedByUser: Boolean
+	hasRevokedByUserWith: [UserWhereInput!]
+	"""
+	access_grant_documents edge predicates
+	"""
+	hasAccessGrantDocuments: Boolean
+	hasAccessGrantDocumentsWith: [AccessGrantDocumentWhereInput!]
+}
 """
 Return response for markNotificationsAsRead mutation
 """
@@ -2543,12 +3317,6 @@ type AssessmentDeletePayload {
 	Deleted assessment ID
 	"""
 	deletedID: ID!
-}
-"""
-Return response for createAssessmentDomain mutation
-"""
-type AssessmentDomainCreatePayload {
-	customDomain: CustomDomain!
 }
 """
 An edge in a connection.
@@ -9474,10 +10242,6 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
 	"""
 	source: ControlControlSource @externalSource(source: FRAMEWORK)
 	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String @deprecated(reason: "use control_origin_name instead")
-	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
 	referenceFramework: String @externalSource(source: FRAMEWORK)
@@ -10594,56 +11358,6 @@ type ControlBulkUpdatePayload {
 	"""
 	error: String
 }
-type ControlCategory {
-	name: String!
-	referenceFramework: String
-}
-"""
-A connection to a list of items.
-"""
-type ControlCategoryConnection {
-	"""
-	A list of edges.
-	"""
-	edges: [ControlCategoryEdge]
-	"""
-	Information to aid in pagination.
-	"""
-	pageInfo: PageInfo!
-	"""
-	Identifies the total count of items in the connection.
-	"""
-	totalCount: Int!
-}
-"""
-An edge in a connection.
-"""
-type ControlCategoryEdge {
-	"""
-	The item at the end of the edge.
-	"""
-	node: ControlCategory!
-}
-"""
-Ordering options for ControlCategory connections
-"""
-input ControlCategoryOrder {
-	"""
-	The ordering direction.
-	"""
-	direction: OrderDirection! = ASC
-	"""
-	The field by which to order ControlCategories.
-	"""
-	field: ControlCategoryOrderField!
-}
-"""
-Properties by which ControlCategory connections can be ordered.
-"""
-enum ControlCategoryOrderField {
-	category
-	referenceFramework
-}
 """
 ControlChange describes the diffs for a single control identified by refCode
 """
@@ -10826,10 +11540,6 @@ type ControlFieldDiff {
 	"""
 	diff: String
 }
-type ControlGroup {
-	category: String!
-	controls: ControlConnection!
-}
 """
 ControlGroupByBucket is a group of controls sharing the same value for the grouped field
 """
@@ -10883,13 +11593,6 @@ ControlGroupByField are the Control fields that can be grouped on
 enum ControlGroupByField {
 	CATEGORY
 	SUBCATEGORY
-}
-type ControlGroupConnection {
-	edges: [ControlGroupEdge!]!
-}
-type ControlGroupEdge {
-	pageInfo: PageInfo!
-	node: ControlGroup!
 }
 type ControlImplementation implements Node @modules(names: ["compliance_module"]) {
 	id: ID!
@@ -13656,20 +14359,6 @@ input ControlWhereInput {
 	sourceIsNil: Boolean
 	sourceNotNil: Boolean
 	"""
-	source_name field predicates
-	"""
-	sourceName: String
-	sourceNameNEQ: String
-	sourceNameIn: [String!]
-	sourceNameNotIn: [String!]
-	sourceNameContains: String
-	sourceNameHasPrefix: String
-	sourceNameHasSuffix: String
-	sourceNameIsNil: Boolean
-	sourceNameNotNil: Boolean
-	sourceNameEqualFold: String
-	sourceNameContainsFold: String
-	"""
 	reference_framework field predicates
 	"""
 	referenceFramework: String
@@ -14226,6 +14915,35 @@ input CreateAPITokenInput {
 	ownerID: ID
 }
 """
+CreateAccessGrantInput is used for create AccessGrant object.
+Input was generated by ent.
+"""
+input CreateAccessGrantInput {
+	"""
+	email address of the person the grant is for, stored as a bare lower case address
+	"""
+	email: String!
+	"""
+	name of the person the grant is for
+	"""
+	name: String
+	"""
+	company of the person the grant is for
+	"""
+	companyName: String
+	"""
+	whether the grant covers every object included in full access grants or only the objects linked to it
+	"""
+	scope: AccessGrantAccessGrantScope
+	"""
+	when the grant stops giving access, empty for no expiry
+	"""
+	expiresAt: Time
+	ownerID: ID
+	trustCenterID: ID
+	trustCenterDocIDs: [ID!]
+}
+"""
 CreateActionPlanInput is used for create ActionPlan object.
 Input was generated by ent.
 """
@@ -14397,9 +15115,6 @@ input CreateActionPlanInput {
 	integrationIDs: [ID!]
 	fileID: ID
 	workflowObjectRefIDs: [ID!]
-}
-input CreateAssessmentDomainInput {
-	cnameRecord: String!
 }
 """
 CreateAssessmentInput is used for create Assessment object.
@@ -15131,10 +15846,6 @@ input CreateControlInput {
 	"""
 	source: ControlControlSource @externalReadOnly(source: FRAMEWORK)
 	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
-	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
 	referenceFramework: String @externalReadOnly(source: FRAMEWORK)
@@ -15789,6 +16500,16 @@ input CreateDocumentDataInput {
 	entityIDs: [ID!]
 	fileIDs: [ID!]
 }
+input CreateDomainInput {
+	"""
+	what the domain is used for
+	"""
+	purpose: CustomDomainDomainPurpose!
+	"""
+	the hostname the organization points at the platform
+	"""
+	cnameRecord: String!
+}
 """
 CreateEmailTemplateInput is used for create EmailTemplate object.
 Input was generated by ent.
@@ -16181,7 +16902,6 @@ input CreateEventInput {
 	organizationIDs: [ID!]
 	inviteIDs: [ID!]
 	personalAccessTokenIDs: [ID!]
-	secretIDs: [ID!]
 	subscriberIDs: [ID!]
 	fileIDs: [ID!]
 	orgSubscriptionIDs: [ID!]
@@ -16418,7 +17138,6 @@ input CreateFileInput {
 	scanIDs: [ID!]
 	eventIDs: [ID!]
 	integrationIDs: [ID!]
-	secretIDs: [ID!]
 	trustCenterEntityIDs: [ID!]
 	trustCenterDocIDs: [ID!]
 	originalTrustCenterDocIDs: [ID!]
@@ -16922,10 +17641,6 @@ input CreateIdentityHolderInput {
 	"""
 	email: String!
 	"""
-	alternate email address for the identity holder
-	"""
-	alternateEmail: String
-	"""
 	alternate email address for the identity holder in an array
 	"""
 	emailAliases: [String!]
@@ -16933,10 +17648,6 @@ input CreateIdentityHolderInput {
 	phone number for the identity holder
 	"""
 	phoneNumber: String
-	"""
-	whether the identity holder record is linked to an Openlane user account
-	"""
-	isOpenlaneUser: Boolean
 	"""
 	the classification of identity holders, such as employee or contractor
 	"""
@@ -17736,6 +18447,7 @@ input CreateOrganizationInput {
 	The time the user's (local) avatar was last updated
 	"""
 	avatarUpdatedAt: Time
+	accessGrantCreatorIDs: [ID!]
 	actionPlanCreatorIDs: [ID!]
 	apiTokenCreatorIDs: [ID!]
 	assessmentCreatorIDs: [ID!]
@@ -18677,21 +19389,9 @@ input CreateReviewInput {
 	"""
 	title: String!
 	"""
-	state of the review
-	"""
-	state: String
-	"""
 	status of the review
 	"""
 	status: ReviewReviewStatus
-	"""
-	category for the review record
-	"""
-	category: String
-	"""
-	classification or sensitivity of the review record
-	"""
-	classification: String
 	"""
 	summary text for the review
 	"""
@@ -18700,10 +19400,6 @@ input CreateReviewInput {
 	detailed notes captured during the review
 	"""
 	details: String
-	"""
-	person or system that created the review
-	"""
-	reporter: String
 	"""
 	true when the review has been approved
 	"""
@@ -18766,7 +19462,6 @@ input CreateReviewInput {
 	assetIDs: [ID!]
 	entityIDs: [ID!]
 	taskIDs: [ID!]
-	reviewerID: ID
 	commentIDs: [ID!]
 	fileIDs: [ID!]
 	platformIDs: [ID!]
@@ -18932,10 +19627,7 @@ input CreateRiskInput {
 	taskIDs: [ID!]
 	assetIDs: [ID!]
 	entityIDs: [ID!]
-	legacyEntityIDs: [ID!]
 	scanIDs: [ID!]
-	stakeholderID: ID
-	delegateID: ID
 	commentIDs: [ID!]
 	discussionIDs: [ID!]
 	reviewIDs: [ID!]
@@ -19071,6 +19763,10 @@ input CreateShareLinkInput {
 	a display name for the share link
 	"""
 	name: String
+	"""
+	a message shown to recipients on the share page
+	"""
+	message: String
 	"""
 	when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
 	"""
@@ -19239,10 +19935,6 @@ input CreateSubcontrolInput {
 	source of the control, e.g. framework, template, custom, etc.
 	"""
 	source: SubcontrolControlSource @externalReadOnly(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
 	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
@@ -19742,6 +20434,14 @@ input CreateTrustCenterDocInput {
 	visibility of the document
 	"""
 	visibility: TrustCenterDocTrustCenterDocumentVisibility
+	"""
+	whether a signed agreement is required before an access grant gives access to the document
+	"""
+	agreementRequired: Boolean
+	"""
+	whether a user approves each request for the document or it is approved automatically
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod
 	trustCenterDocKindID: ID
 	blockedGroupIDs: [ID!]
 	editorIDs: [ID!]
@@ -20075,6 +20775,10 @@ input CreateTrustCenterSettingInput {
 	"""
 	notifySubscribersOnSubprocessorChange: Boolean
 	"""
+	rules that send a request for an automatically approved document to manual approval
+	"""
+	accessApprovalRules: TrustCenterNDARequestSetting
+	"""
 	URL to the company's status page
 	"""
 	statusPageURL: String
@@ -20100,6 +20804,7 @@ input CreateTrustCenterSettingInput {
 	faviconFileID: ID
 	heroImageFileID: ID
 	ndaApproverGroupID: ID
+	accessApproverGroupID: ID
 }
 """
 CreateTrustCenterSubprocessorInput is used for create TrustCenterSubprocessor object.
@@ -20858,6 +21563,7 @@ CustomDomainDomainPurpose is enum for the field purpose
 enum CustomDomainDomainPurpose @goModel(model: "github.com/theopenlane/core/common/enums.DomainPurpose") {
 	TRUSTCENTER
 	ASSESSMENT
+	SHARELINK
 }
 """
 An edge in a connection.
@@ -25856,6 +26562,12 @@ input DocumentDataWhereInput {
 	"""
 	tagsHas: String
 }
+"""
+Return response for createDomain mutation
+"""
+type DomainCreatePayload {
+	customDomain: CustomDomain!
+}
 type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExcluded {
 	id: ID!
 	createdAt: Time
@@ -30045,37 +30757,6 @@ type Event implements Node {
 		"""
 		where: PersonalAccessTokenWhereInput
 	): PersonalAccessTokenConnection!
-	secrets(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	orgMemberships(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -30491,11 +31172,6 @@ input EventWhereInput {
 	"""
 	hasPersonalAccessTokens: Boolean
 	hasPersonalAccessTokensWith: [PersonalAccessTokenWhereInput!]
-	"""
-	secrets edge predicates
-	"""
-	hasSecrets: Boolean
-	hasSecretsWith: [HushWhereInput!]
 	"""
 	org_memberships edge predicates
 	"""
@@ -32453,37 +33129,6 @@ type File implements Node @modules(names: ["any_module"]) {
 		"""
 		where: IntegrationWhereInput
 	): IntegrationConnection!
-	secrets(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	trustCenterEntities(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -33085,11 +33730,6 @@ input FileWhereInput {
 	"""
 	hasIntegrations: Boolean
 	hasIntegrationsWith: [IntegrationWhereInput!]
-	"""
-	secrets edge predicates
-	"""
-	hasSecrets: Boolean
-	hasSecretsWith: [HushWhereInput!]
 	"""
 	trust_center_entities edge predicates
 	"""
@@ -39026,68 +39666,13 @@ type Hush implements Node @agentExcluded {
 	): EventConnection!
 }
 """
-Return response for deleteBulkHush mutation
-"""
-type HushBulkDeletePayload {
-	"""
-	Deleted hush IDs
-	"""
-	deletedIDs: [ID!]!
-	"""
-	IDs that were not deleted
-	"""
-	notDeletedIDs: [ID!]!
-	"""
-	Error message when the bulk delete did not apply to every requested ID
-	"""
-	error: String
-}
-"""
-Return response for updateBulkHush mutation
-"""
-type HushBulkUpdatePayload {
-	"""
-	Updated hushs
-	"""
-	hushes: [Hush!]
-	"""
-	IDs of the updated hushs
-	"""
-	updatedIDs: [ID!]
-	"""
-	IDs that were not updated
-	"""
-	notUpdatedIDs: [ID!]!
-	"""
-	Error message when the bulk update did not apply to every requested ID
-	"""
-	error: String
-}
-"""
-A connection to a list of items.
-"""
-type HushConnection {
-	"""
-	A list of edges.
-	"""
-	edges: [HushEdge]
-	"""
-	Information to aid in pagination.
-	"""
-	pageInfo: PageInfo!
-	"""
-	Identifies the total count of items in the connection.
-	"""
-	totalCount: Int!
-}
-"""
 Return response for createHush mutation
 """
 type HushCreatePayload {
 	"""
-	Created hush
+	Created hush ID
 	"""
-	hush: Hush!
+	createdID: ID!
 }
 """
 Return response for deleteHush mutation
@@ -39097,19 +39682,6 @@ type HushDeletePayload {
 	Deleted hush ID
 	"""
 	deletedID: ID!
-}
-"""
-An edge in a connection.
-"""
-type HushEdge {
-	"""
-	The item at the end of the edge.
-	"""
-	node: Hush
-	"""
-	A cursor for use in pagination.
-	"""
-	cursor: Cursor!
 }
 """
 Ordering options for Hush connections
@@ -39140,9 +39712,9 @@ Return response for updateHush mutation
 """
 type HushUpdatePayload {
 	"""
-	Updated hush
+	Updated hush ID
 	"""
-	hush: Hush!
+	updatedID: ID!
 }
 """
 HushWhereInput is used for filtering Hush objects.
@@ -39448,10 +40020,6 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
 	"""
 	email: String!
 	"""
-	alternate email address for the identity holder
-	"""
-	alternateEmail: String @deprecated(reason: "use email_aliases instead")
-	"""
 	alternate email address for the identity holder in an array
 	"""
 	emailAliases: [String!]
@@ -39462,7 +40030,7 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
 	"""
 	whether the identity holder record is linked to an Openlane user account
 	"""
-	isOpenlaneUser: Boolean @deprecated(reason: "is_openlane_user will be automatically set if it matches an existing user in the org")
+	isOpenlaneUser: Boolean
 	"""
 	the user id associated with the identity holder record
 	"""
@@ -40297,7 +40865,6 @@ enum IdentityHolderOrderField {
 	internal_owner
 	full_name
 	email
-	alternate_email
 	is_openlane_user
 	IDENTITY_HOLDER_TYPE
 	STATUS
@@ -40677,20 +41244,6 @@ input IdentityHolderWhereInput {
 	emailHasSuffix: String
 	emailEqualFold: String
 	emailContainsFold: String
-	"""
-	alternate_email field predicates
-	"""
-	alternateEmail: String
-	alternateEmailNEQ: String
-	alternateEmailIn: [String!]
-	alternateEmailNotIn: [String!]
-	alternateEmailContains: String
-	alternateEmailHasPrefix: String
-	alternateEmailHasSuffix: String
-	alternateEmailIsNil: Boolean
-	alternateEmailNotNil: Boolean
-	alternateEmailEqualFold: String
-	alternateEmailContainsFold: String
 	"""
 	phone_number field predicates
 	"""
@@ -41323,37 +41876,6 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
 	owner: Organization
 	environment: CustomTypeEnum
 	scope: CustomTypeEnum
-	secrets(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	files(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -43240,11 +43762,6 @@ input IntegrationWhereInput {
 	"""
 	hasScope: Boolean
 	hasScopeWith: [CustomTypeEnumWhereInput!]
-	"""
-	secrets edge predicates
-	"""
-	hasSecrets: Boolean
-	hasSecretsWith: [HushWhereInput!]
 	"""
 	files edge predicates
 	"""
@@ -46558,6 +47075,56 @@ input MappedControlWhereInput {
 }
 type Mutation {
 	"""
+	Create a new accessGrant
+	"""
+	createAccessGrant(
+		"""
+		values of the accessGrant
+		"""
+		input: CreateAccessGrantInput!
+	): AccessGrantCreatePayload!
+	"""
+	Update an existing accessGrant
+	"""
+	updateAccessGrant(
+		"""
+		ID of the accessGrant
+		"""
+		id: ID!
+
+		"""
+		New values for the accessGrant
+		"""
+		input: UpdateAccessGrantInput!
+	): AccessGrantUpdatePayload!
+	"""
+	Delete an existing accessGrant
+	"""
+	deleteAccessGrant(
+		"""
+		ID of the accessGrant
+		"""
+		id: ID!
+	): AccessGrantDeletePayload!
+	"""
+	Approve an accessGrant. The grant becomes active once approved and, when it requires an agreement, the agreement is signed
+	"""
+	approveAccessGrant(
+		"""
+		ID of the accessGrant
+		"""
+		id: ID!
+	): AccessGrantUpdatePayload!
+	"""
+	Revoke an accessGrant, access is removed immediately
+	"""
+	revokeAccessGrant(
+		"""
+		ID of the accessGrant
+		"""
+		id: ID!
+	): AccessGrantUpdatePayload!
+	"""
 	Create a new actionPlan
 	"""
 	createActionPlan(
@@ -46770,15 +47337,6 @@ type Mutation {
 		"""
 		ids: [ID!]!
 	): AssessmentBulkDeletePayload!
-	"""
-	Create a new assessmentDomain
-	"""
-	createAssessmentDomain(
-		"""
-		values of the assessmentDomain
-		"""
-		input: CreateAssessmentDomainInput!
-	): AssessmentDomainCreatePayload!
 	"""
 	Create a new assessment with internal policies attached
 	"""
@@ -48054,6 +48612,15 @@ type Mutation {
 		input: Upload!
 	): DocumentDataBulkUpdatePayload!
 	"""
+	Create the organization's custom domain for a purpose
+	"""
+	createDomain(
+		"""
+		values of the domain
+		"""
+		input: CreateDomainInput!
+	): DomainCreatePayload!
+	"""
 	Accept a domain scan review and asynchronously create the corresponding platform, system
 	details, vendors, assets, findings and brand design details
 	"""
@@ -48967,20 +49534,6 @@ type Mutation {
 		input: CreateHushInput!
 	): HushCreatePayload!
 	"""
-	Update multiple existing hushs
-	"""
-	updateBulkHush(
-		"""
-		IDs of the hushs to update
-		"""
-		ids: [ID!]!
-
-		"""
-		values to update the hushs with
-		"""
-		input: UpdateHushInput!
-	): HushBulkUpdatePayload!
-	"""
 	Update an existing hush
 	"""
 	updateHush(
@@ -49003,15 +49556,6 @@ type Mutation {
 		"""
 		id: ID!
 	): HushDeletePayload!
-	"""
-	Delete multiple hushs
-	"""
-	deleteBulkHush(
-		"""
-		IDs of the hushs to delete
-		"""
-		ids: [ID!]!
-	): HushBulkDeletePayload!
 	"""
 	Create a new identityHolder
 	"""
@@ -56831,6 +57375,37 @@ type Organization implements Node @agentExcluded {
 	a stable slug identifying the organization in its public SSO initiation URL, e.g. /orgs/<sso_slug>/sso
 	"""
 	slugName: String
+	accessGrantCreators(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for Groups returned from the connection.
+		"""
+		orderBy: [GroupOrder!]
+
+		"""
+		Filtering options for Groups returned from the connection.
+		"""
+		where: GroupWhereInput
+	): GroupConnection!
 	actionPlanCreators(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -59588,6 +60163,10 @@ type OrganizationBrandingSetting implements Node @agentExcluded {
 	"""
 	removeAssessmentBranding: Boolean
 	"""
+	whether to hide the Openlane branding on the Organization's share link pages
+	"""
+	removeShareLinkBranding: Boolean
+	"""
 	the primary brand color of the Organization
 	"""
 	primaryColor: String
@@ -59833,6 +60412,13 @@ input OrganizationBrandingSettingWhereInput {
 	removeAssessmentBrandingNEQ: Boolean
 	removeAssessmentBrandingIsNil: Boolean
 	removeAssessmentBrandingNotNil: Boolean
+	"""
+	remove_share_link_branding field predicates
+	"""
+	removeShareLinkBranding: Boolean
+	removeShareLinkBrandingNEQ: Boolean
+	removeShareLinkBrandingIsNil: Boolean
+	removeShareLinkBrandingNotNil: Boolean
 	"""
 	primary_color field predicates
 	"""
@@ -60798,6 +61384,11 @@ input OrganizationWhereInput {
 	slugNameNotNil: Boolean
 	slugNameEqualFold: String
 	slugNameContainsFold: String
+	"""
+	access_grant_creators edge predicates
+	"""
+	hasAccessGrantCreators: Boolean
+	hasAccessGrantCreatorsWith: [GroupWhereInput!]
 	"""
 	action_plan_creators edge predicates
 	"""
@@ -67391,6 +67982,68 @@ type Query {
 		"""
 		where: APITokenWhereInput
 	): APITokenConnection!
+	accessGrants(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for AccessGrants returned from the connection.
+		"""
+		orderBy: [AccessGrantOrder!]
+
+		"""
+		Filtering options for AccessGrants returned from the connection.
+		"""
+		where: AccessGrantWhereInput
+	): AccessGrantConnection!
+	accessGrantDocuments(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for AccessGrantDocuments returned from the connection.
+		"""
+		orderBy: [AccessGrantDocumentOrder!]
+
+		"""
+		Filtering options for AccessGrantDocuments returned from the connection.
+		"""
+		where: AccessGrantDocumentWhereInput
+	): AccessGrantDocumentConnection!
 	actionPlans(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -68383,37 +69036,6 @@ type Query {
 		"""
 		where: GroupSettingWhereInput
 	): GroupSettingConnection!
-	hushes(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Hushes returned from the connection.
-		"""
-		orderBy: [HushOrder!]
-
-		"""
-		Filtering options for Hushes returned from the connection.
-		"""
-		where: HushWhereInput
-	): HushConnection!
 	identityHolders(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -70306,6 +70928,15 @@ type Query {
 		where: WorkflowObjectRefWhereInput
 	): WorkflowObjectRefConnection!
 	"""
+	Look up accessGrant by ID
+	"""
+	accessGrant(
+		"""
+		ID of the accessGrant
+		"""
+		id: ID!
+	): AccessGrant!
+	"""
 	Look up actionPlan by ID
 	"""
 	actionPlan(
@@ -70408,81 +71039,6 @@ type Query {
 	Compare a system-owned control between two framework revisions to see which fields changed
 	"""
 	controlDiff(input: ControlDiffInput!): ControlDiffPayload!
-	"""
-	All existing categories or domains used in the organization @deprecated
-	"""
-	controlCategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: CATEGORY")
-	"""
-	All existing subcategories or domains used in the organization @deprecated
-	"""
-	controlSubcategories: [String!] @deprecated(reason: "use controlsGroupBy and subcontrolsGroupBy with field: SUBCATEGORY")
-	"""
-	Existing categories or domains for controls used in the organization
-	"""
-	controlCategoriesByFramework(
-		"""
-		Ordering options for APITokens returned from the connection.
-		"""
-		orderBy: [ControlCategoryOrder!]
-
-		"""
-		Filtering options for APITokens returned from the connection.
-		"""
-		where: ControlWhereInput
-	): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
-	"""
-	Existing subcategories or subdomains for controls used in the organization
-	"""
-	controlSubcategoriesByFramework(
-		"""
-		Ordering options for APITokens returned from the connection.
-		"""
-		orderBy: [ControlCategoryOrder!]
-
-		"""
-		Filtering options for APITokens returned from the connection.
-		"""
-		where: ControlWhereInput
-	): [ControlCategoryEdge!] @deprecated(reason: "use controlsGroupBy with field: SUBCATEGORY")
-	"""
-	Get controls grouped by category
-	"""
-	controlsGroupByCategory(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Control returned from the connection.
-		"""
-		orderBy: [ControlOrder!]
-
-		"""
-		Filtering options for Controls returned from the connection.
-		"""
-		where: ControlWhereInput
-
-		"""
-		Filter by category, used for paginated requests to pull more data per category
-		"""
-		category: String
-	): ControlGroupConnection! @deprecated(reason: "use controlsGroupBy with field: CATEGORY")
 	"""
 	Look up controlImplementation by ID
 	"""
@@ -71064,15 +71620,6 @@ type Query {
 		"""
 		id: ID!
 	): GroupSetting!
-	"""
-	Look up hush by ID
-	"""
-	hush(
-		"""
-		ID of the hush
-		"""
-		id: ID!
-	): Hush!
 	"""
 	Look up identityHolder by ID
 	"""
@@ -72743,15 +73290,6 @@ type Query {
 		"""
 		id: ID!
 	): Vulnerability!
-	"""
-	Aggregate vulnerability counts for dashboards.
-	"""
-	vulnerabilitySummary(
-		"""
-		Filtering options for vulnerabilities included in the summary.
-		"""
-		where: VulnerabilityWhereInput
-	): VulnerabilitySummary! @deprecated(reason: "use vulnerabilitiesGroupBy with field: SEVERITY, SOURCE, or VULNERABILITY_STATUS_NAME")
 	"""
 	Look up workflowAssignment by ID
 	"""
@@ -75486,21 +76024,9 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 	"""
 	title: String!
 	"""
-	state of the review
-	"""
-	state: String @deprecated(reason: "use review_state_name instead")
-	"""
 	status of the review
 	"""
 	status: ReviewReviewStatus
-	"""
-	category for the review record
-	"""
-	category: String @deprecated(reason: "use review_kind_name instead")
-	"""
-	classification or sensitivity of the review record
-	"""
-	classification: String @deprecated(reason: "use review_classification_name instead")
 	"""
 	summary text for the review
 	"""
@@ -75509,10 +76035,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 	detailed notes captured during the review
 	"""
 	details: String
-	"""
-	person or system that created the review
-	"""
-	reporter: String @deprecated(reason: "use created_by or responsibility fields instead")
 	"""
 	true when the review has been approved
 	"""
@@ -75529,10 +76051,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 	timestamp when the review was approved
 	"""
 	approvedAt: DateTime
-	"""
-	identifier for the user primarily responsible for the review
-	"""
-	reviewerID: ID @deprecated(reason: "use reviewed_by_user_id instead")
 	"""
 	system that produced the review record
 	"""
@@ -76029,10 +76547,6 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
 		"""
 		where: TaskWhereInput
 	): TaskConnection!
-	"""
-	primary reviewer responsible for the record
-	"""
-	reviewer: User @deprecated(reason: "use reviewed_by_user instead")
 	comments(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -76362,7 +76876,6 @@ enum ReviewOrderField {
 	delegate_name
 	external_owner_id
 	title
-	state
 }
 """
 ReviewReviewStatus is enum for the field status
@@ -76944,20 +77457,6 @@ input ReviewWhereInput {
 	titleEqualFold: String
 	titleContainsFold: String
 	"""
-	state field predicates
-	"""
-	state: String
-	stateNEQ: String
-	stateIn: [String!]
-	stateNotIn: [String!]
-	stateContains: String
-	stateHasPrefix: String
-	stateHasSuffix: String
-	stateIsNil: Boolean
-	stateNotNil: Boolean
-	stateEqualFold: String
-	stateContainsFold: String
-	"""
 	status field predicates
 	"""
 	status: ReviewReviewStatus
@@ -76966,34 +77465,6 @@ input ReviewWhereInput {
 	statusNotIn: [ReviewReviewStatus!]
 	statusIsNil: Boolean
 	statusNotNil: Boolean
-	"""
-	category field predicates
-	"""
-	category: String
-	categoryNEQ: String
-	categoryIn: [String!]
-	categoryNotIn: [String!]
-	categoryContains: String
-	categoryHasPrefix: String
-	categoryHasSuffix: String
-	categoryIsNil: Boolean
-	categoryNotNil: Boolean
-	categoryEqualFold: String
-	categoryContainsFold: String
-	"""
-	classification field predicates
-	"""
-	classification: String
-	classificationNEQ: String
-	classificationIn: [String!]
-	classificationNotIn: [String!]
-	classificationContains: String
-	classificationHasPrefix: String
-	classificationHasSuffix: String
-	classificationIsNil: Boolean
-	classificationNotNil: Boolean
-	classificationEqualFold: String
-	classificationContainsFold: String
 	"""
 	summary field predicates
 	"""
@@ -77022,20 +77493,6 @@ input ReviewWhereInput {
 	detailsNotNil: Boolean
 	detailsEqualFold: String
 	detailsContainsFold: String
-	"""
-	reporter field predicates
-	"""
-	reporter: String
-	reporterNEQ: String
-	reporterIn: [String!]
-	reporterNotIn: [String!]
-	reporterContains: String
-	reporterHasPrefix: String
-	reporterHasSuffix: String
-	reporterIsNil: Boolean
-	reporterNotNil: Boolean
-	reporterEqualFold: String
-	reporterContainsFold: String
 	"""
 	approved field predicates
 	"""
@@ -77073,20 +77530,6 @@ input ReviewWhereInput {
 	approvedAtLTE: DateTime
 	approvedAtIsNil: Boolean
 	approvedAtNotNil: Boolean
-	"""
-	reviewer_id field predicates
-	"""
-	reviewerID: ID
-	reviewerIDNEQ: ID
-	reviewerIDIn: [ID!]
-	reviewerIDNotIn: [ID!]
-	reviewerIDContains: ID
-	reviewerIDHasPrefix: ID
-	reviewerIDHasSuffix: ID
-	reviewerIDIsNil: Boolean
-	reviewerIDNotNil: Boolean
-	reviewerIDEqualFold: ID
-	reviewerIDContainsFold: ID
 	"""
 	source field predicates
 	"""
@@ -77265,11 +77708,6 @@ input ReviewWhereInput {
 	"""
 	hasTasks: Boolean
 	hasTasksWith: [TaskWhereInput!]
-	"""
-	reviewer edge predicates
-	"""
-	hasReviewer: Boolean
-	hasReviewerWith: [UserWhereInput!]
 	"""
 	comments edge predicates
 	"""
@@ -77474,14 +77912,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
 	structured details of the business costs in JSON format
 	"""
 	businessCostsJSON: [Any!]
-	"""
-	the id of the group responsible for risk oversight
-	"""
-	stakeholderID: ID @deprecated(reason: "use stakeholder_group_id instead")
-	"""
-	the id of the group responsible for risk oversight on behalf of the stakeholder
-	"""
-	delegateID: ID @deprecated(reason: "use delegate_group_id instead")
 	"""
 	the time when the risk was mitigated
 	"""
@@ -77964,37 +78394,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
 		"""
 		where: EntityWhereInput
 	): EntityConnection!
-	legacyEntities(
-		"""
-		Returns the elements in the list that come after the specified cursor.
-		"""
-		after: Cursor
-
-		"""
-		Returns the first _n_ elements from the list.
-		"""
-		first: Int
-
-		"""
-		Returns the elements in the list that come before the specified cursor.
-		"""
-		before: Cursor
-
-		"""
-		Returns the last _n_ elements from the list.
-		"""
-		last: Int
-
-		"""
-		Ordering options for Entities returned from the connection.
-		"""
-		orderBy: [EntityOrder!]
-
-		"""
-		Filtering options for Entities returned from the connection.
-		"""
-		where: EntityWhereInput
-	): EntityConnection! @deprecated(reason: "use entities instead")
 	scans(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -78026,14 +78425,6 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
 		"""
 		where: ScanWhereInput
 	): ScanConnection!
-	"""
-	the group of users who are responsible for risk oversight
-	"""
-	stakeholder: Group @deprecated(reason: "use stakeholder_group instead")
-	"""
-	temporary delegates for the risk, used for temporary ownership
-	"""
-	delegate: Group @deprecated(reason: "use delegate_group instead")
 	comments(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -79096,34 +79487,6 @@ input RiskWhereInput {
 	businessCostsEqualFold: String
 	businessCostsContainsFold: String
 	"""
-	stakeholder_id field predicates
-	"""
-	stakeholderID: ID
-	stakeholderIDNEQ: ID
-	stakeholderIDIn: [ID!]
-	stakeholderIDNotIn: [ID!]
-	stakeholderIDContains: ID
-	stakeholderIDHasPrefix: ID
-	stakeholderIDHasSuffix: ID
-	stakeholderIDIsNil: Boolean
-	stakeholderIDNotNil: Boolean
-	stakeholderIDEqualFold: ID
-	stakeholderIDContainsFold: ID
-	"""
-	delegate_id field predicates
-	"""
-	delegateID: ID
-	delegateIDNEQ: ID
-	delegateIDIn: [ID!]
-	delegateIDNotIn: [ID!]
-	delegateIDContains: ID
-	delegateIDHasPrefix: ID
-	delegateIDHasSuffix: ID
-	delegateIDIsNil: Boolean
-	delegateIDNotNil: Boolean
-	delegateIDEqualFold: ID
-	delegateIDContainsFold: ID
-	"""
 	mitigated_at field predicates
 	"""
 	mitigatedAt: DateTime
@@ -79345,25 +79708,10 @@ input RiskWhereInput {
 	hasEntities: Boolean
 	hasEntitiesWith: [EntityWhereInput!]
 	"""
-	legacy_entities edge predicates
-	"""
-	hasLegacyEntities: Boolean
-	hasLegacyEntitiesWith: [EntityWhereInput!]
-	"""
 	scans edge predicates
 	"""
 	hasScans: Boolean
 	hasScansWith: [ScanWhereInput!]
-	"""
-	stakeholder edge predicates
-	"""
-	hasStakeholder: Boolean
-	hasStakeholderWith: [GroupWhereInput!]
-	"""
-	delegate edge predicates
-	"""
-	hasDelegate: Boolean
-	hasDelegateWith: [GroupWhereInput!]
 	"""
 	comments edge predicates
 	"""
@@ -81316,10 +81664,6 @@ input SendCampaignTestEmailInput {
 	"""
 	campaignID: ID!
 	"""
-	List of recipient emails to send the test to
-	"""
-	emails: [String!] @deprecated(reason: "Use recipients")
-	"""
 	Recipients to send the test to with optional name overrides, when a name is
 	omitted the matching organization member's name is used
 	"""
@@ -81343,6 +81687,10 @@ type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
 	a display name for the share link
 	"""
 	name: String
+	"""
+	a message shown to recipients on the share page
+	"""
+	message: String
 	"""
 	when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
 	"""
@@ -81867,6 +82215,20 @@ input ShareLinkWhereInput {
 	nameNotNil: Boolean
 	nameEqualFold: String
 	nameContainsFold: String
+	"""
+	message field predicates
+	"""
+	message: String
+	messageNEQ: String
+	messageIn: [String!]
+	messageNotIn: [String!]
+	messageContains: String
+	messageHasPrefix: String
+	messageHasSuffix: String
+	messageIsNil: Boolean
+	messageNotNil: Boolean
+	messageEqualFold: String
+	messageContainsFold: String
 	"""
 	expires_at field predicates
 	"""
@@ -82699,10 +83061,6 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
 	source of the control, e.g. framework, template, custom, etc.
 	"""
 	source: SubcontrolControlSource @externalSource(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String @deprecated(reason: "use control_origin_name instead")
 	"""
 	the reference framework for the control if it came from a standard, empty if not associated with a standard
 	"""
@@ -84048,20 +84406,6 @@ input SubcontrolWhereInput {
 	sourceNotIn: [SubcontrolControlSource!]
 	sourceIsNil: Boolean
 	sourceNotNil: Boolean
-	"""
-	source_name field predicates
-	"""
-	sourceName: String
-	sourceNameNEQ: String
-	sourceNameIn: [String!]
-	sourceNameNotIn: [String!]
-	sourceNameContains: String
-	sourceNameHasPrefix: String
-	sourceNameHasSuffix: String
-	sourceNameIsNil: Boolean
-	sourceNameNotNil: Boolean
-	sourceNameEqualFold: String
-	sourceNameContainsFold: String
 	"""
 	reference_framework field predicates
 	"""
@@ -89528,6 +89872,37 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
 		"""
 		where: TrustCenterNDARequestWhereInput
 	): TrustCenterNDARequestConnection!
+	accessGrants(
+		"""
+		Returns the elements in the list that come after the specified cursor.
+		"""
+		after: Cursor
+
+		"""
+		Returns the first _n_ elements from the list.
+		"""
+		first: Int
+
+		"""
+		Returns the elements in the list that come before the specified cursor.
+		"""
+		before: Cursor
+
+		"""
+		Returns the last _n_ elements from the list.
+		"""
+		last: Int
+
+		"""
+		Ordering options for AccessGrants returned from the connection.
+		"""
+		orderBy: [AccessGrantOrder!]
+
+		"""
+		Filtering options for AccessGrants returned from the connection.
+		"""
+		where: AccessGrantWhereInput
+	): AccessGrantConnection!
 	trustCenterFaqs(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -90086,6 +90461,14 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
 	"""
 	visibility: TrustCenterDocTrustCenterDocumentVisibility
 	"""
+	whether a signed agreement is required before an access grant gives access to the document
+	"""
+	agreementRequired: Boolean!
+	"""
+	whether a user approves each request for the document or it is approved automatically
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod!
+	"""
 	ID of the standard
 	"""
 	standardID: ID
@@ -90162,6 +90545,13 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
 	the file containing the document content, pre watermarking
 	"""
 	originalFile: File
+}
+"""
+TrustCenterDocAccessGrantApprovalMethod is enum for the field approval_method
+"""
+enum TrustCenterDocAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
+	MANUAL
+	AUTOMATIC
 }
 """
 Return response for createBulkTrustCenterDoc mutation
@@ -90491,6 +90881,18 @@ input TrustCenterDocWhereInput {
 	visibilityNotIn: [TrustCenterDocTrustCenterDocumentVisibility!]
 	visibilityIsNil: Boolean
 	visibilityNotNil: Boolean
+	"""
+	agreement_required field predicates
+	"""
+	agreementRequired: Boolean
+	agreementRequiredNEQ: Boolean
+	"""
+	approval_method field predicates
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod
+	approvalMethodNEQ: TrustCenterDocAccessGrantApprovalMethod
+	approvalMethodIn: [TrustCenterDocAccessGrantApprovalMethod!]
+	approvalMethodNotIn: [TrustCenterDocAccessGrantApprovalMethod!]
 	"""
 	standard_id field predicates
 	"""
@@ -91391,6 +91793,10 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
 	ID of the template file at the time the NDA was signed
 	"""
 	fileID: ID
+	"""
+	ID of the access grant created when the NDA was signed
+	"""
+	accessGrantID: ID
 	blockedGroups(
 		"""
 		Returns the elements in the list that come after the specified cursor.
@@ -91494,6 +91900,10 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
 	"""
 	file: File
 	approvedByUser: User
+	"""
+	the access grant created when the NDA was signed
+	"""
+	accessGrant: AccessGrant
 }
 """
 Return response for createBulkTrustCenterNDARequest mutation
@@ -91861,6 +92271,20 @@ input TrustCenterNDARequestWhereInput {
 	fileIDEqualFold: ID
 	fileIDContainsFold: ID
 	"""
+	access_grant_id field predicates
+	"""
+	accessGrantID: ID
+	accessGrantIDNEQ: ID
+	accessGrantIDIn: [ID!]
+	accessGrantIDNotIn: [ID!]
+	accessGrantIDContains: ID
+	accessGrantIDHasPrefix: ID
+	accessGrantIDHasSuffix: ID
+	accessGrantIDIsNil: Boolean
+	accessGrantIDNotNil: Boolean
+	accessGrantIDEqualFold: ID
+	accessGrantIDContainsFold: ID
+	"""
 	blocked_groups edge predicates
 	"""
 	hasBlockedGroups: Boolean
@@ -91895,6 +92319,11 @@ input TrustCenterNDARequestWhereInput {
 	"""
 	hasApprovedByUser: Boolean
 	hasApprovedByUserWith: [UserWhereInput!]
+	"""
+	access_grant edge predicates
+	"""
+	hasAccessGrant: Boolean
+	hasAccessGrantWith: [AccessGrantWhereInput!]
 	"""
 	Filter for tagsHas to contain a specific value
 	"""
@@ -92057,6 +92486,14 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
 	"""
 	ndaApproverGroupID: ID
 	"""
+	group whose members are notified to approve requests for documents that need manual approval
+	"""
+	accessApproverGroupID: ID
+	"""
+	rules that send a request for an automatically approved document to manual approval
+	"""
+	accessApprovalRules: TrustCenterNDARequestSetting
+	"""
 	URL to the company's status page
 	"""
 	statusPageURL: String
@@ -92142,6 +92579,7 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
 	faviconFile: File
 	heroImageFile: File
 	ndaApproverGroup: Group
+	accessApproverGroup: Group
 }
 """
 Return response for createBulkTrustCenterSetting mutation
@@ -92659,6 +93097,20 @@ input TrustCenterSettingWhereInput {
 	ndaApproverGroupIDEqualFold: ID
 	ndaApproverGroupIDContainsFold: ID
 	"""
+	access_approver_group_id field predicates
+	"""
+	accessApproverGroupID: ID
+	accessApproverGroupIDNEQ: ID
+	accessApproverGroupIDIn: [ID!]
+	accessApproverGroupIDNotIn: [ID!]
+	accessApproverGroupIDContains: ID
+	accessApproverGroupIDHasPrefix: ID
+	accessApproverGroupIDHasSuffix: ID
+	accessApproverGroupIDIsNil: Boolean
+	accessApproverGroupIDNotNil: Boolean
+	accessApproverGroupIDEqualFold: ID
+	accessApproverGroupIDContainsFold: ID
+	"""
 	status_page_url field predicates
 	"""
 	statusPageURL: String
@@ -92723,6 +93175,11 @@ input TrustCenterSettingWhereInput {
 	"""
 	hasNdaApproverGroup: Boolean
 	hasNdaApproverGroupWith: [GroupWhereInput!]
+	"""
+	access_approver_group edge predicates
+	"""
+	hasAccessApproverGroup: Boolean
+	hasAccessApproverGroupWith: [GroupWhereInput!]
 }
 type TrustCenterSubprocessor implements Node @modules(names: ["trust_center_module"]) {
 	id: ID!
@@ -93856,6 +94313,11 @@ input TrustCenterWhereInput {
 	hasTrustCenterNdaRequests: Boolean
 	hasTrustCenterNdaRequestsWith: [TrustCenterNDARequestWhereInput!]
 	"""
+	access_grants edge predicates
+	"""
+	hasAccessGrants: Boolean
+	hasAccessGrantsWith: [AccessGrantWhereInput!]
+	"""
 	trust_center_faqs edge predicates
 	"""
 	hasTrustCenterFaqs: Boolean
@@ -93932,6 +94394,34 @@ input UpdateAPITokenInput {
 	clearRevokedAt: Boolean
 	ownerID: ID
 	clearOwner: Boolean
+}
+"""
+UpdateAccessGrantInput is used for update AccessGrant object.
+Input was generated by ent.
+"""
+input UpdateAccessGrantInput {
+	"""
+	name of the person the grant is for
+	"""
+	name: String
+	clearName: Boolean
+	"""
+	company of the person the grant is for
+	"""
+	companyName: String
+	clearCompanyName: Boolean
+	"""
+	whether the grant covers every object included in full access grants or only the objects linked to it
+	"""
+	scope: AccessGrantAccessGrantScope
+	"""
+	when the grant stops giving access, empty for no expiry
+	"""
+	expiresAt: Time
+	clearExpiresAt: Boolean
+	addTrustCenterDocIDs: [ID!]
+	removeTrustCenterDocIDs: [ID!]
+	clearTrustCenterDocs: Boolean
 }
 """
 UpdateActionPlanInput is used for update ActionPlan object.
@@ -95090,11 +95580,6 @@ input UpdateControlInput {
 	"""
 	source: ControlControlSource @externalReadOnly(source: FRAMEWORK)
 	clearSource: Boolean @externalReadOnly(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
-	clearSourceName: Boolean
 	"""
 	the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
 	"""
@@ -96550,9 +97035,6 @@ input UpdateEventInput {
 	addPersonalAccessTokenIDs: [ID!]
 	removePersonalAccessTokenIDs: [ID!]
 	clearPersonalAccessTokens: Boolean
-	addSecretIDs: [ID!]
-	removeSecretIDs: [ID!]
-	clearSecrets: Boolean
 	addSubscriberIDs: [ID!]
 	removeSubscriberIDs: [ID!]
 	clearSubscribers: Boolean
@@ -96889,9 +97371,6 @@ input UpdateFileInput {
 	addIntegrationIDs: [ID!]
 	removeIntegrationIDs: [ID!]
 	clearIntegrations: Boolean
-	addSecretIDs: [ID!]
-	removeSecretIDs: [ID!]
-	clearSecrets: Boolean
 	addTrustCenterEntityIDs: [ID!]
 	removeTrustCenterEntityIDs: [ID!]
 	clearTrustCenterEntities: Boolean
@@ -97645,11 +98124,6 @@ input UpdateIdentityHolderInput {
 	"""
 	email: String
 	"""
-	alternate email address for the identity holder
-	"""
-	alternateEmail: String
-	clearAlternateEmail: Boolean
-	"""
 	alternate email address for the identity holder in an array
 	"""
 	emailAliases: [String!]
@@ -97660,11 +98134,6 @@ input UpdateIdentityHolderInput {
 	"""
 	phoneNumber: String
 	clearPhoneNumber: Boolean
-	"""
-	whether the identity holder record is linked to an Openlane user account
-	"""
-	isOpenlaneUser: Boolean
-	clearIsOpenlaneUser: Boolean
 	"""
 	the classification of identity holders, such as employee or contractor
 	"""
@@ -98640,6 +99109,9 @@ input UpdateOrganizationInput {
 	"""
 	avatarUpdatedAt: Time
 	clearAvatarUpdatedAt: Boolean
+	addAccessGrantCreatorIDs: [ID!]
+	removeAccessGrantCreatorIDs: [ID!]
+	clearAccessGrantCreators: Boolean
 	addActionPlanCreatorIDs: [ID!]
 	removeActionPlanCreatorIDs: [ID!]
 	clearActionPlanCreators: Boolean
@@ -100118,25 +100590,10 @@ input UpdateReviewInput {
 	"""
 	title: String
 	"""
-	state of the review
-	"""
-	state: String
-	clearState: Boolean
-	"""
 	status of the review
 	"""
 	status: ReviewReviewStatus
 	clearStatus: Boolean
-	"""
-	category for the review record
-	"""
-	category: String
-	clearCategory: Boolean
-	"""
-	classification or sensitivity of the review record
-	"""
-	classification: String
-	clearClassification: Boolean
 	"""
 	summary text for the review
 	"""
@@ -100147,11 +100604,6 @@ input UpdateReviewInput {
 	"""
 	details: String
 	clearDetails: Boolean
-	"""
-	person or system that created the review
-	"""
-	reporter: String
-	clearReporter: Boolean
 	"""
 	true when the review has been approved
 	"""
@@ -100265,8 +100717,6 @@ input UpdateReviewInput {
 	addTaskIDs: [ID!]
 	removeTaskIDs: [ID!]
 	clearTasks: Boolean
-	reviewerID: ID
-	clearReviewer: Boolean
 	addCommentIDs: [ID!]
 	removeCommentIDs: [ID!]
 	clearComments: Boolean
@@ -100517,16 +100967,9 @@ input UpdateRiskInput {
 	addEntityIDs: [ID!]
 	removeEntityIDs: [ID!]
 	clearEntities: Boolean
-	addLegacyEntityIDs: [ID!]
-	removeLegacyEntityIDs: [ID!]
-	clearLegacyEntities: Boolean
 	addScanIDs: [ID!]
 	removeScanIDs: [ID!]
 	clearScans: Boolean
-	stakeholderID: ID
-	clearStakeholder: Boolean
-	delegateID: ID
-	clearDelegate: Boolean
 	addCommentIDs: [ID!]
 	removeCommentIDs: [ID!]
 	clearComments: Boolean
@@ -100746,6 +101189,11 @@ input UpdateShareLinkInput {
 	name: String
 	clearName: Boolean
 	"""
+	a message shown to recipients on the share page
+	"""
+	message: String
+	clearMessage: Boolean
+	"""
 	the number of downloads the share link allows, zero for unlimited
 	"""
 	maxUses: Int
@@ -100945,11 +101393,6 @@ input UpdateSubcontrolInput {
 	"""
 	source: SubcontrolControlSource @externalReadOnly(source: FRAMEWORK)
 	clearSource: Boolean @externalReadOnly(source: FRAMEWORK)
-	"""
-	name of the source of the controls if not directly from a standard
-	"""
-	sourceName: String
-	clearSourceName: Boolean
 	"""
 	the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
 	"""
@@ -101677,6 +102120,14 @@ input UpdateTrustCenterDocInput {
 	"""
 	visibility: TrustCenterDocTrustCenterDocumentVisibility
 	clearVisibility: Boolean
+	"""
+	whether a signed agreement is required before an access grant gives access to the document
+	"""
+	agreementRequired: Boolean
+	"""
+	whether a user approves each request for the document or it is approved automatically
+	"""
+	approvalMethod: TrustCenterDocAccessGrantApprovalMethod
 	trustCenterDocKindID: ID
 	clearTrustCenterDocKind: Boolean
 	addBlockedGroupIDs: [ID!]
@@ -102005,6 +102456,11 @@ input UpdateTrustCenterSettingInput {
 	notifySubscribersOnSubprocessorChange: Boolean
 	clearNotifySubscribersOnSubprocessorChange: Boolean
 	"""
+	rules that send a request for an automatically approved document to manual approval
+	"""
+	accessApprovalRules: TrustCenterNDARequestSetting
+	clearAccessApprovalRules: Boolean
+	"""
 	URL to the company's status page
 	"""
 	statusPageURL: String
@@ -102043,6 +102499,8 @@ input UpdateTrustCenterSettingInput {
 	clearHeroImageFile: Boolean
 	ndaApproverGroupID: ID
 	clearNdaApproverGroup: Boolean
+	accessApproverGroupID: ID
+	clearAccessApproverGroup: Boolean
 }
 """
 UpdateTrustCenterSubprocessorInput is used for update TrustCenterSubprocessor object.
@@ -106664,40 +107122,6 @@ enum VulnerabilitySecurityLevel @goModel(model: "github.com/theopenlane/core/com
 	MEDIUM
 	HIGH
 	CRITICAL
-}
-"""
-Aggregated vulnerability summary for dashboards.
-"""
-type VulnerabilitySummary {
-	"""
-	Total vulnerabilities matching the filter.
-	"""
-	total: Int!
-	"""
-	Counts grouped by severity.
-	"""
-	bySeverity: [VulnerabilitySummaryBucket!]!
-	"""
-	Counts grouped by source.
-	"""
-	bySource: [VulnerabilitySummaryBucket!]!
-	"""
-	Counts grouped by status.
-	"""
-	byStatus: [VulnerabilitySummaryBucket!]!
-}
-"""
-Summary bucket for vulnerability groupings.
-"""
-type VulnerabilitySummaryBucket {
-	"""
-	Bucket label such as severity or source.
-	"""
-	key: String!
-	"""
-	Count of vulnerabilities in this bucket.
-	"""
-	count: Int!
 }
 """
 Return response for updateVulnerability mutation

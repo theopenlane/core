@@ -645,20 +645,6 @@ func (_c *ReviewHistoryCreate) SetTitle(v string) *ReviewHistoryCreate {
 	return _c
 }
 
-// SetState sets the "state" field.
-func (_c *ReviewHistoryCreate) SetState(v string) *ReviewHistoryCreate {
-	_c.mutation.SetState(v)
-	return _c
-}
-
-// SetNillableState sets the "state" field if the given value is not nil.
-func (_c *ReviewHistoryCreate) SetNillableState(v *string) *ReviewHistoryCreate {
-	if v != nil {
-		_c.SetState(*v)
-	}
-	return _c
-}
-
 // SetStatus sets the "status" field.
 func (_c *ReviewHistoryCreate) SetStatus(v enums.ReviewStatus) *ReviewHistoryCreate {
 	_c.mutation.SetStatus(v)
@@ -669,34 +655,6 @@ func (_c *ReviewHistoryCreate) SetStatus(v enums.ReviewStatus) *ReviewHistoryCre
 func (_c *ReviewHistoryCreate) SetNillableStatus(v *enums.ReviewStatus) *ReviewHistoryCreate {
 	if v != nil {
 		_c.SetStatus(*v)
-	}
-	return _c
-}
-
-// SetCategory sets the "category" field.
-func (_c *ReviewHistoryCreate) SetCategory(v string) *ReviewHistoryCreate {
-	_c.mutation.SetCategory(v)
-	return _c
-}
-
-// SetNillableCategory sets the "category" field if the given value is not nil.
-func (_c *ReviewHistoryCreate) SetNillableCategory(v *string) *ReviewHistoryCreate {
-	if v != nil {
-		_c.SetCategory(*v)
-	}
-	return _c
-}
-
-// SetClassification sets the "classification" field.
-func (_c *ReviewHistoryCreate) SetClassification(v string) *ReviewHistoryCreate {
-	_c.mutation.SetClassification(v)
-	return _c
-}
-
-// SetNillableClassification sets the "classification" field if the given value is not nil.
-func (_c *ReviewHistoryCreate) SetNillableClassification(v *string) *ReviewHistoryCreate {
-	if v != nil {
-		_c.SetClassification(*v)
 	}
 	return _c
 }
@@ -725,20 +683,6 @@ func (_c *ReviewHistoryCreate) SetDetails(v string) *ReviewHistoryCreate {
 func (_c *ReviewHistoryCreate) SetNillableDetails(v *string) *ReviewHistoryCreate {
 	if v != nil {
 		_c.SetDetails(*v)
-	}
-	return _c
-}
-
-// SetReporter sets the "reporter" field.
-func (_c *ReviewHistoryCreate) SetReporter(v string) *ReviewHistoryCreate {
-	_c.mutation.SetReporter(v)
-	return _c
-}
-
-// SetNillableReporter sets the "reporter" field if the given value is not nil.
-func (_c *ReviewHistoryCreate) SetNillableReporter(v *string) *ReviewHistoryCreate {
-	if v != nil {
-		_c.SetReporter(*v)
 	}
 	return _c
 }
@@ -795,20 +739,6 @@ func (_c *ReviewHistoryCreate) SetApprovedAt(v models.DateTime) *ReviewHistoryCr
 func (_c *ReviewHistoryCreate) SetNillableApprovedAt(v *models.DateTime) *ReviewHistoryCreate {
 	if v != nil {
 		_c.SetApprovedAt(*v)
-	}
-	return _c
-}
-
-// SetReviewerID sets the "reviewer_id" field.
-func (_c *ReviewHistoryCreate) SetReviewerID(v string) *ReviewHistoryCreate {
-	_c.mutation.SetReviewerID(v)
-	return _c
-}
-
-// SetNillableReviewerID sets the "reviewer_id" field if the given value is not nil.
-func (_c *ReviewHistoryCreate) SetNillableReviewerID(v *string) *ReviewHistoryCreate {
-	if v != nil {
-		_c.SetReviewerID(*v)
 	}
 	return _c
 }
@@ -1191,21 +1121,9 @@ func (_c *ReviewHistoryCreate) createSpec() (*ReviewHistory, *sqlgraph.CreateSpe
 		_spec.SetField(reviewhistory.FieldTitle, field.TypeString, value)
 		_node.Title = value
 	}
-	if value, ok := _c.mutation.State(); ok {
-		_spec.SetField(reviewhistory.FieldState, field.TypeString, value)
-		_node.State = value
-	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(reviewhistory.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
-	}
-	if value, ok := _c.mutation.Category(); ok {
-		_spec.SetField(reviewhistory.FieldCategory, field.TypeString, value)
-		_node.Category = value
-	}
-	if value, ok := _c.mutation.Classification(); ok {
-		_spec.SetField(reviewhistory.FieldClassification, field.TypeString, value)
-		_node.Classification = value
 	}
 	if value, ok := _c.mutation.Summary(); ok {
 		_spec.SetField(reviewhistory.FieldSummary, field.TypeString, value)
@@ -1214,10 +1132,6 @@ func (_c *ReviewHistoryCreate) createSpec() (*ReviewHistory, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.Details(); ok {
 		_spec.SetField(reviewhistory.FieldDetails, field.TypeString, value)
 		_node.Details = value
-	}
-	if value, ok := _c.mutation.Reporter(); ok {
-		_spec.SetField(reviewhistory.FieldReporter, field.TypeString, value)
-		_node.Reporter = value
 	}
 	if value, ok := _c.mutation.Approved(); ok {
 		_spec.SetField(reviewhistory.FieldApproved, field.TypeBool, value)
@@ -1234,10 +1148,6 @@ func (_c *ReviewHistoryCreate) createSpec() (*ReviewHistory, *sqlgraph.CreateSpe
 	if value, ok := _c.mutation.ApprovedAt(); ok {
 		_spec.SetField(reviewhistory.FieldApprovedAt, field.TypeTime, value)
 		_node.ApprovedAt = &value
-	}
-	if value, ok := _c.mutation.ReviewerID(); ok {
-		_spec.SetField(reviewhistory.FieldReviewerID, field.TypeString, value)
-		_node.ReviewerID = value
 	}
 	if value, ok := _c.mutation.Source(); ok {
 		_spec.SetField(reviewhistory.FieldSource, field.TypeString, value)

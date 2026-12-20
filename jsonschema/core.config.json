@@ -425,6 +425,10 @@
           "type": "string",
           "description": "AssessmentCnameTarget is the cname target for the assessment domains.\nUsed for mapping vanity domains for questionnaires"
         },
+        "sharelinkcnametarget": {
+          "type": "string",
+          "description": "ShareLinkCnameTarget is the cname target for the share link domains"
+        },
         "trustcenterpreviewzoneid": {
           "type": "string",
           "description": "TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records"

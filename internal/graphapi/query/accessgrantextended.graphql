@@ -1,0 +1,23 @@
+mutation ApproveAccessGrant($approveAccessGrantId: ID!) {
+  approveAccessGrant(id: $approveAccessGrantId) {
+    accessGrant {
+      id
+      status
+      approvalMethod
+      grantedAt
+      grantedByUserID
+      agreementSignedAt
+    }
+  }
+}
+
+mutation RevokeAccessGrant($revokeAccessGrantId: ID!) {
+  revokeAccessGrant(id: $revokeAccessGrantId) {
+    accessGrant {
+      id
+      status
+      revokedAt
+      revokedByUserID
+    }
+  }
+}

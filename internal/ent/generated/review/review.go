@@ -104,20 +104,12 @@ const (
 	FieldExternalOwnerID = "external_owner_id"
 	// FieldTitle holds the string denoting the title field in the database.
 	FieldTitle = "title"
-	// FieldState holds the string denoting the state field in the database.
-	FieldState = "state"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
-	// FieldCategory holds the string denoting the category field in the database.
-	FieldCategory = "category"
-	// FieldClassification holds the string denoting the classification field in the database.
-	FieldClassification = "classification"
 	// FieldSummary holds the string denoting the summary field in the database.
 	FieldSummary = "summary"
 	// FieldDetails holds the string denoting the details field in the database.
 	FieldDetails = "details"
-	// FieldReporter holds the string denoting the reporter field in the database.
-	FieldReporter = "reporter"
 	// FieldApproved holds the string denoting the approved field in the database.
 	FieldApproved = "approved"
 	// FieldReviewedAt holds the string denoting the reviewed_at field in the database.
@@ -126,8 +118,6 @@ const (
 	FieldReportedAt = "reported_at"
 	// FieldApprovedAt holds the string denoting the approved_at field in the database.
 	FieldApprovedAt = "approved_at"
-	// FieldReviewerID holds the string denoting the reviewer_id field in the database.
-	FieldReviewerID = "reviewer_id"
 	// FieldSource holds the string denoting the source field in the database.
 	FieldSource = "source"
 	// FieldExternalURI holds the string denoting the external_uri field in the database.
@@ -196,8 +186,6 @@ const (
 	EdgeEntities = "entities"
 	// EdgeTasks holds the string denoting the tasks edge name in mutations.
 	EdgeTasks = "tasks"
-	// EdgeReviewer holds the string denoting the reviewer edge name in mutations.
-	EdgeReviewer = "reviewer"
 	// EdgeComments holds the string denoting the comments edge name in mutations.
 	EdgeComments = "comments"
 	// EdgeFiles holds the string denoting the files edge name in mutations.
@@ -394,13 +382,6 @@ const (
 	TasksInverseTable = "tasks"
 	// TasksColumn is the table column denoting the tasks relation/edge.
 	TasksColumn = "review_tasks"
-	// ReviewerTable is the table that holds the reviewer relation/edge.
-	ReviewerTable = "reviews"
-	// ReviewerInverseTable is the table name for the User entity.
-	// It exists in this package in order to avoid circular dependency with the "user" package.
-	ReviewerInverseTable = "users"
-	// ReviewerColumn is the table column denoting the reviewer relation/edge.
-	ReviewerColumn = "reviewer_id"
 	// CommentsTable is the table that holds the comments relation/edge.
 	CommentsTable = "notes"
 	// CommentsInverseTable is the table name for the Note entity.
@@ -478,18 +459,13 @@ var Columns = []string{
 	FieldScopeID,
 	FieldExternalOwnerID,
 	FieldTitle,
-	FieldState,
 	FieldStatus,
-	FieldCategory,
-	FieldClassification,
 	FieldSummary,
 	FieldDetails,
-	FieldReporter,
 	FieldApproved,
 	FieldReviewedAt,
 	FieldReportedAt,
 	FieldApprovedAt,
-	FieldReviewerID,
 	FieldSource,
 	FieldExternalURI,
 	FieldMetadata,
@@ -816,24 +792,9 @@ func ByTitle(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTitle, opts...).ToFunc()
 }
 
-// ByState orders the results by the state field.
-func ByState(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldState, opts...).ToFunc()
-}
-
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
-}
-
-// ByCategory orders the results by the category field.
-func ByCategory(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldCategory, opts...).ToFunc()
-}
-
-// ByClassification orders the results by the classification field.
-func ByClassification(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldClassification, opts...).ToFunc()
 }
 
 // BySummary orders the results by the summary field.
@@ -844,11 +805,6 @@ func BySummary(opts ...sql.OrderTermOption) OrderOption {
 // ByDetails orders the results by the details field.
 func ByDetails(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDetails, opts...).ToFunc()
-}
-
-// ByReporter orders the results by the reporter field.
-func ByReporter(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReporter, opts...).ToFunc()
 }
 
 // ByApproved orders the results by the approved field.
@@ -869,11 +825,6 @@ func ByReportedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByApprovedAt orders the results by the approved_at field.
 func ByApprovedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldApprovedAt, opts...).ToFunc()
-}
-
-// ByReviewerID orders the results by the reviewer_id field.
-func ByReviewerID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldReviewerID, opts...).ToFunc()
 }
 
 // BySource orders the results by the source field.
@@ -1201,13 +1152,6 @@ func ByTasks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByReviewerField orders the results by reviewer field.
-func ByReviewerField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newReviewerStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByCommentsCount orders the results by comments count.
 func ByCommentsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1485,13 +1429,6 @@ func newTasksStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TasksInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, TasksTable, TasksColumn),
-	)
-}
-func newReviewerStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(ReviewerInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, ReviewerTable, ReviewerColumn),
 	)
 }
 func newCommentsStep() *sqlgraph.Step {

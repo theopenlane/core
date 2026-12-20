@@ -17,11 +17,9 @@ import (
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/common/storagetypes"
-
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
-	"github.com/theopenlane/core/v2/pkg/urlx"
 
 	"github.com/theopenlane/utils/passwd"
 )
@@ -746,6 +744,26 @@ type ShareLinkResolveResponse struct {
 	RecipientBound bool `json:"recipient_bound" description:"whether a recipient must verify their email before downloading"`
 	// Files are the files the share link grants downloads of, empty for a recipient-bound share link until the recipient has verified
 	Files []ShareLinkResolveFile `json:"files" description:"the files the share link grants downloads of, empty for a recipient-bound share link until the recipient has verified"`
+	// Message is the message the share link shows its recipients
+	Message string `json:"message,omitempty" description:"the message the share link shows its recipients"`
+	// Logo contains the logo URLs of the organization owning the share link
+	Logo AssessmentLogo `json:"logo,omitzero" description:"the logo URLs of the organization owning the share link"`
+	// Branding contains the brand colors and font of the organization owning the share link
+	Branding ShareLinkBranding `json:"branding,omitzero" description:"the brand colors and font of the organization owning the share link"`
+}
+
+// ShareLinkBranding holds the organization brand settings the share page is styled with, each empty when unset
+type ShareLinkBranding struct {
+	// PrimaryColor is the primary brand color as a hex value
+	PrimaryColor string `json:"primary_color,omitempty" description:"the primary brand color as a hex value" example:"#0F62FE"`
+	// BackgroundColor is the page background color as a hex value
+	BackgroundColor string `json:"background_color,omitempty" description:"the page background color as a hex value"`
+	// TextColor is the text color as a hex value
+	TextColor string `json:"text_color,omitempty" description:"the text color as a hex value"`
+	// FontFamily is the font family the page text is set in
+	FontFamily string `json:"font_family,omitempty" description:"the font family the page text is set in"`
+	// RemoveBranding is whether the share page hides the Openlane branding
+	RemoveBranding bool `json:"remove_branding,omitempty" description:"whether the share page hides the Openlane branding"`
 }
 
 // ExampleResponse returns an example ShareLinkResolveResponse for OpenAPI documentation
@@ -755,6 +773,9 @@ func (r *ShareLinkResolveResponse) ExampleResponse() any {
 		Organization: "Acme Corp",
 		ExpiresAt:    exampleTime(time.Hour),
 		Files:        []ShareLinkResolveFile{{ID: "01J4HMNDSZCCQBTY93BF9CBF5D", Name: "report.pdf", ContentType: "application/pdf"}},
+		Message:      "The reports you asked for are attached",
+		Logo:         AssessmentLogo{LogoRemoteURL: "https://example.com/logo.png"},
+		Branding:     ShareLinkBranding{PrimaryColor: "#0F62FE"},
 	}
 }
 
@@ -3019,13 +3040,6 @@ var ExampleScopesResponse = ScopesResponse{
 // Roles
 // =========
 
-// OrganizationRole contains certain metadata for a role that can be assigned to users.
-type OrganizationRole struct {
-	ID          string `json:"id" description:"The role relation ID" example:"policy_manager"`
-	Name        string `json:"name" description:"The display name for the role" example:"Policy Manager"`
-	Description string `json:"description" description:"The role description" example:"Manage all policies and procedures"`
-}
-
 // RolesRequest contains roles that can be assigned to users on top of org roles
 type RolesRequest struct{}
 
@@ -3034,7 +3048,7 @@ type RolesResponse struct {
 	// Reply is the reply value
 	rout.Reply
 	// Roles is a list of organization responsibility roles that can be assigned.
-	Roles []OrganizationRole `json:"roles,omitempty" description:"Organization roles and responsibilities that can be assigned"`
+	Roles []fgascopes.OrganizationRole `json:"roles,omitempty" description:"Organization roles and responsibilities that can be assigned"`
 }
 
 // ExampleResponse returns an example RolesResponse for OpenAPI documentation
@@ -3055,7 +3069,7 @@ func (RolesRequest) ExampleSet() map[string]any {
 // ExampleRolesResponse is an example of a successful `/roles` response for OpenAPI documentation
 var ExampleRolesResponse = RolesResponse{
 	Success: true,
-	Roles: []OrganizationRole{
+	Roles: []fgascopes.OrganizationRole{
 		{
 			ID:          "policy_manager",
 			Name:        "Policy Manager",
@@ -3090,8 +3104,8 @@ type AccountRolesMeRequest struct{}
 // AccountRolesMeResponse holds the organization responsibility roles assigned to the authenticated caller.
 type AccountRolesMeResponse struct {
 	rout.Reply
-	Roles          []OrganizationRole `json:"roles" description:"Organization responsibility roles assigned to the authenticated caller"`
-	OrganizationID string             `json:"organization_id" description:"The ID of the organization the roles apply to" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
+	Roles          []fgascopes.OrganizationRole `json:"roles" description:"Organization responsibility roles assigned to the authenticated caller"`
+	OrganizationID string                       `json:"organization_id" description:"The ID of the organization the roles apply to" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
 }
 
 func (r *OrganizationRolesRequest) Validate() error {
@@ -3099,12 +3113,7 @@ func (r *OrganizationRolesRequest) Validate() error {
 		return rout.NewMissingRequiredFieldError("role")
 	}
 
-	ok, err := fgamodel.IsOrganizationRole(r.Role)
-	if err != nil {
-		return err
-	}
-
-	if !ok {
+	if !fgascopes.IsOrganizationRole(r.Role) {
 		return rout.InvalidField("role")
 	}
 
@@ -3152,7 +3161,7 @@ func (AccountRolesMeResponse) ExampleSet() map[string]any {
 	return map[string]any{
 		"AccountRolesMeResponse": AccountRolesMeResponse{
 			Reply: rout.Reply{Success: true},
-			Roles: []OrganizationRole{
+			Roles: []fgascopes.OrganizationRole{
 				{
 					ID:          "policy_manager",
 					Name:        "Policy Manager",
@@ -3195,7 +3204,7 @@ var loopbackHosts = []string{"127.0.0.1", "localhost"}
 
 // IsLoopbackRedirectURI reports whether the URI is a plain http URL on the loopback interface
 func IsLoopbackRedirectURI(redirectURI string) bool {
-	parsed, err := urlx.ParseAbsolute(redirectURI)
+	parsed, err := url.Parse(strings.TrimSpace(redirectURI))
 	if err != nil {
 		return false
 	}

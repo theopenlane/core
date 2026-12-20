@@ -83,8 +83,6 @@ type Subcontrol struct {
 	PublicRepresentation string `json:"public_representation,omitempty"`
 	// source of the control, e.g. framework, template, custom, etc.
 	Source enums.ControlSource `json:"source,omitempty"`
-	// name of the source of the controls if not directly from a standard
-	SourceName *string `json:"source_name,omitempty"`
 	// the reference framework for the control if it came from a standard, empty if not associated with a standard
 	ReferenceFramework *string `json:"reference_framework,omitempty"`
 	// the reference framework revision for the control if it came from a standard, empty if not associated with a standard, allows for pulling in updates when the standard is updated
@@ -534,7 +532,7 @@ func (*Subcontrol) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case subcontrol.FieldSystemOwned, subcontrol.FieldWorkflowEligibleMarker:
 			values[i] = new(sql.NullBool)
-		case subcontrol.FieldID, subcontrol.FieldCreatedBy, subcontrol.FieldUpdatedBy, subcontrol.FieldUpdatedByImpersonator, subcontrol.FieldDeletedBy, subcontrol.FieldDisplayID, subcontrol.FieldSourceDefinitionID, subcontrol.FieldSourceDefinitionVersion, subcontrol.FieldSourceInstanceID, subcontrol.FieldManagedBy, subcontrol.FieldIntegrationRunID, subcontrol.FieldSourceKey, subcontrol.FieldExternalID, subcontrol.FieldExternalUUID, subcontrol.FieldTitle, subcontrol.FieldDescription, subcontrol.FieldReferenceID, subcontrol.FieldAuditorReferenceID, subcontrol.FieldResponsiblePartyID, subcontrol.FieldStatus, subcontrol.FieldImplementationStatus, subcontrol.FieldImplementationDescription, subcontrol.FieldPublicRepresentation, subcontrol.FieldSource, subcontrol.FieldSourceName, subcontrol.FieldReferenceFramework, subcontrol.FieldReferenceFrameworkRevision, subcontrol.FieldCategory, subcontrol.FieldCategoryID, subcontrol.FieldSubcategory, subcontrol.FieldControlOwnerID, subcontrol.FieldDelegateID, subcontrol.FieldOwnerID, subcontrol.FieldInternalNotes, subcontrol.FieldSystemInternalID, subcontrol.FieldSubcontrolKindName, subcontrol.FieldSubcontrolKindID, subcontrol.FieldControlOriginName, subcontrol.FieldControlOriginID, subcontrol.FieldRefCode, subcontrol.FieldControlID:
+		case subcontrol.FieldID, subcontrol.FieldCreatedBy, subcontrol.FieldUpdatedBy, subcontrol.FieldUpdatedByImpersonator, subcontrol.FieldDeletedBy, subcontrol.FieldDisplayID, subcontrol.FieldSourceDefinitionID, subcontrol.FieldSourceDefinitionVersion, subcontrol.FieldSourceInstanceID, subcontrol.FieldManagedBy, subcontrol.FieldIntegrationRunID, subcontrol.FieldSourceKey, subcontrol.FieldExternalID, subcontrol.FieldExternalUUID, subcontrol.FieldTitle, subcontrol.FieldDescription, subcontrol.FieldReferenceID, subcontrol.FieldAuditorReferenceID, subcontrol.FieldResponsiblePartyID, subcontrol.FieldStatus, subcontrol.FieldImplementationStatus, subcontrol.FieldImplementationDescription, subcontrol.FieldPublicRepresentation, subcontrol.FieldSource, subcontrol.FieldReferenceFramework, subcontrol.FieldReferenceFrameworkRevision, subcontrol.FieldCategory, subcontrol.FieldCategoryID, subcontrol.FieldSubcategory, subcontrol.FieldControlOwnerID, subcontrol.FieldDelegateID, subcontrol.FieldOwnerID, subcontrol.FieldInternalNotes, subcontrol.FieldSystemInternalID, subcontrol.FieldSubcontrolKindName, subcontrol.FieldSubcontrolKindID, subcontrol.FieldControlOriginName, subcontrol.FieldControlOriginID, subcontrol.FieldRefCode, subcontrol.FieldControlID:
 			values[i] = new(sql.NullString)
 		case subcontrol.FieldCreatedAt, subcontrol.FieldUpdatedAt, subcontrol.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -746,13 +744,6 @@ func (_m *Subcontrol) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field source", values[i])
 			} else if value.Valid {
 				_m.Source = enums.ControlSource(value.String)
-			}
-		case subcontrol.FieldSourceName:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field source_name", values[i])
-			} else if value.Valid {
-				_m.SourceName = new(string)
-				*_m.SourceName = value.String
 			}
 		case subcontrol.FieldReferenceFramework:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -1236,11 +1227,6 @@ func (_m *Subcontrol) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("source=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Source))
-	builder.WriteString(", ")
-	if v := _m.SourceName; v != nil {
-		builder.WriteString("source_name=")
-		builder.WriteString(*v)
-	}
 	builder.WriteString(", ")
 	if v := _m.ReferenceFramework; v != nil {
 		builder.WriteString("reference_framework=")

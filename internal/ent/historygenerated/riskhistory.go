@@ -125,10 +125,6 @@ type RiskHistory struct {
 	BusinessCosts string `json:"business_costs,omitempty"`
 	// structured details of the business costs in JSON format
 	BusinessCostsJSON []interface{} `json:"business_costs_json,omitempty"`
-	// the id of the group responsible for risk oversight
-	StakeholderID string `json:"stakeholder_id,omitempty"`
-	// the id of the group responsible for risk oversight on behalf of the stakeholder
-	DelegateID string `json:"delegate_id,omitempty"`
 	// the time when the risk was mitigated
 	MitigatedAt *models.DateTime `json:"mitigated_at,omitempty"`
 	// indicates if a periodic review is required for the risk
@@ -167,7 +163,7 @@ func (*RiskHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case riskhistory.FieldScore, riskhistory.FieldResidualScore:
 			values[i] = new(sql.NullFloat64)
-		case riskhistory.FieldID, riskhistory.FieldRef, riskhistory.FieldCreatedBy, riskhistory.FieldUpdatedBy, riskhistory.FieldUpdatedByImpersonator, riskhistory.FieldDeletedBy, riskhistory.FieldDisplayID, riskhistory.FieldSourceDefinitionID, riskhistory.FieldSourceDefinitionVersion, riskhistory.FieldSourceInstanceID, riskhistory.FieldManagedBy, riskhistory.FieldIntegrationRunID, riskhistory.FieldSourceKey, riskhistory.FieldExternalID, riskhistory.FieldOwnerID, riskhistory.FieldStakeholderName, riskhistory.FieldStakeholderUserID, riskhistory.FieldStakeholderGroupID, riskhistory.FieldStakeholderIdentityHolderID, riskhistory.FieldDelegateName, riskhistory.FieldDelegateUserID, riskhistory.FieldDelegateGroupID, riskhistory.FieldDelegateIdentityHolderID, riskhistory.FieldRiskKindName, riskhistory.FieldRiskKindID, riskhistory.FieldRiskCategoryName, riskhistory.FieldRiskCategoryID, riskhistory.FieldEnvironmentName, riskhistory.FieldEnvironmentID, riskhistory.FieldScopeName, riskhistory.FieldScopeID, riskhistory.FieldIntegrationID, riskhistory.FieldExternalUUID, riskhistory.FieldName, riskhistory.FieldStatus, riskhistory.FieldImpact, riskhistory.FieldLikelihood, riskhistory.FieldMitigation, riskhistory.FieldDetails, riskhistory.FieldBusinessCosts, riskhistory.FieldStakeholderID, riskhistory.FieldDelegateID, riskhistory.FieldReviewFrequency, riskhistory.FieldResidualImpact, riskhistory.FieldResidualLikelihood, riskhistory.FieldRiskDecision:
+		case riskhistory.FieldID, riskhistory.FieldRef, riskhistory.FieldCreatedBy, riskhistory.FieldUpdatedBy, riskhistory.FieldUpdatedByImpersonator, riskhistory.FieldDeletedBy, riskhistory.FieldDisplayID, riskhistory.FieldSourceDefinitionID, riskhistory.FieldSourceDefinitionVersion, riskhistory.FieldSourceInstanceID, riskhistory.FieldManagedBy, riskhistory.FieldIntegrationRunID, riskhistory.FieldSourceKey, riskhistory.FieldExternalID, riskhistory.FieldOwnerID, riskhistory.FieldStakeholderName, riskhistory.FieldStakeholderUserID, riskhistory.FieldStakeholderGroupID, riskhistory.FieldStakeholderIdentityHolderID, riskhistory.FieldDelegateName, riskhistory.FieldDelegateUserID, riskhistory.FieldDelegateGroupID, riskhistory.FieldDelegateIdentityHolderID, riskhistory.FieldRiskKindName, riskhistory.FieldRiskKindID, riskhistory.FieldRiskCategoryName, riskhistory.FieldRiskCategoryID, riskhistory.FieldEnvironmentName, riskhistory.FieldEnvironmentID, riskhistory.FieldScopeName, riskhistory.FieldScopeID, riskhistory.FieldIntegrationID, riskhistory.FieldExternalUUID, riskhistory.FieldName, riskhistory.FieldStatus, riskhistory.FieldImpact, riskhistory.FieldLikelihood, riskhistory.FieldMitigation, riskhistory.FieldDetails, riskhistory.FieldBusinessCosts, riskhistory.FieldReviewFrequency, riskhistory.FieldResidualImpact, riskhistory.FieldResidualLikelihood, riskhistory.FieldRiskDecision:
 			values[i] = new(sql.NullString)
 		case riskhistory.FieldHistoryTime, riskhistory.FieldCreatedAt, riskhistory.FieldUpdatedAt, riskhistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -509,18 +505,6 @@ func (_m *RiskHistory) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field business_costs_json: %w", err)
 				}
 			}
-		case riskhistory.FieldStakeholderID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field stakeholder_id", values[i])
-			} else if value.Valid {
-				_m.StakeholderID = value.String
-			}
-		case riskhistory.FieldDelegateID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field delegate_id", values[i])
-			} else if value.Valid {
-				_m.DelegateID = value.String
-			}
 		case riskhistory.FieldMitigatedAt:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field mitigated_at", values[i])
@@ -782,12 +766,6 @@ func (_m *RiskHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("business_costs_json=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BusinessCostsJSON))
-	builder.WriteString(", ")
-	builder.WriteString("stakeholder_id=")
-	builder.WriteString(_m.StakeholderID)
-	builder.WriteString(", ")
-	builder.WriteString("delegate_id=")
-	builder.WriteString(_m.DelegateID)
 	builder.WriteString(", ")
 	if v := _m.MitigatedAt; v != nil {
 		builder.WriteString("mitigated_at=")

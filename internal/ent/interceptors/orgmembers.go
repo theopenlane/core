@@ -16,7 +16,7 @@ import (
 
 	"github.com/theopenlane/logx"
 
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
+	"github.com/theopenlane/core/common/fgascopes"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
@@ -142,22 +142,12 @@ func GetFunctionalRolesForSubject(ctx context.Context, subjectType, subjectID, o
 		return []string{}, nil
 	}
 
-	roles, err := fgamodel.OrganizationRoles()
-	if err != nil {
-		return []string{}, err
-	}
-
-	ids := make([]string, 0, len(roles))
-	for _, role := range roles {
-		ids = append(ids, role.ID)
-	}
-
 	req := fgax.ListAccess{
 		SubjectType: subjectType,
 		SubjectID:   subjectID,
 		ObjectID:    orgID,
 		ObjectType:  fgax.Kind(generated.TypeOrganization),
-		Relations:   ids,
+		Relations:   fgascopes.OrganizationRoleIDs,
 	}
 
 	client := utils.AuthzClientFromContext(ctx)
@@ -170,7 +160,7 @@ func GetFunctionalRolesForSubject(ctx context.Context, subjectType, subjectID, o
 		return []string{}, err
 	}
 
-	return fgamodel.GetOrganizationRoleStrings(roles, assignedRoles), nil
+	return fgascopes.OrganizationRoleNames(assignedRoles), nil
 }
 
 // dedupeOrgMembers removes duplicate org members from the list

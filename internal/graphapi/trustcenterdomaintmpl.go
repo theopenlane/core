@@ -2,6 +2,7 @@ package graphapi
 
 import (
 	"context"
+	"github.com/theopenlane/core/common/enums"
 
 	"github.com/theopenlane/core/common/jobspec"
 
@@ -12,7 +13,7 @@ func enqueueTrustCenterPreviewDomain(ctx context.Context, trustCenterID string, 
 	_, err := r.db.Job.Insert(ctx, jobspec.CreatePreviewDomainArgs{
 		TrustCenterID:            trustCenterID,
 		TrustCenterPreviewZoneID: r.trustCenterPreviewZoneID,
-		TrustCenterCnameTarget:   r.trustCenterCnameTarget,
+		TrustCenterCnameTarget:   r.domainTargets[enums.DomainPurposeTrustcenter],
 	}, nil)
 	if err != nil {
 		return parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterpreviewdomain"})

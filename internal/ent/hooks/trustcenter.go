@@ -186,9 +186,7 @@ func HookTrustCenter() ent.Hook {
 
 const (
 	defaultOverview = `
-# Welcome to your Trust Center
-
-This is the default overview for your Trust Center. You can customize this by editing the Trust Center settings.
+# Welcome to our Trust Center
 `
 )
 

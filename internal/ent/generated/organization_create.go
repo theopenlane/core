@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -354,6 +355,21 @@ func (_c *OrganizationCreate) SetNillableID(v *string) *OrganizationCreate {
 		_c.SetID(*v)
 	}
 	return _c
+}
+
+// AddAccessGrantCreatorIDs adds the "access_grant_creators" edge to the Group entity by IDs.
+func (_c *OrganizationCreate) AddAccessGrantCreatorIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddAccessGrantCreatorIDs(ids...)
+	return _c
+}
+
+// AddAccessGrantCreators adds the "access_grant_creators" edges to the Group entity.
+func (_c *OrganizationCreate) AddAccessGrantCreators(v ...*Group) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessGrantCreatorIDs(ids...)
 }
 
 // AddActionPlanCreatorIDs adds the "action_plan_creators" edge to the Group entity by IDs.
@@ -2907,6 +2923,21 @@ func (_c *OrganizationCreate) AddShareLinkAccessEvents(v ...*ShareLinkAccessEven
 	return _c.AddShareLinkAccessEventIDs(ids...)
 }
 
+// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by IDs.
+func (_c *OrganizationCreate) AddAccessGrantIDs(ids ...string) *OrganizationCreate {
+	_c.mutation.AddAccessGrantIDs(ids...)
+	return _c
+}
+
+// AddAccessGrants adds the "access_grants" edges to the AccessGrant entity.
+func (_c *OrganizationCreate) AddAccessGrants(v ...*AccessGrant) *OrganizationCreate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAccessGrantIDs(ids...)
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
 func (_c *OrganizationCreate) AddMemberIDs(ids ...string) *OrganizationCreate {
 	_c.mutation.AddMemberIDs(ids...)
@@ -3128,6 +3159,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.SlugName(); ok {
 		_spec.SetField(organization.FieldSlugName, field.TypeString, value)
 		_node.SlugName = value
+	}
+	if nodes := _c.mutation.AccessGrantCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantCreatorsTable,
+			Columns: []string{organization.AccessGrantCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.ActionPlanCreatorsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -5835,6 +5882,22 @@ func (_c *OrganizationCreate) createSpec() (*Organization, *sqlgraph.CreateSpec)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(sharelinkaccessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessGrantsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessGrantsTable,
+			Columns: []string{organization.AccessGrantsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

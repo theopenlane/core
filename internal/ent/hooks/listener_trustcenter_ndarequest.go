@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -14,10 +15,13 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
@@ -121,6 +125,10 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 	switch req.Status {
 	// requested status is the default case and we still fall in here if auto approval is not turned on
 	case enums.TrustCenterNDARequestStatusRequested, enums.TrustCenterNDARequestStatusApproved:
+		// a request that was signed before is approved to restore its access grant, there is nothing to sign
+		if req.SignedAt != nil {
+			return nil
+		}
 
 		err := sendSystemEmail(inv.Context, emaildef.TCNDARequestOp.Name(), emaildef.TrustCenterNDARequestEmail{
 			Email:         req.Email,
@@ -154,9 +162,14 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 
 	case enums.TrustCenterNDARequestStatusSigned:
 
+		// the link carries a credential for the access grant, a signed request without one gives no access
+		if req.AccessGrantID == nil {
+			return nil
+		}
+
 		err := sendSystemEmail(inv.Context, emaildef.TCAuthOp.Name(), emaildef.TrustCenterAuthEmail{
 			Email:         req.Email,
-			RequestID:     req.ID,
+			AccessGrantID: *req.AccessGrantID,
 			TrustCenterID: req.TrustCenterID,
 		})
 
@@ -197,7 +210,43 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		return nil, err
 	}
 
-	if !setting.NdaApprovalRequired {
+	ownerID, err := trustCenterOwnerID(ctx, client, request.TrustCenterID)
+	if err != nil {
+		return nil, err
+	}
+
+	readCtx := utils.WithOrgInternalReadCaller(ctx, ownerID)
+
+	// a document a user must approve is never released by a rule
+	restricted, err := client.TrustCenterDoc.Query().
+		Where(
+			trustcenterdoc.HasTrustCenterNdaRequestsWith(trustcenterndarequest.ID(request.ID)),
+			trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodManual),
+		).
+		Exist(readCtx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for manual approval")
+
+		return nil, err
+	}
+
+	// a revoked person's new request is approved manually
+	if !restricted {
+		restricted, err = client.AccessGrant.Query().
+			Where(
+				accessgrant.TrustCenterID(request.TrustCenterID),
+				accessgrant.EmailEQ(strings.ToLower(request.Email)),
+				accessgrant.StatusEQ(enums.AccessGrantStatusRevoked),
+			).
+			Exist(readCtx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
+
+			return nil, err
+		}
+	}
+
+	if !setting.NdaApprovalRequired && !restricted {
 		return request, nil
 	}
 
@@ -207,7 +256,7 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 
 	status := enums.TrustCenterNDARequestStatusNeedsApproval
 
-	if setting.EnableAutoApproval {
+	if setting.EnableAutoApproval && !restricted {
 		ok, err = evaluateRules(ctx, client, request, rules)
 		if err != nil {
 			return nil, err

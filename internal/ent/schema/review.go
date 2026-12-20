@@ -64,42 +64,17 @@ func (Review) Fields() []ent.Field {
 				entx.FieldSearchable(),
 				entgql.OrderField("title"),
 			),
-		field.String("state").
-			Comment("state of the review").
-			Optional().
-			Annotations(
-				entgql.OrderField("state"),
-				entgql.Directives(entgql.Deprecated("use review_state_name instead")),
-			),
 		field.Enum("status").
 			GoType(enums.ReviewStatus("")).
 			Default(enums.ReviewStatusOpen.String()).
 			Comment("status of the review").
 			Optional(),
-		field.String("category").
-			Comment("category for the review record").
-			Optional().
-			Annotations(
-				entgql.Directives(entgql.Deprecated("use review_kind_name instead")),
-			),
-		field.String("classification").
-			Comment("classification or sensitivity of the review record").
-			Optional().
-			Annotations(
-				entgql.Directives(entgql.Deprecated("use review_classification_name instead")),
-			),
 		field.Text("summary").
 			Comment("summary text for the review").
 			Optional(),
 		field.Text("details").
 			Comment("detailed notes captured during the review").
 			Optional(),
-		field.String("reporter").
-			Comment("person or system that created the review").
-			Optional().
-			Annotations(
-				entgql.Directives(entgql.Deprecated("use created_by or responsibility fields instead")),
-			),
 		field.Bool("approved").
 			Comment("true when the review has been approved").
 			Default(false).
@@ -119,13 +94,6 @@ func (Review) Fields() []ent.Field {
 			GoType(models.DateTime{}).
 			Optional().
 			Nillable(),
-		field.String("reviewer_id").
-			Comment("identifier for the user primarily responsible for the review").
-			Optional().
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
-				entgql.Directives(entgql.Deprecated("use reviewed_by_user_id instead")),
-			),
 		field.String("source").
 			Comment("system that produced the review record").
 			Optional(),
@@ -218,17 +186,6 @@ func (r Review) Edges() []ent.Edge {
 			},
 		}),
 		defaultEdgeToWithPagination(r, Task{}),
-		uniqueEdgeTo(&edgeDefinition{
-			fromSchema: r,
-			name:       "reviewer",
-			t:          User.Type,
-			field:      "reviewer_id",
-			comment:    "primary reviewer responsible for the record",
-			annotations: []schema.Annotation{
-				accessmap.EdgeViewCheck(User{}.Name()),
-				entgql.Directives(entgql.Deprecated("use reviewed_by_user instead")),
-			},
-		}),
 		edgeToWithPagination(&edgeDefinition{
 			fromSchema: r,
 			name:       "comments",

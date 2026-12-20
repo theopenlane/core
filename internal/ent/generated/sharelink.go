@@ -37,6 +37,8 @@ type ShareLink struct {
 	OwnerID string `json:"owner_id,omitempty"`
 	// a display name for the share link
 	Name string `json:"name,omitempty"`
+	// a message shown to recipients on the share page
+	Message string `json:"message,omitempty"`
 	// when the share link stops serving downloads; defaults to seven days out and may be at most thirty days out
 	ExpiresAt time.Time `json:"expires_at,omitempty"`
 	// the number of downloads the share link allows, zero for unlimited
@@ -128,7 +130,7 @@ func (*ShareLink) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullBool)
 		case sharelink.FieldMaxUses, sharelink.FieldUseCount, sharelink.FieldCodeAttempts:
 			values[i] = new(sql.NullInt64)
-		case sharelink.FieldID, sharelink.FieldCreatedBy, sharelink.FieldUpdatedBy, sharelink.FieldUpdatedByImpersonator, sharelink.FieldDeletedBy, sharelink.FieldOwnerID, sharelink.FieldName, sharelink.FieldToken:
+		case sharelink.FieldID, sharelink.FieldCreatedBy, sharelink.FieldUpdatedBy, sharelink.FieldUpdatedByImpersonator, sharelink.FieldDeletedBy, sharelink.FieldOwnerID, sharelink.FieldName, sharelink.FieldMessage, sharelink.FieldToken:
 			values[i] = new(sql.NullString)
 		case sharelink.FieldCreatedAt, sharelink.FieldUpdatedAt, sharelink.FieldDeletedAt, sharelink.FieldExpiresAt, sharelink.FieldCodeExpiresAt, sharelink.FieldRevokedAt:
 			values[i] = new(sql.NullTime)
@@ -207,6 +209,12 @@ func (_m *ShareLink) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
+			}
+		case sharelink.FieldMessage:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field message", values[i])
+			} else if value.Valid {
+				_m.Message = value.String
 			}
 		case sharelink.FieldExpiresAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -363,6 +371,9 @@ func (_m *ShareLink) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
+	builder.WriteString(", ")
+	builder.WriteString("message=")
+	builder.WriteString(_m.Message)
 	builder.WriteString(", ")
 	builder.WriteString("expires_at=")
 	builder.WriteString(_m.ExpiresAt.Format(time.ANSIC))

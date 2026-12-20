@@ -34,6 +34,7 @@ query GetOrganizationBrandingSettingByID ($organizationBrandingSettingId: ID!) {
 		organizationID
 		primaryColor
 		removeAssessmentBranding
+		removeShareLinkBranding
 		secondaryColor
 		tags
 		textColor
@@ -83,6 +84,7 @@ mutation UpdateOrganizationBrandingSetting ($updateOrganizationBrandingSettingId
 			organizationID
 			primaryColor
 			removeAssessmentBranding
+			removeShareLinkBranding
 			secondaryColor
 			tags
 			textColor

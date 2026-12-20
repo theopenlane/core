@@ -2,13 +2,28 @@ package validator
 
 import (
 	"errors"
+	"net/mail"
 	"slices"
+	"strings"
 
 	emailverifier "github.com/AfterShip/email-verifier"
 	"github.com/rs/zerolog/log"
+	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/v2/pkg/metrics"
 )
+
+// ValidateNormalizedEmail validates that an email is a bare, lower case address with no display name
+func ValidateNormalizedEmail() func(email string) error {
+	return func(email string) error {
+		parsed, err := mail.ParseAddress(email)
+		if err != nil || parsed.Address != email || strings.ToLower(email) != email {
+			return rout.InvalidField("email")
+		}
+
+		return nil
+	}
+}
 
 // EmailVerificationConfig is the configuration for email verification
 type EmailVerificationConfig struct {

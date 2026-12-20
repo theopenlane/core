@@ -157,6 +157,8 @@ type Server struct {
 	// AssessmentCnameTarget is the cname target for the assessment domains.
 	// Used for mapping vanity domains for questionnaires
 	AssessmentCnameTarget string `json:"assessmentcnametarget" koanf:"assessmentcnametarget" default:""`
+	// ShareLinkCnameTarget is the cname target for the share link domains
+	ShareLinkCnameTarget string `json:"sharelinkcnametarget" koanf:"sharelinkcnametarget" default:"cname.openlane-dns.com"`
 	// TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records
 	TrustCenterPreviewZoneID string `json:"trustcenterpreviewzoneid" koanf:"trustcenterpreviewzoneid" default:"" sensitive:"true"`
 	// TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center

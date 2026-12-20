@@ -11,6 +11,8 @@ import (
 	"github.com/samber/lo"
 	enums "github.com/theopenlane/core/common/enums"
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -415,6 +417,122 @@ func init() {
 				}
 
 				return client.APIToken.Query().Where(apitoken.OwnerIDIn(orgIDs...)).IDs(ctx)
+			},
+		},
+	}
+	SchemaAccessGrant.targets = []objectTarget{
+		{
+			key:   "GRANTED_BY_USER",
+			label: "GrantedByUser",
+			edge:  "granted_by_user",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.AccessGrant.Query().Where(accessgrant.IDEQ(id)).QueryGrantedByUser().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessGrant.Query().Where(accessgrant.HasGrantedByUserWith(user.IDEQ(userID))).IDs(ctx)
+			},
+		},
+		{
+			key:   "REVOKED_BY_USER",
+			label: "RevokedByUser",
+			edge:  "revoked_by_user",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.AccessGrant.Query().Where(accessgrant.IDEQ(id)).QueryRevokedByUser().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessGrant.Query().Where(accessgrant.HasRevokedByUserWith(user.IDEQ(userID))).IDs(ctx)
+			},
+		},
+		{
+			key:   "CREATED_BY",
+			label: "CreatedBy",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				row, err := client.AccessGrant.Query().Where(accessgrant.IDEQ(id)).Select(accessgrant.FieldCreatedBy).Only(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return lo.Compact([]string{row.CreatedBy}), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessGrant.Query().Where(accessgrant.CreatedByEQ(userID)).IDs(ctx)
+			},
+		},
+		{
+			key:   "OWNER",
+			label: "Owner",
+			edge:  "owner",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.AccessGrant.Query().Where(accessgrant.IDEQ(id)).QueryOwner().IDs(ctx)
+			},
+			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
+				orgIDs, err := client.AccessGrant.Query().Where(accessgrant.IDEQ(id)).QueryOwner().IDs(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				var userIDs []string
+
+				for _, orgID := range orgIDs {
+					owners, err := OrgUserIDsByRole(ctx, client, orgID, enums.RoleOwner)
+					if err != nil {
+						return nil, err
+					}
+
+					userIDs = append(userIDs, owners...)
+				}
+
+				return userPeople(lo.Uniq(userIDs)), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				orgIDs, err := client.OrgMembership.Query().
+					Where(orgmembership.UserIDEQ(userID), orgmembership.RoleEQ(enums.RoleOwner)).
+					Select(orgmembership.FieldOrganizationID).
+					Strings(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return client.AccessGrant.Query().Where(accessgrant.OwnerIDIn(orgIDs...)).IDs(ctx)
+			},
+		},
+	}
+	SchemaAccessGrantDocument.targets = []objectTarget{
+		{
+			key:   "GRANTED_BY_USER",
+			label: "GrantedByUser",
+			edge:  "granted_by_user",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.AccessGrantDocument.Query().Where(accessgrantdocument.IDEQ(id)).QueryGrantedByUser().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessGrantDocument.Query().Where(accessgrantdocument.HasGrantedByUserWith(user.IDEQ(userID))).IDs(ctx)
+			},
+		},
+		{
+			key:   "REVOKED_BY_USER",
+			label: "RevokedByUser",
+			edge:  "revoked_by_user",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.AccessGrantDocument.Query().Where(accessgrantdocument.IDEQ(id)).QueryRevokedByUser().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessGrantDocument.Query().Where(accessgrantdocument.HasRevokedByUserWith(user.IDEQ(userID))).IDs(ctx)
+			},
+		},
+		{
+			key:   "CREATED_BY",
+			label: "CreatedBy",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				row, err := client.AccessGrantDocument.Query().Where(accessgrantdocument.IDEQ(id)).Select(accessgrantdocument.FieldCreatedBy).Only(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return lo.Compact([]string{row.CreatedBy}), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessGrantDocument.Query().Where(accessgrantdocument.CreatedByEQ(userID)).IDs(ctx)
 			},
 		},
 	}
@@ -4846,6 +4964,18 @@ func init() {
 	}
 	SchemaOrganization.targets = []objectTarget{
 		{
+			key:      "ACCESS_GRANT_CREATORS",
+			label:    "AccessGrantCreators",
+			edge:     "access_grant_creators",
+			viaGroup: true,
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.Organization.Query().Where(organization.IDEQ(id)).QueryAccessGrantCreators().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.Organization.Query().Where(organization.HasAccessGrantCreatorsWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
+			},
+		},
+		{
 			key:      "ACTION_PLAN_CREATORS",
 			label:    "ActionPlanCreators",
 			edge:     "action_plan_creators",
@@ -6855,17 +6985,6 @@ func init() {
 			},
 		},
 		{
-			key:   "REVIEWER",
-			label: "Reviewer",
-			edge:  "reviewer",
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Review.Query().Where(review.IDEQ(id)).QueryReviewer().IDs(ctx)
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.Review.Query().Where(review.HasReviewerWith(user.IDEQ(userID))).IDs(ctx)
-			},
-		},
-		{
 			key:   "CREATED_BY",
 			label: "CreatedBy",
 			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
@@ -6997,18 +7116,6 @@ func init() {
 	}
 	SchemaRisk.targets = []objectTarget{
 		{
-			key:      "DELEGATE",
-			label:    "Delegate",
-			edge:     "delegate",
-			viaGroup: true,
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Risk.Query().Where(risk.IDEQ(id)).QueryDelegate().IDs(ctx)
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.Risk.Query().Where(risk.HasDelegateWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
-			},
-		},
-		{
 			key:      "DELEGATE_GROUP",
 			label:    "DelegateGroup",
 			edge:     "delegate_group",
@@ -7041,18 +7148,6 @@ func init() {
 			},
 			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
 				return client.Risk.Query().Where(risk.HasEditorsWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
-			},
-		},
-		{
-			key:      "STAKEHOLDER",
-			label:    "Stakeholder",
-			edge:     "stakeholder",
-			viaGroup: true,
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Risk.Query().Where(risk.IDEQ(id)).QueryStakeholder().IDs(ctx)
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.Risk.Query().Where(risk.HasStakeholderWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
 			},
 		},
 		{
@@ -7133,25 +7228,6 @@ func init() {
 			},
 			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
 				rows, err := client.Risk.Query().Where(risk.IDEQ(id)).QueryEntities().QueryContacts().All(ctx)
-				if err != nil {
-					return nil, err
-				}
-
-				return rowPeople(rows, "email", "")
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return nil, nil
-			},
-		},
-		{
-			key:   "LEGACY_ENTITIES",
-			label: "LegacyEntities",
-			edge:  "legacy_entities",
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.Risk.Query().Where(risk.IDEQ(id)).QueryLegacyEntities().IDs(ctx)
-			},
-			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
-				rows, err := client.Risk.Query().Where(risk.IDEQ(id)).QueryLegacyEntities().QueryContacts().All(ctx)
 				if err != nil {
 					return nil, err
 				}
@@ -8503,6 +8579,18 @@ func init() {
 		},
 	}
 	SchemaTrustCenterSetting.targets = []objectTarget{
+		{
+			key:      "ACCESS_APPROVER_GROUP",
+			label:    "AccessApproverGroup",
+			edge:     "access_approver_group",
+			viaGroup: true,
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.TrustCenterSetting.Query().Where(trustcentersetting.IDEQ(id)).QueryAccessApproverGroup().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.TrustCenterSetting.Query().Where(trustcentersetting.HasAccessApproverGroupWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
+			},
+		},
 		{
 			key:      "EDITORS",
 			label:    "Editors",

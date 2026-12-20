@@ -189,6 +189,17 @@ func (TrustCenterSetting) Fields() []ent.Field {
 			Comment("group whose members approve trust center NDA requests").
 			Optional().
 			Nillable(),
+		field.String("access_approver_group_id").
+			Comment("group whose members are notified to approve requests for documents that need manual approval").
+			Optional().
+			Nillable(),
+		field.JSON("access_approval_rules", models.TrustCenterNDARequestSetting{}).
+			Comment("rules that send a request for an automatically approved document to manual approval").
+			Default(models.TrustCenterNDARequestSetting{
+				ManualApprovalOnFailure: true,
+			}).
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
 		field.String("status_page_url").
 			Comment("URL to the company's status page").
 			MaxLen(urlMaxLen).
@@ -268,6 +279,15 @@ func (t TrustCenterSetting) Edges() []ent.Edge {
 			name:       "nda_approver_group",
 			t:          Group.Type,
 			field:      "nda_approver_group_id",
+			annotations: []schema.Annotation{
+				accessmap.EdgeViewCheck(Group{}.Name()),
+			},
+		}),
+		uniqueEdgeTo(&edgeDefinition{
+			fromSchema: t,
+			name:       "access_approver_group",
+			t:          Group.Type,
+			field:      "access_approver_group_id",
 			annotations: []schema.Annotation{
 				accessmap.EdgeViewCheck(Group{}.Name()),
 			},

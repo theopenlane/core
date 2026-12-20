@@ -14,7 +14,6 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
@@ -493,8 +492,8 @@ func TestAPITokenObjectScopeTuples(t *testing.T) {
 		return ids
 	}
 
-	viewRelation := fgamodel.NormalizeScope("evidence:read")
-	editRelation := fgamodel.NormalizeScope("evidence:write")
+	viewRelation := fgax.NormalizeScope("evidence:read")
+	editRelation := fgax.NormalizeScope("evidence:write")
 
 	t.Run("read-only evidence scope", func(t *testing.T) {
 		token, client := makeTokenClient([]string{"evidence:read", "file:read", "control:read", "task:read", "subcontrol:read", "program:read", "control_objective:read", "internal_policy:read", "procedure:read"})

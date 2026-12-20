@@ -1,0 +1,14 @@
+mutation CreateDomain ($input: CreateDomainInput!) {
+	createDomain(input: $input) {
+		customDomain {
+			id
+			cnameRecord
+			mappableDomainID
+			dnsVerification {
+				dnsVerificationStatus
+				dnsTxtRecord
+				dnsTxtValue
+			}
+		}
+	}
+}

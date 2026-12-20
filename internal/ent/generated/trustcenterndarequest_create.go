@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -304,6 +305,20 @@ func (_c *TrustCenterNDARequestCreate) SetNillableFileID(v *string) *TrustCenter
 	return _c
 }
 
+// SetAccessGrantID sets the "access_grant_id" field.
+func (_c *TrustCenterNDARequestCreate) SetAccessGrantID(v string) *TrustCenterNDARequestCreate {
+	_c.mutation.SetAccessGrantID(v)
+	return _c
+}
+
+// SetNillableAccessGrantID sets the "access_grant_id" field if the given value is not nil.
+func (_c *TrustCenterNDARequestCreate) SetNillableAccessGrantID(v *string) *TrustCenterNDARequestCreate {
+	if v != nil {
+		_c.SetAccessGrantID(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *TrustCenterNDARequestCreate) SetID(v string) *TrustCenterNDARequestCreate {
 	_c.mutation.SetID(v)
@@ -395,6 +410,11 @@ func (_c *TrustCenterNDARequestCreate) SetFile(v *File) *TrustCenterNDARequestCr
 // SetApprovedByUser sets the "approved_by_user" edge to the User entity.
 func (_c *TrustCenterNDARequestCreate) SetApprovedByUser(v *User) *TrustCenterNDARequestCreate {
 	return _c.SetApprovedByUserID(v.ID)
+}
+
+// SetAccessGrant sets the "access_grant" edge to the AccessGrant entity.
+func (_c *TrustCenterNDARequestCreate) SetAccessGrant(v *AccessGrant) *TrustCenterNDARequestCreate {
+	return _c.SetAccessGrantID(v.ID)
 }
 
 // Mutation returns the TrustCenterNDARequestMutation object of the builder.
@@ -673,10 +693,10 @@ func (_c *TrustCenterNDARequestCreate) createSpec() (*TrustCenterNDARequest, *sq
 	}
 	if nodes := _c.mutation.TrustCenterDocsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
+			Rel:     sqlgraph.M2M,
 			Inverse: false,
 			Table:   trustcenterndarequest.TrustCenterDocsTable,
-			Columns: []string{trustcenterndarequest.TrustCenterDocsColumn},
+			Columns: trustcenterndarequest.TrustCenterDocsPrimaryKey,
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(trustcenterdoc.FieldID, field.TypeString),
@@ -736,6 +756,23 @@ func (_c *TrustCenterNDARequestCreate) createSpec() (*TrustCenterNDARequest, *sq
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.ApprovedByUserID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AccessGrantIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: false,
+			Table:   trustcenterndarequest.AccessGrantTable,
+			Columns: []string{trustcenterndarequest.AccessGrantColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.AccessGrantID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

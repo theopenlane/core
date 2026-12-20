@@ -18,92 +18,8 @@ mutation CreateHush ($input: CreateHushInput!) {
 			updatedAt
 			updatedBy
 			updatedByImpersonator
-			integrations {
-				edges {
-					node {
-						id
-					}
-				}
-			}
 		}
-	}
-}
-query GetAllHushes {
-	hushes {
-		edges {
-			node {
-				description
-				id
-				kind
-				name
-				secretName
-				integrations {
-					edges {
-						node {
-							id
-						}
-					}
-				}
-				ownerID
-				createdAt
-				updatedAt
-				createdBy
-				updatedBy
-			}
-		}
-	}
-}
-query GetHushByID ($hushId: ID!) {
-	hush(id: $hushId) {
-		createdAt
-		createdBy
-		description
-		expiresAt
-		id
-		internalNotes
-		kind
-		lastUsedAt
-		metadata
-		name
-		ownerID
-		secretName
-		systemInternalID
-		systemOwned
-		updatedAt
-		updatedBy
-		updatedByImpersonator
-		integrations {
-			edges {
-				node {
-					id
-				}
-			}
-		}
-	}
-}
-query GetHushes ($where: HushWhereInput) {
-	hushes(where: $where) {
-		edges {
-			node {
-				description
-				id
-				kind
-				name
-				secretName
-				integrations {
-					edges {
-						node {
-							id
-						}
-					}
-				}
-				ownerID
-				createdAt
-				updatedAt
-				createdBy
-				updatedBy
-			}
-		}
+		createdID
 	}
 }
 mutation UpdateHush ($updateHushId: ID!, $input: UpdateHushInput!) {
@@ -126,13 +42,7 @@ mutation UpdateHush ($updateHushId: ID!, $input: UpdateHushInput!) {
 			updatedAt
 			updatedBy
 			updatedByImpersonator
-			integrations {
-				edges {
-					node {
-						id
-					}
-				}
-			}
 		}
+		updatedID
 	}
 }

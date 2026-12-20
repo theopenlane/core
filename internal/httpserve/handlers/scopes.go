@@ -6,25 +6,19 @@ import (
 	echo "github.com/theopenlane/echox"
 
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/iam/fgax"
 
+	"github.com/theopenlane/core/common/fgascopes"
 	models "github.com/theopenlane/core/common/openapi"
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
-	"github.com/theopenlane/logx"
 )
 
 // ScopesHandler lists available scopes that can be used for api tokens
 func (h *Handler) ScopesHandler(ctx echo.Context) error {
 	return ProcessAuthenticatedRequest(ctx, h,
-		func(reqCtx context.Context, _ *models.ScopesRequest, _ *auth.Caller) (*models.ScopesResponse, error) {
-			scopes, err := fgamodel.ScopeOptions()
-			if err != nil {
-				logx.FromContext(reqCtx).Error().Err(err).Msg("error retrieving api scopes")
-				return nil, ErrProcessingRequest
-			}
-
+		func(_ context.Context, _ *models.ScopesRequest, _ *auth.Caller) (*models.ScopesResponse, error) {
 			resp := &models.ScopesResponse{
 				Success: true,
-				Scopes:  scopes,
+				Scopes:  fgax.ScopeOptions(fgascopes.ServiceScopes),
 			}
 
 			return resp, nil

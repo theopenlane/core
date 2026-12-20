@@ -10,6 +10,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -748,6 +750,1719 @@ func (i *APITokenWhereInput) P() (predicate.APIToken, error) {
 		return predicates[0], nil
 	default:
 		return apitoken.And(predicates...), nil
+	}
+}
+
+// AccessGrantWhereInput represents a where input for filtering AccessGrant queries.
+type AccessGrantWhereInput struct {
+	Predicates []predicate.AccessGrant  `json:"-"`
+	Not        *AccessGrantWhereInput   `json:"not,omitempty"`
+	Or         []*AccessGrantWhereInput `json:"or,omitempty"`
+	And        []*AccessGrantWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID             *string  `json:"id,omitempty"`
+	IDNEQ          *string  `json:"idNEQ,omitempty"`
+	IDIn           []string `json:"idIn,omitempty"`
+	IDNotIn        []string `json:"idNotIn,omitempty"`
+	IDEqualFold    *string  `json:"idEqualFold,omitempty"`
+	IDContainsFold *string  `json:"idContainsFold,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt       *time.Time `json:"createdAt,omitempty"`
+	CreatedAtGT     *time.Time `json:"createdAtGT,omitempty"`
+	CreatedAtGTE    *time.Time `json:"createdAtGTE,omitempty"`
+	CreatedAtLT     *time.Time `json:"createdAtLT,omitempty"`
+	CreatedAtLTE    *time.Time `json:"createdAtLTE,omitempty"`
+	CreatedAtIsNil  bool       `json:"createdAtIsNil,omitempty"`
+	CreatedAtNotNil bool       `json:"createdAtNotNil,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt       *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAtGT     *time.Time `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE    *time.Time `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT     *time.Time `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE    *time.Time `json:"updatedAtLTE,omitempty"`
+	UpdatedAtIsNil  bool       `json:"updatedAtIsNil,omitempty"`
+	UpdatedAtNotNil bool       `json:"updatedAtNotNil,omitempty"`
+
+	// "created_by" field predicates.
+	CreatedBy             *string  `json:"createdBy,omitempty"`
+	CreatedByNEQ          *string  `json:"createdByNEQ,omitempty"`
+	CreatedByIn           []string `json:"createdByIn,omitempty"`
+	CreatedByNotIn        []string `json:"createdByNotIn,omitempty"`
+	CreatedByContains     *string  `json:"createdByContains,omitempty"`
+	CreatedByHasPrefix    *string  `json:"createdByHasPrefix,omitempty"`
+	CreatedByHasSuffix    *string  `json:"createdByHasSuffix,omitempty"`
+	CreatedByIsNil        bool     `json:"createdByIsNil,omitempty"`
+	CreatedByNotNil       bool     `json:"createdByNotNil,omitempty"`
+	CreatedByEqualFold    *string  `json:"createdByEqualFold,omitempty"`
+	CreatedByContainsFold *string  `json:"createdByContainsFold,omitempty"`
+
+	// "updated_by" field predicates.
+	UpdatedBy             *string  `json:"updatedBy,omitempty"`
+	UpdatedByNEQ          *string  `json:"updatedByNEQ,omitempty"`
+	UpdatedByIn           []string `json:"updatedByIn,omitempty"`
+	UpdatedByNotIn        []string `json:"updatedByNotIn,omitempty"`
+	UpdatedByContains     *string  `json:"updatedByContains,omitempty"`
+	UpdatedByHasPrefix    *string  `json:"updatedByHasPrefix,omitempty"`
+	UpdatedByHasSuffix    *string  `json:"updatedByHasSuffix,omitempty"`
+	UpdatedByIsNil        bool     `json:"updatedByIsNil,omitempty"`
+	UpdatedByNotNil       bool     `json:"updatedByNotNil,omitempty"`
+	UpdatedByEqualFold    *string  `json:"updatedByEqualFold,omitempty"`
+	UpdatedByContainsFold *string  `json:"updatedByContainsFold,omitempty"`
+
+	// "updated_by_impersonator" field predicates.
+	UpdatedByImpersonator             *string  `json:"updatedByImpersonator,omitempty"`
+	UpdatedByImpersonatorNEQ          *string  `json:"updatedByImpersonatorNEQ,omitempty"`
+	UpdatedByImpersonatorIn           []string `json:"updatedByImpersonatorIn,omitempty"`
+	UpdatedByImpersonatorNotIn        []string `json:"updatedByImpersonatorNotIn,omitempty"`
+	UpdatedByImpersonatorContains     *string  `json:"updatedByImpersonatorContains,omitempty"`
+	UpdatedByImpersonatorHasPrefix    *string  `json:"updatedByImpersonatorHasPrefix,omitempty"`
+	UpdatedByImpersonatorHasSuffix    *string  `json:"updatedByImpersonatorHasSuffix,omitempty"`
+	UpdatedByImpersonatorIsNil        bool     `json:"updatedByImpersonatorIsNil,omitempty"`
+	UpdatedByImpersonatorNotNil       bool     `json:"updatedByImpersonatorNotNil,omitempty"`
+	UpdatedByImpersonatorEqualFold    *string  `json:"updatedByImpersonatorEqualFold,omitempty"`
+	UpdatedByImpersonatorContainsFold *string  `json:"updatedByImpersonatorContainsFold,omitempty"`
+
+	// "owner_id" field predicates.
+	OwnerID             *string  `json:"ownerID,omitempty"`
+	OwnerIDNEQ          *string  `json:"ownerIDNEQ,omitempty"`
+	OwnerIDIn           []string `json:"ownerIDIn,omitempty"`
+	OwnerIDNotIn        []string `json:"ownerIDNotIn,omitempty"`
+	OwnerIDContains     *string  `json:"ownerIDContains,omitempty"`
+	OwnerIDHasPrefix    *string  `json:"ownerIDHasPrefix,omitempty"`
+	OwnerIDHasSuffix    *string  `json:"ownerIDHasSuffix,omitempty"`
+	OwnerIDIsNil        bool     `json:"ownerIDIsNil,omitempty"`
+	OwnerIDNotNil       bool     `json:"ownerIDNotNil,omitempty"`
+	OwnerIDEqualFold    *string  `json:"ownerIDEqualFold,omitempty"`
+	OwnerIDContainsFold *string  `json:"ownerIDContainsFold,omitempty"`
+
+	// "trust_center_id" field predicates.
+	TrustCenterID             *string  `json:"trustCenterID,omitempty"`
+	TrustCenterIDNEQ          *string  `json:"trustCenterIDNEQ,omitempty"`
+	TrustCenterIDIn           []string `json:"trustCenterIDIn,omitempty"`
+	TrustCenterIDNotIn        []string `json:"trustCenterIDNotIn,omitempty"`
+	TrustCenterIDContains     *string  `json:"trustCenterIDContains,omitempty"`
+	TrustCenterIDHasPrefix    *string  `json:"trustCenterIDHasPrefix,omitempty"`
+	TrustCenterIDHasSuffix    *string  `json:"trustCenterIDHasSuffix,omitempty"`
+	TrustCenterIDIsNil        bool     `json:"trustCenterIDIsNil,omitempty"`
+	TrustCenterIDNotNil       bool     `json:"trustCenterIDNotNil,omitempty"`
+	TrustCenterIDEqualFold    *string  `json:"trustCenterIDEqualFold,omitempty"`
+	TrustCenterIDContainsFold *string  `json:"trustCenterIDContainsFold,omitempty"`
+
+	// "email" field predicates.
+	Email             *string  `json:"email,omitempty"`
+	EmailNEQ          *string  `json:"emailNEQ,omitempty"`
+	EmailIn           []string `json:"emailIn,omitempty"`
+	EmailNotIn        []string `json:"emailNotIn,omitempty"`
+	EmailContains     *string  `json:"emailContains,omitempty"`
+	EmailHasPrefix    *string  `json:"emailHasPrefix,omitempty"`
+	EmailHasSuffix    *string  `json:"emailHasSuffix,omitempty"`
+	EmailEqualFold    *string  `json:"emailEqualFold,omitempty"`
+	EmailContainsFold *string  `json:"emailContainsFold,omitempty"`
+
+	// "name" field predicates.
+	Name             *string  `json:"name,omitempty"`
+	NameNEQ          *string  `json:"nameNEQ,omitempty"`
+	NameIn           []string `json:"nameIn,omitempty"`
+	NameNotIn        []string `json:"nameNotIn,omitempty"`
+	NameContains     *string  `json:"nameContains,omitempty"`
+	NameHasPrefix    *string  `json:"nameHasPrefix,omitempty"`
+	NameHasSuffix    *string  `json:"nameHasSuffix,omitempty"`
+	NameIsNil        bool     `json:"nameIsNil,omitempty"`
+	NameNotNil       bool     `json:"nameNotNil,omitempty"`
+	NameEqualFold    *string  `json:"nameEqualFold,omitempty"`
+	NameContainsFold *string  `json:"nameContainsFold,omitempty"`
+
+	// "company_name" field predicates.
+	CompanyName             *string  `json:"companyName,omitempty"`
+	CompanyNameNEQ          *string  `json:"companyNameNEQ,omitempty"`
+	CompanyNameIn           []string `json:"companyNameIn,omitempty"`
+	CompanyNameNotIn        []string `json:"companyNameNotIn,omitempty"`
+	CompanyNameContains     *string  `json:"companyNameContains,omitempty"`
+	CompanyNameHasPrefix    *string  `json:"companyNameHasPrefix,omitempty"`
+	CompanyNameHasSuffix    *string  `json:"companyNameHasSuffix,omitempty"`
+	CompanyNameIsNil        bool     `json:"companyNameIsNil,omitempty"`
+	CompanyNameNotNil       bool     `json:"companyNameNotNil,omitempty"`
+	CompanyNameEqualFold    *string  `json:"companyNameEqualFold,omitempty"`
+	CompanyNameContainsFold *string  `json:"companyNameContainsFold,omitempty"`
+
+	// "status" field predicates.
+	Status      *enums.AccessGrantStatus  `json:"status,omitempty"`
+	StatusNEQ   *enums.AccessGrantStatus  `json:"statusNEQ,omitempty"`
+	StatusIn    []enums.AccessGrantStatus `json:"statusIn,omitempty"`
+	StatusNotIn []enums.AccessGrantStatus `json:"statusNotIn,omitempty"`
+
+	// "scope" field predicates.
+	Scope      *enums.AccessGrantScope  `json:"scope,omitempty"`
+	ScopeNEQ   *enums.AccessGrantScope  `json:"scopeNEQ,omitempty"`
+	ScopeIn    []enums.AccessGrantScope `json:"scopeIn,omitempty"`
+	ScopeNotIn []enums.AccessGrantScope `json:"scopeNotIn,omitempty"`
+
+	// "approval_method" field predicates.
+	ApprovalMethod       *enums.AccessGrantApprovalMethod  `json:"approvalMethod,omitempty"`
+	ApprovalMethodNEQ    *enums.AccessGrantApprovalMethod  `json:"approvalMethodNEQ,omitempty"`
+	ApprovalMethodIn     []enums.AccessGrantApprovalMethod `json:"approvalMethodIn,omitempty"`
+	ApprovalMethodNotIn  []enums.AccessGrantApprovalMethod `json:"approvalMethodNotIn,omitempty"`
+	ApprovalMethodIsNil  bool                              `json:"approvalMethodIsNil,omitempty"`
+	ApprovalMethodNotNil bool                              `json:"approvalMethodNotNil,omitempty"`
+
+	// "granted_at" field predicates.
+	GrantedAt       *time.Time `json:"grantedAt,omitempty"`
+	GrantedAtGT     *time.Time `json:"grantedAtGT,omitempty"`
+	GrantedAtGTE    *time.Time `json:"grantedAtGTE,omitempty"`
+	GrantedAtLT     *time.Time `json:"grantedAtLT,omitempty"`
+	GrantedAtLTE    *time.Time `json:"grantedAtLTE,omitempty"`
+	GrantedAtIsNil  bool       `json:"grantedAtIsNil,omitempty"`
+	GrantedAtNotNil bool       `json:"grantedAtNotNil,omitempty"`
+
+	// "granted_by_user_id" field predicates.
+	GrantedByUserID             *string  `json:"grantedByUserID,omitempty"`
+	GrantedByUserIDNEQ          *string  `json:"grantedByUserIDNEQ,omitempty"`
+	GrantedByUserIDIn           []string `json:"grantedByUserIDIn,omitempty"`
+	GrantedByUserIDNotIn        []string `json:"grantedByUserIDNotIn,omitempty"`
+	GrantedByUserIDContains     *string  `json:"grantedByUserIDContains,omitempty"`
+	GrantedByUserIDHasPrefix    *string  `json:"grantedByUserIDHasPrefix,omitempty"`
+	GrantedByUserIDHasSuffix    *string  `json:"grantedByUserIDHasSuffix,omitempty"`
+	GrantedByUserIDIsNil        bool     `json:"grantedByUserIDIsNil,omitempty"`
+	GrantedByUserIDNotNil       bool     `json:"grantedByUserIDNotNil,omitempty"`
+	GrantedByUserIDEqualFold    *string  `json:"grantedByUserIDEqualFold,omitempty"`
+	GrantedByUserIDContainsFold *string  `json:"grantedByUserIDContainsFold,omitempty"`
+
+	// "email_verified_at" field predicates.
+	EmailVerifiedAt       *time.Time `json:"emailVerifiedAt,omitempty"`
+	EmailVerifiedAtGT     *time.Time `json:"emailVerifiedAtGT,omitempty"`
+	EmailVerifiedAtGTE    *time.Time `json:"emailVerifiedAtGTE,omitempty"`
+	EmailVerifiedAtLT     *time.Time `json:"emailVerifiedAtLT,omitempty"`
+	EmailVerifiedAtLTE    *time.Time `json:"emailVerifiedAtLTE,omitempty"`
+	EmailVerifiedAtIsNil  bool       `json:"emailVerifiedAtIsNil,omitempty"`
+	EmailVerifiedAtNotNil bool       `json:"emailVerifiedAtNotNil,omitempty"`
+
+	// "agreement_signed_at" field predicates.
+	AgreementSignedAt       *time.Time `json:"agreementSignedAt,omitempty"`
+	AgreementSignedAtGT     *time.Time `json:"agreementSignedAtGT,omitempty"`
+	AgreementSignedAtGTE    *time.Time `json:"agreementSignedAtGTE,omitempty"`
+	AgreementSignedAtLT     *time.Time `json:"agreementSignedAtLT,omitempty"`
+	AgreementSignedAtLTE    *time.Time `json:"agreementSignedAtLTE,omitempty"`
+	AgreementSignedAtIsNil  bool       `json:"agreementSignedAtIsNil,omitempty"`
+	AgreementSignedAtNotNil bool       `json:"agreementSignedAtNotNil,omitempty"`
+
+	// "revoked_at" field predicates.
+	RevokedAt       *time.Time `json:"revokedAt,omitempty"`
+	RevokedAtGT     *time.Time `json:"revokedAtGT,omitempty"`
+	RevokedAtGTE    *time.Time `json:"revokedAtGTE,omitempty"`
+	RevokedAtLT     *time.Time `json:"revokedAtLT,omitempty"`
+	RevokedAtLTE    *time.Time `json:"revokedAtLTE,omitempty"`
+	RevokedAtIsNil  bool       `json:"revokedAtIsNil,omitempty"`
+	RevokedAtNotNil bool       `json:"revokedAtNotNil,omitempty"`
+
+	// "revoked_by_user_id" field predicates.
+	RevokedByUserID             *string  `json:"revokedByUserID,omitempty"`
+	RevokedByUserIDNEQ          *string  `json:"revokedByUserIDNEQ,omitempty"`
+	RevokedByUserIDIn           []string `json:"revokedByUserIDIn,omitempty"`
+	RevokedByUserIDNotIn        []string `json:"revokedByUserIDNotIn,omitempty"`
+	RevokedByUserIDContains     *string  `json:"revokedByUserIDContains,omitempty"`
+	RevokedByUserIDHasPrefix    *string  `json:"revokedByUserIDHasPrefix,omitempty"`
+	RevokedByUserIDHasSuffix    *string  `json:"revokedByUserIDHasSuffix,omitempty"`
+	RevokedByUserIDIsNil        bool     `json:"revokedByUserIDIsNil,omitempty"`
+	RevokedByUserIDNotNil       bool     `json:"revokedByUserIDNotNil,omitempty"`
+	RevokedByUserIDEqualFold    *string  `json:"revokedByUserIDEqualFold,omitempty"`
+	RevokedByUserIDContainsFold *string  `json:"revokedByUserIDContainsFold,omitempty"`
+
+	// "expires_at" field predicates.
+	ExpiresAt       *time.Time `json:"expiresAt,omitempty"`
+	ExpiresAtGT     *time.Time `json:"expiresAtGT,omitempty"`
+	ExpiresAtGTE    *time.Time `json:"expiresAtGTE,omitempty"`
+	ExpiresAtLT     *time.Time `json:"expiresAtLT,omitempty"`
+	ExpiresAtLTE    *time.Time `json:"expiresAtLTE,omitempty"`
+	ExpiresAtIsNil  bool       `json:"expiresAtIsNil,omitempty"`
+	ExpiresAtNotNil bool       `json:"expiresAtNotNil,omitempty"`
+
+	// "owner" edge predicates.
+	HasOwner     *bool                     `json:"hasOwner,omitempty"`
+	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`
+
+	// "trust_center" edge predicates.
+	HasTrustCenter     *bool                    `json:"hasTrustCenter,omitempty"`
+	HasTrustCenterWith []*TrustCenterWhereInput `json:"hasTrustCenterWith,omitempty"`
+
+	// "trust_center_docs" edge predicates.
+	HasTrustCenterDocs     *bool                       `json:"hasTrustCenterDocs,omitempty"`
+	HasTrustCenterDocsWith []*TrustCenterDocWhereInput `json:"hasTrustCenterDocsWith,omitempty"`
+
+	// "granted_by_user" edge predicates.
+	HasGrantedByUser     *bool             `json:"hasGrantedByUser,omitempty"`
+	HasGrantedByUserWith []*UserWhereInput `json:"hasGrantedByUserWith,omitempty"`
+
+	// "revoked_by_user" edge predicates.
+	HasRevokedByUser     *bool             `json:"hasRevokedByUser,omitempty"`
+	HasRevokedByUserWith []*UserWhereInput `json:"hasRevokedByUserWith,omitempty"`
+
+	// "access_grant_documents" edge predicates.
+	HasAccessGrantDocuments     *bool                            `json:"hasAccessGrantDocuments,omitempty"`
+	HasAccessGrantDocumentsWith []*AccessGrantDocumentWhereInput `json:"hasAccessGrantDocumentsWith,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *AccessGrantWhereInput) AddPredicates(predicates ...predicate.AccessGrant) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the AccessGrantWhereInput filter on the AccessGrantQuery builder.
+func (i *AccessGrantWhereInput) Filter(q *AccessGrantQuery) (*AccessGrantQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptyAccessGrantWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptyAccessGrantWhereInput is returned in case the AccessGrantWhereInput is empty.
+var ErrEmptyAccessGrantWhereInput = errors.New("generated: empty predicate AccessGrantWhereInput")
+
+// P returns a predicate for filtering accessgrants.
+// An error is returned if the input is empty or invalid.
+func (i *AccessGrantWhereInput) P() (predicate.AccessGrant, error) {
+	var predicates []predicate.AccessGrant
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, accessgrant.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.AccessGrant, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, accessgrant.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.AccessGrant, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, accessgrant.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, accessgrant.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, accessgrant.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, accessgrant.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, accessgrant.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDEqualFold != nil {
+		predicates = append(predicates, accessgrant.IDEqualFold(*i.IDEqualFold))
+	}
+	if i.IDContainsFold != nil {
+		predicates = append(predicates, accessgrant.IDContainsFold(*i.IDContainsFold))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, accessgrant.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, accessgrant.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, accessgrant.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, accessgrant.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, accessgrant.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.CreatedAtIsNil {
+		predicates = append(predicates, accessgrant.CreatedAtIsNil())
+	}
+	if i.CreatedAtNotNil {
+		predicates = append(predicates, accessgrant.CreatedAtNotNil())
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, accessgrant.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, accessgrant.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, accessgrant.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, accessgrant.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, accessgrant.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.UpdatedAtIsNil {
+		predicates = append(predicates, accessgrant.UpdatedAtIsNil())
+	}
+	if i.UpdatedAtNotNil {
+		predicates = append(predicates, accessgrant.UpdatedAtNotNil())
+	}
+	if i.CreatedBy != nil {
+		predicates = append(predicates, accessgrant.CreatedByEQ(*i.CreatedBy))
+	}
+	if i.CreatedByNEQ != nil {
+		predicates = append(predicates, accessgrant.CreatedByNEQ(*i.CreatedByNEQ))
+	}
+	if len(i.CreatedByIn) > 0 {
+		predicates = append(predicates, accessgrant.CreatedByIn(i.CreatedByIn...))
+	}
+	if len(i.CreatedByNotIn) > 0 {
+		predicates = append(predicates, accessgrant.CreatedByNotIn(i.CreatedByNotIn...))
+	}
+	if i.CreatedByContains != nil {
+		predicates = append(predicates, accessgrant.CreatedByContains(*i.CreatedByContains))
+	}
+	if i.CreatedByHasPrefix != nil {
+		predicates = append(predicates, accessgrant.CreatedByHasPrefix(*i.CreatedByHasPrefix))
+	}
+	if i.CreatedByHasSuffix != nil {
+		predicates = append(predicates, accessgrant.CreatedByHasSuffix(*i.CreatedByHasSuffix))
+	}
+	if i.CreatedByIsNil {
+		predicates = append(predicates, accessgrant.CreatedByIsNil())
+	}
+	if i.CreatedByNotNil {
+		predicates = append(predicates, accessgrant.CreatedByNotNil())
+	}
+	if i.CreatedByEqualFold != nil {
+		predicates = append(predicates, accessgrant.CreatedByEqualFold(*i.CreatedByEqualFold))
+	}
+	if i.CreatedByContainsFold != nil {
+		predicates = append(predicates, accessgrant.CreatedByContainsFold(*i.CreatedByContainsFold))
+	}
+	if i.UpdatedBy != nil {
+		predicates = append(predicates, accessgrant.UpdatedByEQ(*i.UpdatedBy))
+	}
+	if i.UpdatedByNEQ != nil {
+		predicates = append(predicates, accessgrant.UpdatedByNEQ(*i.UpdatedByNEQ))
+	}
+	if len(i.UpdatedByIn) > 0 {
+		predicates = append(predicates, accessgrant.UpdatedByIn(i.UpdatedByIn...))
+	}
+	if len(i.UpdatedByNotIn) > 0 {
+		predicates = append(predicates, accessgrant.UpdatedByNotIn(i.UpdatedByNotIn...))
+	}
+	if i.UpdatedByContains != nil {
+		predicates = append(predicates, accessgrant.UpdatedByContains(*i.UpdatedByContains))
+	}
+	if i.UpdatedByHasPrefix != nil {
+		predicates = append(predicates, accessgrant.UpdatedByHasPrefix(*i.UpdatedByHasPrefix))
+	}
+	if i.UpdatedByHasSuffix != nil {
+		predicates = append(predicates, accessgrant.UpdatedByHasSuffix(*i.UpdatedByHasSuffix))
+	}
+	if i.UpdatedByIsNil {
+		predicates = append(predicates, accessgrant.UpdatedByIsNil())
+	}
+	if i.UpdatedByNotNil {
+		predicates = append(predicates, accessgrant.UpdatedByNotNil())
+	}
+	if i.UpdatedByEqualFold != nil {
+		predicates = append(predicates, accessgrant.UpdatedByEqualFold(*i.UpdatedByEqualFold))
+	}
+	if i.UpdatedByContainsFold != nil {
+		predicates = append(predicates, accessgrant.UpdatedByContainsFold(*i.UpdatedByContainsFold))
+	}
+	if i.UpdatedByImpersonator != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorEQ(*i.UpdatedByImpersonator))
+	}
+	if i.UpdatedByImpersonatorNEQ != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorNEQ(*i.UpdatedByImpersonatorNEQ))
+	}
+	if len(i.UpdatedByImpersonatorIn) > 0 {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorIn(i.UpdatedByImpersonatorIn...))
+	}
+	if len(i.UpdatedByImpersonatorNotIn) > 0 {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorNotIn(i.UpdatedByImpersonatorNotIn...))
+	}
+	if i.UpdatedByImpersonatorContains != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorContains(*i.UpdatedByImpersonatorContains))
+	}
+	if i.UpdatedByImpersonatorHasPrefix != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorHasPrefix(*i.UpdatedByImpersonatorHasPrefix))
+	}
+	if i.UpdatedByImpersonatorHasSuffix != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorHasSuffix(*i.UpdatedByImpersonatorHasSuffix))
+	}
+	if i.UpdatedByImpersonatorIsNil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorIsNil())
+	}
+	if i.UpdatedByImpersonatorNotNil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorNotNil())
+	}
+	if i.UpdatedByImpersonatorEqualFold != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorEqualFold(*i.UpdatedByImpersonatorEqualFold))
+	}
+	if i.UpdatedByImpersonatorContainsFold != nil {
+		predicates = append(predicates, accessgrant.UpdatedByImpersonatorContainsFold(*i.UpdatedByImpersonatorContainsFold))
+	}
+	if i.OwnerID != nil {
+		predicates = append(predicates, accessgrant.OwnerIDEQ(*i.OwnerID))
+	}
+	if i.OwnerIDNEQ != nil {
+		predicates = append(predicates, accessgrant.OwnerIDNEQ(*i.OwnerIDNEQ))
+	}
+	if len(i.OwnerIDIn) > 0 {
+		predicates = append(predicates, accessgrant.OwnerIDIn(i.OwnerIDIn...))
+	}
+	if len(i.OwnerIDNotIn) > 0 {
+		predicates = append(predicates, accessgrant.OwnerIDNotIn(i.OwnerIDNotIn...))
+	}
+	if i.OwnerIDContains != nil {
+		predicates = append(predicates, accessgrant.OwnerIDContains(*i.OwnerIDContains))
+	}
+	if i.OwnerIDHasPrefix != nil {
+		predicates = append(predicates, accessgrant.OwnerIDHasPrefix(*i.OwnerIDHasPrefix))
+	}
+	if i.OwnerIDHasSuffix != nil {
+		predicates = append(predicates, accessgrant.OwnerIDHasSuffix(*i.OwnerIDHasSuffix))
+	}
+	if i.OwnerIDIsNil {
+		predicates = append(predicates, accessgrant.OwnerIDIsNil())
+	}
+	if i.OwnerIDNotNil {
+		predicates = append(predicates, accessgrant.OwnerIDNotNil())
+	}
+	if i.OwnerIDEqualFold != nil {
+		predicates = append(predicates, accessgrant.OwnerIDEqualFold(*i.OwnerIDEqualFold))
+	}
+	if i.OwnerIDContainsFold != nil {
+		predicates = append(predicates, accessgrant.OwnerIDContainsFold(*i.OwnerIDContainsFold))
+	}
+	if i.TrustCenterID != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDEQ(*i.TrustCenterID))
+	}
+	if i.TrustCenterIDNEQ != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDNEQ(*i.TrustCenterIDNEQ))
+	}
+	if len(i.TrustCenterIDIn) > 0 {
+		predicates = append(predicates, accessgrant.TrustCenterIDIn(i.TrustCenterIDIn...))
+	}
+	if len(i.TrustCenterIDNotIn) > 0 {
+		predicates = append(predicates, accessgrant.TrustCenterIDNotIn(i.TrustCenterIDNotIn...))
+	}
+	if i.TrustCenterIDContains != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDContains(*i.TrustCenterIDContains))
+	}
+	if i.TrustCenterIDHasPrefix != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDHasPrefix(*i.TrustCenterIDHasPrefix))
+	}
+	if i.TrustCenterIDHasSuffix != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDHasSuffix(*i.TrustCenterIDHasSuffix))
+	}
+	if i.TrustCenterIDIsNil {
+		predicates = append(predicates, accessgrant.TrustCenterIDIsNil())
+	}
+	if i.TrustCenterIDNotNil {
+		predicates = append(predicates, accessgrant.TrustCenterIDNotNil())
+	}
+	if i.TrustCenterIDEqualFold != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDEqualFold(*i.TrustCenterIDEqualFold))
+	}
+	if i.TrustCenterIDContainsFold != nil {
+		predicates = append(predicates, accessgrant.TrustCenterIDContainsFold(*i.TrustCenterIDContainsFold))
+	}
+	if i.Email != nil {
+		predicates = append(predicates, accessgrant.EmailEQ(*i.Email))
+	}
+	if i.EmailNEQ != nil {
+		predicates = append(predicates, accessgrant.EmailNEQ(*i.EmailNEQ))
+	}
+	if len(i.EmailIn) > 0 {
+		predicates = append(predicates, accessgrant.EmailIn(i.EmailIn...))
+	}
+	if len(i.EmailNotIn) > 0 {
+		predicates = append(predicates, accessgrant.EmailNotIn(i.EmailNotIn...))
+	}
+	if i.EmailContains != nil {
+		predicates = append(predicates, accessgrant.EmailContains(*i.EmailContains))
+	}
+	if i.EmailHasPrefix != nil {
+		predicates = append(predicates, accessgrant.EmailHasPrefix(*i.EmailHasPrefix))
+	}
+	if i.EmailHasSuffix != nil {
+		predicates = append(predicates, accessgrant.EmailHasSuffix(*i.EmailHasSuffix))
+	}
+	if i.EmailEqualFold != nil {
+		predicates = append(predicates, accessgrant.EmailEqualFold(*i.EmailEqualFold))
+	}
+	if i.EmailContainsFold != nil {
+		predicates = append(predicates, accessgrant.EmailContainsFold(*i.EmailContainsFold))
+	}
+	if i.Name != nil {
+		predicates = append(predicates, accessgrant.NameEQ(*i.Name))
+	}
+	if i.NameNEQ != nil {
+		predicates = append(predicates, accessgrant.NameNEQ(*i.NameNEQ))
+	}
+	if len(i.NameIn) > 0 {
+		predicates = append(predicates, accessgrant.NameIn(i.NameIn...))
+	}
+	if len(i.NameNotIn) > 0 {
+		predicates = append(predicates, accessgrant.NameNotIn(i.NameNotIn...))
+	}
+	if i.NameContains != nil {
+		predicates = append(predicates, accessgrant.NameContains(*i.NameContains))
+	}
+	if i.NameHasPrefix != nil {
+		predicates = append(predicates, accessgrant.NameHasPrefix(*i.NameHasPrefix))
+	}
+	if i.NameHasSuffix != nil {
+		predicates = append(predicates, accessgrant.NameHasSuffix(*i.NameHasSuffix))
+	}
+	if i.NameIsNil {
+		predicates = append(predicates, accessgrant.NameIsNil())
+	}
+	if i.NameNotNil {
+		predicates = append(predicates, accessgrant.NameNotNil())
+	}
+	if i.NameEqualFold != nil {
+		predicates = append(predicates, accessgrant.NameEqualFold(*i.NameEqualFold))
+	}
+	if i.NameContainsFold != nil {
+		predicates = append(predicates, accessgrant.NameContainsFold(*i.NameContainsFold))
+	}
+	if i.CompanyName != nil {
+		predicates = append(predicates, accessgrant.CompanyNameEQ(*i.CompanyName))
+	}
+	if i.CompanyNameNEQ != nil {
+		predicates = append(predicates, accessgrant.CompanyNameNEQ(*i.CompanyNameNEQ))
+	}
+	if len(i.CompanyNameIn) > 0 {
+		predicates = append(predicates, accessgrant.CompanyNameIn(i.CompanyNameIn...))
+	}
+	if len(i.CompanyNameNotIn) > 0 {
+		predicates = append(predicates, accessgrant.CompanyNameNotIn(i.CompanyNameNotIn...))
+	}
+	if i.CompanyNameContains != nil {
+		predicates = append(predicates, accessgrant.CompanyNameContains(*i.CompanyNameContains))
+	}
+	if i.CompanyNameHasPrefix != nil {
+		predicates = append(predicates, accessgrant.CompanyNameHasPrefix(*i.CompanyNameHasPrefix))
+	}
+	if i.CompanyNameHasSuffix != nil {
+		predicates = append(predicates, accessgrant.CompanyNameHasSuffix(*i.CompanyNameHasSuffix))
+	}
+	if i.CompanyNameIsNil {
+		predicates = append(predicates, accessgrant.CompanyNameIsNil())
+	}
+	if i.CompanyNameNotNil {
+		predicates = append(predicates, accessgrant.CompanyNameNotNil())
+	}
+	if i.CompanyNameEqualFold != nil {
+		predicates = append(predicates, accessgrant.CompanyNameEqualFold(*i.CompanyNameEqualFold))
+	}
+	if i.CompanyNameContainsFold != nil {
+		predicates = append(predicates, accessgrant.CompanyNameContainsFold(*i.CompanyNameContainsFold))
+	}
+	if i.Status != nil {
+		predicates = append(predicates, accessgrant.StatusEQ(*i.Status))
+	}
+	if i.StatusNEQ != nil {
+		predicates = append(predicates, accessgrant.StatusNEQ(*i.StatusNEQ))
+	}
+	if len(i.StatusIn) > 0 {
+		predicates = append(predicates, accessgrant.StatusIn(i.StatusIn...))
+	}
+	if len(i.StatusNotIn) > 0 {
+		predicates = append(predicates, accessgrant.StatusNotIn(i.StatusNotIn...))
+	}
+	if i.Scope != nil {
+		predicates = append(predicates, accessgrant.ScopeEQ(*i.Scope))
+	}
+	if i.ScopeNEQ != nil {
+		predicates = append(predicates, accessgrant.ScopeNEQ(*i.ScopeNEQ))
+	}
+	if len(i.ScopeIn) > 0 {
+		predicates = append(predicates, accessgrant.ScopeIn(i.ScopeIn...))
+	}
+	if len(i.ScopeNotIn) > 0 {
+		predicates = append(predicates, accessgrant.ScopeNotIn(i.ScopeNotIn...))
+	}
+	if i.ApprovalMethod != nil {
+		predicates = append(predicates, accessgrant.ApprovalMethodEQ(*i.ApprovalMethod))
+	}
+	if i.ApprovalMethodNEQ != nil {
+		predicates = append(predicates, accessgrant.ApprovalMethodNEQ(*i.ApprovalMethodNEQ))
+	}
+	if len(i.ApprovalMethodIn) > 0 {
+		predicates = append(predicates, accessgrant.ApprovalMethodIn(i.ApprovalMethodIn...))
+	}
+	if len(i.ApprovalMethodNotIn) > 0 {
+		predicates = append(predicates, accessgrant.ApprovalMethodNotIn(i.ApprovalMethodNotIn...))
+	}
+	if i.ApprovalMethodIsNil {
+		predicates = append(predicates, accessgrant.ApprovalMethodIsNil())
+	}
+	if i.ApprovalMethodNotNil {
+		predicates = append(predicates, accessgrant.ApprovalMethodNotNil())
+	}
+	if i.GrantedAt != nil {
+		predicates = append(predicates, accessgrant.GrantedAtEQ(*i.GrantedAt))
+	}
+	if i.GrantedAtGT != nil {
+		predicates = append(predicates, accessgrant.GrantedAtGT(*i.GrantedAtGT))
+	}
+	if i.GrantedAtGTE != nil {
+		predicates = append(predicates, accessgrant.GrantedAtGTE(*i.GrantedAtGTE))
+	}
+	if i.GrantedAtLT != nil {
+		predicates = append(predicates, accessgrant.GrantedAtLT(*i.GrantedAtLT))
+	}
+	if i.GrantedAtLTE != nil {
+		predicates = append(predicates, accessgrant.GrantedAtLTE(*i.GrantedAtLTE))
+	}
+	if i.GrantedAtIsNil {
+		predicates = append(predicates, accessgrant.GrantedAtIsNil())
+	}
+	if i.GrantedAtNotNil {
+		predicates = append(predicates, accessgrant.GrantedAtNotNil())
+	}
+	if i.GrantedByUserID != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDEQ(*i.GrantedByUserID))
+	}
+	if i.GrantedByUserIDNEQ != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDNEQ(*i.GrantedByUserIDNEQ))
+	}
+	if len(i.GrantedByUserIDIn) > 0 {
+		predicates = append(predicates, accessgrant.GrantedByUserIDIn(i.GrantedByUserIDIn...))
+	}
+	if len(i.GrantedByUserIDNotIn) > 0 {
+		predicates = append(predicates, accessgrant.GrantedByUserIDNotIn(i.GrantedByUserIDNotIn...))
+	}
+	if i.GrantedByUserIDContains != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDContains(*i.GrantedByUserIDContains))
+	}
+	if i.GrantedByUserIDHasPrefix != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDHasPrefix(*i.GrantedByUserIDHasPrefix))
+	}
+	if i.GrantedByUserIDHasSuffix != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDHasSuffix(*i.GrantedByUserIDHasSuffix))
+	}
+	if i.GrantedByUserIDIsNil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDIsNil())
+	}
+	if i.GrantedByUserIDNotNil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDNotNil())
+	}
+	if i.GrantedByUserIDEqualFold != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDEqualFold(*i.GrantedByUserIDEqualFold))
+	}
+	if i.GrantedByUserIDContainsFold != nil {
+		predicates = append(predicates, accessgrant.GrantedByUserIDContainsFold(*i.GrantedByUserIDContainsFold))
+	}
+	if i.EmailVerifiedAt != nil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtEQ(*i.EmailVerifiedAt))
+	}
+	if i.EmailVerifiedAtGT != nil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtGT(*i.EmailVerifiedAtGT))
+	}
+	if i.EmailVerifiedAtGTE != nil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtGTE(*i.EmailVerifiedAtGTE))
+	}
+	if i.EmailVerifiedAtLT != nil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtLT(*i.EmailVerifiedAtLT))
+	}
+	if i.EmailVerifiedAtLTE != nil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtLTE(*i.EmailVerifiedAtLTE))
+	}
+	if i.EmailVerifiedAtIsNil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtIsNil())
+	}
+	if i.EmailVerifiedAtNotNil {
+		predicates = append(predicates, accessgrant.EmailVerifiedAtNotNil())
+	}
+	if i.AgreementSignedAt != nil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtEQ(*i.AgreementSignedAt))
+	}
+	if i.AgreementSignedAtGT != nil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtGT(*i.AgreementSignedAtGT))
+	}
+	if i.AgreementSignedAtGTE != nil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtGTE(*i.AgreementSignedAtGTE))
+	}
+	if i.AgreementSignedAtLT != nil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtLT(*i.AgreementSignedAtLT))
+	}
+	if i.AgreementSignedAtLTE != nil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtLTE(*i.AgreementSignedAtLTE))
+	}
+	if i.AgreementSignedAtIsNil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtIsNil())
+	}
+	if i.AgreementSignedAtNotNil {
+		predicates = append(predicates, accessgrant.AgreementSignedAtNotNil())
+	}
+	if i.RevokedAt != nil {
+		predicates = append(predicates, accessgrant.RevokedAtEQ(*i.RevokedAt))
+	}
+	if i.RevokedAtGT != nil {
+		predicates = append(predicates, accessgrant.RevokedAtGT(*i.RevokedAtGT))
+	}
+	if i.RevokedAtGTE != nil {
+		predicates = append(predicates, accessgrant.RevokedAtGTE(*i.RevokedAtGTE))
+	}
+	if i.RevokedAtLT != nil {
+		predicates = append(predicates, accessgrant.RevokedAtLT(*i.RevokedAtLT))
+	}
+	if i.RevokedAtLTE != nil {
+		predicates = append(predicates, accessgrant.RevokedAtLTE(*i.RevokedAtLTE))
+	}
+	if i.RevokedAtIsNil {
+		predicates = append(predicates, accessgrant.RevokedAtIsNil())
+	}
+	if i.RevokedAtNotNil {
+		predicates = append(predicates, accessgrant.RevokedAtNotNil())
+	}
+	if i.RevokedByUserID != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDEQ(*i.RevokedByUserID))
+	}
+	if i.RevokedByUserIDNEQ != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDNEQ(*i.RevokedByUserIDNEQ))
+	}
+	if len(i.RevokedByUserIDIn) > 0 {
+		predicates = append(predicates, accessgrant.RevokedByUserIDIn(i.RevokedByUserIDIn...))
+	}
+	if len(i.RevokedByUserIDNotIn) > 0 {
+		predicates = append(predicates, accessgrant.RevokedByUserIDNotIn(i.RevokedByUserIDNotIn...))
+	}
+	if i.RevokedByUserIDContains != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDContains(*i.RevokedByUserIDContains))
+	}
+	if i.RevokedByUserIDHasPrefix != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDHasPrefix(*i.RevokedByUserIDHasPrefix))
+	}
+	if i.RevokedByUserIDHasSuffix != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDHasSuffix(*i.RevokedByUserIDHasSuffix))
+	}
+	if i.RevokedByUserIDIsNil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDIsNil())
+	}
+	if i.RevokedByUserIDNotNil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDNotNil())
+	}
+	if i.RevokedByUserIDEqualFold != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDEqualFold(*i.RevokedByUserIDEqualFold))
+	}
+	if i.RevokedByUserIDContainsFold != nil {
+		predicates = append(predicates, accessgrant.RevokedByUserIDContainsFold(*i.RevokedByUserIDContainsFold))
+	}
+	if i.ExpiresAt != nil {
+		predicates = append(predicates, accessgrant.ExpiresAtEQ(*i.ExpiresAt))
+	}
+	if i.ExpiresAtGT != nil {
+		predicates = append(predicates, accessgrant.ExpiresAtGT(*i.ExpiresAtGT))
+	}
+	if i.ExpiresAtGTE != nil {
+		predicates = append(predicates, accessgrant.ExpiresAtGTE(*i.ExpiresAtGTE))
+	}
+	if i.ExpiresAtLT != nil {
+		predicates = append(predicates, accessgrant.ExpiresAtLT(*i.ExpiresAtLT))
+	}
+	if i.ExpiresAtLTE != nil {
+		predicates = append(predicates, accessgrant.ExpiresAtLTE(*i.ExpiresAtLTE))
+	}
+	if i.ExpiresAtIsNil {
+		predicates = append(predicates, accessgrant.ExpiresAtIsNil())
+	}
+	if i.ExpiresAtNotNil {
+		predicates = append(predicates, accessgrant.ExpiresAtNotNil())
+	}
+
+	if i.HasOwner != nil {
+		p := accessgrant.HasOwner()
+		if !*i.HasOwner {
+			p = accessgrant.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasOwnerWith) > 0 {
+		with := make([]predicate.Organization, 0, len(i.HasOwnerWith))
+		with = append(with, organization.DeletedAtIsNil())
+		for _, w := range i.HasOwnerWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasOwnerWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrant.HasOwnerWith(with...))
+	}
+	if i.HasTrustCenter != nil {
+		p := accessgrant.HasTrustCenter()
+		if !*i.HasTrustCenter {
+			p = accessgrant.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasTrustCenterWith) > 0 {
+		with := make([]predicate.TrustCenter, 0, len(i.HasTrustCenterWith))
+		with = append(with, trustcenter.DeletedAtIsNil())
+		for _, w := range i.HasTrustCenterWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasTrustCenterWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrant.HasTrustCenterWith(with...))
+	}
+	if i.HasTrustCenterDocs != nil {
+		p := accessgrant.HasTrustCenterDocsWith(
+			predicate.TrustCenterDoc(schemautil.TrustCenterScopePredicate()),
+		)
+		if !*i.HasTrustCenterDocs {
+			p = accessgrant.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasTrustCenterDocsWith) > 0 {
+		with := make([]predicate.TrustCenterDoc, 0, len(i.HasTrustCenterDocsWith))
+		with = append(with, trustcenterdoc.DeletedAtIsNil())
+		with = append(with, predicate.TrustCenterDoc(schemautil.TrustCenterScopePredicate()))
+		for _, w := range i.HasTrustCenterDocsWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasTrustCenterDocsWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrant.HasTrustCenterDocsWith(with...))
+	}
+	if i.HasGrantedByUser != nil {
+		p := accessgrant.HasGrantedByUser()
+		if !*i.HasGrantedByUser {
+			p = accessgrant.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasGrantedByUserWith) > 0 {
+		with := make([]predicate.User, 0, len(i.HasGrantedByUserWith))
+		with = append(with, user.DeletedAtIsNil())
+		for _, w := range i.HasGrantedByUserWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasGrantedByUserWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrant.HasGrantedByUserWith(with...))
+	}
+	if i.HasRevokedByUser != nil {
+		p := accessgrant.HasRevokedByUser()
+		if !*i.HasRevokedByUser {
+			p = accessgrant.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasRevokedByUserWith) > 0 {
+		with := make([]predicate.User, 0, len(i.HasRevokedByUserWith))
+		with = append(with, user.DeletedAtIsNil())
+		for _, w := range i.HasRevokedByUserWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasRevokedByUserWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrant.HasRevokedByUserWith(with...))
+	}
+	if i.HasAccessGrantDocuments != nil {
+		p := accessgrant.HasAccessGrantDocuments()
+		if !*i.HasAccessGrantDocuments {
+			p = accessgrant.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAccessGrantDocumentsWith) > 0 {
+		with := make([]predicate.AccessGrantDocument, 0, len(i.HasAccessGrantDocumentsWith))
+		for _, w := range i.HasAccessGrantDocumentsWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAccessGrantDocumentsWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrant.HasAccessGrantDocumentsWith(with...))
+	}
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptyAccessGrantWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return accessgrant.And(predicates...), nil
+	}
+}
+
+// AccessGrantDocumentWhereInput represents a where input for filtering AccessGrantDocument queries.
+type AccessGrantDocumentWhereInput struct {
+	Predicates []predicate.AccessGrantDocument  `json:"-"`
+	Not        *AccessGrantDocumentWhereInput   `json:"not,omitempty"`
+	Or         []*AccessGrantDocumentWhereInput `json:"or,omitempty"`
+	And        []*AccessGrantDocumentWhereInput `json:"and,omitempty"`
+
+	// "id" field predicates.
+	ID             *string  `json:"id,omitempty"`
+	IDNEQ          *string  `json:"idNEQ,omitempty"`
+	IDIn           []string `json:"idIn,omitempty"`
+	IDNotIn        []string `json:"idNotIn,omitempty"`
+	IDEqualFold    *string  `json:"idEqualFold,omitempty"`
+	IDContainsFold *string  `json:"idContainsFold,omitempty"`
+
+	// "created_at" field predicates.
+	CreatedAt       *time.Time `json:"createdAt,omitempty"`
+	CreatedAtGT     *time.Time `json:"createdAtGT,omitempty"`
+	CreatedAtGTE    *time.Time `json:"createdAtGTE,omitempty"`
+	CreatedAtLT     *time.Time `json:"createdAtLT,omitempty"`
+	CreatedAtLTE    *time.Time `json:"createdAtLTE,omitempty"`
+	CreatedAtIsNil  bool       `json:"createdAtIsNil,omitempty"`
+	CreatedAtNotNil bool       `json:"createdAtNotNil,omitempty"`
+
+	// "updated_at" field predicates.
+	UpdatedAt       *time.Time `json:"updatedAt,omitempty"`
+	UpdatedAtGT     *time.Time `json:"updatedAtGT,omitempty"`
+	UpdatedAtGTE    *time.Time `json:"updatedAtGTE,omitempty"`
+	UpdatedAtLT     *time.Time `json:"updatedAtLT,omitempty"`
+	UpdatedAtLTE    *time.Time `json:"updatedAtLTE,omitempty"`
+	UpdatedAtIsNil  bool       `json:"updatedAtIsNil,omitempty"`
+	UpdatedAtNotNil bool       `json:"updatedAtNotNil,omitempty"`
+
+	// "created_by" field predicates.
+	CreatedBy             *string  `json:"createdBy,omitempty"`
+	CreatedByNEQ          *string  `json:"createdByNEQ,omitempty"`
+	CreatedByIn           []string `json:"createdByIn,omitempty"`
+	CreatedByNotIn        []string `json:"createdByNotIn,omitempty"`
+	CreatedByContains     *string  `json:"createdByContains,omitempty"`
+	CreatedByHasPrefix    *string  `json:"createdByHasPrefix,omitempty"`
+	CreatedByHasSuffix    *string  `json:"createdByHasSuffix,omitempty"`
+	CreatedByIsNil        bool     `json:"createdByIsNil,omitempty"`
+	CreatedByNotNil       bool     `json:"createdByNotNil,omitempty"`
+	CreatedByEqualFold    *string  `json:"createdByEqualFold,omitempty"`
+	CreatedByContainsFold *string  `json:"createdByContainsFold,omitempty"`
+
+	// "updated_by" field predicates.
+	UpdatedBy             *string  `json:"updatedBy,omitempty"`
+	UpdatedByNEQ          *string  `json:"updatedByNEQ,omitempty"`
+	UpdatedByIn           []string `json:"updatedByIn,omitempty"`
+	UpdatedByNotIn        []string `json:"updatedByNotIn,omitempty"`
+	UpdatedByContains     *string  `json:"updatedByContains,omitempty"`
+	UpdatedByHasPrefix    *string  `json:"updatedByHasPrefix,omitempty"`
+	UpdatedByHasSuffix    *string  `json:"updatedByHasSuffix,omitempty"`
+	UpdatedByIsNil        bool     `json:"updatedByIsNil,omitempty"`
+	UpdatedByNotNil       bool     `json:"updatedByNotNil,omitempty"`
+	UpdatedByEqualFold    *string  `json:"updatedByEqualFold,omitempty"`
+	UpdatedByContainsFold *string  `json:"updatedByContainsFold,omitempty"`
+
+	// "updated_by_impersonator" field predicates.
+	UpdatedByImpersonator             *string  `json:"updatedByImpersonator,omitempty"`
+	UpdatedByImpersonatorNEQ          *string  `json:"updatedByImpersonatorNEQ,omitempty"`
+	UpdatedByImpersonatorIn           []string `json:"updatedByImpersonatorIn,omitempty"`
+	UpdatedByImpersonatorNotIn        []string `json:"updatedByImpersonatorNotIn,omitempty"`
+	UpdatedByImpersonatorContains     *string  `json:"updatedByImpersonatorContains,omitempty"`
+	UpdatedByImpersonatorHasPrefix    *string  `json:"updatedByImpersonatorHasPrefix,omitempty"`
+	UpdatedByImpersonatorHasSuffix    *string  `json:"updatedByImpersonatorHasSuffix,omitempty"`
+	UpdatedByImpersonatorIsNil        bool     `json:"updatedByImpersonatorIsNil,omitempty"`
+	UpdatedByImpersonatorNotNil       bool     `json:"updatedByImpersonatorNotNil,omitempty"`
+	UpdatedByImpersonatorEqualFold    *string  `json:"updatedByImpersonatorEqualFold,omitempty"`
+	UpdatedByImpersonatorContainsFold *string  `json:"updatedByImpersonatorContainsFold,omitempty"`
+
+	// "access_grant_id" field predicates.
+	AccessGrantID             *string  `json:"accessGrantID,omitempty"`
+	AccessGrantIDNEQ          *string  `json:"accessGrantIDNEQ,omitempty"`
+	AccessGrantIDIn           []string `json:"accessGrantIDIn,omitempty"`
+	AccessGrantIDNotIn        []string `json:"accessGrantIDNotIn,omitempty"`
+	AccessGrantIDContains     *string  `json:"accessGrantIDContains,omitempty"`
+	AccessGrantIDHasPrefix    *string  `json:"accessGrantIDHasPrefix,omitempty"`
+	AccessGrantIDHasSuffix    *string  `json:"accessGrantIDHasSuffix,omitempty"`
+	AccessGrantIDEqualFold    *string  `json:"accessGrantIDEqualFold,omitempty"`
+	AccessGrantIDContainsFold *string  `json:"accessGrantIDContainsFold,omitempty"`
+
+	// "trust_center_doc_id" field predicates.
+	TrustCenterDocID             *string  `json:"trustCenterDocID,omitempty"`
+	TrustCenterDocIDNEQ          *string  `json:"trustCenterDocIDNEQ,omitempty"`
+	TrustCenterDocIDIn           []string `json:"trustCenterDocIDIn,omitempty"`
+	TrustCenterDocIDNotIn        []string `json:"trustCenterDocIDNotIn,omitempty"`
+	TrustCenterDocIDContains     *string  `json:"trustCenterDocIDContains,omitempty"`
+	TrustCenterDocIDHasPrefix    *string  `json:"trustCenterDocIDHasPrefix,omitempty"`
+	TrustCenterDocIDHasSuffix    *string  `json:"trustCenterDocIDHasSuffix,omitempty"`
+	TrustCenterDocIDEqualFold    *string  `json:"trustCenterDocIDEqualFold,omitempty"`
+	TrustCenterDocIDContainsFold *string  `json:"trustCenterDocIDContainsFold,omitempty"`
+
+	// "status" field predicates.
+	Status      *enums.AccessGrantStatus  `json:"status,omitempty"`
+	StatusNEQ   *enums.AccessGrantStatus  `json:"statusNEQ,omitempty"`
+	StatusIn    []enums.AccessGrantStatus `json:"statusIn,omitempty"`
+	StatusNotIn []enums.AccessGrantStatus `json:"statusNotIn,omitempty"`
+
+	// "requested_at" field predicates.
+	RequestedAt    *time.Time `json:"requestedAt,omitempty"`
+	RequestedAtGT  *time.Time `json:"requestedAtGT,omitempty"`
+	RequestedAtGTE *time.Time `json:"requestedAtGTE,omitempty"`
+	RequestedAtLT  *time.Time `json:"requestedAtLT,omitempty"`
+	RequestedAtLTE *time.Time `json:"requestedAtLTE,omitempty"`
+
+	// "approved_at" field predicates.
+	ApprovedAt       *time.Time `json:"approvedAt,omitempty"`
+	ApprovedAtGT     *time.Time `json:"approvedAtGT,omitempty"`
+	ApprovedAtGTE    *time.Time `json:"approvedAtGTE,omitempty"`
+	ApprovedAtLT     *time.Time `json:"approvedAtLT,omitempty"`
+	ApprovedAtLTE    *time.Time `json:"approvedAtLTE,omitempty"`
+	ApprovedAtIsNil  bool       `json:"approvedAtIsNil,omitempty"`
+	ApprovedAtNotNil bool       `json:"approvedAtNotNil,omitempty"`
+
+	// "approval_method" field predicates.
+	ApprovalMethod       *enums.AccessGrantApprovalMethod  `json:"approvalMethod,omitempty"`
+	ApprovalMethodNEQ    *enums.AccessGrantApprovalMethod  `json:"approvalMethodNEQ,omitempty"`
+	ApprovalMethodIn     []enums.AccessGrantApprovalMethod `json:"approvalMethodIn,omitempty"`
+	ApprovalMethodNotIn  []enums.AccessGrantApprovalMethod `json:"approvalMethodNotIn,omitempty"`
+	ApprovalMethodIsNil  bool                              `json:"approvalMethodIsNil,omitempty"`
+	ApprovalMethodNotNil bool                              `json:"approvalMethodNotNil,omitempty"`
+
+	// "granted_by_user_id" field predicates.
+	GrantedByUserID             *string  `json:"grantedByUserID,omitempty"`
+	GrantedByUserIDNEQ          *string  `json:"grantedByUserIDNEQ,omitempty"`
+	GrantedByUserIDIn           []string `json:"grantedByUserIDIn,omitempty"`
+	GrantedByUserIDNotIn        []string `json:"grantedByUserIDNotIn,omitempty"`
+	GrantedByUserIDContains     *string  `json:"grantedByUserIDContains,omitempty"`
+	GrantedByUserIDHasPrefix    *string  `json:"grantedByUserIDHasPrefix,omitempty"`
+	GrantedByUserIDHasSuffix    *string  `json:"grantedByUserIDHasSuffix,omitempty"`
+	GrantedByUserIDIsNil        bool     `json:"grantedByUserIDIsNil,omitempty"`
+	GrantedByUserIDNotNil       bool     `json:"grantedByUserIDNotNil,omitempty"`
+	GrantedByUserIDEqualFold    *string  `json:"grantedByUserIDEqualFold,omitempty"`
+	GrantedByUserIDContainsFold *string  `json:"grantedByUserIDContainsFold,omitempty"`
+
+	// "granted_at" field predicates.
+	GrantedAt       *time.Time `json:"grantedAt,omitempty"`
+	GrantedAtGT     *time.Time `json:"grantedAtGT,omitempty"`
+	GrantedAtGTE    *time.Time `json:"grantedAtGTE,omitempty"`
+	GrantedAtLT     *time.Time `json:"grantedAtLT,omitempty"`
+	GrantedAtLTE    *time.Time `json:"grantedAtLTE,omitempty"`
+	GrantedAtIsNil  bool       `json:"grantedAtIsNil,omitempty"`
+	GrantedAtNotNil bool       `json:"grantedAtNotNil,omitempty"`
+
+	// "revoked_at" field predicates.
+	RevokedAt       *time.Time `json:"revokedAt,omitempty"`
+	RevokedAtGT     *time.Time `json:"revokedAtGT,omitempty"`
+	RevokedAtGTE    *time.Time `json:"revokedAtGTE,omitempty"`
+	RevokedAtLT     *time.Time `json:"revokedAtLT,omitempty"`
+	RevokedAtLTE    *time.Time `json:"revokedAtLTE,omitempty"`
+	RevokedAtIsNil  bool       `json:"revokedAtIsNil,omitempty"`
+	RevokedAtNotNil bool       `json:"revokedAtNotNil,omitempty"`
+
+	// "revoked_by_user_id" field predicates.
+	RevokedByUserID             *string  `json:"revokedByUserID,omitempty"`
+	RevokedByUserIDNEQ          *string  `json:"revokedByUserIDNEQ,omitempty"`
+	RevokedByUserIDIn           []string `json:"revokedByUserIDIn,omitempty"`
+	RevokedByUserIDNotIn        []string `json:"revokedByUserIDNotIn,omitempty"`
+	RevokedByUserIDContains     *string  `json:"revokedByUserIDContains,omitempty"`
+	RevokedByUserIDHasPrefix    *string  `json:"revokedByUserIDHasPrefix,omitempty"`
+	RevokedByUserIDHasSuffix    *string  `json:"revokedByUserIDHasSuffix,omitempty"`
+	RevokedByUserIDIsNil        bool     `json:"revokedByUserIDIsNil,omitempty"`
+	RevokedByUserIDNotNil       bool     `json:"revokedByUserIDNotNil,omitempty"`
+	RevokedByUserIDEqualFold    *string  `json:"revokedByUserIDEqualFold,omitempty"`
+	RevokedByUserIDContainsFold *string  `json:"revokedByUserIDContainsFold,omitempty"`
+
+	// "access_grant" edge predicates.
+	HasAccessGrant     *bool                    `json:"hasAccessGrant,omitempty"`
+	HasAccessGrantWith []*AccessGrantWhereInput `json:"hasAccessGrantWith,omitempty"`
+
+	// "trust_center_doc" edge predicates.
+	HasTrustCenterDoc     *bool                       `json:"hasTrustCenterDoc,omitempty"`
+	HasTrustCenterDocWith []*TrustCenterDocWhereInput `json:"hasTrustCenterDocWith,omitempty"`
+
+	// "granted_by_user" edge predicates.
+	HasGrantedByUser     *bool             `json:"hasGrantedByUser,omitempty"`
+	HasGrantedByUserWith []*UserWhereInput `json:"hasGrantedByUserWith,omitempty"`
+
+	// "revoked_by_user" edge predicates.
+	HasRevokedByUser     *bool             `json:"hasRevokedByUser,omitempty"`
+	HasRevokedByUserWith []*UserWhereInput `json:"hasRevokedByUserWith,omitempty"`
+}
+
+// AddPredicates adds custom predicates to the where input to be used during the filtering phase.
+func (i *AccessGrantDocumentWhereInput) AddPredicates(predicates ...predicate.AccessGrantDocument) {
+	i.Predicates = append(i.Predicates, predicates...)
+}
+
+// Filter applies the AccessGrantDocumentWhereInput filter on the AccessGrantDocumentQuery builder.
+func (i *AccessGrantDocumentWhereInput) Filter(q *AccessGrantDocumentQuery) (*AccessGrantDocumentQuery, error) {
+	if i == nil {
+		return q, nil
+	}
+	p, err := i.P()
+	if err != nil {
+		if err == ErrEmptyAccessGrantDocumentWhereInput {
+			return q, nil
+		}
+		return nil, err
+	}
+	return q.Where(p), nil
+}
+
+// ErrEmptyAccessGrantDocumentWhereInput is returned in case the AccessGrantDocumentWhereInput is empty.
+var ErrEmptyAccessGrantDocumentWhereInput = errors.New("generated: empty predicate AccessGrantDocumentWhereInput")
+
+// P returns a predicate for filtering accessgrantdocuments.
+// An error is returned if the input is empty or invalid.
+func (i *AccessGrantDocumentWhereInput) P() (predicate.AccessGrantDocument, error) {
+	var predicates []predicate.AccessGrantDocument
+	if i.Not != nil {
+		p, err := i.Not.P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'not'", err)
+		}
+		predicates = append(predicates, accessgrantdocument.Not(p))
+	}
+	switch n := len(i.Or); {
+	case n == 1:
+		p, err := i.Or[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'or'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		or := make([]predicate.AccessGrantDocument, 0, n)
+		for _, w := range i.Or {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'or'", err)
+			}
+			or = append(or, p)
+		}
+		predicates = append(predicates, accessgrantdocument.Or(or...))
+	}
+	switch n := len(i.And); {
+	case n == 1:
+		p, err := i.And[0].P()
+		if err != nil {
+			return nil, fmt.Errorf("%w: field 'and'", err)
+		}
+		predicates = append(predicates, p)
+	case n > 1:
+		and := make([]predicate.AccessGrantDocument, 0, n)
+		for _, w := range i.And {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'and'", err)
+			}
+			and = append(and, p)
+		}
+		predicates = append(predicates, accessgrantdocument.And(and...))
+	}
+	predicates = append(predicates, i.Predicates...)
+	if i.ID != nil {
+		predicates = append(predicates, accessgrantdocument.IDEQ(*i.ID))
+	}
+	if i.IDNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.IDNEQ(*i.IDNEQ))
+	}
+	if len(i.IDIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.IDIn(i.IDIn...))
+	}
+	if len(i.IDNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.IDNotIn(i.IDNotIn...))
+	}
+	if i.IDEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.IDEqualFold(*i.IDEqualFold))
+	}
+	if i.IDContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.IDContainsFold(*i.IDContainsFold))
+	}
+	if i.CreatedAt != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtEQ(*i.CreatedAt))
+	}
+	if i.CreatedAtGT != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtGT(*i.CreatedAtGT))
+	}
+	if i.CreatedAtGTE != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtGTE(*i.CreatedAtGTE))
+	}
+	if i.CreatedAtLT != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtLT(*i.CreatedAtLT))
+	}
+	if i.CreatedAtLTE != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtLTE(*i.CreatedAtLTE))
+	}
+	if i.CreatedAtIsNil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtIsNil())
+	}
+	if i.CreatedAtNotNil {
+		predicates = append(predicates, accessgrantdocument.CreatedAtNotNil())
+	}
+	if i.UpdatedAt != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtEQ(*i.UpdatedAt))
+	}
+	if i.UpdatedAtGT != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtGT(*i.UpdatedAtGT))
+	}
+	if i.UpdatedAtGTE != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtGTE(*i.UpdatedAtGTE))
+	}
+	if i.UpdatedAtLT != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtLT(*i.UpdatedAtLT))
+	}
+	if i.UpdatedAtLTE != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtLTE(*i.UpdatedAtLTE))
+	}
+	if i.UpdatedAtIsNil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtIsNil())
+	}
+	if i.UpdatedAtNotNil {
+		predicates = append(predicates, accessgrantdocument.UpdatedAtNotNil())
+	}
+	if i.CreatedBy != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByEQ(*i.CreatedBy))
+	}
+	if i.CreatedByNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByNEQ(*i.CreatedByNEQ))
+	}
+	if len(i.CreatedByIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.CreatedByIn(i.CreatedByIn...))
+	}
+	if len(i.CreatedByNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.CreatedByNotIn(i.CreatedByNotIn...))
+	}
+	if i.CreatedByContains != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByContains(*i.CreatedByContains))
+	}
+	if i.CreatedByHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByHasPrefix(*i.CreatedByHasPrefix))
+	}
+	if i.CreatedByHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByHasSuffix(*i.CreatedByHasSuffix))
+	}
+	if i.CreatedByIsNil {
+		predicates = append(predicates, accessgrantdocument.CreatedByIsNil())
+	}
+	if i.CreatedByNotNil {
+		predicates = append(predicates, accessgrantdocument.CreatedByNotNil())
+	}
+	if i.CreatedByEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByEqualFold(*i.CreatedByEqualFold))
+	}
+	if i.CreatedByContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.CreatedByContainsFold(*i.CreatedByContainsFold))
+	}
+	if i.UpdatedBy != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByEQ(*i.UpdatedBy))
+	}
+	if i.UpdatedByNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByNEQ(*i.UpdatedByNEQ))
+	}
+	if len(i.UpdatedByIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.UpdatedByIn(i.UpdatedByIn...))
+	}
+	if len(i.UpdatedByNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.UpdatedByNotIn(i.UpdatedByNotIn...))
+	}
+	if i.UpdatedByContains != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByContains(*i.UpdatedByContains))
+	}
+	if i.UpdatedByHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByHasPrefix(*i.UpdatedByHasPrefix))
+	}
+	if i.UpdatedByHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByHasSuffix(*i.UpdatedByHasSuffix))
+	}
+	if i.UpdatedByIsNil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByIsNil())
+	}
+	if i.UpdatedByNotNil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByNotNil())
+	}
+	if i.UpdatedByEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByEqualFold(*i.UpdatedByEqualFold))
+	}
+	if i.UpdatedByContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByContainsFold(*i.UpdatedByContainsFold))
+	}
+	if i.UpdatedByImpersonator != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorEQ(*i.UpdatedByImpersonator))
+	}
+	if i.UpdatedByImpersonatorNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorNEQ(*i.UpdatedByImpersonatorNEQ))
+	}
+	if len(i.UpdatedByImpersonatorIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorIn(i.UpdatedByImpersonatorIn...))
+	}
+	if len(i.UpdatedByImpersonatorNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorNotIn(i.UpdatedByImpersonatorNotIn...))
+	}
+	if i.UpdatedByImpersonatorContains != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorContains(*i.UpdatedByImpersonatorContains))
+	}
+	if i.UpdatedByImpersonatorHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorHasPrefix(*i.UpdatedByImpersonatorHasPrefix))
+	}
+	if i.UpdatedByImpersonatorHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorHasSuffix(*i.UpdatedByImpersonatorHasSuffix))
+	}
+	if i.UpdatedByImpersonatorIsNil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorIsNil())
+	}
+	if i.UpdatedByImpersonatorNotNil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorNotNil())
+	}
+	if i.UpdatedByImpersonatorEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorEqualFold(*i.UpdatedByImpersonatorEqualFold))
+	}
+	if i.UpdatedByImpersonatorContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.UpdatedByImpersonatorContainsFold(*i.UpdatedByImpersonatorContainsFold))
+	}
+	if i.AccessGrantID != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDEQ(*i.AccessGrantID))
+	}
+	if i.AccessGrantIDNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDNEQ(*i.AccessGrantIDNEQ))
+	}
+	if len(i.AccessGrantIDIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDIn(i.AccessGrantIDIn...))
+	}
+	if len(i.AccessGrantIDNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDNotIn(i.AccessGrantIDNotIn...))
+	}
+	if i.AccessGrantIDContains != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDContains(*i.AccessGrantIDContains))
+	}
+	if i.AccessGrantIDHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDHasPrefix(*i.AccessGrantIDHasPrefix))
+	}
+	if i.AccessGrantIDHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDHasSuffix(*i.AccessGrantIDHasSuffix))
+	}
+	if i.AccessGrantIDEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDEqualFold(*i.AccessGrantIDEqualFold))
+	}
+	if i.AccessGrantIDContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.AccessGrantIDContainsFold(*i.AccessGrantIDContainsFold))
+	}
+	if i.TrustCenterDocID != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDEQ(*i.TrustCenterDocID))
+	}
+	if i.TrustCenterDocIDNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDNEQ(*i.TrustCenterDocIDNEQ))
+	}
+	if len(i.TrustCenterDocIDIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDIn(i.TrustCenterDocIDIn...))
+	}
+	if len(i.TrustCenterDocIDNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDNotIn(i.TrustCenterDocIDNotIn...))
+	}
+	if i.TrustCenterDocIDContains != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDContains(*i.TrustCenterDocIDContains))
+	}
+	if i.TrustCenterDocIDHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDHasPrefix(*i.TrustCenterDocIDHasPrefix))
+	}
+	if i.TrustCenterDocIDHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDHasSuffix(*i.TrustCenterDocIDHasSuffix))
+	}
+	if i.TrustCenterDocIDEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDEqualFold(*i.TrustCenterDocIDEqualFold))
+	}
+	if i.TrustCenterDocIDContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.TrustCenterDocIDContainsFold(*i.TrustCenterDocIDContainsFold))
+	}
+	if i.Status != nil {
+		predicates = append(predicates, accessgrantdocument.StatusEQ(*i.Status))
+	}
+	if i.StatusNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.StatusNEQ(*i.StatusNEQ))
+	}
+	if len(i.StatusIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.StatusIn(i.StatusIn...))
+	}
+	if len(i.StatusNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.StatusNotIn(i.StatusNotIn...))
+	}
+	if i.RequestedAt != nil {
+		predicates = append(predicates, accessgrantdocument.RequestedAtEQ(*i.RequestedAt))
+	}
+	if i.RequestedAtGT != nil {
+		predicates = append(predicates, accessgrantdocument.RequestedAtGT(*i.RequestedAtGT))
+	}
+	if i.RequestedAtGTE != nil {
+		predicates = append(predicates, accessgrantdocument.RequestedAtGTE(*i.RequestedAtGTE))
+	}
+	if i.RequestedAtLT != nil {
+		predicates = append(predicates, accessgrantdocument.RequestedAtLT(*i.RequestedAtLT))
+	}
+	if i.RequestedAtLTE != nil {
+		predicates = append(predicates, accessgrantdocument.RequestedAtLTE(*i.RequestedAtLTE))
+	}
+	if i.ApprovedAt != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtEQ(*i.ApprovedAt))
+	}
+	if i.ApprovedAtGT != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtGT(*i.ApprovedAtGT))
+	}
+	if i.ApprovedAtGTE != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtGTE(*i.ApprovedAtGTE))
+	}
+	if i.ApprovedAtLT != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtLT(*i.ApprovedAtLT))
+	}
+	if i.ApprovedAtLTE != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtLTE(*i.ApprovedAtLTE))
+	}
+	if i.ApprovedAtIsNil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtIsNil())
+	}
+	if i.ApprovedAtNotNil {
+		predicates = append(predicates, accessgrantdocument.ApprovedAtNotNil())
+	}
+	if i.ApprovalMethod != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovalMethodEQ(*i.ApprovalMethod))
+	}
+	if i.ApprovalMethodNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.ApprovalMethodNEQ(*i.ApprovalMethodNEQ))
+	}
+	if len(i.ApprovalMethodIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.ApprovalMethodIn(i.ApprovalMethodIn...))
+	}
+	if len(i.ApprovalMethodNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.ApprovalMethodNotIn(i.ApprovalMethodNotIn...))
+	}
+	if i.ApprovalMethodIsNil {
+		predicates = append(predicates, accessgrantdocument.ApprovalMethodIsNil())
+	}
+	if i.ApprovalMethodNotNil {
+		predicates = append(predicates, accessgrantdocument.ApprovalMethodNotNil())
+	}
+	if i.GrantedByUserID != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDEQ(*i.GrantedByUserID))
+	}
+	if i.GrantedByUserIDNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDNEQ(*i.GrantedByUserIDNEQ))
+	}
+	if len(i.GrantedByUserIDIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDIn(i.GrantedByUserIDIn...))
+	}
+	if len(i.GrantedByUserIDNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDNotIn(i.GrantedByUserIDNotIn...))
+	}
+	if i.GrantedByUserIDContains != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDContains(*i.GrantedByUserIDContains))
+	}
+	if i.GrantedByUserIDHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDHasPrefix(*i.GrantedByUserIDHasPrefix))
+	}
+	if i.GrantedByUserIDHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDHasSuffix(*i.GrantedByUserIDHasSuffix))
+	}
+	if i.GrantedByUserIDIsNil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDIsNil())
+	}
+	if i.GrantedByUserIDNotNil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDNotNil())
+	}
+	if i.GrantedByUserIDEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDEqualFold(*i.GrantedByUserIDEqualFold))
+	}
+	if i.GrantedByUserIDContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedByUserIDContainsFold(*i.GrantedByUserIDContainsFold))
+	}
+	if i.GrantedAt != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtEQ(*i.GrantedAt))
+	}
+	if i.GrantedAtGT != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtGT(*i.GrantedAtGT))
+	}
+	if i.GrantedAtGTE != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtGTE(*i.GrantedAtGTE))
+	}
+	if i.GrantedAtLT != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtLT(*i.GrantedAtLT))
+	}
+	if i.GrantedAtLTE != nil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtLTE(*i.GrantedAtLTE))
+	}
+	if i.GrantedAtIsNil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtIsNil())
+	}
+	if i.GrantedAtNotNil {
+		predicates = append(predicates, accessgrantdocument.GrantedAtNotNil())
+	}
+	if i.RevokedAt != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtEQ(*i.RevokedAt))
+	}
+	if i.RevokedAtGT != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtGT(*i.RevokedAtGT))
+	}
+	if i.RevokedAtGTE != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtGTE(*i.RevokedAtGTE))
+	}
+	if i.RevokedAtLT != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtLT(*i.RevokedAtLT))
+	}
+	if i.RevokedAtLTE != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtLTE(*i.RevokedAtLTE))
+	}
+	if i.RevokedAtIsNil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtIsNil())
+	}
+	if i.RevokedAtNotNil {
+		predicates = append(predicates, accessgrantdocument.RevokedAtNotNil())
+	}
+	if i.RevokedByUserID != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDEQ(*i.RevokedByUserID))
+	}
+	if i.RevokedByUserIDNEQ != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDNEQ(*i.RevokedByUserIDNEQ))
+	}
+	if len(i.RevokedByUserIDIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDIn(i.RevokedByUserIDIn...))
+	}
+	if len(i.RevokedByUserIDNotIn) > 0 {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDNotIn(i.RevokedByUserIDNotIn...))
+	}
+	if i.RevokedByUserIDContains != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDContains(*i.RevokedByUserIDContains))
+	}
+	if i.RevokedByUserIDHasPrefix != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDHasPrefix(*i.RevokedByUserIDHasPrefix))
+	}
+	if i.RevokedByUserIDHasSuffix != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDHasSuffix(*i.RevokedByUserIDHasSuffix))
+	}
+	if i.RevokedByUserIDIsNil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDIsNil())
+	}
+	if i.RevokedByUserIDNotNil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDNotNil())
+	}
+	if i.RevokedByUserIDEqualFold != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDEqualFold(*i.RevokedByUserIDEqualFold))
+	}
+	if i.RevokedByUserIDContainsFold != nil {
+		predicates = append(predicates, accessgrantdocument.RevokedByUserIDContainsFold(*i.RevokedByUserIDContainsFold))
+	}
+
+	if i.HasAccessGrant != nil {
+		p := accessgrantdocument.HasAccessGrant()
+		if !*i.HasAccessGrant {
+			p = accessgrantdocument.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAccessGrantWith) > 0 {
+		with := make([]predicate.AccessGrant, 0, len(i.HasAccessGrantWith))
+		with = append(with, accessgrant.DeletedAtIsNil())
+		for _, w := range i.HasAccessGrantWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAccessGrantWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrantdocument.HasAccessGrantWith(with...))
+	}
+	if i.HasTrustCenterDoc != nil {
+		p := accessgrantdocument.HasTrustCenterDocWith(
+			predicate.TrustCenterDoc(schemautil.TrustCenterScopePredicate()),
+		)
+		if !*i.HasTrustCenterDoc {
+			p = accessgrantdocument.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasTrustCenterDocWith) > 0 {
+		with := make([]predicate.TrustCenterDoc, 0, len(i.HasTrustCenterDocWith))
+		with = append(with, trustcenterdoc.DeletedAtIsNil())
+		with = append(with, predicate.TrustCenterDoc(schemautil.TrustCenterScopePredicate()))
+		for _, w := range i.HasTrustCenterDocWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasTrustCenterDocWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrantdocument.HasTrustCenterDocWith(with...))
+	}
+	if i.HasGrantedByUser != nil {
+		p := accessgrantdocument.HasGrantedByUser()
+		if !*i.HasGrantedByUser {
+			p = accessgrantdocument.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasGrantedByUserWith) > 0 {
+		with := make([]predicate.User, 0, len(i.HasGrantedByUserWith))
+		with = append(with, user.DeletedAtIsNil())
+		for _, w := range i.HasGrantedByUserWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasGrantedByUserWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrantdocument.HasGrantedByUserWith(with...))
+	}
+	if i.HasRevokedByUser != nil {
+		p := accessgrantdocument.HasRevokedByUser()
+		if !*i.HasRevokedByUser {
+			p = accessgrantdocument.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasRevokedByUserWith) > 0 {
+		with := make([]predicate.User, 0, len(i.HasRevokedByUserWith))
+		with = append(with, user.DeletedAtIsNil())
+		for _, w := range i.HasRevokedByUserWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasRevokedByUserWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, accessgrantdocument.HasRevokedByUserWith(with...))
+	}
+	switch len(predicates) {
+	case 0:
+		return nil, ErrEmptyAccessGrantDocumentWhereInput
+	case 1:
+		return predicates[0], nil
+	default:
+		return accessgrantdocument.And(predicates...), nil
 	}
 }
 
@@ -15596,19 +17311,6 @@ type ControlWhereInput struct {
 	SourceIsNil  bool                  `json:"sourceIsNil,omitempty"`
 	SourceNotNil bool                  `json:"sourceNotNil,omitempty"`
 
-	// "source_name" field predicates.
-	SourceName             *string  `json:"sourceName,omitempty"`
-	SourceNameNEQ          *string  `json:"sourceNameNEQ,omitempty"`
-	SourceNameIn           []string `json:"sourceNameIn,omitempty"`
-	SourceNameNotIn        []string `json:"sourceNameNotIn,omitempty"`
-	SourceNameContains     *string  `json:"sourceNameContains,omitempty"`
-	SourceNameHasPrefix    *string  `json:"sourceNameHasPrefix,omitempty"`
-	SourceNameHasSuffix    *string  `json:"sourceNameHasSuffix,omitempty"`
-	SourceNameIsNil        bool     `json:"sourceNameIsNil,omitempty"`
-	SourceNameNotNil       bool     `json:"sourceNameNotNil,omitempty"`
-	SourceNameEqualFold    *string  `json:"sourceNameEqualFold,omitempty"`
-	SourceNameContainsFold *string  `json:"sourceNameContainsFold,omitempty"`
-
 	// "reference_framework" field predicates.
 	ReferenceFramework             *string  `json:"referenceFramework,omitempty"`
 	ReferenceFrameworkNEQ          *string  `json:"referenceFrameworkNEQ,omitempty"`
@@ -16863,39 +18565,6 @@ func (i *ControlWhereInput) P() (predicate.Control, error) {
 	}
 	if i.SourceNotNil {
 		predicates = append(predicates, control.SourceNotNil())
-	}
-	if i.SourceName != nil {
-		predicates = append(predicates, control.SourceNameEQ(*i.SourceName))
-	}
-	if i.SourceNameNEQ != nil {
-		predicates = append(predicates, control.SourceNameNEQ(*i.SourceNameNEQ))
-	}
-	if len(i.SourceNameIn) > 0 {
-		predicates = append(predicates, control.SourceNameIn(i.SourceNameIn...))
-	}
-	if len(i.SourceNameNotIn) > 0 {
-		predicates = append(predicates, control.SourceNameNotIn(i.SourceNameNotIn...))
-	}
-	if i.SourceNameContains != nil {
-		predicates = append(predicates, control.SourceNameContains(*i.SourceNameContains))
-	}
-	if i.SourceNameHasPrefix != nil {
-		predicates = append(predicates, control.SourceNameHasPrefix(*i.SourceNameHasPrefix))
-	}
-	if i.SourceNameHasSuffix != nil {
-		predicates = append(predicates, control.SourceNameHasSuffix(*i.SourceNameHasSuffix))
-	}
-	if i.SourceNameIsNil {
-		predicates = append(predicates, control.SourceNameIsNil())
-	}
-	if i.SourceNameNotNil {
-		predicates = append(predicates, control.SourceNameNotNil())
-	}
-	if i.SourceNameEqualFold != nil {
-		predicates = append(predicates, control.SourceNameEqualFold(*i.SourceNameEqualFold))
-	}
-	if i.SourceNameContainsFold != nil {
-		predicates = append(predicates, control.SourceNameContainsFold(*i.SourceNameContainsFold))
 	}
 	if i.ReferenceFramework != nil {
 		predicates = append(predicates, control.ReferenceFrameworkEQ(*i.ReferenceFramework))
@@ -37368,10 +39037,6 @@ type EventWhereInput struct {
 	HasPersonalAccessTokens     *bool                            `json:"hasPersonalAccessTokens,omitempty"`
 	HasPersonalAccessTokensWith []*PersonalAccessTokenWhereInput `json:"hasPersonalAccessTokensWith,omitempty"`
 
-	// "secrets" edge predicates.
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
-
 	// "org_memberships" edge predicates.
 	HasOrgMemberships     *bool                      `json:"hasOrgMemberships,omitempty"`
 	HasOrgMembershipsWith []*OrgMembershipWhereInput `json:"hasOrgMembershipsWith,omitempty"`
@@ -37804,25 +39469,6 @@ func (i *EventWhereInput) P() (predicate.Event, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, event.HasPersonalAccessTokensWith(with...))
-	}
-	if i.HasSecrets != nil {
-		p := event.HasSecrets()
-		if !*i.HasSecrets {
-			p = event.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasSecretsWith) > 0 {
-		with := make([]predicate.Hush, 0, len(i.HasSecretsWith))
-		with = append(with, hush.DeletedAtIsNil())
-		for _, w := range i.HasSecretsWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasSecretsWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, event.HasSecretsWith(with...))
 	}
 	if i.HasOrgMemberships != nil {
 		p := event.HasOrgMemberships()
@@ -40778,10 +42424,6 @@ type FileWhereInput struct {
 	HasIntegrations     *bool                    `json:"hasIntegrations,omitempty"`
 	HasIntegrationsWith []*IntegrationWhereInput `json:"hasIntegrationsWith,omitempty"`
 
-	// "secrets" edge predicates.
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
-
 	// "trust_center_entities" edge predicates.
 	HasTrustCenterEntities     *bool                          `json:"hasTrustCenterEntities,omitempty"`
 	HasTrustCenterEntitiesWith []*TrustCenterEntityWhereInput `json:"hasTrustCenterEntitiesWith,omitempty"`
@@ -42110,25 +43752,6 @@ func (i *FileWhereInput) P() (predicate.File, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, file.HasIntegrationsWith(with...))
-	}
-	if i.HasSecrets != nil {
-		p := file.HasSecrets()
-		if !*i.HasSecrets {
-			p = file.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasSecretsWith) > 0 {
-		with := make([]predicate.Hush, 0, len(i.HasSecretsWith))
-		with = append(with, hush.DeletedAtIsNil())
-		for _, w := range i.HasSecretsWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasSecretsWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, file.HasSecretsWith(with...))
 	}
 	if i.HasTrustCenterEntities != nil {
 		p := file.HasTrustCenterEntitiesWith(
@@ -51081,19 +52704,6 @@ type IdentityHolderWhereInput struct {
 	EmailEqualFold    *string  `json:"emailEqualFold,omitempty"`
 	EmailContainsFold *string  `json:"emailContainsFold,omitempty"`
 
-	// "alternate_email" field predicates.
-	AlternateEmail             *string  `json:"alternateEmail,omitempty"`
-	AlternateEmailNEQ          *string  `json:"alternateEmailNEQ,omitempty"`
-	AlternateEmailIn           []string `json:"alternateEmailIn,omitempty"`
-	AlternateEmailNotIn        []string `json:"alternateEmailNotIn,omitempty"`
-	AlternateEmailContains     *string  `json:"alternateEmailContains,omitempty"`
-	AlternateEmailHasPrefix    *string  `json:"alternateEmailHasPrefix,omitempty"`
-	AlternateEmailHasSuffix    *string  `json:"alternateEmailHasSuffix,omitempty"`
-	AlternateEmailIsNil        bool     `json:"alternateEmailIsNil,omitempty"`
-	AlternateEmailNotNil       bool     `json:"alternateEmailNotNil,omitempty"`
-	AlternateEmailEqualFold    *string  `json:"alternateEmailEqualFold,omitempty"`
-	AlternateEmailContainsFold *string  `json:"alternateEmailContainsFold,omitempty"`
-
 	// "phone_number" field predicates.
 	PhoneNumber             *string  `json:"phoneNumber,omitempty"`
 	PhoneNumberNEQ          *string  `json:"phoneNumberNEQ,omitempty"`
@@ -52233,39 +53843,6 @@ func (i *IdentityHolderWhereInput) P() (predicate.IdentityHolder, error) {
 	}
 	if i.EmailContainsFold != nil {
 		predicates = append(predicates, identityholder.EmailContainsFold(*i.EmailContainsFold))
-	}
-	if i.AlternateEmail != nil {
-		predicates = append(predicates, identityholder.AlternateEmailEQ(*i.AlternateEmail))
-	}
-	if i.AlternateEmailNEQ != nil {
-		predicates = append(predicates, identityholder.AlternateEmailNEQ(*i.AlternateEmailNEQ))
-	}
-	if len(i.AlternateEmailIn) > 0 {
-		predicates = append(predicates, identityholder.AlternateEmailIn(i.AlternateEmailIn...))
-	}
-	if len(i.AlternateEmailNotIn) > 0 {
-		predicates = append(predicates, identityholder.AlternateEmailNotIn(i.AlternateEmailNotIn...))
-	}
-	if i.AlternateEmailContains != nil {
-		predicates = append(predicates, identityholder.AlternateEmailContains(*i.AlternateEmailContains))
-	}
-	if i.AlternateEmailHasPrefix != nil {
-		predicates = append(predicates, identityholder.AlternateEmailHasPrefix(*i.AlternateEmailHasPrefix))
-	}
-	if i.AlternateEmailHasSuffix != nil {
-		predicates = append(predicates, identityholder.AlternateEmailHasSuffix(*i.AlternateEmailHasSuffix))
-	}
-	if i.AlternateEmailIsNil {
-		predicates = append(predicates, identityholder.AlternateEmailIsNil())
-	}
-	if i.AlternateEmailNotNil {
-		predicates = append(predicates, identityholder.AlternateEmailNotNil())
-	}
-	if i.AlternateEmailEqualFold != nil {
-		predicates = append(predicates, identityholder.AlternateEmailEqualFold(*i.AlternateEmailEqualFold))
-	}
-	if i.AlternateEmailContainsFold != nil {
-		predicates = append(predicates, identityholder.AlternateEmailContainsFold(*i.AlternateEmailContainsFold))
 	}
 	if i.PhoneNumber != nil {
 		predicates = append(predicates, identityholder.PhoneNumberEQ(*i.PhoneNumber))
@@ -53545,10 +55122,6 @@ type IntegrationWhereInput struct {
 	HasScope     *bool                       `json:"hasScope,omitempty"`
 	HasScopeWith []*CustomTypeEnumWhereInput `json:"hasScopeWith,omitempty"`
 
-	// "secrets" edge predicates.
-	HasSecrets     *bool             `json:"hasSecrets,omitempty"`
-	HasSecretsWith []*HushWhereInput `json:"hasSecretsWith,omitempty"`
-
 	// "files" edge predicates.
 	HasFiles     *bool             `json:"hasFiles,omitempty"`
 	HasFilesWith []*FileWhereInput `json:"hasFilesWith,omitempty"`
@@ -54470,25 +56043,6 @@ func (i *IntegrationWhereInput) P() (predicate.Integration, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, integration.HasScopeWith(with...))
-	}
-	if i.HasSecrets != nil {
-		p := integration.HasSecrets()
-		if !*i.HasSecrets {
-			p = integration.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasSecretsWith) > 0 {
-		with := make([]predicate.Hush, 0, len(i.HasSecretsWith))
-		with = append(with, hush.DeletedAtIsNil())
-		for _, w := range i.HasSecretsWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasSecretsWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, integration.HasSecretsWith(with...))
 	}
 	if i.HasFiles != nil {
 		p := integration.HasFiles()
@@ -67686,6 +69240,10 @@ type OrganizationWhereInput struct {
 	// "tags" JSON-string-array predicates.
 	TagsHas *string `json:"tagsHas,omitempty"`
 
+	// "access_grant_creators" edge predicates.
+	HasAccessGrantCreators     *bool              `json:"hasAccessGrantCreators,omitempty"`
+	HasAccessGrantCreatorsWith []*GroupWhereInput `json:"hasAccessGrantCreatorsWith,omitempty"`
+
 	// "action_plan_creators" edge predicates.
 	HasActionPlanCreators     *bool              `json:"hasActionPlanCreators,omitempty"`
 	HasActionPlanCreatorsWith []*GroupWhereInput `json:"hasActionPlanCreatorsWith,omitempty"`
@@ -68489,6 +70047,25 @@ func (i *OrganizationWhereInput) P() (predicate.Organization, error) {
 		})
 	}
 
+	if i.HasAccessGrantCreators != nil {
+		p := organization.HasAccessGrantCreators()
+		if !*i.HasAccessGrantCreators {
+			p = organization.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAccessGrantCreatorsWith) > 0 {
+		with := make([]predicate.Group, 0, len(i.HasAccessGrantCreatorsWith))
+		with = append(with, group.DeletedAtIsNil())
+		for _, w := range i.HasAccessGrantCreatorsWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAccessGrantCreatorsWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, organization.HasAccessGrantCreatorsWith(with...))
+	}
 	if i.HasActionPlanCreators != nil {
 		p := organization.HasActionPlanCreators()
 		if !*i.HasActionPlanCreators {
@@ -70355,6 +71932,12 @@ type OrganizationBrandingSettingWhereInput struct {
 	RemoveAssessmentBrandingIsNil  bool  `json:"removeAssessmentBrandingIsNil,omitempty"`
 	RemoveAssessmentBrandingNotNil bool  `json:"removeAssessmentBrandingNotNil,omitempty"`
 
+	// "remove_share_link_branding" field predicates.
+	RemoveShareLinkBranding       *bool `json:"removeShareLinkBranding,omitempty"`
+	RemoveShareLinkBrandingNEQ    *bool `json:"removeShareLinkBrandingNEQ,omitempty"`
+	RemoveShareLinkBrandingIsNil  bool  `json:"removeShareLinkBrandingIsNil,omitempty"`
+	RemoveShareLinkBrandingNotNil bool  `json:"removeShareLinkBrandingNotNil,omitempty"`
+
 	// "primary_color" field predicates.
 	PrimaryColor             *string  `json:"primaryColor,omitempty"`
 	PrimaryColorNEQ          *string  `json:"primaryColorNEQ,omitempty"`
@@ -70702,6 +72285,18 @@ func (i *OrganizationBrandingSettingWhereInput) P() (predicate.OrganizationBrand
 	}
 	if i.RemoveAssessmentBrandingNotNil {
 		predicates = append(predicates, organizationbrandingsetting.RemoveAssessmentBrandingNotNil())
+	}
+	if i.RemoveShareLinkBranding != nil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingEQ(*i.RemoveShareLinkBranding))
+	}
+	if i.RemoveShareLinkBrandingNEQ != nil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingNEQ(*i.RemoveShareLinkBrandingNEQ))
+	}
+	if i.RemoveShareLinkBrandingIsNil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingIsNil())
+	}
+	if i.RemoveShareLinkBrandingNotNil {
+		predicates = append(predicates, organizationbrandingsetting.RemoveShareLinkBrandingNotNil())
 	}
 	if i.PrimaryColor != nil {
 		predicates = append(predicates, organizationbrandingsetting.PrimaryColorEQ(*i.PrimaryColor))
@@ -85544,19 +87139,6 @@ type ReviewWhereInput struct {
 	TitleEqualFold    *string  `json:"titleEqualFold,omitempty"`
 	TitleContainsFold *string  `json:"titleContainsFold,omitempty"`
 
-	// "state" field predicates.
-	State             *string  `json:"state,omitempty"`
-	StateNEQ          *string  `json:"stateNEQ,omitempty"`
-	StateIn           []string `json:"stateIn,omitempty"`
-	StateNotIn        []string `json:"stateNotIn,omitempty"`
-	StateContains     *string  `json:"stateContains,omitempty"`
-	StateHasPrefix    *string  `json:"stateHasPrefix,omitempty"`
-	StateHasSuffix    *string  `json:"stateHasSuffix,omitempty"`
-	StateIsNil        bool     `json:"stateIsNil,omitempty"`
-	StateNotNil       bool     `json:"stateNotNil,omitempty"`
-	StateEqualFold    *string  `json:"stateEqualFold,omitempty"`
-	StateContainsFold *string  `json:"stateContainsFold,omitempty"`
-
 	// "status" field predicates.
 	Status       *enums.ReviewStatus  `json:"status,omitempty"`
 	StatusNEQ    *enums.ReviewStatus  `json:"statusNEQ,omitempty"`
@@ -85564,32 +87146,6 @@ type ReviewWhereInput struct {
 	StatusNotIn  []enums.ReviewStatus `json:"statusNotIn,omitempty"`
 	StatusIsNil  bool                 `json:"statusIsNil,omitempty"`
 	StatusNotNil bool                 `json:"statusNotNil,omitempty"`
-
-	// "category" field predicates.
-	Category             *string  `json:"category,omitempty"`
-	CategoryNEQ          *string  `json:"categoryNEQ,omitempty"`
-	CategoryIn           []string `json:"categoryIn,omitempty"`
-	CategoryNotIn        []string `json:"categoryNotIn,omitempty"`
-	CategoryContains     *string  `json:"categoryContains,omitempty"`
-	CategoryHasPrefix    *string  `json:"categoryHasPrefix,omitempty"`
-	CategoryHasSuffix    *string  `json:"categoryHasSuffix,omitempty"`
-	CategoryIsNil        bool     `json:"categoryIsNil,omitempty"`
-	CategoryNotNil       bool     `json:"categoryNotNil,omitempty"`
-	CategoryEqualFold    *string  `json:"categoryEqualFold,omitempty"`
-	CategoryContainsFold *string  `json:"categoryContainsFold,omitempty"`
-
-	// "classification" field predicates.
-	Classification             *string  `json:"classification,omitempty"`
-	ClassificationNEQ          *string  `json:"classificationNEQ,omitempty"`
-	ClassificationIn           []string `json:"classificationIn,omitempty"`
-	ClassificationNotIn        []string `json:"classificationNotIn,omitempty"`
-	ClassificationContains     *string  `json:"classificationContains,omitempty"`
-	ClassificationHasPrefix    *string  `json:"classificationHasPrefix,omitempty"`
-	ClassificationHasSuffix    *string  `json:"classificationHasSuffix,omitempty"`
-	ClassificationIsNil        bool     `json:"classificationIsNil,omitempty"`
-	ClassificationNotNil       bool     `json:"classificationNotNil,omitempty"`
-	ClassificationEqualFold    *string  `json:"classificationEqualFold,omitempty"`
-	ClassificationContainsFold *string  `json:"classificationContainsFold,omitempty"`
 
 	// "summary" field predicates.
 	Summary             *string  `json:"summary,omitempty"`
@@ -85616,19 +87172,6 @@ type ReviewWhereInput struct {
 	DetailsNotNil       bool     `json:"detailsNotNil,omitempty"`
 	DetailsEqualFold    *string  `json:"detailsEqualFold,omitempty"`
 	DetailsContainsFold *string  `json:"detailsContainsFold,omitempty"`
-
-	// "reporter" field predicates.
-	Reporter             *string  `json:"reporter,omitempty"`
-	ReporterNEQ          *string  `json:"reporterNEQ,omitempty"`
-	ReporterIn           []string `json:"reporterIn,omitempty"`
-	ReporterNotIn        []string `json:"reporterNotIn,omitempty"`
-	ReporterContains     *string  `json:"reporterContains,omitempty"`
-	ReporterHasPrefix    *string  `json:"reporterHasPrefix,omitempty"`
-	ReporterHasSuffix    *string  `json:"reporterHasSuffix,omitempty"`
-	ReporterIsNil        bool     `json:"reporterIsNil,omitempty"`
-	ReporterNotNil       bool     `json:"reporterNotNil,omitempty"`
-	ReporterEqualFold    *string  `json:"reporterEqualFold,omitempty"`
-	ReporterContainsFold *string  `json:"reporterContainsFold,omitempty"`
 
 	// "approved" field predicates.
 	Approved       *bool `json:"approved,omitempty"`
@@ -85662,19 +87205,6 @@ type ReviewWhereInput struct {
 	ApprovedAtLTE    *models.DateTime `json:"approvedAtLTE,omitempty"`
 	ApprovedAtIsNil  bool             `json:"approvedAtIsNil,omitempty"`
 	ApprovedAtNotNil bool             `json:"approvedAtNotNil,omitempty"`
-
-	// "reviewer_id" field predicates.
-	ReviewerID             *string  `json:"reviewerID,omitempty"`
-	ReviewerIDNEQ          *string  `json:"reviewerIDNEQ,omitempty"`
-	ReviewerIDIn           []string `json:"reviewerIDIn,omitempty"`
-	ReviewerIDNotIn        []string `json:"reviewerIDNotIn,omitempty"`
-	ReviewerIDContains     *string  `json:"reviewerIDContains,omitempty"`
-	ReviewerIDHasPrefix    *string  `json:"reviewerIDHasPrefix,omitempty"`
-	ReviewerIDHasSuffix    *string  `json:"reviewerIDHasSuffix,omitempty"`
-	ReviewerIDIsNil        bool     `json:"reviewerIDIsNil,omitempty"`
-	ReviewerIDNotNil       bool     `json:"reviewerIDNotNil,omitempty"`
-	ReviewerIDEqualFold    *string  `json:"reviewerIDEqualFold,omitempty"`
-	ReviewerIDContainsFold *string  `json:"reviewerIDContainsFold,omitempty"`
 
 	// "source" field predicates.
 	Source             *string  `json:"source,omitempty"`
@@ -85824,10 +87354,6 @@ type ReviewWhereInput struct {
 	// "tasks" edge predicates.
 	HasTasks     *bool             `json:"hasTasks,omitempty"`
 	HasTasksWith []*TaskWhereInput `json:"hasTasksWith,omitempty"`
-
-	// "reviewer" edge predicates.
-	HasReviewer     *bool             `json:"hasReviewer,omitempty"`
-	HasReviewerWith []*UserWhereInput `json:"hasReviewerWith,omitempty"`
 
 	// "comments" edge predicates.
 	HasComments     *bool             `json:"hasComments,omitempty"`
@@ -87208,39 +88734,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	if i.TitleContainsFold != nil {
 		predicates = append(predicates, review.TitleContainsFold(*i.TitleContainsFold))
 	}
-	if i.State != nil {
-		predicates = append(predicates, review.StateEQ(*i.State))
-	}
-	if i.StateNEQ != nil {
-		predicates = append(predicates, review.StateNEQ(*i.StateNEQ))
-	}
-	if len(i.StateIn) > 0 {
-		predicates = append(predicates, review.StateIn(i.StateIn...))
-	}
-	if len(i.StateNotIn) > 0 {
-		predicates = append(predicates, review.StateNotIn(i.StateNotIn...))
-	}
-	if i.StateContains != nil {
-		predicates = append(predicates, review.StateContains(*i.StateContains))
-	}
-	if i.StateHasPrefix != nil {
-		predicates = append(predicates, review.StateHasPrefix(*i.StateHasPrefix))
-	}
-	if i.StateHasSuffix != nil {
-		predicates = append(predicates, review.StateHasSuffix(*i.StateHasSuffix))
-	}
-	if i.StateIsNil {
-		predicates = append(predicates, review.StateIsNil())
-	}
-	if i.StateNotNil {
-		predicates = append(predicates, review.StateNotNil())
-	}
-	if i.StateEqualFold != nil {
-		predicates = append(predicates, review.StateEqualFold(*i.StateEqualFold))
-	}
-	if i.StateContainsFold != nil {
-		predicates = append(predicates, review.StateContainsFold(*i.StateContainsFold))
-	}
 	if i.Status != nil {
 		predicates = append(predicates, review.StatusEQ(*i.Status))
 	}
@@ -87258,72 +88751,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	}
 	if i.StatusNotNil {
 		predicates = append(predicates, review.StatusNotNil())
-	}
-	if i.Category != nil {
-		predicates = append(predicates, review.CategoryEQ(*i.Category))
-	}
-	if i.CategoryNEQ != nil {
-		predicates = append(predicates, review.CategoryNEQ(*i.CategoryNEQ))
-	}
-	if len(i.CategoryIn) > 0 {
-		predicates = append(predicates, review.CategoryIn(i.CategoryIn...))
-	}
-	if len(i.CategoryNotIn) > 0 {
-		predicates = append(predicates, review.CategoryNotIn(i.CategoryNotIn...))
-	}
-	if i.CategoryContains != nil {
-		predicates = append(predicates, review.CategoryContains(*i.CategoryContains))
-	}
-	if i.CategoryHasPrefix != nil {
-		predicates = append(predicates, review.CategoryHasPrefix(*i.CategoryHasPrefix))
-	}
-	if i.CategoryHasSuffix != nil {
-		predicates = append(predicates, review.CategoryHasSuffix(*i.CategoryHasSuffix))
-	}
-	if i.CategoryIsNil {
-		predicates = append(predicates, review.CategoryIsNil())
-	}
-	if i.CategoryNotNil {
-		predicates = append(predicates, review.CategoryNotNil())
-	}
-	if i.CategoryEqualFold != nil {
-		predicates = append(predicates, review.CategoryEqualFold(*i.CategoryEqualFold))
-	}
-	if i.CategoryContainsFold != nil {
-		predicates = append(predicates, review.CategoryContainsFold(*i.CategoryContainsFold))
-	}
-	if i.Classification != nil {
-		predicates = append(predicates, review.ClassificationEQ(*i.Classification))
-	}
-	if i.ClassificationNEQ != nil {
-		predicates = append(predicates, review.ClassificationNEQ(*i.ClassificationNEQ))
-	}
-	if len(i.ClassificationIn) > 0 {
-		predicates = append(predicates, review.ClassificationIn(i.ClassificationIn...))
-	}
-	if len(i.ClassificationNotIn) > 0 {
-		predicates = append(predicates, review.ClassificationNotIn(i.ClassificationNotIn...))
-	}
-	if i.ClassificationContains != nil {
-		predicates = append(predicates, review.ClassificationContains(*i.ClassificationContains))
-	}
-	if i.ClassificationHasPrefix != nil {
-		predicates = append(predicates, review.ClassificationHasPrefix(*i.ClassificationHasPrefix))
-	}
-	if i.ClassificationHasSuffix != nil {
-		predicates = append(predicates, review.ClassificationHasSuffix(*i.ClassificationHasSuffix))
-	}
-	if i.ClassificationIsNil {
-		predicates = append(predicates, review.ClassificationIsNil())
-	}
-	if i.ClassificationNotNil {
-		predicates = append(predicates, review.ClassificationNotNil())
-	}
-	if i.ClassificationEqualFold != nil {
-		predicates = append(predicates, review.ClassificationEqualFold(*i.ClassificationEqualFold))
-	}
-	if i.ClassificationContainsFold != nil {
-		predicates = append(predicates, review.ClassificationContainsFold(*i.ClassificationContainsFold))
 	}
 	if i.Summary != nil {
 		predicates = append(predicates, review.SummaryEQ(*i.Summary))
@@ -87390,39 +88817,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	}
 	if i.DetailsContainsFold != nil {
 		predicates = append(predicates, review.DetailsContainsFold(*i.DetailsContainsFold))
-	}
-	if i.Reporter != nil {
-		predicates = append(predicates, review.ReporterEQ(*i.Reporter))
-	}
-	if i.ReporterNEQ != nil {
-		predicates = append(predicates, review.ReporterNEQ(*i.ReporterNEQ))
-	}
-	if len(i.ReporterIn) > 0 {
-		predicates = append(predicates, review.ReporterIn(i.ReporterIn...))
-	}
-	if len(i.ReporterNotIn) > 0 {
-		predicates = append(predicates, review.ReporterNotIn(i.ReporterNotIn...))
-	}
-	if i.ReporterContains != nil {
-		predicates = append(predicates, review.ReporterContains(*i.ReporterContains))
-	}
-	if i.ReporterHasPrefix != nil {
-		predicates = append(predicates, review.ReporterHasPrefix(*i.ReporterHasPrefix))
-	}
-	if i.ReporterHasSuffix != nil {
-		predicates = append(predicates, review.ReporterHasSuffix(*i.ReporterHasSuffix))
-	}
-	if i.ReporterIsNil {
-		predicates = append(predicates, review.ReporterIsNil())
-	}
-	if i.ReporterNotNil {
-		predicates = append(predicates, review.ReporterNotNil())
-	}
-	if i.ReporterEqualFold != nil {
-		predicates = append(predicates, review.ReporterEqualFold(*i.ReporterEqualFold))
-	}
-	if i.ReporterContainsFold != nil {
-		predicates = append(predicates, review.ReporterContainsFold(*i.ReporterContainsFold))
 	}
 	if i.Approved != nil {
 		predicates = append(predicates, review.ApprovedEQ(*i.Approved))
@@ -87498,39 +88892,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 	}
 	if i.ApprovedAtNotNil {
 		predicates = append(predicates, review.ApprovedAtNotNil())
-	}
-	if i.ReviewerID != nil {
-		predicates = append(predicates, review.ReviewerIDEQ(*i.ReviewerID))
-	}
-	if i.ReviewerIDNEQ != nil {
-		predicates = append(predicates, review.ReviewerIDNEQ(*i.ReviewerIDNEQ))
-	}
-	if len(i.ReviewerIDIn) > 0 {
-		predicates = append(predicates, review.ReviewerIDIn(i.ReviewerIDIn...))
-	}
-	if len(i.ReviewerIDNotIn) > 0 {
-		predicates = append(predicates, review.ReviewerIDNotIn(i.ReviewerIDNotIn...))
-	}
-	if i.ReviewerIDContains != nil {
-		predicates = append(predicates, review.ReviewerIDContains(*i.ReviewerIDContains))
-	}
-	if i.ReviewerIDHasPrefix != nil {
-		predicates = append(predicates, review.ReviewerIDHasPrefix(*i.ReviewerIDHasPrefix))
-	}
-	if i.ReviewerIDHasSuffix != nil {
-		predicates = append(predicates, review.ReviewerIDHasSuffix(*i.ReviewerIDHasSuffix))
-	}
-	if i.ReviewerIDIsNil {
-		predicates = append(predicates, review.ReviewerIDIsNil())
-	}
-	if i.ReviewerIDNotNil {
-		predicates = append(predicates, review.ReviewerIDNotNil())
-	}
-	if i.ReviewerIDEqualFold != nil {
-		predicates = append(predicates, review.ReviewerIDEqualFold(*i.ReviewerIDEqualFold))
-	}
-	if i.ReviewerIDContainsFold != nil {
-		predicates = append(predicates, review.ReviewerIDContainsFold(*i.ReviewerIDContainsFold))
 	}
 	if i.Source != nil {
 		predicates = append(predicates, review.SourceEQ(*i.Source))
@@ -88176,25 +89537,6 @@ func (i *ReviewWhereInput) P() (predicate.Review, error) {
 		}
 		predicates = append(predicates, review.HasTasksWith(with...))
 	}
-	if i.HasReviewer != nil {
-		p := review.HasReviewer()
-		if !*i.HasReviewer {
-			p = review.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasReviewerWith) > 0 {
-		with := make([]predicate.User, 0, len(i.HasReviewerWith))
-		with = append(with, user.DeletedAtIsNil())
-		for _, w := range i.HasReviewerWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasReviewerWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, review.HasReviewerWith(with...))
-	}
 	if i.HasComments != nil {
 		p := review.HasComments()
 		if !*i.HasComments {
@@ -88822,32 +90164,6 @@ type RiskWhereInput struct {
 	BusinessCostsEqualFold    *string  `json:"businessCostsEqualFold,omitempty"`
 	BusinessCostsContainsFold *string  `json:"businessCostsContainsFold,omitempty"`
 
-	// "stakeholder_id" field predicates.
-	StakeholderID             *string  `json:"stakeholderID,omitempty"`
-	StakeholderIDNEQ          *string  `json:"stakeholderIDNEQ,omitempty"`
-	StakeholderIDIn           []string `json:"stakeholderIDIn,omitempty"`
-	StakeholderIDNotIn        []string `json:"stakeholderIDNotIn,omitempty"`
-	StakeholderIDContains     *string  `json:"stakeholderIDContains,omitempty"`
-	StakeholderIDHasPrefix    *string  `json:"stakeholderIDHasPrefix,omitempty"`
-	StakeholderIDHasSuffix    *string  `json:"stakeholderIDHasSuffix,omitempty"`
-	StakeholderIDIsNil        bool     `json:"stakeholderIDIsNil,omitempty"`
-	StakeholderIDNotNil       bool     `json:"stakeholderIDNotNil,omitempty"`
-	StakeholderIDEqualFold    *string  `json:"stakeholderIDEqualFold,omitempty"`
-	StakeholderIDContainsFold *string  `json:"stakeholderIDContainsFold,omitempty"`
-
-	// "delegate_id" field predicates.
-	DelegateID             *string  `json:"delegateID,omitempty"`
-	DelegateIDNEQ          *string  `json:"delegateIDNEQ,omitempty"`
-	DelegateIDIn           []string `json:"delegateIDIn,omitempty"`
-	DelegateIDNotIn        []string `json:"delegateIDNotIn,omitempty"`
-	DelegateIDContains     *string  `json:"delegateIDContains,omitempty"`
-	DelegateIDHasPrefix    *string  `json:"delegateIDHasPrefix,omitempty"`
-	DelegateIDHasSuffix    *string  `json:"delegateIDHasSuffix,omitempty"`
-	DelegateIDIsNil        bool     `json:"delegateIDIsNil,omitempty"`
-	DelegateIDNotNil       bool     `json:"delegateIDNotNil,omitempty"`
-	DelegateIDEqualFold    *string  `json:"delegateIDEqualFold,omitempty"`
-	DelegateIDContainsFold *string  `json:"delegateIDContainsFold,omitempty"`
-
 	// "mitigated_at" field predicates.
 	MitigatedAt       *models.DateTime `json:"mitigatedAt,omitempty"`
 	MitigatedAtGT     *models.DateTime `json:"mitigatedAtGT,omitempty"`
@@ -89037,21 +90353,9 @@ type RiskWhereInput struct {
 	HasEntities     *bool               `json:"hasEntities,omitempty"`
 	HasEntitiesWith []*EntityWhereInput `json:"hasEntitiesWith,omitempty"`
 
-	// "legacy_entities" edge predicates.
-	HasLegacyEntities     *bool               `json:"hasLegacyEntities,omitempty"`
-	HasLegacyEntitiesWith []*EntityWhereInput `json:"hasLegacyEntitiesWith,omitempty"`
-
 	// "scans" edge predicates.
 	HasScans     *bool             `json:"hasScans,omitempty"`
 	HasScansWith []*ScanWhereInput `json:"hasScansWith,omitempty"`
-
-	// "stakeholder" edge predicates.
-	HasStakeholder     *bool              `json:"hasStakeholder,omitempty"`
-	HasStakeholderWith []*GroupWhereInput `json:"hasStakeholderWith,omitempty"`
-
-	// "delegate" edge predicates.
-	HasDelegate     *bool              `json:"hasDelegate,omitempty"`
-	HasDelegateWith []*GroupWhereInput `json:"hasDelegateWith,omitempty"`
 
 	// "comments" edge predicates.
 	HasComments     *bool             `json:"hasComments,omitempty"`
@@ -90440,72 +91744,6 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 	if i.BusinessCostsContainsFold != nil {
 		predicates = append(predicates, risk.BusinessCostsContainsFold(*i.BusinessCostsContainsFold))
 	}
-	if i.StakeholderID != nil {
-		predicates = append(predicates, risk.StakeholderIDEQ(*i.StakeholderID))
-	}
-	if i.StakeholderIDNEQ != nil {
-		predicates = append(predicates, risk.StakeholderIDNEQ(*i.StakeholderIDNEQ))
-	}
-	if len(i.StakeholderIDIn) > 0 {
-		predicates = append(predicates, risk.StakeholderIDIn(i.StakeholderIDIn...))
-	}
-	if len(i.StakeholderIDNotIn) > 0 {
-		predicates = append(predicates, risk.StakeholderIDNotIn(i.StakeholderIDNotIn...))
-	}
-	if i.StakeholderIDContains != nil {
-		predicates = append(predicates, risk.StakeholderIDContains(*i.StakeholderIDContains))
-	}
-	if i.StakeholderIDHasPrefix != nil {
-		predicates = append(predicates, risk.StakeholderIDHasPrefix(*i.StakeholderIDHasPrefix))
-	}
-	if i.StakeholderIDHasSuffix != nil {
-		predicates = append(predicates, risk.StakeholderIDHasSuffix(*i.StakeholderIDHasSuffix))
-	}
-	if i.StakeholderIDIsNil {
-		predicates = append(predicates, risk.StakeholderIDIsNil())
-	}
-	if i.StakeholderIDNotNil {
-		predicates = append(predicates, risk.StakeholderIDNotNil())
-	}
-	if i.StakeholderIDEqualFold != nil {
-		predicates = append(predicates, risk.StakeholderIDEqualFold(*i.StakeholderIDEqualFold))
-	}
-	if i.StakeholderIDContainsFold != nil {
-		predicates = append(predicates, risk.StakeholderIDContainsFold(*i.StakeholderIDContainsFold))
-	}
-	if i.DelegateID != nil {
-		predicates = append(predicates, risk.DelegateIDEQ(*i.DelegateID))
-	}
-	if i.DelegateIDNEQ != nil {
-		predicates = append(predicates, risk.DelegateIDNEQ(*i.DelegateIDNEQ))
-	}
-	if len(i.DelegateIDIn) > 0 {
-		predicates = append(predicates, risk.DelegateIDIn(i.DelegateIDIn...))
-	}
-	if len(i.DelegateIDNotIn) > 0 {
-		predicates = append(predicates, risk.DelegateIDNotIn(i.DelegateIDNotIn...))
-	}
-	if i.DelegateIDContains != nil {
-		predicates = append(predicates, risk.DelegateIDContains(*i.DelegateIDContains))
-	}
-	if i.DelegateIDHasPrefix != nil {
-		predicates = append(predicates, risk.DelegateIDHasPrefix(*i.DelegateIDHasPrefix))
-	}
-	if i.DelegateIDHasSuffix != nil {
-		predicates = append(predicates, risk.DelegateIDHasSuffix(*i.DelegateIDHasSuffix))
-	}
-	if i.DelegateIDIsNil {
-		predicates = append(predicates, risk.DelegateIDIsNil())
-	}
-	if i.DelegateIDNotNil {
-		predicates = append(predicates, risk.DelegateIDNotNil())
-	}
-	if i.DelegateIDEqualFold != nil {
-		predicates = append(predicates, risk.DelegateIDEqualFold(*i.DelegateIDEqualFold))
-	}
-	if i.DelegateIDContainsFold != nil {
-		predicates = append(predicates, risk.DelegateIDContainsFold(*i.DelegateIDContainsFold))
-	}
 	if i.MitigatedAt != nil {
 		predicates = append(predicates, risk.MitigatedAtEQ(*i.MitigatedAt))
 	}
@@ -91187,25 +92425,6 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 		}
 		predicates = append(predicates, risk.HasEntitiesWith(with...))
 	}
-	if i.HasLegacyEntities != nil {
-		p := risk.HasLegacyEntities()
-		if !*i.HasLegacyEntities {
-			p = risk.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasLegacyEntitiesWith) > 0 {
-		with := make([]predicate.Entity, 0, len(i.HasLegacyEntitiesWith))
-		with = append(with, entity.DeletedAtIsNil())
-		for _, w := range i.HasLegacyEntitiesWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasLegacyEntitiesWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, risk.HasLegacyEntitiesWith(with...))
-	}
 	if i.HasScans != nil {
 		p := risk.HasScans()
 		if !*i.HasScans {
@@ -91224,44 +92443,6 @@ func (i *RiskWhereInput) P() (predicate.Risk, error) {
 			with = append(with, p)
 		}
 		predicates = append(predicates, risk.HasScansWith(with...))
-	}
-	if i.HasStakeholder != nil {
-		p := risk.HasStakeholder()
-		if !*i.HasStakeholder {
-			p = risk.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasStakeholderWith) > 0 {
-		with := make([]predicate.Group, 0, len(i.HasStakeholderWith))
-		with = append(with, group.DeletedAtIsNil())
-		for _, w := range i.HasStakeholderWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasStakeholderWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, risk.HasStakeholderWith(with...))
-	}
-	if i.HasDelegate != nil {
-		p := risk.HasDelegate()
-		if !*i.HasDelegate {
-			p = risk.Not(p)
-		}
-		predicates = append(predicates, p)
-	}
-	if len(i.HasDelegateWith) > 0 {
-		with := make([]predicate.Group, 0, len(i.HasDelegateWith))
-		with = append(with, group.DeletedAtIsNil())
-		for _, w := range i.HasDelegateWith {
-			p, err := w.P()
-			if err != nil {
-				return nil, fmt.Errorf("%w: field 'HasDelegateWith'", err)
-			}
-			with = append(with, p)
-		}
-		predicates = append(predicates, risk.HasDelegateWith(with...))
 	}
 	if i.HasComments != nil {
 		p := risk.HasComments()
@@ -94327,6 +95508,19 @@ type ShareLinkWhereInput struct {
 	NameEqualFold    *string  `json:"nameEqualFold,omitempty"`
 	NameContainsFold *string  `json:"nameContainsFold,omitempty"`
 
+	// "message" field predicates.
+	Message             *string  `json:"message,omitempty"`
+	MessageNEQ          *string  `json:"messageNEQ,omitempty"`
+	MessageIn           []string `json:"messageIn,omitempty"`
+	MessageNotIn        []string `json:"messageNotIn,omitempty"`
+	MessageContains     *string  `json:"messageContains,omitempty"`
+	MessageHasPrefix    *string  `json:"messageHasPrefix,omitempty"`
+	MessageHasSuffix    *string  `json:"messageHasSuffix,omitempty"`
+	MessageIsNil        bool     `json:"messageIsNil,omitempty"`
+	MessageNotNil       bool     `json:"messageNotNil,omitempty"`
+	MessageEqualFold    *string  `json:"messageEqualFold,omitempty"`
+	MessageContainsFold *string  `json:"messageContainsFold,omitempty"`
+
 	// "expires_at" field predicates.
 	ExpiresAt       *time.Time `json:"expiresAt,omitempty"`
 	ExpiresAtGT     *time.Time `json:"expiresAtGT,omitempty"`
@@ -94686,6 +95880,39 @@ func (i *ShareLinkWhereInput) P() (predicate.ShareLink, error) {
 	}
 	if i.NameContainsFold != nil {
 		predicates = append(predicates, sharelink.NameContainsFold(*i.NameContainsFold))
+	}
+	if i.Message != nil {
+		predicates = append(predicates, sharelink.MessageEQ(*i.Message))
+	}
+	if i.MessageNEQ != nil {
+		predicates = append(predicates, sharelink.MessageNEQ(*i.MessageNEQ))
+	}
+	if len(i.MessageIn) > 0 {
+		predicates = append(predicates, sharelink.MessageIn(i.MessageIn...))
+	}
+	if len(i.MessageNotIn) > 0 {
+		predicates = append(predicates, sharelink.MessageNotIn(i.MessageNotIn...))
+	}
+	if i.MessageContains != nil {
+		predicates = append(predicates, sharelink.MessageContains(*i.MessageContains))
+	}
+	if i.MessageHasPrefix != nil {
+		predicates = append(predicates, sharelink.MessageHasPrefix(*i.MessageHasPrefix))
+	}
+	if i.MessageHasSuffix != nil {
+		predicates = append(predicates, sharelink.MessageHasSuffix(*i.MessageHasSuffix))
+	}
+	if i.MessageIsNil {
+		predicates = append(predicates, sharelink.MessageIsNil())
+	}
+	if i.MessageNotNil {
+		predicates = append(predicates, sharelink.MessageNotNil())
+	}
+	if i.MessageEqualFold != nil {
+		predicates = append(predicates, sharelink.MessageEqualFold(*i.MessageEqualFold))
+	}
+	if i.MessageContainsFold != nil {
+		predicates = append(predicates, sharelink.MessageContainsFold(*i.MessageContainsFold))
 	}
 	if i.ExpiresAt != nil {
 		predicates = append(predicates, sharelink.ExpiresAtEQ(*i.ExpiresAt))
@@ -96940,19 +98167,6 @@ type SubcontrolWhereInput struct {
 	SourceIsNil  bool                  `json:"sourceIsNil,omitempty"`
 	SourceNotNil bool                  `json:"sourceNotNil,omitempty"`
 
-	// "source_name" field predicates.
-	SourceName             *string  `json:"sourceName,omitempty"`
-	SourceNameNEQ          *string  `json:"sourceNameNEQ,omitempty"`
-	SourceNameIn           []string `json:"sourceNameIn,omitempty"`
-	SourceNameNotIn        []string `json:"sourceNameNotIn,omitempty"`
-	SourceNameContains     *string  `json:"sourceNameContains,omitempty"`
-	SourceNameHasPrefix    *string  `json:"sourceNameHasPrefix,omitempty"`
-	SourceNameHasSuffix    *string  `json:"sourceNameHasSuffix,omitempty"`
-	SourceNameIsNil        bool     `json:"sourceNameIsNil,omitempty"`
-	SourceNameNotNil       bool     `json:"sourceNameNotNil,omitempty"`
-	SourceNameEqualFold    *string  `json:"sourceNameEqualFold,omitempty"`
-	SourceNameContainsFold *string  `json:"sourceNameContainsFold,omitempty"`
-
 	// "reference_framework" field predicates.
 	ReferenceFramework             *string  `json:"referenceFramework,omitempty"`
 	ReferenceFrameworkNEQ          *string  `json:"referenceFrameworkNEQ,omitempty"`
@@ -98099,39 +99313,6 @@ func (i *SubcontrolWhereInput) P() (predicate.Subcontrol, error) {
 	}
 	if i.SourceNotNil {
 		predicates = append(predicates, subcontrol.SourceNotNil())
-	}
-	if i.SourceName != nil {
-		predicates = append(predicates, subcontrol.SourceNameEQ(*i.SourceName))
-	}
-	if i.SourceNameNEQ != nil {
-		predicates = append(predicates, subcontrol.SourceNameNEQ(*i.SourceNameNEQ))
-	}
-	if len(i.SourceNameIn) > 0 {
-		predicates = append(predicates, subcontrol.SourceNameIn(i.SourceNameIn...))
-	}
-	if len(i.SourceNameNotIn) > 0 {
-		predicates = append(predicates, subcontrol.SourceNameNotIn(i.SourceNameNotIn...))
-	}
-	if i.SourceNameContains != nil {
-		predicates = append(predicates, subcontrol.SourceNameContains(*i.SourceNameContains))
-	}
-	if i.SourceNameHasPrefix != nil {
-		predicates = append(predicates, subcontrol.SourceNameHasPrefix(*i.SourceNameHasPrefix))
-	}
-	if i.SourceNameHasSuffix != nil {
-		predicates = append(predicates, subcontrol.SourceNameHasSuffix(*i.SourceNameHasSuffix))
-	}
-	if i.SourceNameIsNil {
-		predicates = append(predicates, subcontrol.SourceNameIsNil())
-	}
-	if i.SourceNameNotNil {
-		predicates = append(predicates, subcontrol.SourceNameNotNil())
-	}
-	if i.SourceNameEqualFold != nil {
-		predicates = append(predicates, subcontrol.SourceNameEqualFold(*i.SourceNameEqualFold))
-	}
-	if i.SourceNameContainsFold != nil {
-		predicates = append(predicates, subcontrol.SourceNameContainsFold(*i.SourceNameContainsFold))
 	}
 	if i.ReferenceFramework != nil {
 		predicates = append(predicates, subcontrol.ReferenceFrameworkEQ(*i.ReferenceFramework))
@@ -107109,6 +108290,10 @@ type TrustCenterWhereInput struct {
 	HasTrustCenterNdaRequests     *bool                              `json:"hasTrustCenterNdaRequests,omitempty"`
 	HasTrustCenterNdaRequestsWith []*TrustCenterNDARequestWhereInput `json:"hasTrustCenterNdaRequestsWith,omitempty"`
 
+	// "access_grants" edge predicates.
+	HasAccessGrants     *bool                    `json:"hasAccessGrants,omitempty"`
+	HasAccessGrantsWith []*AccessGrantWhereInput `json:"hasAccessGrantsWith,omitempty"`
+
 	// "trust_center_faqs" edge predicates.
 	HasTrustCenterFaqs     *bool                       `json:"hasTrustCenterFaqs,omitempty"`
 	HasTrustCenterFaqsWith []*TrustCenterFAQWhereInput `json:"hasTrustCenterFaqsWith,omitempty"`
@@ -107955,6 +109140,25 @@ func (i *TrustCenterWhereInput) P() (predicate.TrustCenter, error) {
 		}
 		predicates = append(predicates, trustcenter.HasTrustCenterNdaRequestsWith(with...))
 	}
+	if i.HasAccessGrants != nil {
+		p := trustcenter.HasAccessGrants()
+		if !*i.HasAccessGrants {
+			p = trustcenter.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAccessGrantsWith) > 0 {
+		with := make([]predicate.AccessGrant, 0, len(i.HasAccessGrantsWith))
+		with = append(with, accessgrant.DeletedAtIsNil())
+		for _, w := range i.HasAccessGrantsWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAccessGrantsWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, trustcenter.HasAccessGrantsWith(with...))
+	}
 	if i.HasTrustCenterFaqs != nil {
 		p := trustcenter.HasTrustCenterFaqsWith(
 			predicate.TrustCenterFAQ(schemautil.TrustCenterScopePredicate()),
@@ -108714,6 +109918,16 @@ type TrustCenterDocWhereInput struct {
 	VisibilityIsNil  bool                                  `json:"visibilityIsNil,omitempty"`
 	VisibilityNotNil bool                                  `json:"visibilityNotNil,omitempty"`
 
+	// "agreement_required" field predicates.
+	AgreementRequired    *bool `json:"agreementRequired,omitempty"`
+	AgreementRequiredNEQ *bool `json:"agreementRequiredNEQ,omitempty"`
+
+	// "approval_method" field predicates.
+	ApprovalMethod      *enums.AccessGrantApprovalMethod  `json:"approvalMethod,omitempty"`
+	ApprovalMethodNEQ   *enums.AccessGrantApprovalMethod  `json:"approvalMethodNEQ,omitempty"`
+	ApprovalMethodIn    []enums.AccessGrantApprovalMethod `json:"approvalMethodIn,omitempty"`
+	ApprovalMethodNotIn []enums.AccessGrantApprovalMethod `json:"approvalMethodNotIn,omitempty"`
+
 	// "standard_id" field predicates.
 	StandardID             *string  `json:"standardID,omitempty"`
 	StandardIDNEQ          *string  `json:"standardIDNEQ,omitempty"`
@@ -109228,6 +110442,24 @@ func (i *TrustCenterDocWhereInput) P() (predicate.TrustCenterDoc, error) {
 	}
 	if i.VisibilityNotNil {
 		predicates = append(predicates, trustcenterdoc.VisibilityNotNil())
+	}
+	if i.AgreementRequired != nil {
+		predicates = append(predicates, trustcenterdoc.AgreementRequiredEQ(*i.AgreementRequired))
+	}
+	if i.AgreementRequiredNEQ != nil {
+		predicates = append(predicates, trustcenterdoc.AgreementRequiredNEQ(*i.AgreementRequiredNEQ))
+	}
+	if i.ApprovalMethod != nil {
+		predicates = append(predicates, trustcenterdoc.ApprovalMethodEQ(*i.ApprovalMethod))
+	}
+	if i.ApprovalMethodNEQ != nil {
+		predicates = append(predicates, trustcenterdoc.ApprovalMethodNEQ(*i.ApprovalMethodNEQ))
+	}
+	if len(i.ApprovalMethodIn) > 0 {
+		predicates = append(predicates, trustcenterdoc.ApprovalMethodIn(i.ApprovalMethodIn...))
+	}
+	if len(i.ApprovalMethodNotIn) > 0 {
+		predicates = append(predicates, trustcenterdoc.ApprovalMethodNotIn(i.ApprovalMethodNotIn...))
 	}
 	if i.StandardID != nil {
 		predicates = append(predicates, trustcenterdoc.StandardIDEQ(*i.StandardID))
@@ -110926,6 +112158,19 @@ type TrustCenterNDARequestWhereInput struct {
 	FileIDEqualFold    *string  `json:"fileIDEqualFold,omitempty"`
 	FileIDContainsFold *string  `json:"fileIDContainsFold,omitempty"`
 
+	// "access_grant_id" field predicates.
+	AccessGrantID             *string  `json:"accessGrantID,omitempty"`
+	AccessGrantIDNEQ          *string  `json:"accessGrantIDNEQ,omitempty"`
+	AccessGrantIDIn           []string `json:"accessGrantIDIn,omitempty"`
+	AccessGrantIDNotIn        []string `json:"accessGrantIDNotIn,omitempty"`
+	AccessGrantIDContains     *string  `json:"accessGrantIDContains,omitempty"`
+	AccessGrantIDHasPrefix    *string  `json:"accessGrantIDHasPrefix,omitempty"`
+	AccessGrantIDHasSuffix    *string  `json:"accessGrantIDHasSuffix,omitempty"`
+	AccessGrantIDIsNil        bool     `json:"accessGrantIDIsNil,omitempty"`
+	AccessGrantIDNotNil       bool     `json:"accessGrantIDNotNil,omitempty"`
+	AccessGrantIDEqualFold    *string  `json:"accessGrantIDEqualFold,omitempty"`
+	AccessGrantIDContainsFold *string  `json:"accessGrantIDContainsFold,omitempty"`
+
 	// "tags" JSON-string-array predicates.
 	TagsHas *string `json:"tagsHas,omitempty"`
 
@@ -110956,6 +112201,10 @@ type TrustCenterNDARequestWhereInput struct {
 	// "approved_by_user" edge predicates.
 	HasApprovedByUser     *bool             `json:"hasApprovedByUser,omitempty"`
 	HasApprovedByUserWith []*UserWhereInput `json:"hasApprovedByUserWith,omitempty"`
+
+	// "access_grant" edge predicates.
+	HasAccessGrant     *bool                    `json:"hasAccessGrant,omitempty"`
+	HasAccessGrantWith []*AccessGrantWhereInput `json:"hasAccessGrantWith,omitempty"`
 }
 
 // AddPredicates adds custom predicates to the where input to be used during the filtering phase.
@@ -111557,6 +112806,39 @@ func (i *TrustCenterNDARequestWhereInput) P() (predicate.TrustCenterNDARequest, 
 	if i.FileIDContainsFold != nil {
 		predicates = append(predicates, trustcenterndarequest.FileIDContainsFold(*i.FileIDContainsFold))
 	}
+	if i.AccessGrantID != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDEQ(*i.AccessGrantID))
+	}
+	if i.AccessGrantIDNEQ != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDNEQ(*i.AccessGrantIDNEQ))
+	}
+	if len(i.AccessGrantIDIn) > 0 {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDIn(i.AccessGrantIDIn...))
+	}
+	if len(i.AccessGrantIDNotIn) > 0 {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDNotIn(i.AccessGrantIDNotIn...))
+	}
+	if i.AccessGrantIDContains != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDContains(*i.AccessGrantIDContains))
+	}
+	if i.AccessGrantIDHasPrefix != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDHasPrefix(*i.AccessGrantIDHasPrefix))
+	}
+	if i.AccessGrantIDHasSuffix != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDHasSuffix(*i.AccessGrantIDHasSuffix))
+	}
+	if i.AccessGrantIDIsNil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDIsNil())
+	}
+	if i.AccessGrantIDNotNil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDNotNil())
+	}
+	if i.AccessGrantIDEqualFold != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDEqualFold(*i.AccessGrantIDEqualFold))
+	}
+	if i.AccessGrantIDContainsFold != nil {
+		predicates = append(predicates, trustcenterndarequest.AccessGrantIDContainsFold(*i.AccessGrantIDContainsFold))
+	}
 
 	if i.TagsHas != nil {
 		v := *i.TagsHas
@@ -111700,6 +112982,25 @@ func (i *TrustCenterNDARequestWhereInput) P() (predicate.TrustCenterNDARequest, 
 			with = append(with, p)
 		}
 		predicates = append(predicates, trustcenterndarequest.HasApprovedByUserWith(with...))
+	}
+	if i.HasAccessGrant != nil {
+		p := trustcenterndarequest.HasAccessGrant()
+		if !*i.HasAccessGrant {
+			p = trustcenterndarequest.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAccessGrantWith) > 0 {
+		with := make([]predicate.AccessGrant, 0, len(i.HasAccessGrantWith))
+		with = append(with, accessgrant.DeletedAtIsNil())
+		for _, w := range i.HasAccessGrantWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAccessGrantWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, trustcenterndarequest.HasAccessGrantWith(with...))
 	}
 	switch len(predicates) {
 	case 0:
@@ -112092,6 +113393,19 @@ type TrustCenterSettingWhereInput struct {
 	NdaApproverGroupIDEqualFold    *string  `json:"ndaApproverGroupIDEqualFold,omitempty"`
 	NdaApproverGroupIDContainsFold *string  `json:"ndaApproverGroupIDContainsFold,omitempty"`
 
+	// "access_approver_group_id" field predicates.
+	AccessApproverGroupID             *string  `json:"accessApproverGroupID,omitempty"`
+	AccessApproverGroupIDNEQ          *string  `json:"accessApproverGroupIDNEQ,omitempty"`
+	AccessApproverGroupIDIn           []string `json:"accessApproverGroupIDIn,omitempty"`
+	AccessApproverGroupIDNotIn        []string `json:"accessApproverGroupIDNotIn,omitempty"`
+	AccessApproverGroupIDContains     *string  `json:"accessApproverGroupIDContains,omitempty"`
+	AccessApproverGroupIDHasPrefix    *string  `json:"accessApproverGroupIDHasPrefix,omitempty"`
+	AccessApproverGroupIDHasSuffix    *string  `json:"accessApproverGroupIDHasSuffix,omitempty"`
+	AccessApproverGroupIDIsNil        bool     `json:"accessApproverGroupIDIsNil,omitempty"`
+	AccessApproverGroupIDNotNil       bool     `json:"accessApproverGroupIDNotNil,omitempty"`
+	AccessApproverGroupIDEqualFold    *string  `json:"accessApproverGroupIDEqualFold,omitempty"`
+	AccessApproverGroupIDContainsFold *string  `json:"accessApproverGroupIDContainsFold,omitempty"`
+
 	// "status_page_url" field predicates.
 	StatusPageURL             *string  `json:"statusPageURL,omitempty"`
 	StatusPageURLNEQ          *string  `json:"statusPageURLNEQ,omitempty"`
@@ -112146,6 +113460,10 @@ type TrustCenterSettingWhereInput struct {
 	// "nda_approver_group" edge predicates.
 	HasNdaApproverGroup     *bool              `json:"hasNdaApproverGroup,omitempty"`
 	HasNdaApproverGroupWith []*GroupWhereInput `json:"hasNdaApproverGroupWith,omitempty"`
+
+	// "access_approver_group" edge predicates.
+	HasAccessApproverGroup     *bool              `json:"hasAccessApproverGroup,omitempty"`
+	HasAccessApproverGroupWith []*GroupWhereInput `json:"hasAccessApproverGroupWith,omitempty"`
 }
 
 // AddPredicates adds custom predicates to the where input to be used during the filtering phase.
@@ -113143,6 +114461,39 @@ func (i *TrustCenterSettingWhereInput) P() (predicate.TrustCenterSetting, error)
 	if i.NdaApproverGroupIDContainsFold != nil {
 		predicates = append(predicates, trustcentersetting.NdaApproverGroupIDContainsFold(*i.NdaApproverGroupIDContainsFold))
 	}
+	if i.AccessApproverGroupID != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDEQ(*i.AccessApproverGroupID))
+	}
+	if i.AccessApproverGroupIDNEQ != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDNEQ(*i.AccessApproverGroupIDNEQ))
+	}
+	if len(i.AccessApproverGroupIDIn) > 0 {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDIn(i.AccessApproverGroupIDIn...))
+	}
+	if len(i.AccessApproverGroupIDNotIn) > 0 {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDNotIn(i.AccessApproverGroupIDNotIn...))
+	}
+	if i.AccessApproverGroupIDContains != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDContains(*i.AccessApproverGroupIDContains))
+	}
+	if i.AccessApproverGroupIDHasPrefix != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDHasPrefix(*i.AccessApproverGroupIDHasPrefix))
+	}
+	if i.AccessApproverGroupIDHasSuffix != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDHasSuffix(*i.AccessApproverGroupIDHasSuffix))
+	}
+	if i.AccessApproverGroupIDIsNil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDIsNil())
+	}
+	if i.AccessApproverGroupIDNotNil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDNotNil())
+	}
+	if i.AccessApproverGroupIDEqualFold != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDEqualFold(*i.AccessApproverGroupIDEqualFold))
+	}
+	if i.AccessApproverGroupIDContainsFold != nil {
+		predicates = append(predicates, trustcentersetting.AccessApproverGroupIDContainsFold(*i.AccessApproverGroupIDContainsFold))
+	}
 	if i.StatusPageURL != nil {
 		predicates = append(predicates, trustcentersetting.StatusPageURLEQ(*i.StatusPageURL))
 	}
@@ -113326,6 +114677,25 @@ func (i *TrustCenterSettingWhereInput) P() (predicate.TrustCenterSetting, error)
 			with = append(with, p)
 		}
 		predicates = append(predicates, trustcentersetting.HasNdaApproverGroupWith(with...))
+	}
+	if i.HasAccessApproverGroup != nil {
+		p := trustcentersetting.HasAccessApproverGroup()
+		if !*i.HasAccessApproverGroup {
+			p = trustcentersetting.Not(p)
+		}
+		predicates = append(predicates, p)
+	}
+	if len(i.HasAccessApproverGroupWith) > 0 {
+		with := make([]predicate.Group, 0, len(i.HasAccessApproverGroupWith))
+		with = append(with, group.DeletedAtIsNil())
+		for _, w := range i.HasAccessApproverGroupWith {
+			p, err := w.P()
+			if err != nil {
+				return nil, fmt.Errorf("%w: field 'HasAccessApproverGroupWith'", err)
+			}
+			with = append(with, p)
+		}
+		predicates = append(predicates, trustcentersetting.HasAccessApproverGroupWith(with...))
 	}
 	switch len(predicates) {
 	case 0:

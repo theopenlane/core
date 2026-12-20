@@ -88,11 +88,11 @@ func jsonOutput(out any) error {
 
 // tableOutput prints the output in a table format
 func tableOutput(out []graphclient.Review) {
-	writer := tables.NewTableWriter(command.OutOrStdout(), "ID", "Category", "Approved", "ReviewedAt", "Reporter")
+	writer := tables.NewTableWriter(command.OutOrStdout(), "ID", "Category", "Approved", "ReviewedAt", "CreatedBy")
 	for _, i := range out {
 		category := ""
-		if i.Category != nil {
-			category = *i.Category
+		if i.ReviewKindName != nil {
+			category = *i.ReviewKindName
 		}
 
 		approved := false
@@ -105,12 +105,12 @@ func tableOutput(out []graphclient.Review) {
 			reviewedAt = i.ReviewedAt.String()
 		}
 
-		reporter := ""
-		if i.Reporter != nil {
-			reporter = *i.Reporter
+		createdBy := ""
+		if i.CreatedBy != nil {
+			createdBy = *i.CreatedBy
 		}
 
-		writer.AddRow(i.ID, category, approved, reviewedAt, reporter)
+		writer.AddRow(i.ID, category, approved, reviewedAt, createdBy)
 	}
 
 	writer.Render()

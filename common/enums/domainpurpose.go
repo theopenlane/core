@@ -10,6 +10,8 @@ var (
 	DomainPurposeTrustcenter DomainPurpose = "TRUSTCENTER"
 	// DomainPurposeAssessment indicates the assessment.
 	DomainPurposeAssessment DomainPurpose = "ASSESSMENT"
+	// DomainPurposeSharelink indicates the share link pages.
+	DomainPurposeSharelink DomainPurpose = "SHARELINK"
 	// DomainPurposeInvalid is used when an unknown or unsupported value is provided.
 	DomainPurposeInvalid DomainPurpose = "DOMAINPURPOSE_INVALID"
 )
@@ -17,6 +19,7 @@ var (
 var domainPurposeValues = []DomainPurpose{
 	DomainPurposeTrustcenter,
 	DomainPurposeAssessment,
+	DomainPurposeSharelink,
 }
 
 // Values returns a slice of strings representing all valid DomainPurpose values.

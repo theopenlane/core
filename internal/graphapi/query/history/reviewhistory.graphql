@@ -11,8 +11,6 @@ query GetAllReviewHistories {
 			node {
 				approved
 				approvedAt
-				category
-				classification
 				createdAt
 				createdBy
 				details
@@ -28,11 +26,8 @@ query GetAllReviewHistories {
 				rawPayload
 				ref
 				reportedAt
-				reporter
 				reviewedAt
-				reviewerID
 				source
-				state
 				summary
 				systemInternalID
 				systemOwned
@@ -57,8 +52,6 @@ query GetReviewHistories ($first: Int, $last: Int, $where: ReviewHistoryWhereInp
 			node {
 				approved
 				approvedAt
-				category
-				classification
 				createdAt
 				createdBy
 				details
@@ -74,11 +67,8 @@ query GetReviewHistories ($first: Int, $last: Int, $where: ReviewHistoryWhereInp
 				rawPayload
 				ref
 				reportedAt
-				reporter
 				reviewedAt
-				reviewerID
 				source
-				state
 				summary
 				systemInternalID
 				systemOwned

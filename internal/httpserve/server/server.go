@@ -11,6 +11,7 @@ import (
 	"github.com/rs/zerolog/log"
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/echox/middleware"
+	"github.com/theopenlane/echox/middleware/clientip"
 
 	echo_log "github.com/labstack/gommon/log"
 
@@ -20,7 +21,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/specs"
 	"github.com/theopenlane/core/v2/internal/objects"
 	"github.com/theopenlane/core/v2/pkg/metrics"
-	"github.com/theopenlane/core/v2/pkg/middleware/clientip"
 	echodebug "github.com/theopenlane/core/v2/pkg/middleware/debug"
 	"github.com/theopenlane/core/v2/pkg/objects/storage"
 	"github.com/theopenlane/logx"

@@ -469,7 +469,7 @@ func (ec *executionContext) unmarshalInputSendCampaignTestEmailInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"campaignID", "emails", "recipients"}
+	fieldsInOrder := [...]string{"campaignID", "recipients"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -483,13 +483,6 @@ func (ec *executionContext) unmarshalInputSendCampaignTestEmailInput(ctx context
 				return it, err
 			}
 			it.CampaignID = data
-		case "emails":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("emails"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.Emails = data
 		case "recipients":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("recipients"))
 			data, err := ec.unmarshalOCampaignTestRecipientInput2ᚕᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋgraphapiᚋmodelᚐCampaignTestRecipientInputᚄ(ctx, v)

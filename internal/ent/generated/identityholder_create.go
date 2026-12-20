@@ -402,20 +402,6 @@ func (_c *IdentityHolderCreate) SetEmail(v string) *IdentityHolderCreate {
 	return _c
 }
 
-// SetAlternateEmail sets the "alternate_email" field.
-func (_c *IdentityHolderCreate) SetAlternateEmail(v string) *IdentityHolderCreate {
-	_c.mutation.SetAlternateEmail(v)
-	return _c
-}
-
-// SetNillableAlternateEmail sets the "alternate_email" field if the given value is not nil.
-func (_c *IdentityHolderCreate) SetNillableAlternateEmail(v *string) *IdentityHolderCreate {
-	if v != nil {
-		_c.SetAlternateEmail(*v)
-	}
-	return _c
-}
-
 // SetEmailAliases sets the "email_aliases" field.
 func (_c *IdentityHolderCreate) SetEmailAliases(v []string) *IdentityHolderCreate {
 	_c.mutation.SetEmailAliases(v)
@@ -1140,11 +1126,6 @@ func (_c *IdentityHolderCreate) check() error {
 			return &ValidationError{Name: "email", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.email": %w`, err)}
 		}
 	}
-	if v, ok := _c.mutation.AlternateEmail(); ok {
-		if err := identityholder.AlternateEmailValidator(v); err != nil {
-			return &ValidationError{Name: "alternate_email", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.alternate_email": %w`, err)}
-		}
-	}
 	if v, ok := _c.mutation.EmailAliases(); ok {
 		if err := identityholder.EmailAliasesValidator(v); err != nil {
 			return &ValidationError{Name: "email_aliases", err: fmt.Errorf(`generated: validator failed for field "IdentityHolder.email_aliases": %w`, err)}
@@ -1301,10 +1282,6 @@ func (_c *IdentityHolderCreate) createSpec() (*IdentityHolder, *sqlgraph.CreateS
 	if value, ok := _c.mutation.Email(); ok {
 		_spec.SetField(identityholder.FieldEmail, field.TypeString, value)
 		_node.Email = value
-	}
-	if value, ok := _c.mutation.AlternateEmail(); ok {
-		_spec.SetField(identityholder.FieldAlternateEmail, field.TypeString, value)
-		_node.AlternateEmail = value
 	}
 	if value, ok := _c.mutation.EmailAliases(); ok {
 		_spec.SetField(identityholder.FieldEmailAliases, field.TypeJSON, value)

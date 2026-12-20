@@ -1,6 +1,7 @@
 package graphapi
 
 import (
+	"github.com/theopenlane/core/v2/internal/domains"
 	"net/http"
 	"time"
 
@@ -46,7 +47,8 @@ type Resolver struct {
 	workflowsConfig     workflows.Config
 	integrationsRuntime *integrationsruntime.Runtime
 
-	assessmentCnameTarget string
+	// domainTargets holds the cname target customer domains of each purpose point at
+	domainTargets domains.Targets
 
 	// subscription settings
 	subscriptionSettings
@@ -57,8 +59,6 @@ type Resolver struct {
 
 // trustCenterSettings holds the settings for trust center domains
 type trustCenterSettings struct {
-	// trustCenterCnameTarget is the cname target for trust center domains
-	trustCenterCnameTarget string
 	// defaultTrustCenterDomain is the default domain for trust center
 	defaultTrustCenterDomain string
 	// trustCenterPreviewZoneID is the preview zone id for trustcenters.

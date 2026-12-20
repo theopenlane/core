@@ -4,6 +4,7 @@ import (
 	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
 	"entgo.io/ent/schema"
+	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"github.com/gertd/go-pluralize"
 	"github.com/theopenlane/entx"
@@ -85,6 +86,13 @@ func (TrustCenterDoc) Fields() []ent.Field {
 			Default(enums.TrustCenterDocumentVisibilityNotVisible.String()).
 			Optional().
 			Comment("visibility of the document"),
+		field.Bool("agreement_required").
+			Comment("whether a signed agreement is required before an access grant gives access to the document").
+			Default(true),
+		field.Enum("approval_method").
+			Comment("whether a user approves each request for the document or it is approved automatically").
+			GoType(enums.AccessGrantApprovalMethod("")).
+			Default(enums.AccessGrantApprovalMethodAutomatic.String()),
 		field.String("standard_id").
 			Comment("ID of the standard").
 			Optional(),
@@ -138,12 +146,30 @@ func (t TrustCenterDoc) Edges() []ent.Edge {
 			comment:       "the file containing the document content, pre watermarking",
 			cascadeDelete: "TrustCenterDoc",
 		}),
+		edge.From("access_grants", AccessGrant.Type).
+			Ref("trust_center_docs").
+			Comment("the access grants that name the document").
+			Annotations(
+				entgql.RelayConnection(),
+				entgql.Skip(entgql.SkipAll),
+			).
+			Through("access_grant_documents", AccessGrantDocument.Type),
+		edgeFromWithPagination(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: TrustCenterNDARequest{},
+			comment:    "the NDA requests that asked for the document",
+			annotations: []schema.Annotation{
+				entgql.Skip(entgql.SkipAll),
+			},
+		}),
 	}
 }
 
 // Hooks of the TrustCenterDoc
 func (TrustCenterDoc) Hooks() []ent.Hook {
 	return []ent.Hook{
+		// first, so grant flags are written after the other hooks succeed
+		hooks.HookTrustCenterDocGrantAccess(),
 		hooks.HookCreateTrustCenterDoc(),
 		hooks.HookUpdateTrustCenterDoc(),
 	}

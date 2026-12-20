@@ -163,6 +163,26 @@ func (_u *ShareLinkUpdate) ClearName() *ShareLinkUpdate {
 	return _u
 }
 
+// SetMessage sets the "message" field.
+func (_u *ShareLinkUpdate) SetMessage(v string) *ShareLinkUpdate {
+	_u.mutation.SetMessage(v)
+	return _u
+}
+
+// SetNillableMessage sets the "message" field if the given value is not nil.
+func (_u *ShareLinkUpdate) SetNillableMessage(v *string) *ShareLinkUpdate {
+	if v != nil {
+		_u.SetMessage(*v)
+	}
+	return _u
+}
+
+// ClearMessage clears the value of the "message" field.
+func (_u *ShareLinkUpdate) ClearMessage() *ShareLinkUpdate {
+	_u.mutation.ClearMessage()
+	return _u
+}
+
 // SetMaxUses sets the "max_uses" field.
 func (_u *ShareLinkUpdate) SetMaxUses(v int) *ShareLinkUpdate {
 	_u.mutation.ResetMaxUses()
@@ -385,6 +405,11 @@ func (_u *ShareLinkUpdate) check() error {
 			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "ShareLink.owner_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Message(); ok {
+		if err := sharelink.MessageValidator(v); err != nil {
+			return &ValidationError{Name: "message", err: fmt.Errorf(`generated: validator failed for field "ShareLink.message": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.MaxUses(); ok {
 		if err := sharelink.MaxUsesValidator(v); err != nil {
 			return &ValidationError{Name: "max_uses", err: fmt.Errorf(`generated: validator failed for field "ShareLink.max_uses": %w`, err)}
@@ -452,6 +477,12 @@ func (_u *ShareLinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.NameCleared() {
 		_spec.ClearField(sharelink.FieldName, field.TypeString)
+	}
+	if value, ok := _u.mutation.Message(); ok {
+		_spec.SetField(sharelink.FieldMessage, field.TypeString, value)
+	}
+	if _u.mutation.MessageCleared() {
+		_spec.ClearField(sharelink.FieldMessage, field.TypeString)
 	}
 	if _u.mutation.ExpiresAtCleared() {
 		_spec.ClearField(sharelink.FieldExpiresAt, field.TypeTime)
@@ -735,6 +766,26 @@ func (_u *ShareLinkUpdateOne) ClearName() *ShareLinkUpdateOne {
 	return _u
 }
 
+// SetMessage sets the "message" field.
+func (_u *ShareLinkUpdateOne) SetMessage(v string) *ShareLinkUpdateOne {
+	_u.mutation.SetMessage(v)
+	return _u
+}
+
+// SetNillableMessage sets the "message" field if the given value is not nil.
+func (_u *ShareLinkUpdateOne) SetNillableMessage(v *string) *ShareLinkUpdateOne {
+	if v != nil {
+		_u.SetMessage(*v)
+	}
+	return _u
+}
+
+// ClearMessage clears the value of the "message" field.
+func (_u *ShareLinkUpdateOne) ClearMessage() *ShareLinkUpdateOne {
+	_u.mutation.ClearMessage()
+	return _u
+}
+
 // SetMaxUses sets the "max_uses" field.
 func (_u *ShareLinkUpdateOne) SetMaxUses(v int) *ShareLinkUpdateOne {
 	_u.mutation.ResetMaxUses()
@@ -970,6 +1021,11 @@ func (_u *ShareLinkUpdateOne) check() error {
 			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "ShareLink.owner_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.Message(); ok {
+		if err := sharelink.MessageValidator(v); err != nil {
+			return &ValidationError{Name: "message", err: fmt.Errorf(`generated: validator failed for field "ShareLink.message": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.MaxUses(); ok {
 		if err := sharelink.MaxUsesValidator(v); err != nil {
 			return &ValidationError{Name: "max_uses", err: fmt.Errorf(`generated: validator failed for field "ShareLink.max_uses": %w`, err)}
@@ -1054,6 +1110,12 @@ func (_u *ShareLinkUpdateOne) sqlSave(ctx context.Context) (_node *ShareLink, er
 	}
 	if _u.mutation.NameCleared() {
 		_spec.ClearField(sharelink.FieldName, field.TypeString)
+	}
+	if value, ok := _u.mutation.Message(); ok {
+		_spec.SetField(sharelink.FieldMessage, field.TypeString, value)
+	}
+	if _u.mutation.MessageCleared() {
+		_spec.ClearField(sharelink.FieldMessage, field.TypeString)
 	}
 	if _u.mutation.ExpiresAtCleared() {
 		_spec.ClearField(sharelink.FieldExpiresAt, field.TypeTime)

@@ -3,7 +3,6 @@ package rule
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 
 	"entgo.io/ent"
@@ -11,7 +10,7 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
-	fgamodel "github.com/theopenlane/core/v2/fga/model"
+	"github.com/theopenlane/core/common/fgascopes"
 
 	"github.com/theopenlane/logx"
 
@@ -22,11 +21,6 @@ import (
 )
 
 const (
-	CanCreatePrefix = "can_create_"
-	CanEditPrefix   = "can_edit_"
-	CanDeletePrefix = "can_delete_"
-	CanViewPrefix   = "can_view_"
-
 	// CanManageIntegrationsRelation is the organization relation required to run integration operations
 	CanManageIntegrationsRelation = "can_manage_integrations"
 	// CanManageShareLinkRelation is the organization relation required to create, manage, and read share links
@@ -34,9 +28,9 @@ const (
 	// CanEditOrganizationSetting is the org setting required to edit an org settings
 	CanEditOrganizationSetting = "can_edit_organization_setting"
 	// CanViewShareLinkRelation is the organization relation required to read share links
-	CanViewShareLinkRelation = CanViewPrefix + "share_link"
+	CanViewShareLinkRelation = fgax.CanView + "_share_link"
 	// CanViewShareLinkAccessEventRelation is the organization relation required to read share link access events
-	CanViewShareLinkAccessEventRelation = CanViewPrefix + "share_link_access_event"
+	CanViewShareLinkAccessEventRelation = fgax.CanView + "_share_link_access_event"
 )
 
 // scopedRelation returns the scoped relation based on the object type, relation, and operation. A operation is checked for for create, update, delete. If instead a specific relation should be checked, that should be passed instead of the operation
@@ -49,21 +43,17 @@ func scopedRelation(objectType string, relation string, op *ent.Op) string {
 	if op != nil {
 		switch {
 		case op.Is(ent.OpCreate):
-			return fmt.Sprintf("%s%s", CanCreatePrefix, object)
+			return fgax.ScopeRelation(fgax.CanCreate, object)
 		case op.Is(ent.OpUpdate | ent.OpUpdateOne):
-			return fmt.Sprintf("%s%s", CanEditPrefix, object)
+			return fgax.ScopeRelation(fgax.CanEdit, object)
 		case op.Is(ent.OpDelete | ent.OpDeleteOne):
-			return fmt.Sprintf("%s%s", CanDeletePrefix, object)
+			return fgax.ScopeRelation(fgax.CanDelete, object)
 		}
 	}
 
 	switch relation {
-	case fgax.CanEdit:
-		return fmt.Sprintf("%s%s", CanEditPrefix, object)
-	case fgax.CanView:
-		return fmt.Sprintf("%s%s", CanViewPrefix, object)
-	case fgax.CanDelete:
-		return fmt.Sprintf("%s%s", CanDeletePrefix, object)
+	case fgax.CanEdit, fgax.CanView, fgax.CanDelete:
+		return fgax.ScopeRelation(relation, object)
 	default:
 		return ""
 	}
@@ -143,12 +133,7 @@ func CheckSubjectScope(ctx context.Context, objectType string, relation string, 
 		return supportUserAccess(ctx, scopedRelation, objectType)
 	}
 
-	scopeSet, err := fgamodel.DefaultServiceScopeSet()
-	if err != nil {
-		return err
-	}
-
-	if _, ok := scopeSet[scopedRelation]; !ok {
+	if !fgascopes.IsServiceScope(scopedRelation) {
 		return privacy.Skip
 	}
 
@@ -197,7 +182,9 @@ func checkOrgScope(ctx context.Context, subjectID, subjectType, relation, orgID 
 // supportUserAccess checks scopes for the support user and allows access based on specific scopes, denying all organization delete
 func supportUserAccess(ctx context.Context, scopedRelation string, objectType string) error {
 	// support user should be able to perform delete objects asides the actual organization
-	switch strings.HasPrefix(scopedRelation, CanDeletePrefix) {
+	relation, _, _ := fgax.ParseScopeRelation(scopedRelation)
+
+	switch relation == fgax.CanDelete {
 	case false:
 		return privacy.Allow
 

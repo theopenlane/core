@@ -3,8 +3,6 @@ mutation CreateBulkCSVReview ($input: Upload!) {
 		reviews {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			delegateGroupID
@@ -29,7 +27,6 @@ mutation CreateBulkCSVReview ($input: Upload!) {
 			ownerID
 			rawPayload
 			reportedAt
-			reporter
 			reviewClassificationID
 			reviewClassificationName
 			reviewKindID
@@ -41,7 +38,6 @@ mutation CreateBulkCSVReview ($input: Upload!) {
 			reviewedByGroupID
 			reviewedByIdentityHolderID
 			reviewedByUserID
-			reviewerID
 			scopeID
 			scopeName
 			source
@@ -49,7 +45,6 @@ mutation CreateBulkCSVReview ($input: Upload!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			state
 			status
 			summary
 			systemInternalID
@@ -67,8 +62,6 @@ mutation CreateBulkReview ($input: [CreateReviewInput!]) {
 		reviews {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			delegateGroupID
@@ -93,7 +86,6 @@ mutation CreateBulkReview ($input: [CreateReviewInput!]) {
 			ownerID
 			rawPayload
 			reportedAt
-			reporter
 			reviewClassificationID
 			reviewClassificationName
 			reviewKindID
@@ -105,7 +97,6 @@ mutation CreateBulkReview ($input: [CreateReviewInput!]) {
 			reviewedByGroupID
 			reviewedByIdentityHolderID
 			reviewedByUserID
-			reviewerID
 			scopeID
 			scopeName
 			source
@@ -113,7 +104,6 @@ mutation CreateBulkReview ($input: [CreateReviewInput!]) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			state
 			status
 			summary
 			systemInternalID
@@ -131,8 +121,6 @@ mutation CreateReview ($input: CreateReviewInput!) {
 		review {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			delegateGroupID
@@ -157,7 +145,6 @@ mutation CreateReview ($input: CreateReviewInput!) {
 			ownerID
 			rawPayload
 			reportedAt
-			reporter
 			reviewClassificationID
 			reviewClassificationName
 			reviewKindID
@@ -169,7 +156,6 @@ mutation CreateReview ($input: CreateReviewInput!) {
 			reviewedByGroupID
 			reviewedByIdentityHolderID
 			reviewedByUserID
-			reviewerID
 			scopeID
 			scopeName
 			source
@@ -177,7 +163,6 @@ mutation CreateReview ($input: CreateReviewInput!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			state
 			status
 			summary
 			systemInternalID
@@ -215,8 +200,6 @@ query GetAllReviews {
 			node {
 				approved
 				approvedAt
-				category
-				classification
 				createdAt
 				createdBy
 				details
@@ -227,11 +210,8 @@ query GetAllReviews {
 				metadata
 				rawPayload
 				reportedAt
-				reporter
 				reviewedAt
-				reviewerID
 				source
-				state
 				summary
 				tags
 				title
@@ -245,8 +225,6 @@ query GetReviewByID ($reviewId: ID!) {
 	review(id: $reviewId) {
 		approved
 		approvedAt
-		category
-		classification
 		createdAt
 		createdBy
 		delegateGroupID
@@ -271,7 +249,6 @@ query GetReviewByID ($reviewId: ID!) {
 		ownerID
 		rawPayload
 		reportedAt
-		reporter
 		reviewClassificationID
 		reviewClassificationName
 		reviewKindID
@@ -283,7 +260,6 @@ query GetReviewByID ($reviewId: ID!) {
 		reviewedByGroupID
 		reviewedByIdentityHolderID
 		reviewedByUserID
-		reviewerID
 		scopeID
 		scopeName
 		source
@@ -291,7 +267,6 @@ query GetReviewByID ($reviewId: ID!) {
 		sourceDefinitionVersion
 		sourceInstanceID
 		sourceKey
-		state
 		status
 		summary
 		systemInternalID
@@ -316,8 +291,6 @@ query GetReviews ($first: Int, $last: Int, $where: ReviewWhereInput) {
 			node {
 				approved
 				approvedAt
-				category
-				classification
 				createdAt
 				createdBy
 				details
@@ -328,11 +301,8 @@ query GetReviews ($first: Int, $last: Int, $where: ReviewWhereInput) {
 				metadata
 				rawPayload
 				reportedAt
-				reporter
 				reviewedAt
-				reviewerID
 				source
-				state
 				summary
 				tags
 				title
@@ -347,8 +317,6 @@ mutation UpdateBulkCSVReview ($input: Upload!) {
 		reviews {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			delegateGroupID
@@ -373,7 +341,6 @@ mutation UpdateBulkCSVReview ($input: Upload!) {
 			ownerID
 			rawPayload
 			reportedAt
-			reporter
 			reviewClassificationID
 			reviewClassificationName
 			reviewKindID
@@ -385,7 +352,6 @@ mutation UpdateBulkCSVReview ($input: Upload!) {
 			reviewedByGroupID
 			reviewedByIdentityHolderID
 			reviewedByUserID
-			reviewerID
 			scopeID
 			scopeName
 			source
@@ -393,7 +359,6 @@ mutation UpdateBulkCSVReview ($input: Upload!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			state
 			status
 			summary
 			systemInternalID
@@ -414,8 +379,6 @@ mutation UpdateBulkReview ($ids: [ID!]!, $input: UpdateReviewInput!) {
 		reviews {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			delegateGroupID
@@ -440,7 +403,6 @@ mutation UpdateBulkReview ($ids: [ID!]!, $input: UpdateReviewInput!) {
 			ownerID
 			rawPayload
 			reportedAt
-			reporter
 			reviewClassificationID
 			reviewClassificationName
 			reviewKindID
@@ -452,7 +414,6 @@ mutation UpdateBulkReview ($ids: [ID!]!, $input: UpdateReviewInput!) {
 			reviewedByGroupID
 			reviewedByIdentityHolderID
 			reviewedByUserID
-			reviewerID
 			scopeID
 			scopeName
 			source
@@ -460,7 +421,6 @@ mutation UpdateBulkReview ($ids: [ID!]!, $input: UpdateReviewInput!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
-			state
 			status
 			summary
 			systemInternalID
@@ -481,8 +441,6 @@ mutation UpdateReview ($updateReviewId: ID!, $input: UpdateReviewInput!, $review
 		review {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			details
@@ -493,11 +451,8 @@ mutation UpdateReview ($updateReviewId: ID!, $input: UpdateReviewInput!, $review
 			metadata
 			rawPayload
 			reportedAt
-			reporter
 			reviewedAt
-			reviewerID
 			source
-			state
 			summary
 			tags
 			title
@@ -511,8 +466,6 @@ mutation UpdateReviewComment ($updateReviewCommentId: ID!, $input: UpdateNoteInp
 		review {
 			approved
 			approvedAt
-			category
-			classification
 			createdAt
 			createdBy
 			details
@@ -523,11 +476,8 @@ mutation UpdateReviewComment ($updateReviewCommentId: ID!, $input: UpdateNoteInp
 			metadata
 			rawPayload
 			reportedAt
-			reporter
 			reviewedAt
-			reviewerID
 			source
-			state
 			summary
 			tags
 			title

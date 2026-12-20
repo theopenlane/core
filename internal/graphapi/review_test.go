@@ -187,14 +187,14 @@ func TestCreateReview(t *testing.T) {
 		{
 			name: "happy path, full input",
 			reviewInput: testclient.CreateReviewInput{
-				Title:     "Full Review",
-				Summary:   new("Test summary"),
-				Details:   new("Test details"),
-				State:     new("completed"),
-				Category:  new("security"),
-				EntityIDs: []string{entity1.ID},
-				Source:    new("manual"),
-				Tags:      []string{"test", "review"},
+				Title:           "Full Review",
+				Summary:         new("Test summary"),
+				Details:         new("Test details"),
+				ReviewStateName: new("completed"),
+				ReviewKindName:  new("security"),
+				EntityIDs:       []string{entity1.ID},
+				Source:          new("manual"),
+				Tags:            []string{"test", "review"},
 			},
 			client: suite.Client.API,
 			ctx:    th.SharedTestUser1.UserCtx,
@@ -220,10 +220,9 @@ func TestCreateReview(t *testing.T) {
 		{
 			name: "happy path, auditor creating review linked to program with reviewer",
 			reviewInput: testclient.CreateReviewInput{
-				Title:      "Program Review with Reviewer",
-				ProgramIDs: []string{program2.ID},
-				Reporter:   new("Reporter 1"),
-				ReviewerID: new(th.SharedAuditorUser.ID),
+				Title:            "Program Review with Reviewer",
+				ProgramIDs:       []string{program2.ID},
+				ReviewedByUserID: new(th.SharedAuditorUser.ID),
 			},
 			client: suite.Client.API,
 			ctx:    th.SharedAuditorUser.UserCtx,
@@ -304,12 +303,8 @@ func TestCreateReview(t *testing.T) {
 				assert.Check(t, is.Equal(*tc.reviewInput.Summary, *review.Summary))
 			}
 
-			if tc.reviewInput.Reporter != nil {
-				assert.Check(t, is.Equal(*tc.reviewInput.Reporter, lo.FromPtr(review.Reporter)))
-			}
-
-			if tc.reviewInput.ReviewerID != nil {
-				assert.Check(t, is.Equal(*tc.reviewInput.ReviewerID, lo.FromPtr(review.ReviewerID)))
+			if tc.reviewInput.ReviewedByUserID != nil {
+				assert.Check(t, is.Equal(*tc.reviewInput.ReviewedByUserID, lo.FromPtr(review.ReviewedByUserID)))
 			}
 
 			if len(tc.reviewInput.ProgramIDs) > 0 {

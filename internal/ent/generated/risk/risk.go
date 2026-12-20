@@ -114,10 +114,6 @@ const (
 	FieldBusinessCosts = "business_costs"
 	// FieldBusinessCostsJSON holds the string denoting the business_costs_json field in the database.
 	FieldBusinessCostsJSON = "business_costs_json"
-	// FieldStakeholderID holds the string denoting the stakeholder_id field in the database.
-	FieldStakeholderID = "stakeholder_id"
-	// FieldDelegateID holds the string denoting the delegate_id field in the database.
-	FieldDelegateID = "delegate_id"
 	// FieldMitigatedAt holds the string denoting the mitigated_at field in the database.
 	FieldMitigatedAt = "mitigated_at"
 	// FieldReviewRequired holds the string denoting the review_required field in the database.
@@ -188,14 +184,8 @@ const (
 	EdgeAssets = "assets"
 	// EdgeEntities holds the string denoting the entities edge name in mutations.
 	EdgeEntities = "entities"
-	// EdgeLegacyEntities holds the string denoting the legacy_entities edge name in mutations.
-	EdgeLegacyEntities = "legacy_entities"
 	// EdgeScans holds the string denoting the scans edge name in mutations.
 	EdgeScans = "scans"
-	// EdgeStakeholder holds the string denoting the stakeholder edge name in mutations.
-	EdgeStakeholder = "stakeholder"
-	// EdgeDelegate holds the string denoting the delegate edge name in mutations.
-	EdgeDelegate = "delegate"
 	// EdgeComments holds the string denoting the comments edge name in mutations.
 	EdgeComments = "comments"
 	// EdgeDiscussions holds the string denoting the discussions edge name in mutations.
@@ -361,13 +351,6 @@ const (
 	// EntitiesInverseTable is the table name for the Entity entity.
 	// It exists in this package in order to avoid circular dependency with the "entity" package.
 	EntitiesInverseTable = "entities"
-	// LegacyEntitiesTable is the table that holds the legacy_entities relation/edge.
-	LegacyEntitiesTable = "entities"
-	// LegacyEntitiesInverseTable is the table name for the Entity entity.
-	// It exists in this package in order to avoid circular dependency with the "entity" package.
-	LegacyEntitiesInverseTable = "entities"
-	// LegacyEntitiesColumn is the table column denoting the legacy_entities relation/edge.
-	LegacyEntitiesColumn = "risk_entities"
 	// ScansTable is the table that holds the scans relation/edge.
 	ScansTable = "scans"
 	// ScansInverseTable is the table name for the Scan entity.
@@ -375,20 +358,6 @@ const (
 	ScansInverseTable = "scans"
 	// ScansColumn is the table column denoting the scans relation/edge.
 	ScansColumn = "risk_scans"
-	// StakeholderTable is the table that holds the stakeholder relation/edge.
-	StakeholderTable = "risks"
-	// StakeholderInverseTable is the table name for the Group entity.
-	// It exists in this package in order to avoid circular dependency with the "group" package.
-	StakeholderInverseTable = "groups"
-	// StakeholderColumn is the table column denoting the stakeholder relation/edge.
-	StakeholderColumn = "stakeholder_id"
-	// DelegateTable is the table that holds the delegate relation/edge.
-	DelegateTable = "risks"
-	// DelegateInverseTable is the table name for the Group entity.
-	// It exists in this package in order to avoid circular dependency with the "group" package.
-	DelegateInverseTable = "groups"
-	// DelegateColumn is the table column denoting the delegate relation/edge.
-	DelegateColumn = "delegate_id"
 	// CommentsTable is the table that holds the comments relation/edge.
 	CommentsTable = "notes"
 	// CommentsInverseTable is the table name for the Note entity.
@@ -483,8 +452,6 @@ var Columns = []string{
 	FieldDetailsJSON,
 	FieldBusinessCosts,
 	FieldBusinessCostsJSON,
-	FieldStakeholderID,
-	FieldDelegateID,
 	FieldMitigatedAt,
 	FieldReviewRequired,
 	FieldLastReviewedAt,
@@ -909,16 +876,6 @@ func ByBusinessCosts(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldBusinessCosts, opts...).ToFunc()
 }
 
-// ByStakeholderID orders the results by the stakeholder_id field.
-func ByStakeholderID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStakeholderID, opts...).ToFunc()
-}
-
-// ByDelegateID orders the results by the delegate_id field.
-func ByDelegateID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldDelegateID, opts...).ToFunc()
-}
-
 // ByMitigatedAt orders the results by the mitigated_at field.
 func ByMitigatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMitigatedAt, opts...).ToFunc()
@@ -1242,20 +1199,6 @@ func ByEntities(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByLegacyEntitiesCount orders the results by legacy_entities count.
-func ByLegacyEntitiesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newLegacyEntitiesStep(), opts...)
-	}
-}
-
-// ByLegacyEntities orders the results by legacy_entities terms.
-func ByLegacyEntities(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newLegacyEntitiesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByScansCount orders the results by scans count.
 func ByScansCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -1267,20 +1210,6 @@ func ByScansCount(opts ...sql.OrderTermOption) OrderOption {
 func ByScans(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newScansStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
-// ByStakeholderField orders the results by stakeholder field.
-func ByStakeholderField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newStakeholderStep(), sql.OrderByField(field, opts...))
-	}
-}
-
-// ByDelegateField orders the results by delegate field.
-func ByDelegateField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newDelegateStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -1556,32 +1485,11 @@ func newEntitiesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.M2M, false, EntitiesTable, EntitiesPrimaryKey...),
 	)
 }
-func newLegacyEntitiesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(LegacyEntitiesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, LegacyEntitiesTable, LegacyEntitiesColumn),
-	)
-}
 func newScansStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(ScansInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, ScansTable, ScansColumn),
-	)
-}
-func newStakeholderStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(StakeholderInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, StakeholderTable, StakeholderColumn),
-	)
-}
-func newDelegateStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(DelegateInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, false, DelegateTable, DelegateColumn),
 	)
 }
 func newCommentsStep() *sqlgraph.Step {

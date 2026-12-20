@@ -7,6 +7,7 @@ mutation CreateShareLink ($input: CreateShareLinkInput!) {
 			id
 			landingPage
 			maxUses
+			message
 			name
 			ownerID
 			recipientEmails
@@ -49,6 +50,7 @@ query GetAllShareLinks ($first: Int, $last: Int, $after: Cursor, $before: Cursor
 				id
 				landingPage
 				maxUses
+				message
 				name
 				ownerID
 				recipientEmails
@@ -70,6 +72,7 @@ query GetShareLinkByID ($shareLinkId: ID!) {
 		id
 		landingPage
 		maxUses
+		message
 		name
 		ownerID
 		recipientEmails
@@ -118,6 +121,7 @@ query GetShareLinks ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $
 				id
 				landingPage
 				maxUses
+				message
 				name
 				ownerID
 				recipientEmails
@@ -140,6 +144,7 @@ mutation UpdateShareLink ($updateShareLinkId: ID!, $input: UpdateShareLinkInput!
 			id
 			landingPage
 			maxUses
+			message
 			name
 			ownerID
 			recipientEmails

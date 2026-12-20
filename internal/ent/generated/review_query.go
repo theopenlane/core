@@ -79,7 +79,6 @@ type ReviewQuery struct {
 	withAssets                      *AssetQuery
 	withEntities                    *EntityQuery
 	withTasks                       *TaskQuery
-	withReviewer                    *UserQuery
 	withComments                    *NoteQuery
 	withFiles                       *FileQuery
 	withPlatforms                   *PlatformQuery
@@ -803,28 +802,6 @@ func (_q *ReviewQuery) QueryTasks() *TaskQuery {
 	return query
 }
 
-// QueryReviewer chains the current query on the "reviewer" edge.
-func (_q *ReviewQuery) QueryReviewer() *UserQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(review.Table, review.FieldID, selector),
-			sqlgraph.To(user.Table, user.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, review.ReviewerTable, review.ReviewerColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryComments chains the current query on the "comments" edge.
 func (_q *ReviewQuery) QueryComments() *NoteQuery {
 	query := (&NoteClient{config: _q.config}).Query()
@@ -1157,7 +1134,6 @@ func (_q *ReviewQuery) Clone() *ReviewQuery {
 		withAssets:                      _q.withAssets.Clone(),
 		withEntities:                    _q.withEntities.Clone(),
 		withTasks:                       _q.withTasks.Clone(),
-		withReviewer:                    _q.withReviewer.Clone(),
 		withComments:                    _q.withComments.Clone(),
 		withFiles:                       _q.withFiles.Clone(),
 		withPlatforms:                   _q.withPlatforms.Clone(),
@@ -1500,17 +1476,6 @@ func (_q *ReviewQuery) WithTasks(opts ...func(*TaskQuery)) *ReviewQuery {
 	return _q
 }
 
-// WithReviewer tells the query-builder to eager-load the nodes that are connected to
-// the "reviewer" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *ReviewQuery) WithReviewer(opts ...func(*UserQuery)) *ReviewQuery {
-	query := (&UserClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withReviewer = query
-	return _q
-}
-
 // WithComments tells the query-builder to eager-load the nodes that are connected to
 // the "comments" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *ReviewQuery) WithComments(opts ...func(*NoteQuery)) *ReviewQuery {
@@ -1650,7 +1615,7 @@ func (_q *ReviewQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Revie
 	var (
 		nodes       = []*Review{}
 		_spec       = _q.querySpec()
-		loadedTypes = [36]bool{
+		loadedTypes = [35]bool{
 			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
@@ -1681,7 +1646,6 @@ func (_q *ReviewQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Revie
 			_q.withAssets != nil,
 			_q.withEntities != nil,
 			_q.withTasks != nil,
-			_q.withReviewer != nil,
 			_q.withComments != nil,
 			_q.withFiles != nil,
 			_q.withPlatforms != nil,
@@ -1902,12 +1866,6 @@ func (_q *ReviewQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Revie
 		if err := _q.loadTasks(ctx, query, nodes,
 			func(n *Review) { n.Edges.Tasks = []*Task{} },
 			func(n *Review, e *Task) { n.Edges.Tasks = append(n.Edges.Tasks, e) }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withReviewer; query != nil {
-		if err := _q.loadReviewer(ctx, query, nodes, nil,
-			func(n *Review, e *User) { n.Edges.Reviewer = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -3384,35 +3342,6 @@ func (_q *ReviewQuery) loadTasks(ctx context.Context, query *TaskQuery, nodes []
 	}
 	return nil
 }
-func (_q *ReviewQuery) loadReviewer(ctx context.Context, query *UserQuery, nodes []*Review, init func(*Review), assign func(*Review, *User)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*Review)
-	for i := range nodes {
-		fk := nodes[i].ReviewerID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(user.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "reviewer_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
 func (_q *ReviewQuery) loadComments(ctx context.Context, query *NoteQuery, nodes []*Review, init func(*Review), assign func(*Review, *Note)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Review)
@@ -3731,9 +3660,6 @@ func (_q *ReviewQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withScope != nil {
 			_spec.Node.AddColumnOnce(review.FieldScopeID)
-		}
-		if _q.withReviewer != nil {
-			_spec.Node.AddColumnOnce(review.FieldReviewerID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

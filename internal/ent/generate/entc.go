@@ -427,7 +427,7 @@ func schemaGenerate(extensions ...entc.Extension) *gen.Graph {
 		entityops.WithGalaPackage("github.com/theopenlane/core/v2/pkg/gala"),
 		entityops.WithJsonxPackage("github.com/theopenlane/utils/jsonx"),
 		entityops.WithLogxPackage("github.com/theopenlane/logx"),
-		entityops.WithCelxPackage("github.com/theopenlane/core/v2/pkg/celx"),
+		entityops.WithCelxPackage("github.com/theopenlane/celx"),
 		entityops.WithMapxPackage("github.com/theopenlane/utils/mapx"),
 		entityops.WithEnumsPackage("github.com/theopenlane/core/common/enums"),
 		entityops.WithSlateparserPackage("github.com/theopenlane/core/v2/pkg/slateparser"),
