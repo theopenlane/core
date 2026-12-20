@@ -63,5 +63,5 @@ func TestCompareArchiveFiles(t *testing.T) {
 }
 
 func archiveFile(name string) *zip.File {
-	return &zip.File{FileHeader: zip.FileHeader{Name: name}}
+	return &zip.File{Name: name}
 }

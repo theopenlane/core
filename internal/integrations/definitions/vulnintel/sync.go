@@ -81,9 +81,9 @@ func newOSVSyncer(mirror osvMirror, maxRecords int, opts ...httpsling.Option) (*
 	}
 
 	return &osvSyncer{
-		mirror:    mirror,
-		requester: requester,
-		baseURL:   osvBucketURL,
+		mirror:     mirror,
+		requester:  requester,
+		baseURL:    osvBucketURL,
 		maxRecords: maxRecords,
 	}, nil
 }
