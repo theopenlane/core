@@ -130,7 +130,9 @@ func (s *osvSyncer) seedEcosystem(ctx context.Context, ecosystem, cursor string,
 
 	reader, err := zip.NewReader(archive, size)
 	if err != nil {
-		return 0, cursor, false, fmt.Errorf("%w: %s archive: %w", ErrOSVRecordInvalid, ecosystem, err)
+		logx.FromContext(ctx).Warn().Err(err).Str("ecosystem", ecosystem).Msg("vulnintel: skipping invalid osv archive")
+
+		return 0, cursor, true, nil
 	}
 
 	files := reader.File
@@ -139,6 +141,7 @@ func (s *osvSyncer) seedEcosystem(ctx context.Context, ecosystem, cursor string,
 	aliases := map[string][]string{}
 	written := 0
 	capped := false
+	next := cursor
 
 	for _, file := range files {
 		if file.Name <= cursor || !strings.HasSuffix(file.Name, jsonSuffix) {
@@ -158,10 +161,15 @@ func (s *osvSyncer) seedEcosystem(ctx context.Context, ecosystem, cursor string,
 			written++
 		}
 
-		cursor = file.Name
+		next = file.Name
 	}
 
-	return written, cursor, !capped && err == nil, errors.Join(err, s.mirror.addAliases(ctx, aliases))
+	// keep the old cursor when the aliases fail to save, so the next cycle stores these records and their aliases again
+	if aliasErr := s.mirror.addAliases(ctx, aliases); aliasErr != nil {
+		return written, cursor, false, errors.Join(err, aliasErr)
+	}
+
+	return written, next, !capped && err == nil, err
 }
 
 // seedFile stores one archive record, false when the record is invalid and skipped

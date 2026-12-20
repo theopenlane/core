@@ -2673,7 +2673,7 @@
     },
     "vulnintel.Config": {
       "properties": {
-        "maxperrun": {
+        "maxlookups": {
           "type": "integer",
           "description": "Maximum OSV advisory lookups per enrichment run",
           "default": 500

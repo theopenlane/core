@@ -1644,8 +1644,8 @@ data:
       {{- end }}
       {{- if .Values.openlane.coreConfiguration.integrations.vulnintel }}
       vulnintel:
-        {{- if .Values.openlane.coreConfiguration.integrations.vulnintel.maxperrun }}
-        maxperrun: {{ .Values.openlane.coreConfiguration.integrations.vulnintel.maxperrun }}
+        {{- if .Values.openlane.coreConfiguration.integrations.vulnintel.maxlookups }}
+        maxlookups: {{ .Values.openlane.coreConfiguration.integrations.vulnintel.maxlookups }}
         {{- end }}
       {{- end }}
     {{- end }}

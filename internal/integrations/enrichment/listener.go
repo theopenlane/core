@@ -118,8 +118,6 @@ func (l *listener[Row, Record]) handleOutcome(hc gala.HandlerContext, outcome ga
 func (l *listener[Row, Record]) handleRequest(hc gala.HandlerContext, request Request) error {
 	ctx := auth.EnsureIntegrationCaller(hc.Context, request.OwnerID)
 
-	logx.FromContext(ctx).Warn().Str("enricher", l.opts.Name).Str("integration_id", request.IntegrationID).Msg("enrichment: run started")
-
 	result, err := Run(ctx, l.enricher, l.opts, request.IntegrationID)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Str("enricher", l.opts.Name).Msg("enrichment: run failed")
@@ -127,7 +125,7 @@ func (l *listener[Row, Record]) handleRequest(hc gala.HandlerContext, request Re
 		return err
 	}
 
-	logx.FromContext(ctx).Warn().Str("enricher", l.opts.Name).Str("integration_id", request.IntegrationID).Int("considered", result.Considered).Int("updated", result.Updated).Int("lookups", result.Lookups).Int("deferred", result.Deferred).Msg("enrichment: run completed")
+	logx.FromContext(ctx).Info().Str("enricher", l.opts.Name).Str("integration_id", request.IntegrationID).Int("considered", result.Considered).Int("updated", result.Updated).Int("lookups", result.Lookups).Int("deferred", result.Deferred).Msg("enrichment: run completed")
 
 	return nil
 }

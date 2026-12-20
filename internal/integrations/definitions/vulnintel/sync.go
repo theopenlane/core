@@ -232,6 +232,8 @@ func (s *osvSyncer) refresh(ctx context.Context, change osvChange) (bool, error)
 		return false, err
 	}
 
+	defer resp.Body.Close()
+
 	document, err := urlx.ReadBody(resp, urlx.MaxSizeValidator(maxRecordBytes))
 	if err != nil {
 		if errors.Is(err, urlx.ErrSizeLimitExceeded) {

@@ -213,7 +213,7 @@ Config contains the configuration for the core server
             "maxperrun": 500
         },
         "vulnintel": {
-            "maxperrun": 500
+            "maxlookups": 500
         }
     },
     "workflows": {
@@ -2099,7 +2099,7 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
         "maxperrun": 500
     },
     "vulnintel": {
-        "maxperrun": 500
+        "maxlookups": 500
     }
 }
 ```
@@ -2942,14 +2942,14 @@ supplies the region, endpoint, and credentials
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|**maxperrun**|`integer`|Maximum OSV advisory lookups per enrichment run<br/>Default: `500`<br/>||
+|**maxlookups**|`integer`|Maximum OSV advisory lookups per enrichment run<br/>Default: `500`<br/>||
 
 **Additional Properties:** not allowed   
 **Example**
 
 ```json
 {
-    "maxperrun": 500
+    "maxlookups": 500
 }
 ```
 
