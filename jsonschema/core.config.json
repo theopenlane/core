@@ -301,6 +301,29 @@
       "type": "object",
       "description": "Backfill configures one-time startup data backfill routines that populate fields introduced by recent\nmigrations for organizations and memberships that pre-date them"
     },
+    "config.Gala": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled starts the gala runtime and its queue workers"
+        },
+        "workercount": {
+          "type": "integer",
+          "description": "WorkerCount sets the queue worker concurrency"
+        },
+        "maxretries": {
+          "type": "integer",
+          "description": "MaxRetries sets the max attempts for a gala dispatch job"
+        },
+        "queuename": {
+          "type": "string",
+          "description": "QueueName is the queue used for durable gala dispatch jobs"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Gala configures the durable event runtime that carries mutation events and integration operations"
+    },
     "config.KeyWatcher": {
       "properties": {
         "enabled": {
@@ -2756,32 +2779,8 @@
         "cel": {
           "$ref": "#/$defs/workflows.CELConfig"
         },
-        "gala": {
-          "$ref": "#/$defs/workflows.GalaConfig"
-        },
         "webhookallowprivateaddresses": {
           "type": "boolean"
-        }
-      },
-      "additionalProperties": false,
-      "type": "object"
-    },
-    "workflows.GalaConfig": {
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "workercount": {
-          "type": "integer"
-        },
-        "maxretries": {
-          "type": "integer"
-        },
-        "failonenqueueerror": {
-          "type": "boolean"
-        },
-        "queuename": {
-          "type": "string"
         }
       },
       "additionalProperties": false,
@@ -2860,6 +2859,10 @@
     "workflows": {
       "$ref": "#/$defs/workflows.Config",
       "description": "Workflows contains the configuration for the workflows engine"
+    },
+    "gala": {
+      "$ref": "#/$defs/config.Gala",
+      "description": "Gala contains the configuration for the durable event runtime"
     },
     "cloudflare": {
       "$ref": "#/$defs/handlers.CloudflareConfig",
