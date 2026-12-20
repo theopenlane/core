@@ -125,7 +125,7 @@ func (l *listener[Row, Record]) handleRequest(hc gala.HandlerContext, request Re
 		return err
 	}
 
-	logx.FromContext(ctx).Info().Str("enricher", l.opts.Name).Str("integration_id", request.IntegrationID).Int("considered", result.Considered).Int("updated", result.Updated).Int("lookups", result.Lookups).Int("deferred", result.Deferred).Msg("enrichment: run completed")
+	logx.FromContext(ctx).Info().Str("enricher", l.opts.Name).Int("considered", result.Considered).Int("updated", result.Updated).Int("lookups", result.Lookups).Int("deferred", result.Deferred).Msg("enrichment: run completed")
 
 	return nil
 }
