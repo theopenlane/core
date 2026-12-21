@@ -2,7 +2,6 @@ package graphapi
 
 import (
 	"context"
-	"strings"
 
 	"github.com/99designs/gqlgen/graphql"
 
@@ -10,6 +9,7 @@ import (
 	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/logx"
 )
 
@@ -35,15 +35,7 @@ func (r *mutationResolver) filterAuthorizedIDs(ctx context.Context, ids []string
 		return ids
 	}
 
-	email := caller.SubjectEmail
-	domain := email
-	if strings.Contains(email, "@") {
-		domain = strings.Split(email, "@")[1]
-	}
-
-	orgContext := &map[string]any{
-		"email_domain": domain,
-	}
+	orgContext := utils.NewOrganizationContextKey(caller.SubjectEmail)
 
 	checks := make([]fgax.AccessCheck, 0, len(ids))
 	for _, id := range ids {
@@ -53,9 +45,7 @@ func (r *mutationResolver) filterAuthorizedIDs(ctx context.Context, ids []string
 			ObjectID:    id,
 			SubjectType: caller.SubjectType(),
 			SubjectID:   caller.SubjectID,
-		}
-		if domain != "" {
-			ac.Context = orgContext
+			Context:     orgContext,
 		}
 		checks = append(checks, ac)
 	}

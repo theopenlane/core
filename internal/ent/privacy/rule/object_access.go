@@ -2,12 +2,12 @@ package rule
 
 import (
 	"context"
-	"strings"
 
 	"entgo.io/ent"
 	"entgo.io/ent/privacy"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/samber/lo"
+	"github.com/theopenlane/entx"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
@@ -63,7 +63,7 @@ func validateObjectAccess(parent *entityops.Schema, deleteRelation string) priva
 		}
 
 		relation := fgax.CanEdit
-		if m.Op().Is(ent.OpDelete | ent.OpDeleteOne) {
+		if m.Op().Is(ent.OpDelete|ent.OpDeleteOne) || entx.CheckIsSoftDeleteType(ctx, m.Type()) {
 			relation = deleteRelation
 		}
 
@@ -77,12 +77,7 @@ func checkObjectIDsAccess(ctx context.Context, m ent.Mutation, target *entityops
 		return generated.ErrPermissionDenied
 	}
 
-	domain := caller.SubjectEmail
-	if _, suffix, found := strings.Cut(domain, "@"); found {
-		domain = suffix
-	}
-
-	orgContext := &map[string]any{"email_domain": domain}
+	orgContext := utils.NewOrganizationContextKey(caller.SubjectEmail)
 	checks := make([]fgax.AccessCheck, 0, len(ids))
 	for _, id := range lo.Uniq(ids) {
 		if id == "" {
@@ -146,7 +141,6 @@ func objectIDsForCheck(ctx context.Context, m ent.Mutation, schema *entityops.Sc
 		return nil, generated.ErrPermissionDenied
 	}
 
-	readCtx := auth.WithInternalReadContext(ctx)
 	var ids []string
 	if m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne) {
 		id, ok := mut.ID()
@@ -157,7 +151,7 @@ func objectIDsForCheck(ctx context.Context, m ent.Mutation, schema *entityops.Sc
 		ids = []string{id}
 	} else {
 		var err error
-		ids, err = mut.IDs(readCtx)
+		ids, err = mut.IDs(ctx)
 		if err != nil {
 			return nil, err
 		}
@@ -173,7 +167,7 @@ func objectIDsForCheck(ctx context.Context, m ent.Mutation, schema *entityops.Sc
 
 	client := mut.Client()
 	for i, id := range ids {
-		row, err := schema.Load(readCtx, client, id)
+		row, err := schema.Load(ctx, client, id)
 		if err != nil {
 			return nil, err
 		}

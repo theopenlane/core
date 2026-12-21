@@ -584,7 +584,7 @@ func defaultOrganizationSettings(ctx context.Context, m *generated.OrganizationM
 		input.AllowMatchingDomainsAutojoin = new(true)
 	}
 
-	organizationSetting, err := m.Client().OrganizationSetting.Create().SetInput(input).Save(auth.WithInternalOperationContext(ctx))
+	organizationSetting, err := m.Client().OrganizationSetting.Create().SetInput(input).Save(ctx)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("error creating organization settings")
 		return "", err
