@@ -1,6 +1,6 @@
 {
-  "hash": "a92e289e860647d9729bf3167c35037f2418bf7ed11dde958d594df105840072",
-  "version": "01M5J5PXC1ESH76HFVGSXK612G",
+  "hash": "cb241e235fa82310fd0207e2880d65438f535e18dc1960b06270307187468804",
+  "version": "01MAA0TWPSZDAGJDNGF8AGSVN9",
   "surface": {
     "id": "def_01K0SLACK000000000000000001",
     "credentials": [
@@ -145,6 +145,9 @@
             }
           }
         }
+      },
+      {
+        "name": "FileOrphanSweepMessage"
       },
       {
         "name": "IntegrationInstalledMessage"

@@ -15,7 +15,6 @@ import (
 	"net/http"
 	"os"
 	"strings"
-	"time"
 
 	"github.com/redis/go-redis/v9"
 
@@ -486,11 +485,12 @@ func WithOTP() ServerOption {
 	})
 }
 
-// WithRateLimiter sets up the global and unmatched-route rate limiters for the server
+// WithRateLimiter sets up the default and unmatched-route rate limiters for the server; the default limiter is a single
+// shared instance applied only to routes that do not declare a rate limit tier, so no route is checked by two limiters
 func WithRateLimiter() ServerOption {
 	return newApplyFunc(func(s *ServerOptions) {
 		if s.Config.Settings.Ratelimit.Enabled || s.Config.Settings.Ratelimit.DryRun {
-			s.Config.DefaultMiddleware = append(s.Config.DefaultMiddleware, ratelimit.RateLimiterWithConfig(&s.Config.Settings.Ratelimit))
+			s.Config.DefaultRateLimit = []echo.MiddlewareFunc{ratelimit.RateLimiterWithConfig(&s.Config.Settings.Ratelimit)}
 		}
 
 		if s.Config.Settings.RatelimitUnmatched.Enabled || s.Config.Settings.RatelimitUnmatched.DryRun {
@@ -499,32 +499,13 @@ func WithRateLimiter() ServerOption {
 	})
 }
 
-const (
-	// graphRateLimitRequests caps GraphQL API requests per window; sized generously since a single UI interaction fans out across many queries
-	graphRateLimitRequests = int64(1200)
-	// graphRateLimitWindow is the sliding window applied to the GraphQL rate limiter
-	graphRateLimitWindow = time.Minute
-)
-
-// graphRateLimitConfig builds the dedicated limiter applied to the GraphQL endpoints, keyed on the real client IP
-// (Cloudflare's CF-Connecting-IP, falling back to the socket peer) to match the other per-route limiters
-func graphRateLimitConfig(cfg ratelimit.Config) *ratelimit.Config {
-	return &ratelimit.Config{
-		Enabled:              cfg.Enabled,
-		Headers:              ratelimit.DefaultClientIPHeaders,
-		ForwarderSecret:      cfg.ForwarderSecret,
-		Options:              []ratelimit.RateOption{{Requests: graphRateLimitRequests, Window: graphRateLimitWindow}},
-		SendRetryAfterHeader: cfg.SendRetryAfterHeader,
-		DryRun:               cfg.DryRun,
-	}
-}
-
 // WithGraphRateLimiter prepends a dedicated rate limiter to the GraphQL middleware chain so the primary API surface is
-// throttled ahead of authentication and resolver work
+// throttled ahead of authentication and resolver work; it is configured solely from the graph tier settings
 func WithGraphRateLimiter() ServerOption {
 	return newApplyFunc(func(s *ServerOptions) {
-		if s.Config.Settings.Ratelimit.Enabled || s.Config.Settings.Ratelimit.DryRun {
-			limiter := ratelimit.RateLimiterWithConfig(graphRateLimitConfig(s.Config.Settings.Ratelimit))
+		tier := s.Config.Settings.RatelimitTiers.Graph
+		if tier.Enabled || tier.DryRun {
+			limiter := ratelimit.RateLimiterWithConfig(tier.Config())
 			s.Config.GraphMiddleware = append([]echo.MiddlewareFunc{limiter}, s.Config.GraphMiddleware...)
 		}
 	})

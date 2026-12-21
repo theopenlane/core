@@ -29,6 +29,11 @@ import (
 func HookWorkflowApprovalRouting() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			wfEngine := engine.Default()
+			if wfEngine == nil {
+				return next.Mutate(ctx, m)
+			}
+
 			// Skip if workflow bypass is set
 			if workflows.IsWorkflowBypass(ctx) {
 				return next.Mutate(ctx, m)
@@ -42,11 +47,6 @@ func HookWorkflowApprovalRouting() ent.Hook {
 
 			client := mut.Client()
 			if client == nil {
-				return next.Mutate(ctx, m)
-			}
-
-			wfEngine := engine.Default()
-			if wfEngine == nil {
 				return next.Mutate(ctx, m)
 			}
 

@@ -17,6 +17,7 @@ func registerSSOTokenAuthorizeHandler(router *Router) error {
 		OperationID: "SSOTokenAuthorize",
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
 		Handler:     router.Handler.SSOTokenAuthorizeHandler,
 	}
 

@@ -17,6 +17,7 @@ func registerIntegrationAuthStartHandler(router *Router) error {
 		OperationID: "StartIntegrationAuth",
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
 		Handler:     router.Handler.StartIntegrationAuth,
 	}
 

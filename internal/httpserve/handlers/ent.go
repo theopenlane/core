@@ -56,8 +56,6 @@ func (h *Handler) createUser(ctx context.Context, input ent.CreateUserInput) (*e
 		SetInput(input).
 		Save(ctx)
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("error creating new user")
-
 		return nil, err
 	}
 
@@ -243,6 +241,12 @@ func (h *Handler) getUserByEmail(ctx context.Context, email string) (*ent.User, 
 	user, err := transaction.FromContext(ctx).User.Query().WithSetting().
 		Where(user.EmailEqualFold(email)).
 		Only(auth.WithInternalReadContext(ctx))
+	if ent.IsNotFound(err) {
+		logx.FromContext(ctx).Info().Str("email", email).Msg("user not found by email")
+
+		return nil, err
+	}
+
 	if err != nil {
 		logx.FromContext(ctx).Error().Str("email", email).Err(err).Msg("error obtaining user from email")
 
@@ -577,8 +581,6 @@ func (h *Handler) createProviderUser(ctx context.Context, name, email string, pr
 	// create user in the database
 	entUser, err := h.createUser(ctx, input)
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("error creating new user")
-
 		return nil, err
 	}
 

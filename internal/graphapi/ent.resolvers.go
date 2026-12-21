@@ -3097,6 +3097,10 @@ func (r *queryResolver) Webauthns(ctx context.Context, after *entgql.Cursor[stri
 
 // WorkflowAssignments is the resolver for the workflowAssignments field.
 func (r *queryResolver) WorkflowAssignments(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentOrder, where *generated.WorkflowAssignmentWhereInput) (*generated.WorkflowAssignmentConnection, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	// set page limit if nothing was set
 	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
 
@@ -3131,6 +3135,10 @@ func (r *queryResolver) WorkflowAssignments(ctx context.Context, after *entgql.C
 
 // WorkflowAssignmentTargets is the resolver for the workflowAssignmentTargets field.
 func (r *queryResolver) WorkflowAssignmentTargets(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowAssignmentTargetOrder, where *generated.WorkflowAssignmentTargetWhereInput) (*generated.WorkflowAssignmentTargetConnection, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	// set page limit if nothing was set
 	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
 
@@ -3165,6 +3173,10 @@ func (r *queryResolver) WorkflowAssignmentTargets(ctx context.Context, after *en
 
 // WorkflowDefinitions is the resolver for the workflowDefinitions field.
 func (r *queryResolver) WorkflowDefinitions(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowDefinitionOrder, where *generated.WorkflowDefinitionWhereInput) (*generated.WorkflowDefinitionConnection, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	// set page limit if nothing was set
 	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
 
@@ -3199,6 +3211,10 @@ func (r *queryResolver) WorkflowDefinitions(ctx context.Context, after *entgql.C
 
 // WorkflowEvents is the resolver for the workflowEvents field.
 func (r *queryResolver) WorkflowEvents(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowEventOrder, where *generated.WorkflowEventWhereInput) (*generated.WorkflowEventConnection, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	// set page limit if nothing was set
 	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
 
@@ -3233,6 +3249,10 @@ func (r *queryResolver) WorkflowEvents(ctx context.Context, after *entgql.Cursor
 
 // WorkflowInstances is the resolver for the workflowInstances field.
 func (r *queryResolver) WorkflowInstances(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowInstanceOrder, where *generated.WorkflowInstanceWhereInput) (*generated.WorkflowInstanceConnection, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	// set page limit if nothing was set
 	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
 
@@ -3267,6 +3287,10 @@ func (r *queryResolver) WorkflowInstances(ctx context.Context, after *entgql.Cur
 
 // WorkflowObjectRefs is the resolver for the workflowObjectRefs field.
 func (r *queryResolver) WorkflowObjectRefs(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.WorkflowObjectRefOrder, where *generated.WorkflowObjectRefWhereInput) (*generated.WorkflowObjectRefConnection, error) {
+	if !workflowsEnabled() {
+		return nil, ErrWorkflowsDisabled
+	}
+
 	// set page limit if nothing was set
 	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
 

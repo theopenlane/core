@@ -17,6 +17,7 @@ func registerTrustCenterAnonymousJWTHandler(router *Router) error {
 		OperationID: "TrustCenterAnonymousJWT",
 		Security:    handlers.PublicSecurity,
 		Middlewares: *unauthenticatedEndpoint,
+		RateLimit:   anonymousRateLimit,
 		Handler:     router.Handler.CreateTrustCenterAnonymousJWT,
 	}
 

@@ -15,6 +15,7 @@ import (
 
 	echo_log "github.com/labstack/gommon/log"
 
+	coreconfig "github.com/theopenlane/core/v2/config"
 	"github.com/theopenlane/core/v2/internal/entdb"
 	"github.com/theopenlane/core/v2/internal/httpserve/config"
 	"github.com/theopenlane/core/v2/internal/httpserve/route"
@@ -118,6 +119,7 @@ func NewSpecRouter(c LogConfig) (*route.Router, error) {
 		Echo:           ConfigureEcho(c),
 		OAS:            oas,
 		SchemaRegistry: NewSchemaRegistry(oas, openapi3gen.UseAllExportedFields(), customizer),
+		RateLimits:     coreconfig.New().RatelimitTiers,
 		SpecInstances:  specs.SpecInstances,
 		SpecTypes:      make(map[string]bool),
 	}, nil
@@ -202,6 +204,8 @@ func (s *Server) StartEchoServer(ctx context.Context) error {
 	}
 
 	s.Router.Handler = &s.config.Handler
+	s.Router.RateLimits = s.config.Settings.RatelimitTiers
+	s.Router.DefaultRateLimit = s.config.DefaultRateLimit
 
 	// Add base routes to the server
 	if err := route.RegisterRoutes(s.Router); err != nil {
