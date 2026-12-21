@@ -9,7 +9,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
-	"github.com/theopenlane/logx"
 )
 
 // MutationWithEmail is an interface that mutations that require email validation must implement
@@ -46,14 +45,10 @@ func HookEmailValidation() ent.Hook {
 			// if email validation is enabled, verify the email address
 			verified, res, err := mut.Client().EmailVerifier.VerifyEmailAddress(email)
 			if err != nil {
-				logx.FromContext(ctx).Error().Err(err).Str("email", email).Msg("error verifying email address")
-
 				return nil, validator.ErrEmailNotAllowed
 			}
 
 			if !verified {
-				logx.FromContext(ctx).Error().Str("email", email).Interface("result", res).Msg("email address not allowed")
-
 				return nil, validator.ErrEmailNotAllowed
 			}
 
