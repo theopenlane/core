@@ -40,7 +40,6 @@ func TestConfigOptions(t *testing.T) {
 	assert.Check(t, cfg.CEL.MacroCallTracking)
 	assert.Check(t, !cfg.CEL.EvalOptimize)
 	assert.Check(t, cfg.CEL.TrackState)
-	assert.Check(t, is.Equal("events", cfg.Gala.QueueName))
 
 	override := Config{
 		Enabled: false,
@@ -48,24 +47,12 @@ func TestConfigOptions(t *testing.T) {
 			Timeout:   time.Second,
 			CostLimit: 12,
 		},
-		Gala: GalaConfig{
-			Enabled:            true,
-			WorkerCount:        11,
-			MaxRetries:         13,
-			FailOnEnqueueError: true,
-			QueueName:          "events",
-		},
 		WebhookAllowPrivateAddresses: true,
 	}
 	cfg = NewDefaultConfig(WithConfig(override))
 	assert.Check(t, is.Equal(override.Enabled, cfg.Enabled))
 	assert.Check(t, is.Equal(override.CEL.Timeout, cfg.CEL.Timeout))
 	assert.Check(t, is.Equal(override.CEL.CostLimit, cfg.CEL.CostLimit))
-	assert.Check(t, is.Equal(override.Gala.Enabled, cfg.Gala.Enabled))
-	assert.Check(t, is.Equal(override.Gala.WorkerCount, cfg.Gala.WorkerCount))
-	assert.Check(t, is.Equal(override.Gala.MaxRetries, cfg.Gala.MaxRetries))
-	assert.Check(t, is.Equal(override.Gala.FailOnEnqueueError, cfg.Gala.FailOnEnqueueError))
-	assert.Check(t, is.Equal(override.Gala.QueueName, cfg.Gala.QueueName))
 	assert.Check(t, is.Equal(override.WebhookAllowPrivateAddresses, cfg.WebhookAllowPrivateAddresses))
 }
 

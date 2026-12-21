@@ -1055,13 +1055,17 @@ coreConfiguration:
       macrocalltracking: false  # @schema type:boolean; default:false
       evaloptimize: true  # @schema type:boolean; default:true
       trackstate: false  # @schema type:boolean; default:false
-    gala:
-      enabled: false  # @schema type:boolean; default:false
-      workercount: 10  # @schema type:integer; default:10
-      maxretries: 5  # @schema type:integer; default:5
-      failonenqueueerror: false  # @schema type:boolean; default:false
-      queuename: "events"  # @schema type:string; default:events
     webhookallowprivateaddresses: false  # @schema type:boolean; default:false
+  # -- Gala contains the configuration for the durable event runtime
+  gala:
+    # -- Enabled starts the gala runtime and its queue workers
+    enabled: false  # @schema type:boolean; default:false
+    # -- WorkerCount sets the queue worker concurrency
+    workercount: 10  # @schema type:integer; default:10
+    # -- MaxRetries sets the max attempts for a gala dispatch job
+    maxretries: 5  # @schema type:integer; default:5
+    # -- QueueName is the queue used for durable gala dispatch jobs
+    queuename: "events"  # @schema type:string; default:events
   # -- Cloudflare contains configuration for Cloudflare integration
   cloudflare:
     # -- Enabled toggles the Cloudflare snapshot handler

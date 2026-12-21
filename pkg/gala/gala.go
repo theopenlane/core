@@ -191,6 +191,8 @@ func NewGala(ctx context.Context, config Config) (app *Gala, err error) {
 	app.waitIdlePollInterval = config.WaitIdlePollInterval
 	app.completeJobsInline = config.CompleteJobsInline
 
+	_ = prometheus.DefaultRegisterer.Register(newQueueBacklogCollector(jobClient.GetPool(), app.durableQueues))
+
 	return app, nil
 }
 

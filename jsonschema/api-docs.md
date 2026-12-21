@@ -26,6 +26,7 @@ Config contains the configuration for the core server
 |[**keywatcher**](#defsconfigkeywatcher)|`object`|KeyWatcher contains settings for the key watcher that manages JWT signing keys<br/>||
 |[**integrations**](#defscatalogconfig)|`object`|||
 |[**workflows**](#defsworkflowsconfig)|`object`|||
+|[**gala**](#defsconfiggala)|`object`|Gala configures the durable event runtime that carries mutation events and integration operations<br/>||
 |[**cloudflare**](#defshandlerscloudflareconfig)|`object`|CloudflareConfig contains configuration for Cloudflare integration.<br/>||
 |[**shortlinks**](#defsshortlinksconfig)|`object`|||
 |[**storagelinks**](#defsstoragelinksconfig)|`object`|LinksConfig configures signed download and share link URLs served by the storage worker<br/>||
@@ -224,9 +225,9 @@ Config contains the configuration for the core server
         }
     },
     "workflows": {
-        "cel": {},
-        "gala": {}
+        "cel": {}
     },
+    "gala": {},
     "cloudflare": {},
     "shortlinks": {},
     "storagelinks": {},
@@ -3000,7 +3001,6 @@ supplies the region, endpoint, and credentials
 |----|----|-----------|--------|
 |**enabled**|`boolean`|||
 |[**cel**](#defsworkflowscelconfig)|`object`|||
-|[**gala**](#defsworkflowsgalaconfig)|`object`|||
 |**webhookallowprivateaddresses**|`boolean`|||
 
 **Additional Properties:** not allowed   
@@ -3008,8 +3008,7 @@ supplies the region, endpoint, and credentials
 
 ```json
 {
-    "cel": {},
-    "gala": {}
+    "cel": {}
 }
 ```
 
@@ -3037,18 +3036,20 @@ supplies the region, endpoint, and credentials
 
 **Additional Properties:** not allowed   
    
-<a name="defsworkflowsgalaconfig"></a>
-### $defs/workflows\.GalaConfig: object
+<a name="defsconfiggala"></a>
+## $defs/config\.Gala: object
+
+Gala configures the durable event runtime that carries mutation events and integration operations
+
 
 **Properties**
 
 |Name|Type|Description|Required|
 |----|----|-----------|--------|
-|**enabled**|`boolean`|||
-|**workercount**|`integer`|||
-|**maxretries**|`integer`|||
-|**failonenqueueerror**|`boolean`|||
-|**queuename**|`string`|||
+|**enabled**|`boolean`|Enabled starts the gala runtime and its queue workers<br/>||
+|**workercount**|`integer`|WorkerCount sets the queue worker concurrency<br/>||
+|**maxretries**|`integer`|MaxRetries sets the max attempts for a gala dispatch job<br/>||
+|**queuename**|`string`|QueueName is the queue used for durable gala dispatch jobs<br/>||
 
 **Additional Properties:** not allowed   
    
