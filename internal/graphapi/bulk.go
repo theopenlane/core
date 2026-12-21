@@ -11299,17 +11299,17 @@ func (r *mutationResolver) bulkUpdateCSVTrustCenterFAQ(ctx context.Context, inpu
 	}, nil
 }
 
-// bulkCreateTrustCenterNDARequest uses the CreateBulk function to create multiple TrustCenterNDARequest entities
+// bulkCreateTrustCenterNDARequest creates TrustCenterNDARequest entities one at a time
 func (r *mutationResolver) bulkCreateTrustCenterNDARequest(ctx context.Context, input []*generated.CreateTrustCenterNDARequestInput) (*model.TrustCenterNDARequestBulkCreatePayload, error) {
 	c := withTransactionalMutation(ctx)
-	builders := make([]*generated.TrustCenterNDARequestCreate, len(input))
-	for i, data := range input {
-		builders[i] = c.TrustCenterNDARequest.Create().SetInput(*data)
-	}
+	res := make([]*generated.TrustCenterNDARequest, 0, len(input))
+	for _, data := range input {
+		entity, err := c.TrustCenterNDARequest.Create().SetInput(*data).Save(ctx)
+		if err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
+		}
 
-	res, err := c.TrustCenterNDARequest.CreateBulk(builders...).Save(ctx)
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterndarequest"})
+		res = append(res, entity)
 	}
 
 	// return response
