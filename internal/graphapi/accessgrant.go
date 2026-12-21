@@ -3,6 +3,8 @@ package graphapi
 import (
 	"context"
 
+	"github.com/99designs/gqlgen/graphql"
+	"github.com/samber/lo"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
 
@@ -39,4 +41,16 @@ func (r *mutationResolver) setAccessGrantStatus(ctx context.Context, id string, 
 	return &model.AccessGrantUpdatePayload{
 		AccessGrant: res,
 	}, nil
+}
+
+// accessGrantDocIDsFromInput returns the trust center document IDs given in a field of the input of the access grant mutation being resolved
+func accessGrantDocIDsFromInput(ctx context.Context, field string) []string {
+	args := graphql.GetFieldContext(ctx).Field.ArgumentMap(graphql.GetOperationContext(ctx).Variables)
+	input, _ := args["input"].(map[string]any)
+
+	return lo.FilterMap(graphql.CoerceList(input[field]), func(v any, _ int) (string, bool) {
+		id, err := graphql.UnmarshalString(v)
+
+		return id, err == nil
+	})
 }
