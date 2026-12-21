@@ -4,12 +4,94 @@ import (
 	"context"
 	"testing"
 
-	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
-
 	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 )
+
+func TestMutationDocumentData_Permissions(t *testing.T) {
+	t.Parallel()
+
+	org := suite.SeedFreshOrgUsers(t)
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+	})
+
+	template := (&th.TemplateBuilder{
+		Client: suite.Client,
+	}).MustNew(org.Owner.UserCtx, t)
+	documentEditor := suite.OrgMemberWithFunctionalRoles(t, *org.Owner, "can_edit_document_data")
+	templateEditor := suite.OrgMemberWithFunctionalRoles(t, *org.Owner, "can_edit_template")
+	both := suite.OrgMemberWithFunctionalRoles(t, *org.Owner, "can_edit_template", "can_edit_document_data")
+
+	input := testclient.CreateDocumentDataInput{
+		TemplateID: &template.ID,
+		OwnerID:    &org.Owner.OrganizationID,
+		Data: map[string]any{
+			"answer": "ok",
+		},
+	}
+
+	testCases := []struct {
+		name        string
+		ctx         context.Context
+		expectedErr string
+	}{
+		{
+			name: "organization owner can create document data",
+			ctx:  org.Owner.UserCtx,
+		},
+		{
+			name: "organization super admin can create document data",
+			ctx:  org.SuperAdmin.UserCtx,
+		},
+		{
+			name: "organization admin can create document data",
+			ctx:  org.Admin.UserCtx,
+		},
+		{
+			name:        "member without edit permissions cannot create document data",
+			ctx:         org.Member.UserCtx,
+			expectedErr: th.NotAuthorizedErrorMsg,
+		},
+		{
+			name:        "member with only document data edit permission cannot create document data",
+			ctx:         documentEditor.UserCtx,
+			expectedErr: th.NotAuthorizedErrorMsg,
+		},
+		{
+			name: "member with only template edit permission can create document data",
+			ctx:  templateEditor.UserCtx,
+		},
+		{
+			name: "member with both template and document data edit permissions can create document data",
+			ctx:  both.UserCtx,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := suite.Client.API.GetTemplateByID(tc.ctx, template.ID)
+			assert.NilError(t, err)
+
+			resp, err := suite.Client.API.CreateDocumentData(tc.ctx, input)
+			if tc.expectedErr != "" {
+				assert.ErrorContains(t, err, tc.expectedErr)
+				return
+			}
+
+			assert.NilError(t, err)
+
+			result, err := suite.Client.API.GetDocumentDataByID(org.Owner.UserCtx, resp.CreateDocumentData.DocumentData.ID)
+			assert.NilError(t, err)
+			assert.Check(t, is.DeepEqual(result.DocumentData.TemplateID, input.TemplateID))
+			assert.Check(t, is.DeepEqual(result.DocumentData.OwnerID, input.OwnerID))
+			assert.Check(t, is.DeepEqual(result.DocumentData.Data, input.Data))
+		})
+	}
+}
 
 func TestDocumentDataAnonymousTrustCenterAccess(t *testing.T) {
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())

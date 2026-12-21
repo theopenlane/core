@@ -242,7 +242,7 @@ func checkGroupSettingMutation(ctx context.Context, m ent.Mutation, orgID string
 		return privacy.Skip
 	}
 
-	setting, err := mut.Client().GroupSetting.Get(auth.WithInternalReadContext(ctx), settingID)
+	setting, err := mut.Client().GroupSetting.Get(auth.WithOrgInternalReadCaller(ctx, orgID), settingID)
 	if err != nil {
 		return privacy.Skipf("unable to get group setting: %v", err)
 	}

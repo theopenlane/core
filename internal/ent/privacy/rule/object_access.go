@@ -141,6 +141,7 @@ func objectIDsForCheck(ctx context.Context, m ent.Mutation, schema *entityops.Sc
 		return nil, generated.ErrPermissionDenied
 	}
 
+	readCtx := auth.WithInternalReadContext(ctx)
 	var ids []string
 	if m.Op().Is(ent.OpUpdateOne | ent.OpDeleteOne) {
 		id, ok := mut.ID()
@@ -151,7 +152,7 @@ func objectIDsForCheck(ctx context.Context, m ent.Mutation, schema *entityops.Sc
 		ids = []string{id}
 	} else {
 		var err error
-		ids, err = mut.IDs(ctx)
+		ids, err = mut.IDs(readCtx)
 		if err != nil {
 			return nil, err
 		}
@@ -167,7 +168,7 @@ func objectIDsForCheck(ctx context.Context, m ent.Mutation, schema *entityops.Sc
 
 	client := mut.Client()
 	for i, id := range ids {
-		row, err := schema.Load(ctx, client, id)
+		row, err := schema.Load(readCtx, client, id)
 		if err != nil {
 			return nil, err
 		}

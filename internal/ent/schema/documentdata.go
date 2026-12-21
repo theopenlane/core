@@ -102,8 +102,7 @@ func (d DocumentData) Policy() ent.Policy {
 			rule.AllowMutationIfSystemAdmin(),
 		),
 		policy.WithMutationRules(
-			// TODO: this should ensure the correct access for creation
-			// it currently only checks edit access
+			policy.CanCreateObjectsUnderParents([]string{Template{}.Name()}),
 			rule.CheckObjectAccess(),
 		),
 	)
