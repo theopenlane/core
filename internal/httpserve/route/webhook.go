@@ -17,6 +17,7 @@ func registerWebhookHandler(router *Router) (err error) {
 		OperationID: "StripeWebhook",
 		Security:    handlers.PublicSecurity,  // Stripe signs the request
 		Middlewares: *unauthenticatedEndpoint, // leaves off the additional middleware(including csrf)
+		RateLimit:   webhookRateLimit,
 		Handler:     router.Handler.WebhookReceiverHandler,
 	}
 

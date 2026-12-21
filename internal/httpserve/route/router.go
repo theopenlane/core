@@ -3,6 +3,7 @@ package route
 import (
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/getkin/kin-openapi/openapi3"
@@ -10,6 +11,7 @@ import (
 	"github.com/theopenlane/httpsling"
 	"github.com/theopenlane/iam/auth"
 
+	coreconfig "github.com/theopenlane/core/v2/config"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 	"github.com/theopenlane/core/v2/pkg/middleware/cors"
@@ -122,6 +124,10 @@ type Router struct {
 	Logger *echo.Logger
 	// SchemaRegistry registers and resolves OpenAPI schemas.
 	SchemaRegistry handlers.SchemaRegistry
+	// RateLimits holds the per-tier rate limiter settings applied to routes that declare a tier
+	RateLimits coreconfig.RatelimitTiers
+	// DefaultRateLimit is the shared rate limiter applied to routes that do not declare a tier, empty when disabled
+	DefaultRateLimit []echo.MiddlewareFunc
 	// SpecInstances maps qualified model type names to instances for schema reflection; populated
 	// from the generated instances file, only in spec-build mode
 	SpecInstances map[string]any
@@ -163,7 +169,8 @@ type Config struct {
 	Security *openapi3.SecurityRequirements
 	// Middlewares are applied before the handler.
 	Middlewares []echo.MiddlewareFunc
-	// RateLimit applies a dedicated per-route rate limiter ahead of the route middleware when set and enabled.
+	// RateLimit applies a dedicated per-route rate limiter ahead of the route middleware when set and enabled;
+	// routes that leave it unset are covered by the router's default rate limiter instead
 	RateLimit *ratelimit.Config
 	// Handler is the handler function wired into the route.
 	Handler func(echo.Context) error
@@ -177,18 +184,18 @@ type Config struct {
 	PublicCORS bool
 }
 
-// rateLimitedMiddlewares prepends a dedicated per-route rate limiter to the configured middleware when the route
-// declares one that is enabled or in dry-run mode, so the limiter runs ahead of authentication and handler work
-func rateLimitedMiddlewares(config Config) []echo.MiddlewareFunc {
-	if config.RateLimit == nil {
+// rateLimitedMiddlewares prepends exactly one rate limiter to the configured middleware so it runs ahead of
+// authentication and handler work: a route that declares a tier is governed solely by that tier (no limiter when the
+// tier is neither enabled nor in dry-run mode), and a route without one falls back to the router's default limiter
+func (r *Router) rateLimitedMiddlewares(config Config) []echo.MiddlewareFunc {
+	switch {
+	case config.RateLimit == nil:
+		return append(slices.Clone(r.DefaultRateLimit), config.Middlewares...)
+	case config.RateLimit.Enabled || config.RateLimit.DryRun:
+		return append([]echo.MiddlewareFunc{ratelimit.RateLimiterWithConfig(config.RateLimit)}, config.Middlewares...)
+	default:
 		return config.Middlewares
 	}
-
-	if !config.RateLimit.Enabled && !config.RateLimit.DryRun {
-		return config.Middlewares
-	}
-
-	return append([]echo.MiddlewareFunc{ratelimit.RateLimiterWithConfig(config.RateLimit)}, config.Middlewares...)
 }
 
 // AddV1HandlerRoute adds a route to the v1 group and, in spec-build mode, its derived operation
@@ -201,7 +208,7 @@ func (r *Router) AddV1HandlerRoute(config Config) error {
 		Name:        config.Name,
 		Method:      config.Method,
 		Path:        config.Path,
-		Middlewares: rateLimitedMiddlewares(config),
+		Middlewares: r.rateLimitedMiddlewares(config),
 		Handler:     config.Handler,
 	}
 
@@ -334,7 +341,7 @@ func (r *Router) AddUnversionedHandlerRoute(config Config) error {
 		Name:        config.Name,
 		Method:      config.Method,
 		Path:        config.Path,
-		Middlewares: rateLimitedMiddlewares(config),
+		Middlewares: r.rateLimitedMiddlewares(config),
 		Handler:     config.Handler,
 	}
 
@@ -363,6 +370,14 @@ func RegisterRoutes(router *Router) error {
 	tfaEnrollmentMW = tfaEnrollmentMiddleware(router)
 	// Default middleware for other routes which includes additional middleware
 	mw = defaultMiddleware(router)
+
+	// per-route rate limiter tiers resolved from the configured settings
+	authRateLimit = router.RateLimits.Auth.Config()
+	emailRateLimit = router.RateLimits.Email.Config()
+	authFlowRateLimit = router.RateLimits.AuthFlow.Config()
+	publicStaticRateLimit = router.RateLimits.PublicStatic.Config()
+	anonymousRateLimit = router.RateLimits.Anonymous.Config()
+	webhookRateLimit = router.RateLimits.Webhook.Config()
 
 	// routeHandlers that take the router and handler as input
 	routeHandlers := []any{

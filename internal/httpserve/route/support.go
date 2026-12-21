@@ -15,6 +15,7 @@ func registerSupportCallbackHandler(router *Router) error {
 		Tags:        []string{"support"},
 		OperationID: "SupportCallback",
 		Middlewares: *unauthenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
 		Handler:     router.Handler.SupportCallbackHandler,
 	}
 

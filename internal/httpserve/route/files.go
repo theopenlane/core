@@ -81,7 +81,7 @@ func registerFileAuthorizeHandler(router *Router) error {
 		OperationID: "FileAuthorize",
 		Security:    handlers.PublicSecurity,
 		Middlewares: append(slices.Clone(*unauthenticatedEndpoint), router.Handler.RequireSessionOrBearer()),
-		RateLimit:   publicStaticRateLimit,
+		RateLimit:   anonymousRateLimit,
 		Handler:     router.Handler.FileAuthorizeHandler,
 	}
 

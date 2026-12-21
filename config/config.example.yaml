@@ -476,6 +476,56 @@ ratelimit:
           requests: 500
           window: 1m0s
     sendretryafterheader: true
+ratelimittiers:
+    anonymous:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 120
+        sendretryafterheader: true
+        window: 60000000000
+    auth:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 10
+        sendretryafterheader: true
+        window: 60000000000
+    authflow:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 30
+        sendretryafterheader: true
+        window: 60000000000
+    email:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 5
+        sendretryafterheader: true
+        window: 60000000000
+    graph:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 1200
+        sendretryafterheader: true
+        window: 60000000000
+    publicstatic:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 120
+        sendretryafterheader: true
+        window: 60000000000
+    webhook:
+        dryrun: true
+        enabled: true
+        forwardersecret: ""
+        requests: 600
+        sendretryafterheader: true
+        window: 60000000000
 ratelimitunmatched:
     denymessage: Too many requests
     denystatus: 429

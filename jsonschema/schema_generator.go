@@ -321,8 +321,7 @@ func fieldOwner(t reflect.Type, field reflect.StructField) reflect.Type {
 
 // buildDefaultConfig returns a config struct populated with default and example values.
 func buildDefaultConfig() *config.Config {
-	cfg := &config.Config{}
-	defaults.SetDefaults(cfg)
+	cfg := config.New()
 	initializeStripeWebhookSecrets(cfg)
 	initializeRateLimitOptions(cfg)
 	return cfg

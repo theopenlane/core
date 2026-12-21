@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	echo "github.com/theopenlane/echox"
 	"github.com/theopenlane/echox/middleware/clientip"
@@ -14,42 +15,8 @@ import (
 	"github.com/theopenlane/core/v2/pkg/middleware/ratelimit"
 )
 
-func TestGraphRateLimitConfig(t *testing.T) {
-	t.Parallel()
-
-	in := ratelimit.Config{
-		Enabled:              true,
-		SendRetryAfterHeader: true,
-		DryRun:               true,
-		ForwarderSecret:      "forwarder-secret",
-	}
-
-	cfg := graphRateLimitConfig(in)
-
-	if !cfg.Enabled {
-		t.Fatalf("expected graph rate limit config to be enabled")
-	}
-
-	if cfg.ForwarderSecret != in.ForwarderSecret {
-		t.Fatalf("expected graph rate limit config to inherit ForwarderSecret from the base config, got %q", cfg.ForwarderSecret)
-	}
-
-	if !cfg.SendRetryAfterHeader {
-		t.Fatalf("expected graph rate limit config to send Retry-After")
-	}
-
-	if !cfg.DryRun {
-		t.Fatalf("expected graph rate limit config to inherit DryRun from the base config")
-	}
-
-	if len(cfg.Options) != 1 || cfg.Options[0].Requests != graphRateLimitRequests || cfg.Options[0].Window != graphRateLimitWindow {
-		t.Fatalf("unexpected graph rate limit window: %+v", cfg.Options)
-	}
-
-	if len(cfg.Headers) != 3 || cfg.Headers[0] != clientip.HeaderCFConnectingIP || cfg.Headers[1] != clientip.HeaderTrueClientIP || cfg.Headers[2] != clientip.SourceRemoteAddr {
-		t.Fatalf("expected CF-Connecting-IP and True-Client-IP preferred with RemoteAddr fallback, got %v", cfg.Headers)
-	}
-}
+// testGraphRequests is the request budget given to the graph tier under test
+const testGraphRequests = int64(20)
 
 func TestWithGraphRateLimiterEnforcesAheadOfGraphMiddleware(t *testing.T) {
 	t.Parallel()
@@ -66,9 +33,8 @@ func TestWithGraphRateLimiterEnforcesAheadOfGraphMiddleware(t *testing.T) {
 	}
 
 	so := &ServerOptions{Config: serverconfig.Config{Settings: coreconfig.Config{
-		Ratelimit: ratelimit.Config{
-			Enabled:              true,
-			SendRetryAfterHeader: true,
+		RatelimitTiers: coreconfig.RatelimitTiers{
+			Graph: ratelimit.Tier{Enabled: true, Requests: testGraphRequests, Window: time.Minute, SendRetryAfterHeader: true},
 		},
 	}}}
 	so.Config.GraphMiddleware = append(so.Config.GraphMiddleware, marker)
@@ -101,7 +67,7 @@ func TestWithGraphRateLimiterEnforcesAheadOfGraphMiddleware(t *testing.T) {
 		return rec
 	}
 
-	limit := int(graphRateLimitRequests)
+	limit := int(testGraphRequests)
 
 	for i := range limit {
 		if code := request("198.51.100.7", i).Code; code != http.StatusOK {
@@ -136,5 +102,70 @@ func TestWithGraphRateLimiterEnforcesAheadOfGraphMiddleware(t *testing.T) {
 
 	if rec.Code != http.StatusOK {
 		t.Fatalf("expected RemoteAddr-keyed fallback request to succeed, got %d", rec.Code)
+	}
+}
+
+func TestWithGraphRateLimiterFollowsGraphTier(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name     string
+		tier     ratelimit.Tier
+		expected int
+	}{
+		{name: "inactive tier installs no limiter", tier: ratelimit.Tier{}, expected: 0},
+		{name: "enabled tier installs a limiter", tier: ratelimit.Tier{Enabled: true}, expected: 1},
+		{name: "dry-run tier installs a limiter", tier: ratelimit.Tier{DryRun: true}, expected: 1},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			// the default limiter is enabled in every case to prove the graph limiter follows only its own tier
+			so := &ServerOptions{Config: serverconfig.Config{Settings: coreconfig.Config{
+				Ratelimit:      ratelimit.Config{Enabled: true},
+				RatelimitTiers: coreconfig.RatelimitTiers{Graph: tc.tier},
+			}}}
+
+			WithGraphRateLimiter().apply(so)
+
+			if len(so.Config.GraphMiddleware) != tc.expected {
+				t.Fatalf("expected %d graph middleware, got %d", tc.expected, len(so.Config.GraphMiddleware))
+			}
+		})
+	}
+}
+
+func TestWithRateLimiterKeepsDefaultOutOfGlobalMiddleware(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		name     string
+		conf     ratelimit.Config
+		expected int
+	}{
+		{name: "inactive default installs no limiter", conf: ratelimit.Config{}, expected: 0},
+		{name: "enabled default installs a limiter", conf: ratelimit.Config{Enabled: true}, expected: 1},
+		{name: "dry-run default installs a limiter", conf: ratelimit.Config{DryRun: true}, expected: 1},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			so := &ServerOptions{Config: serverconfig.Config{Settings: coreconfig.Config{Ratelimit: tc.conf}}}
+
+			WithRateLimiter().apply(so)
+
+			if len(so.Config.DefaultRateLimit) != tc.expected {
+				t.Fatalf("expected %d default rate limiters, got %d", tc.expected, len(so.Config.DefaultRateLimit))
+			}
+
+			// the default limiter must never run on every request, or tiered routes would be checked twice
+			if len(so.Config.DefaultMiddleware) != 0 {
+				t.Fatalf("expected no server-wide middleware from the default limiter, got %d", len(so.Config.DefaultMiddleware))
+			}
+		})
 	}
 }
