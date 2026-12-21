@@ -40,6 +40,8 @@ type Config struct {
 	DefaultMiddleware []echo.MiddlewareFunc
 	// GraphMiddleware to enable on the echo server used on graph requests
 	GraphMiddleware []echo.MiddlewareFunc
+	// DefaultRateLimit is the rate limiter applied to routes that do not declare a rate limit tier, empty when disabled
+	DefaultRateLimit []echo.MiddlewareFunc
 	// Handler contains the required settings for REST handlers including ready checks and JWT keys
 	Handler handlers.Handler
 	// SessionConfig manages sessions for users

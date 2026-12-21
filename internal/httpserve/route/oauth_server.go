@@ -136,6 +136,7 @@ func registerOAuthAuthorizationRequestHandler(router *Router) error {
 		OperationID: "OAuthAuthorizationRequest",
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
 		Handler:     router.Handler.OAuthAuthorizationRequestHandler,
 	}
 
@@ -170,6 +171,7 @@ func registerOAuthConsentHandler(router *Router) error {
 		OperationID: "OAuthConsent",
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
 		Handler:     router.Handler.OAuthConsentHandler,
 	}
 

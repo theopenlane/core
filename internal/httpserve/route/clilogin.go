@@ -36,6 +36,7 @@ func registerCLIAuthorizeDecisionHandler(router *Router) error {
 		OperationID: "CLIAuthorizeDecision",
 		Security:    handlers.AuthenticatedSecurity,
 		Middlewares: *authenticatedEndpoint,
+		RateLimit:   authFlowRateLimit,
 		Handler:     router.Handler.CLIAuthorizeDecisionHandler,
 	}
 

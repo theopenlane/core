@@ -62,11 +62,32 @@ type OrganizationsPendingDeletionMessage struct {
 	DryRun        bool     `json:"dryRun,omitempty" jsonschema:"description=Whether this was a dry-run reminder pass"`
 }
 
+// FileBucketCount is the number of files held in one bucket of a storage provider
+type FileBucketCount struct {
+	// Provider is the storage provider holding the files
+	Provider string `json:"provider" jsonschema:"required,description=Storage provider holding the files"`
+	// Bucket is the bucket within the provider holding the files
+	Bucket string `json:"bucket" jsonschema:"required,description=Bucket within the provider holding the files"`
+	// Count is the number of files in the bucket
+	Count int `json:"count" jsonschema:"required,description=Number of files in the bucket"`
+}
+
+// FileOrphanSweepMessage renders the file orphan sweep summary sent to Slack
+type FileOrphanSweepMessage struct {
+	// Deleted counts the orphaned files deleted in this run per provider and bucket
+	Deleted []FileBucketCount `json:"deleted" jsonschema:"required,description=Orphaned files deleted in this run per provider and bucket"`
+	// Active counts the files that are not soft deleted per provider and bucket
+	Active []FileBucketCount `json:"active" jsonschema:"required,description=Files that are not soft deleted per provider and bucket"`
+	// DryRun marks a sweep that only reported the files it would delete
+	DryRun bool `json:"dryRun,omitempty" jsonschema:"description=Whether this was a dry-run sweep"`
+}
+
 var (
 	NewUserOp                      = types.OperationPayloadOf[NewUserMessage]()
 	IntegrationInstalledOp         = types.OperationPayloadOf[IntegrationInstalledMessage]()
 	DemoRequestOp                  = types.OperationPayloadOf[DemoRequestMessage]()
 	OrganizationsPendingDeletionOp = types.OperationPayloadOf[OrganizationsPendingDeletionMessage]()
+	FileOrphanSweepOp              = types.OperationPayloadOf[FileOrphanSweepMessage]()
 )
 
 var (
@@ -108,6 +129,15 @@ Compliance:
 Organizations marked for deletion: {{ .Count }}
 {{ range .Organizations }}- {{ . }}
 {{ end -}}`)
+
+	fileOrphanSweepTemplate = newSystemTemplate("file_orphan_sweep",
+		`{{ if .DryRun }}[Dry run] {{ end }}File orphan sweep summary
+Deletion summary:
+{{ range .Deleted }}- provider: {{ .Provider }} bucket: {{ .Bucket }} count: {{ .Count }}
+{{ end -}}
+Active files:
+{{ range .Active }}- provider: {{ .Provider }} bucket: {{ .Bucket }} count: {{ .Count }}
+{{ end -}}`)
 )
 
 // systemMessageRegistration builds an OperationRegistration for a system message
@@ -138,5 +168,6 @@ func AllSlackSystemMessages() []types.OperationRegistration {
 		systemMessageRegistration(IntegrationInstalledOp, "Notify the platform Slack workspace that an integration was installed", integrationInstalledTemplate),
 		systemMessageRegistration(DemoRequestOp, "Notify the platform Slack workspace of an inbound demo request", demoRequestTemplate),
 		systemMessageRegistration(OrganizationsPendingDeletionOp, "Notify the platform Slack workspace of organizations that have been marked for deletion", orgDeletionReminderTemplate),
+		systemMessageRegistration(FileOrphanSweepOp, "Notify the platform Slack workspace of the orphaned files deleted per provider and bucket and the remaining active files", fileOrphanSweepTemplate),
 	}
 }

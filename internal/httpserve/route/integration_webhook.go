@@ -24,6 +24,7 @@ func registerStaticWebhookRoutes(router *Router) error {
 			OperationID:  sw.DefinitionID + "_" + sw.WebhookName,
 			Security:     handlers.PublicSecurity,
 			Middlewares:  *unauthenticatedEndpoint,
+			RateLimit:    webhookRateLimit,
 			IncludeInOAS: true,
 			Handler:      router.Handler.IntegrationStaticWebhookHandler(sw.DefinitionID, sw.WebhookName),
 		}
