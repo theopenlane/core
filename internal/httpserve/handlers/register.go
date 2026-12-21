@@ -77,8 +77,6 @@ func (h *Handler) RegisterHandler(ctx echo.Context) error {
 		}
 
 		if errors.Is(err, entval.ErrEmailNotAllowed) {
-			logx.FromContext(reqCtx).Error().Err(err).Str("email", input.Email).Msg("email not allowed")
-
 			return h.InvalidInput(ctx, err)
 		}
 
