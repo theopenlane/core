@@ -14,10 +14,13 @@ import (
 	"github.com/theopenlane/echox/middleware/echocontext"
 
 	"github.com/theopenlane/core/common/enums"
+	coremodels "github.com/theopenlane/core/common/models"
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"github.com/theopenlane/iam/auth"
 	"gotest.tools/v3/assert"
@@ -284,4 +287,117 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 		Exist(ownerCtx)
 	assert.NilError(t, err)
 	assert.Check(t, exists)
+}
+
+func TestVerifyHandler_AutoJoinSkipsInactiveOrgs(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+
+	suite.registerTestHandler("GET", "verify", suite.h.VerifyEmail)
+
+	ec := echocontext.NewTestEchoContext().Request().Context()
+	ctx := auth.WithInternalOperationContext(ec)
+
+	const allowedDomain = "expired-autojoin.com"
+
+	inactiveOwner := suite.userBuilder(ctx)
+	baseOnlyOwner := suite.userBuilder(ctx)
+	activeOwner := suite.userBuilder(ctx)
+
+	testCases := []struct {
+		name               string
+		owner              testUserDetails
+		expectedMembership bool
+	}{
+		{
+			name:               "active non-base module",
+			owner:              activeOwner,
+			expectedMembership: true,
+		},
+		{
+			name:               "all modules inactive",
+			owner:              inactiveOwner,
+			expectedMembership: false,
+		},
+		{
+			name:               "only base module remains",
+			owner:              baseOnlyOwner,
+			expectedMembership: false,
+		},
+	}
+
+	for _, tc := range testCases {
+		updated, err := suite.db.OrganizationSetting.Update().
+			Where(organizationsetting.OrganizationID(tc.owner.OrganizationID)).
+			SetAllowedEmailDomains([]string{allowedDomain}).
+			SetAllowMatchingDomainsAutojoin(true).
+			Save(tc.owner.UserCtx)
+		assert.NilError(t, err)
+		assert.Equal(t, updated, 1)
+	}
+
+	updated, err := suite.db.OrgModule.Update().
+		Where(orgmodule.OwnerID(inactiveOwner.OrganizationID)).
+		SetActive(false).
+		Save(inactiveOwner.UserCtx)
+	assert.NilError(t, err)
+	assert.Assert(t, updated > 0)
+
+	removed, err := suite.db.OrgModule.Delete().
+		Where(
+			orgmodule.OwnerID(baseOnlyOwner.OrganizationID),
+			orgmodule.ModuleNEQ(coremodels.CatalogBaseModule),
+		).
+		Exec(baseOnlyOwner.UserCtx)
+	assert.NilError(t, err)
+	assert.Assert(t, removed > 0)
+
+	member := suite.userBuilderWithInput(ctx, &userInput{
+		email:    ulids.New().String() + "@" + allowedDomain,
+		password: validPassword,
+	})
+
+	user := handlers.User{
+		FirstName: member.UserInfo.FirstName,
+		LastName:  member.UserInfo.LastName,
+		Email:     member.UserInfo.Email,
+		ID:        member.ID,
+	}
+	assert.NilError(t, user.CreateVerificationToken())
+
+	ttl, err := time.Parse(time.RFC3339Nano, user.EmailVerificationExpires.String)
+	assert.NilError(t, err)
+
+	et := suite.db.EmailVerificationToken.Create().
+		SetOwner(member.UserInfo).
+		SetToken(user.EmailVerificationToken.String).
+		SetEmail(user.Email).
+		SetSecret(user.EmailVerificationSecret).
+		SetTTL(ttl).
+		SaveX(member.UserCtx)
+
+	target := fmt.Sprintf("/verify?token=%s", et.Token)
+	req := httptest.NewRequest(http.MethodGet, target, nil)
+	recorder := httptest.NewRecorder()
+
+	suite.e.ServeHTTP(recorder, req)
+
+	assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
+
+	var out models.VerifyResponse
+	assert.NilError(t, json.NewDecoder(recorder.Body).Decode(&out))
+	claims := accessTokenClaims(t, out.AccessToken)
+	assert.Check(t, is.Equal(activeOwner.OrganizationID, claims["org"]))
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			exists, err := suite.db.OrgMembership.Query().
+				Where(
+					orgmembership.UserID(user.ID),
+					orgmembership.OrganizationID(tc.owner.OrganizationID),
+				).
+				Exist(tc.owner.UserCtx)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(tc.expectedMembership, exists))
+		})
+	}
 }
