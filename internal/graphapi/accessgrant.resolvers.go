@@ -10,6 +10,7 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	gqlgenerated "github.com/theopenlane/core/v2/internal/graphapi/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
@@ -27,9 +28,17 @@ func (r *mutationResolver) CreateAccessGrant(ctx context.Context, input generate
 		return nil, rout.NewMissingRequiredFieldError("owner_id")
 	}
 
-	res, err := withTransactionalMutation(ctx).AccessGrant.Create().SetInput(input).Save(ctx)
+	c := withTransactionalMutation(ctx)
+
+	res, err := c.AccessGrant.Create().SetInput(input).Save(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "accessgrant"})
+	}
+
+	if docIDs := accessGrantDocIDsFromInput(ctx, "trustCenterDocIDs"); len(docIDs) > 0 {
+		if err := hooks.AddAccessGrantDocuments(ctx, c, res.ID, docIDs); err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "accessgrant"})
+		}
 	}
 
 	return &model.AccessGrantCreatePayload{
@@ -39,7 +48,9 @@ func (r *mutationResolver) CreateAccessGrant(ctx context.Context, input generate
 
 // UpdateAccessGrant is the resolver for the updateAccessGrant field.
 func (r *mutationResolver) UpdateAccessGrant(ctx context.Context, id string, input generated.UpdateAccessGrantInput) (*model.AccessGrantUpdatePayload, error) {
-	res, err := withTransactionalMutation(ctx).AccessGrant.Get(ctx, id)
+	c := withTransactionalMutation(ctx)
+
+	res, err := c.AccessGrant.Get(ctx, id)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessgrant"})
 	}
@@ -58,6 +69,19 @@ func (r *mutationResolver) UpdateAccessGrant(ctx context.Context, id string, inp
 	res, err = req.Save(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessgrant"})
+	}
+
+	// the documents are written after the save, which is what authorizes the caller to edit the grant
+	if docIDs := accessGrantDocIDsFromInput(ctx, "removeTrustCenterDocIDs"); len(docIDs) > 0 {
+		if err := hooks.RemoveAccessGrantDocuments(ctx, c, res.ID, docIDs); err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessgrant"})
+		}
+	}
+
+	if docIDs := accessGrantDocIDsFromInput(ctx, "addTrustCenterDocIDs"); len(docIDs) > 0 {
+		if err := hooks.AddAccessGrantDocuments(ctx, c, res.ID, docIDs); err != nil {
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessgrant"})
+		}
 	}
 
 	return &model.AccessGrantUpdatePayload{

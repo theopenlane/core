@@ -2,10 +2,12 @@ package hooks_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
@@ -182,15 +184,7 @@ func TestHookAccessGrantLifecycle(t *testing.T) {
 	})
 
 	t.Run("a document that is not protected cannot be named", func(t *testing.T) {
-		err := s.client.AccessGrant.UpdateOneID(grant.ID).AddTrustCenterDocIDs(f.publicDocID).Exec(f.ctx)
-		assert.Check(t, is.ErrorIs(err, hooks.ErrDocumentNotGrantable))
-
-		_, err = s.client.AccessGrant.Create().
-			SetOwnerID(f.orgID).
-			SetTrustCenterID(f.trustCenterID).
-			SetEmail(gofakeit.Email()).
-			AddTrustCenterDocIDs(f.publicDocID).
-			Save(f.ctx)
+		err := hooks.AddAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.publicDocID})
 		assert.Check(t, is.ErrorIs(err, hooks.ErrDocumentNotGrantable))
 	})
 
@@ -620,5 +614,134 @@ func TestHookDocumentDataTrustCenterNDASigningLink(t *testing.T) {
 
 		err := sign(signingLink, email)
 		assert.Check(t, is.ErrorContains(err, "already signed"))
+	})
+}
+
+func TestHookAccessGrantDocuments(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	newGrant := func(t *testing.T) *generated.AccessGrant {
+		t.Helper()
+
+		grant, err := s.client.AccessGrant.Create().
+			SetOwnerID(f.orgID).
+			SetTrustCenterID(f.trustCenterID).
+			SetEmail(gofakeit.Email()).
+			SetScope(enums.AccessGrantScopeSelected).
+			Save(f.ctx)
+		assert.NilError(t, err)
+
+		return grant
+	}
+
+	grantRows := func(t *testing.T, grantID string) []*generated.AccessGrantDocument {
+		t.Helper()
+
+		rows, err := s.client.AccessGrantDocument.Query().
+			Where(accessgrantdocument.AccessGrantID(grantID)).
+			All(f.ctx)
+		assert.NilError(t, err)
+
+		return rows
+	}
+
+	protected := slices.Sorted(slices.Values([]string{f.autoDocID, f.manualDocID}))
+
+	t.Run("documents added to a pending grant are named but give no access until it is approved", func(t *testing.T) {
+		s := s.withT(t)
+		grant := newGrant(t)
+
+		err := hooks.AddAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.autoDocID, f.manualDocID})
+		assert.NilError(t, err)
+
+		rows := grantRows(t, grant.ID)
+		assert.Check(t, is.Len(rows, 2))
+
+		for _, row := range rows {
+			assert.Check(t, is.Equal(enums.AccessGrantStatusPending, row.Status))
+			assert.Check(t, row.ApprovalMethod == nil)
+			assert.Check(t, row.GrantedByUserID == nil)
+			assert.Check(t, row.ApprovedAt == nil && row.GrantedAt == nil)
+		}
+
+		assert.Check(t, is.Len(s.activeGrantDocIDs(f.ctx, grant.ID), 0))
+		assert.Check(t, !s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, !s.isGrantee(grant.ID, f.manualDocID))
+
+		assert.NilError(t, s.client.AccessGrant.UpdateOneID(grant.ID).SetStatus(enums.AccessGrantStatusActive).Exec(f.ctx))
+
+		active := s.activeGrantDocIDs(f.ctx, grant.ID)
+		slices.Sort(active)
+		assert.Check(t, is.DeepEqual(protected, active))
+		assert.Check(t, s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+	})
+
+	t.Run("a document that cannot be named among several adds none of them", func(t *testing.T) {
+		s := s.withT(t)
+		grant := newGrant(t)
+
+		assert.NilError(t, s.client.AccessGrant.UpdateOneID(grant.ID).SetStatus(enums.AccessGrantStatusActive).Exec(f.ctx))
+
+		err := hooks.AddAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.autoDocID, f.manualDocID, f.publicDocID})
+		assert.Check(t, is.ErrorIs(err, hooks.ErrDocumentNotGrantable))
+
+		assert.Check(t, is.Len(grantRows(t, grant.ID), 0))
+		assert.Check(t, !s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, !s.isGrantee(grant.ID, f.manualDocID))
+	})
+
+	grant := newGrant(t)
+
+	assert.NilError(t, s.client.AccessGrant.UpdateOneID(grant.ID).SetStatus(enums.AccessGrantStatusActive).Exec(f.ctx))
+
+	t.Run("documents added to an active grant are active at once, with one row for each", func(t *testing.T) {
+		s := s.withT(t)
+
+		// a document given more than once is added once
+		err := hooks.AddAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.autoDocID, f.manualDocID, f.autoDocID})
+		assert.NilError(t, err)
+
+		rows := grantRows(t, grant.ID)
+		assert.Check(t, is.Len(rows, 2))
+
+		rowIDs := lo.Map(rows, func(row *generated.AccessGrantDocument, _ int) string { return row.ID })
+		assert.Check(t, is.Len(lo.Uniq(rowIDs), len(rows)))
+
+		for _, row := range rows {
+			assert.Check(t, is.Equal(enums.AccessGrantStatusActive, row.Status))
+			assert.Assert(t, row.ApprovalMethod != nil && row.GrantedByUserID != nil)
+			assert.Check(t, is.Equal(enums.AccessGrantApprovalMethodManual, *row.ApprovalMethod))
+			assert.Check(t, is.Equal(f.userID, *row.GrantedByUserID))
+			assert.Check(t, row.ApprovedAt != nil && row.GrantedAt != nil)
+		}
+
+		active := s.activeGrantDocIDs(f.ctx, grant.ID)
+		slices.Sort(active)
+		assert.Check(t, is.DeepEqual(protected, active))
+		assert.Check(t, s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+	})
+
+	t.Run("adding a document the grant already names changes nothing", func(t *testing.T) {
+		s := s.withT(t)
+
+		err := hooks.AddAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.manualDocID})
+		assert.NilError(t, err)
+
+		assert.Check(t, is.Len(grantRows(t, grant.ID), 2))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+	})
+
+	t.Run("several documents are removed in one call", func(t *testing.T) {
+		s := s.withT(t)
+
+		err := hooks.RemoveAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.autoDocID, f.manualDocID})
+		assert.NilError(t, err)
+
+		assert.Check(t, is.Len(grantRows(t, grant.ID), 0))
+		assert.Check(t, !s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, !s.isGrantee(grant.ID, f.manualDocID))
 	})
 }

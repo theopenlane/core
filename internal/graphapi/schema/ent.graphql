@@ -13364,7 +13364,6 @@ input CreateAccessGrantInput {
   expiresAt: Time
   ownerID: ID
   trustCenterID: ID
-  trustCenterDocIDs: [ID!]
 }
 """
 CreateActionPlanInput is used for create ActionPlan object.
@@ -78621,9 +78620,6 @@ input UpdateAccessGrantInput {
   """
   expiresAt: Time
   clearExpiresAt: Boolean
-  addTrustCenterDocIDs: [ID!]
-  removeTrustCenterDocIDs: [ID!]
-  clearTrustCenterDocs: Boolean
 }
 """
 UpdateActionPlanInput is used for update ActionPlan object.
