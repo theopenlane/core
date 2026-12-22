@@ -184,15 +184,7 @@ func TestHookAccessGrantLifecycle(t *testing.T) {
 	})
 
 	t.Run("a document that is not protected cannot be named", func(t *testing.T) {
-		err := s.client.AccessGrant.UpdateOneID(grant.ID).AddTrustCenterDocIDs(f.publicDocID).Exec(f.ctx)
-		assert.Check(t, is.ErrorIs(err, hooks.ErrDocumentNotGrantable))
-
-		_, err = s.client.AccessGrant.Create().
-			SetOwnerID(f.orgID).
-			SetTrustCenterID(f.trustCenterID).
-			SetEmail(gofakeit.Email()).
-			AddTrustCenterDocIDs(f.publicDocID).
-			Save(f.ctx)
+		err := hooks.AddAccessGrantDocuments(f.ctx, s.client, grant.ID, []string{f.publicDocID})
 		assert.Check(t, is.ErrorIs(err, hooks.ErrDocumentNotGrantable))
 	})
 

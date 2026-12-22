@@ -11,12 +11,17 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
+	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 )
 
 // HookAccessGrantDocument validates a document added to an access grant and syncs the tuples of the grant when its documents change
 func HookAccessGrantDocument() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.AccessGrantDocumentFunc(func(ctx context.Context, m *generated.AccessGrantDocumentMutation) (generated.Value, error) {
+			if contextx.IsAccessGrantDocumentBatch(ctx) {
+				return next.Mutate(ctx, m)
+			}
+
 			grantIDs, err := accessGrantIDsFromDocumentMutation(ctx, m)
 			if err != nil {
 				return nil, err
@@ -89,6 +94,10 @@ func accessGrantIDsFromDocumentMutation(ctx context.Context, m *generated.Access
 
 // AddAccessGrantDocuments adds the documents to the access grant, one row for each document it does not already name
 func AddAccessGrantDocuments(ctx context.Context, client *generated.Client, grantID string, docIDs []string) error {
+	if len(docIDs) == 0 {
+		return nil
+	}
+
 	held, err := client.AccessGrantDocument.Query().
 		Where(accessgrantdocument.AccessGrantID(grantID), accessgrantdocument.TrustCenterDocIDIn(docIDs...)).
 		Select(accessgrantdocument.FieldTrustCenterDocID).
@@ -99,21 +108,52 @@ func AddAccessGrantDocuments(ctx context.Context, client *generated.Client, gran
 		return err
 	}
 
-	builders := lo.Map(lo.Without(lo.Uniq(docIDs), held...), func(docID string, _ int) *generated.AccessGrantDocumentCreate {
+	added := lo.Without(lo.Uniq(docIDs), held...)
+	if len(added) == 0 {
+		return nil
+	}
+
+	grantIDs := []string{grantID}
+
+	before, err := loadAccessGrants(ctx, client, grantIDs)
+	if err != nil {
+		return err
+	}
+
+	trustCenterID := lo.FirstOrEmpty(lo.Map(before, func(g *generated.AccessGrant, _ int) string { return g.TrustCenterID }))
+
+	if err := checkGrantableDocuments(ctx, client, trustCenterID, added); err != nil {
+		return err
+	}
+
+	builders := lo.Map(added, func(docID string, _ int) *generated.AccessGrantDocumentCreate {
 		return client.AccessGrantDocument.Create().SetAccessGrantID(grantID).SetTrustCenterDocID(docID)
 	})
 
-	if err := client.AccessGrantDocument.CreateBulk(builders...).Exec(auth.WithInternalOperationContext(ctx)); err != nil {
+	if err := client.AccessGrantDocument.CreateBulk(builders...).Exec(contextx.WithAccessGrantDocumentBatch(auth.WithInternalOperationContext(ctx))); err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to add access grant documents")
 
 		return err
 	}
 
-	return nil
+	if err := settleAccessGrantDocuments(ctx, client, grantIDs); err != nil {
+		return err
+	}
+
+	after, err := loadAccessGrants(ctx, client, grantIDs)
+	if err != nil {
+		return err
+	}
+
+	return syncAccessGrantTuples(ctx, &client.Authz, before, after)
 }
 
 // RemoveAccessGrantDocuments removes the documents from the access grant
 func RemoveAccessGrantDocuments(ctx context.Context, client *generated.Client, grantID string, docIDs []string) error {
+	if len(docIDs) == 0 {
+		return nil
+	}
+
 	if _, err := client.AccessGrantDocument.Delete().
 		Where(accessgrantdocument.AccessGrantID(grantID), accessgrantdocument.TrustCenterDocIDIn(docIDs...)).
 		Exec(auth.WithInternalOperationContext(ctx)); err != nil {
