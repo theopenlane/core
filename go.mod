@@ -137,7 +137,7 @@ require (
 	github.com/zitadel/zitadel-go/v3 v3.30.1
 	goauthentik.io/api/v3 v3.2026110.0
 	gocloud.dev v0.50.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0
