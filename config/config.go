@@ -232,6 +232,8 @@ type PoolConfig struct {
 var (
 	defaultConfigFilePath         = "./config/.config.yaml"
 	ErrStripeWebhookVersionsMatch = errors.New("subscription.stripewebhookapiversion must differ from subscription.stripewebhookdiscardapiversion")
+	// ErrWorkflowsRequireGala is returned when workflows are enabled without the gala runtime
+	ErrWorkflowsRequireGala = errors.New("workflows enabled without gala runtime: enable gala or disable workflows")
 )
 
 // Option configures the Config
@@ -414,6 +416,10 @@ func (c *Config) validate() error {
 		ent.StripeWebhookDiscardAPIVersion != "" &&
 		ent.StripeWebhookAPIVersion == ent.StripeWebhookDiscardAPIVersion {
 		return fmt.Errorf("subscription.stripewebhookapiversion (%s) must differ from subscription.stripewebhookdiscardapiversion: %w", ent.StripeWebhookAPIVersion, ErrStripeWebhookVersionsMatch)
+	}
+
+	if c.Workflows.Enabled && !c.Gala.Enabled {
+		return ErrWorkflowsRequireGala
 	}
 
 	return nil
