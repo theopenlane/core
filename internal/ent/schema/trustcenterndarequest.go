@@ -253,6 +253,7 @@ func (TrustCenterNDARequest) Indexes() []ent.Index {
 func (TrustCenterNDARequest) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaTrustCenterNDARequest),
+		entx.SequentialBulkCreate(),
 		entfga.SelfAccessChecks(),
 		entx.ConsoleRoute(entx.WithConsoleBase("trust-center/NDAs")),
 	}
