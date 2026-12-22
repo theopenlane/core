@@ -22,7 +22,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -163,8 +162,6 @@ type Client struct {
 	AccessGrant *AccessGrantClient
 	// AccessGrantDocument is the client for interacting with the AccessGrantDocument builders.
 	AccessGrantDocument *AccessGrantDocumentClient
-	// AccessRule is the client for interacting with the AccessRule builders.
-	AccessRule *AccessRuleClient
 	// ActionPlan is the client for interacting with the ActionPlan builders.
 	ActionPlan *ActionPlanClient
 	// Assessment is the client for interacting with the Assessment builders.
@@ -405,7 +402,6 @@ func (c *Client) init() {
 	c.AccessEvent = NewAccessEventClient(c.config)
 	c.AccessGrant = NewAccessGrantClient(c.config)
 	c.AccessGrantDocument = NewAccessGrantDocumentClient(c.config)
-	c.AccessRule = NewAccessRuleClient(c.config)
 	c.ActionPlan = NewActionPlanClient(c.config)
 	c.Assessment = NewAssessmentClient(c.config)
 	c.AssessmentPolicy = NewAssessmentPolicyClient(c.config)
@@ -716,7 +712,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		AccessEvent:                 NewAccessEventClient(cfg),
 		AccessGrant:                 NewAccessGrantClient(cfg),
 		AccessGrantDocument:         NewAccessGrantDocumentClient(cfg),
-		AccessRule:                  NewAccessRuleClient(cfg),
 		ActionPlan:                  NewActionPlanClient(cfg),
 		Assessment:                  NewAssessmentClient(cfg),
 		AssessmentPolicy:            NewAssessmentPolicyClient(cfg),
@@ -848,7 +843,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		AccessEvent:                 NewAccessEventClient(cfg),
 		AccessGrant:                 NewAccessGrantClient(cfg),
 		AccessGrantDocument:         NewAccessGrantDocumentClient(cfg),
-		AccessRule:                  NewAccessRuleClient(cfg),
 		ActionPlan:                  NewActionPlanClient(cfg),
 		Assessment:                  NewAssessmentClient(cfg),
 		AssessmentPolicy:            NewAssessmentPolicyClient(cfg),
@@ -986,13 +980,13 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.APIToken, c.AccessEvent, c.AccessGrant, c.AccessGrantDocument, c.AccessRule,
-		c.ActionPlan, c.Assessment, c.AssessmentPolicy, c.AssessmentResponse, c.Asset,
-		c.Campaign, c.CampaignTarget, c.CheckResult, c.Contact, c.Control,
-		c.ControlImplementation, c.ControlObjective, c.CustomDomain, c.CustomTypeEnum,
-		c.DNSVerification, c.DirectoryAccount, c.DirectoryGroup, c.DirectoryMembership,
-		c.Discussion, c.DocumentData, c.EmailTemplate, c.EmailVerificationToken,
-		c.Enrichment, c.Entity, c.EntityType, c.Event, c.Evidence, c.Export, c.File,
+		c.APIToken, c.AccessEvent, c.AccessGrant, c.AccessGrantDocument, c.ActionPlan,
+		c.Assessment, c.AssessmentPolicy, c.AssessmentResponse, c.Asset, c.Campaign,
+		c.CampaignTarget, c.CheckResult, c.Contact, c.Control, c.ControlImplementation,
+		c.ControlObjective, c.CustomDomain, c.CustomTypeEnum, c.DNSVerification,
+		c.DirectoryAccount, c.DirectoryGroup, c.DirectoryMembership, c.Discussion,
+		c.DocumentData, c.EmailTemplate, c.EmailVerificationToken, c.Enrichment,
+		c.Entity, c.EntityType, c.Event, c.Evidence, c.Export, c.File,
 		c.FileDownloadToken, c.Finding, c.FindingControl, c.Group, c.GroupMembership,
 		c.GroupSetting, c.Hush, c.IdentityHolder, c.ImpersonationEvent, c.Integration,
 		c.IntegrationRun, c.IntegrationWebhook, c.InternalPolicy, c.Invite,
@@ -1021,13 +1015,13 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.APIToken, c.AccessEvent, c.AccessGrant, c.AccessGrantDocument, c.AccessRule,
-		c.ActionPlan, c.Assessment, c.AssessmentPolicy, c.AssessmentResponse, c.Asset,
-		c.Campaign, c.CampaignTarget, c.CheckResult, c.Contact, c.Control,
-		c.ControlImplementation, c.ControlObjective, c.CustomDomain, c.CustomTypeEnum,
-		c.DNSVerification, c.DirectoryAccount, c.DirectoryGroup, c.DirectoryMembership,
-		c.Discussion, c.DocumentData, c.EmailTemplate, c.EmailVerificationToken,
-		c.Enrichment, c.Entity, c.EntityType, c.Event, c.Evidence, c.Export, c.File,
+		c.APIToken, c.AccessEvent, c.AccessGrant, c.AccessGrantDocument, c.ActionPlan,
+		c.Assessment, c.AssessmentPolicy, c.AssessmentResponse, c.Asset, c.Campaign,
+		c.CampaignTarget, c.CheckResult, c.Contact, c.Control, c.ControlImplementation,
+		c.ControlObjective, c.CustomDomain, c.CustomTypeEnum, c.DNSVerification,
+		c.DirectoryAccount, c.DirectoryGroup, c.DirectoryMembership, c.Discussion,
+		c.DocumentData, c.EmailTemplate, c.EmailVerificationToken, c.Enrichment,
+		c.Entity, c.EntityType, c.Event, c.Evidence, c.Export, c.File,
 		c.FileDownloadToken, c.Finding, c.FindingControl, c.Group, c.GroupMembership,
 		c.GroupSetting, c.Hush, c.IdentityHolder, c.ImpersonationEvent, c.Integration,
 		c.IntegrationRun, c.IntegrationWebhook, c.InternalPolicy, c.Invite,
@@ -1139,8 +1133,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AccessGrant.mutate(ctx, m)
 	case *AccessGrantDocumentMutation:
 		return c.AccessGrantDocument.mutate(ctx, m)
-	case *AccessRuleMutation:
-		return c.AccessRule.mutate(ctx, m)
 	case *ActionPlanMutation:
 		return c.ActionPlan.mutate(ctx, m)
 	case *AssessmentMutation:
@@ -1868,22 +1860,6 @@ func (c *AccessGrantClient) QueryAccessEvents(_m *AccessGrant) *AccessEventQuery
 	return query
 }
 
-// QueryAccessRule queries the access_rule edge of a AccessGrant.
-func (c *AccessGrantClient) QueryAccessRule(_m *AccessGrant) *AccessRuleQuery {
-	query := (&AccessRuleClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, id),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, accessgrant.AccessRuleTable, accessgrant.AccessRuleColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryOauthTokens queries the oauth_tokens edge of a AccessGrant.
 func (c *AccessGrantClient) QueryOauthTokens(_m *AccessGrant) *OauthTokenQuery {
 	query := (&OauthTokenClient{config: c.config}).Query()
@@ -2115,22 +2091,6 @@ func (c *AccessGrantDocumentClient) QueryTrustCenterDoc(_m *AccessGrantDocument)
 	return query
 }
 
-// QueryAccessRule queries the access_rule edge of a AccessGrantDocument.
-func (c *AccessGrantDocumentClient) QueryAccessRule(_m *AccessGrantDocument) *AccessRuleQuery {
-	query := (&AccessRuleClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, id),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, accessgrantdocument.AccessRuleTable, accessgrantdocument.AccessRuleColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryGrantedByUser queries the granted_by_user edge of a AccessGrantDocument.
 func (c *AccessGrantDocumentClient) QueryGrantedByUser(_m *AccessGrantDocument) *UserQuery {
 	query := (&UserClient{config: c.config}).Query()
@@ -2186,221 +2146,6 @@ func (c *AccessGrantDocumentClient) mutate(ctx context.Context, m *AccessGrantDo
 		return (&AccessGrantDocumentDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("generated: unknown AccessGrantDocument mutation op: %q", m.Op())
-	}
-}
-
-// AccessRuleClient is a client for the AccessRule schema.
-type AccessRuleClient struct {
-	config
-}
-
-// NewAccessRuleClient returns a client for the AccessRule from the given config.
-func NewAccessRuleClient(c config) *AccessRuleClient {
-	return &AccessRuleClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `accessrule.Hooks(f(g(h())))`.
-func (c *AccessRuleClient) Use(hooks ...Hook) {
-	c.hooks.AccessRule = append(c.hooks.AccessRule, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `accessrule.Intercept(f(g(h())))`.
-func (c *AccessRuleClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AccessRule = append(c.inters.AccessRule, interceptors...)
-}
-
-// Create returns a builder for creating a AccessRule entity.
-func (c *AccessRuleClient) Create() *AccessRuleCreate {
-	mutation := newAccessRuleMutation(c.config, OpCreate)
-	return &AccessRuleCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AccessRule entities.
-func (c *AccessRuleClient) CreateBulk(builders ...*AccessRuleCreate) *AccessRuleCreateBulk {
-	return &AccessRuleCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AccessRuleClient) MapCreateBulk(slice any, setFunc func(*AccessRuleCreate, int)) *AccessRuleCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AccessRuleCreateBulk{err: fmt.Errorf("calling to AccessRuleClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AccessRuleCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AccessRuleCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AccessRule.
-func (c *AccessRuleClient) Update() *AccessRuleUpdate {
-	mutation := newAccessRuleMutation(c.config, OpUpdate)
-	return &AccessRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AccessRuleClient) UpdateOne(_m *AccessRule) *AccessRuleUpdateOne {
-	mutation := newAccessRuleMutation(c.config, OpUpdateOne, withAccessRule(_m))
-	return &AccessRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AccessRuleClient) UpdateOneID(id string) *AccessRuleUpdateOne {
-	mutation := newAccessRuleMutation(c.config, OpUpdateOne, withAccessRuleID(id))
-	return &AccessRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AccessRule.
-func (c *AccessRuleClient) Delete() *AccessRuleDelete {
-	mutation := newAccessRuleMutation(c.config, OpDelete)
-	return &AccessRuleDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AccessRuleClient) DeleteOne(_m *AccessRule) *AccessRuleDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AccessRuleClient) DeleteOneID(id string) *AccessRuleDeleteOne {
-	builder := c.Delete().Where(accessrule.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AccessRuleDeleteOne{builder}
-}
-
-// Query returns a query builder for AccessRule.
-func (c *AccessRuleClient) Query() *AccessRuleQuery {
-	return &AccessRuleQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAccessRule},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AccessRule entity by its id.
-func (c *AccessRuleClient) Get(ctx context.Context, id string) (*AccessRule, error) {
-	return c.Query().Where(accessrule.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AccessRuleClient) GetX(ctx context.Context, id string) *AccessRule {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// QueryOwner queries the owner edge of a AccessRule.
-func (c *AccessRuleClient) QueryOwner(_m *AccessRule) *OrganizationQuery {
-	query := (&OrganizationClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessrule.Table, accessrule.FieldID, id),
-			sqlgraph.To(organization.Table, organization.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, accessrule.OwnerTable, accessrule.OwnerColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryTrustCenter queries the trust_center edge of a AccessRule.
-func (c *AccessRuleClient) QueryTrustCenter(_m *AccessRule) *TrustCenterQuery {
-	query := (&TrustCenterClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessrule.Table, accessrule.FieldID, id),
-			sqlgraph.To(trustcenter.Table, trustcenter.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, accessrule.TrustCenterTable, accessrule.TrustCenterColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryTrustCenterDocs queries the trust_center_docs edge of a AccessRule.
-func (c *AccessRuleClient) QueryTrustCenterDocs(_m *AccessRule) *TrustCenterDocQuery {
-	query := (&TrustCenterDocClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessrule.Table, accessrule.FieldID, id),
-			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, false, accessrule.TrustCenterDocsTable, accessrule.TrustCenterDocsPrimaryKey...),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAccessGrants queries the access_grants edge of a AccessRule.
-func (c *AccessRuleClient) QueryAccessGrants(_m *AccessRule) *AccessGrantQuery {
-	query := (&AccessGrantClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessrule.Table, accessrule.FieldID, id),
-			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, accessrule.AccessGrantsTable, accessrule.AccessGrantsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAccessGrantDocuments queries the access_grant_documents edge of a AccessRule.
-func (c *AccessRuleClient) QueryAccessGrantDocuments(_m *AccessRule) *AccessGrantDocumentQuery {
-	query := (&AccessGrantDocumentClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessrule.Table, accessrule.FieldID, id),
-			sqlgraph.To(accessgrantdocument.Table, accessgrantdocument.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, accessrule.AccessGrantDocumentsTable, accessrule.AccessGrantDocumentsColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// Hooks returns the client hooks.
-func (c *AccessRuleClient) Hooks() []Hook {
-	hooks := c.hooks.AccessRule
-	return append(hooks[:len(hooks):len(hooks)], accessrule.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *AccessRuleClient) Interceptors() []Interceptor {
-	inters := c.inters.AccessRule
-	return append(inters[:len(inters):len(inters)], accessrule.Interceptors[:]...)
-}
-
-func (c *AccessRuleClient) mutate(ctx context.Context, m *AccessRuleMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AccessRuleCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AccessRuleUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AccessRuleUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AccessRuleDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("generated: unknown AccessRule mutation op: %q", m.Op())
 	}
 }
 
@@ -23780,22 +23525,6 @@ func (c *OrganizationClient) QueryAccessEvents(_m *Organization) *AccessEventQue
 	return query
 }
 
-// QueryAccessRules queries the access_rules edge of a Organization.
-func (c *OrganizationClient) QueryAccessRules(_m *Organization) *AccessRuleQuery {
-	query := (&AccessRuleClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(organization.Table, organization.FieldID, id),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessRulesTable, organization.AccessRulesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryMembers queries the members edge of a Organization.
 func (c *OrganizationClient) QueryMembers(_m *Organization) *OrgMembershipQuery {
 	query := (&OrgMembershipClient{config: c.config}).Query()
@@ -33201,22 +32930,6 @@ func (c *TrustCenterClient) QueryCampaigns(_m *TrustCenter) *CampaignQuery {
 	return query
 }
 
-// QueryAccessRules queries the access_rules edge of a TrustCenter.
-func (c *TrustCenterClient) QueryAccessRules(_m *TrustCenter) *AccessRuleQuery {
-	query := (&AccessRuleClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(trustcenter.Table, trustcenter.FieldID, id),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, trustcenter.AccessRulesTable, trustcenter.AccessRulesColumn),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
 // QueryAccessEvents queries the access_events edge of a TrustCenter.
 func (c *TrustCenterClient) QueryAccessEvents(_m *TrustCenter) *AccessEventQuery {
 	query := (&AccessEventClient{config: c.config}).Query()
@@ -33688,22 +33401,6 @@ func (c *TrustCenterDocClient) QueryAccessGrants(_m *TrustCenterDoc) *AccessGran
 			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, id),
 			sqlgraph.To(accessgrant.Table, accessgrant.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, true, trustcenterdoc.AccessGrantsTable, trustcenterdoc.AccessGrantsPrimaryKey...),
-		)
-		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
-		return fromV, nil
-	}
-	return query
-}
-
-// QueryAccessRules queries the access_rules edge of a TrustCenterDoc.
-func (c *TrustCenterDocClient) QueryAccessRules(_m *TrustCenterDoc) *AccessRuleQuery {
-	query := (&AccessRuleClient{config: c.config}).Query()
-	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
-		id := _m.ID
-		step := sqlgraph.NewStep(
-			sqlgraph.From(trustcenterdoc.Table, trustcenterdoc.FieldID, id),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, true, trustcenterdoc.AccessRulesTable, trustcenterdoc.AccessRulesPrimaryKey...),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -39352,24 +39049,24 @@ func (c *WorkflowProposalClient) mutate(ctx context.Context, m *WorkflowProposal
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		APIToken, AccessEvent, AccessGrant, AccessGrantDocument, AccessRule, ActionPlan,
-		Assessment, AssessmentPolicy, AssessmentResponse, Asset, Campaign,
-		CampaignTarget, CheckResult, Contact, Control, ControlImplementation,
-		ControlObjective, CustomDomain, CustomTypeEnum, DNSVerification,
-		DirectoryAccount, DirectoryGroup, DirectoryMembership, Discussion,
-		DocumentData, EmailTemplate, EmailVerificationToken, Enrichment, Entity,
-		EntityType, Event, Evidence, Export, File, FileDownloadToken, Finding,
-		FindingControl, Group, GroupMembership, GroupSetting, Hush, IdentityHolder,
-		ImpersonationEvent, Integration, IntegrationRun, IntegrationWebhook,
-		InternalPolicy, Invite, MappableDomain, MappedControl, Narrative, Note,
-		Notification, NotificationPreference, NotificationTemplate, OauthGrant,
-		OauthToken, Onboarding, OrgMembership, OrgModule, OrgPrice, OrgProduct,
-		OrgSubscription, Organization, OrganizationBrandingSetting,
-		OrganizationSetting, PasswordResetToken, PersonalAccessToken, Platform,
-		Procedure, Program, ProgramMembership, Remediation, Report, ReportMembership,
-		Review, Risk, SLADefinition, Scan, ShareLink, ShareLinkAccessEvent, Standard,
-		Subcontrol, Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition,
-		Task, Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
+		APIToken, AccessEvent, AccessGrant, AccessGrantDocument, ActionPlan, Assessment,
+		AssessmentPolicy, AssessmentResponse, Asset, Campaign, CampaignTarget,
+		CheckResult, Contact, Control, ControlImplementation, ControlObjective,
+		CustomDomain, CustomTypeEnum, DNSVerification, DirectoryAccount,
+		DirectoryGroup, DirectoryMembership, Discussion, DocumentData, EmailTemplate,
+		EmailVerificationToken, Enrichment, Entity, EntityType, Event, Evidence,
+		Export, File, FileDownloadToken, Finding, FindingControl, Group,
+		GroupMembership, GroupSetting, Hush, IdentityHolder, ImpersonationEvent,
+		Integration, IntegrationRun, IntegrationWebhook, InternalPolicy, Invite,
+		MappableDomain, MappedControl, Narrative, Note, Notification,
+		NotificationPreference, NotificationTemplate, OauthGrant, OauthToken,
+		Onboarding, OrgMembership, OrgModule, OrgPrice, OrgProduct, OrgSubscription,
+		Organization, OrganizationBrandingSetting, OrganizationSetting,
+		PasswordResetToken, PersonalAccessToken, Platform, Procedure, Program,
+		ProgramMembership, Remediation, Report, ReportMembership, Review, Risk,
+		SLADefinition, Scan, ShareLink, ShareLinkAccessEvent, Standard, Subcontrol,
+		Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition, Task,
+		Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
 		TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
 		TrustCenterSubprocessor, TrustCenterWatermarkConfig, UsageLimit, User,
 		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,
@@ -39377,24 +39074,24 @@ type (
 		WorkflowEvent, WorkflowInstance, WorkflowObjectRef, WorkflowProposal []ent.Hook
 	}
 	inters struct {
-		APIToken, AccessEvent, AccessGrant, AccessGrantDocument, AccessRule, ActionPlan,
-		Assessment, AssessmentPolicy, AssessmentResponse, Asset, Campaign,
-		CampaignTarget, CheckResult, Contact, Control, ControlImplementation,
-		ControlObjective, CustomDomain, CustomTypeEnum, DNSVerification,
-		DirectoryAccount, DirectoryGroup, DirectoryMembership, Discussion,
-		DocumentData, EmailTemplate, EmailVerificationToken, Enrichment, Entity,
-		EntityType, Event, Evidence, Export, File, FileDownloadToken, Finding,
-		FindingControl, Group, GroupMembership, GroupSetting, Hush, IdentityHolder,
-		ImpersonationEvent, Integration, IntegrationRun, IntegrationWebhook,
-		InternalPolicy, Invite, MappableDomain, MappedControl, Narrative, Note,
-		Notification, NotificationPreference, NotificationTemplate, OauthGrant,
-		OauthToken, Onboarding, OrgMembership, OrgModule, OrgPrice, OrgProduct,
-		OrgSubscription, Organization, OrganizationBrandingSetting,
-		OrganizationSetting, PasswordResetToken, PersonalAccessToken, Platform,
-		Procedure, Program, ProgramMembership, Remediation, Report, ReportMembership,
-		Review, Risk, SLADefinition, Scan, ShareLink, ShareLinkAccessEvent, Standard,
-		Subcontrol, Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition,
-		Task, Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
+		APIToken, AccessEvent, AccessGrant, AccessGrantDocument, ActionPlan, Assessment,
+		AssessmentPolicy, AssessmentResponse, Asset, Campaign, CampaignTarget,
+		CheckResult, Contact, Control, ControlImplementation, ControlObjective,
+		CustomDomain, CustomTypeEnum, DNSVerification, DirectoryAccount,
+		DirectoryGroup, DirectoryMembership, Discussion, DocumentData, EmailTemplate,
+		EmailVerificationToken, Enrichment, Entity, EntityType, Event, Evidence,
+		Export, File, FileDownloadToken, Finding, FindingControl, Group,
+		GroupMembership, GroupSetting, Hush, IdentityHolder, ImpersonationEvent,
+		Integration, IntegrationRun, IntegrationWebhook, InternalPolicy, Invite,
+		MappableDomain, MappedControl, Narrative, Note, Notification,
+		NotificationPreference, NotificationTemplate, OauthGrant, OauthToken,
+		Onboarding, OrgMembership, OrgModule, OrgPrice, OrgProduct, OrgSubscription,
+		Organization, OrganizationBrandingSetting, OrganizationSetting,
+		PasswordResetToken, PersonalAccessToken, Platform, Procedure, Program,
+		ProgramMembership, Remediation, Report, ReportMembership, Review, Risk,
+		SLADefinition, Scan, ShareLink, ShareLinkAccessEvent, Standard, Subcontrol,
+		Subprocessor, Subscriber, SystemDetail, TFASetting, TagDefinition, Task,
+		Template, TrustCenter, TrustCenterCompliance, TrustCenterDoc,
 		TrustCenterEntity, TrustCenterFAQ, TrustCenterNDARequest, TrustCenterSetting,
 		TrustCenterSubprocessor, TrustCenterWatermarkConfig, UsageLimit, User,
 		UserSetting, VendorRiskScore, VendorScoringConfig, Vulnerability, Webauthn,

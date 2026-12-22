@@ -116,10 +116,6 @@ func (m *AccessGrantMutation) CreateHistoryFromCreate(ctx context.Context) error
 		create = create.SetSubAgency(subAgency)
 	}
 
-	if accessRuleID, exists := m.AccessRuleID(); exists {
-		create = create.SetAccessRuleID(accessRuleID)
-	}
-
 	if status, exists := m.Status(); exists {
 		create = create.SetStatus(status)
 	}
@@ -278,12 +274,6 @@ func (m *AccessGrantMutation) CreateHistoryFromUpdate(ctx context.Context) error
 			create = create.SetSubAgency(accessgrant.SubAgency)
 		}
 
-		if accessRuleID, exists := m.AccessRuleID(); exists {
-			create = create.SetAccessRuleID(accessRuleID)
-		} else {
-			create = create.SetAccessRuleID(accessgrant.AccessRuleID)
-		}
-
 		if status, exists := m.Status(); exists {
 			create = create.SetStatus(status)
 		} else {
@@ -396,7 +386,6 @@ func (m *AccessGrantMutation) CreateHistoryFromDelete(ctx context.Context) error
 			SetNillableCompanyName(accessgrant.CompanyName).
 			SetAgency(accessgrant.Agency).
 			SetSubAgency(accessgrant.SubAgency).
-			SetAccessRuleID(accessgrant.AccessRuleID).
 			SetStatus(accessgrant.Status).
 			SetScope(accessgrant.Scope).
 			SetNillableApprovalMethod(accessgrant.ApprovalMethod).
@@ -491,10 +480,6 @@ func (m *AccessGrantDocumentMutation) CreateHistoryFromCreate(ctx context.Contex
 
 	if grantedByUserID, exists := m.GrantedByUserID(); exists {
 		create = create.SetNillableGrantedByUserID(&grantedByUserID)
-	}
-
-	if accessRuleID, exists := m.AccessRuleID(); exists {
-		create = create.SetNillableAccessRuleID(&accessRuleID)
 	}
 
 	if grantedAt, exists := m.GrantedAt(); exists {
@@ -615,12 +600,6 @@ func (m *AccessGrantDocumentMutation) CreateHistoryFromUpdate(ctx context.Contex
 			create = create.SetNillableGrantedByUserID(accessgrantdocument.GrantedByUserID)
 		}
 
-		if accessRuleID, exists := m.AccessRuleID(); exists {
-			create = create.SetNillableAccessRuleID(&accessRuleID)
-		} else {
-			create = create.SetNillableAccessRuleID(accessgrantdocument.AccessRuleID)
-		}
-
 		if grantedAt, exists := m.GrantedAt(); exists {
 			create = create.SetNillableGrantedAt(&grantedAt)
 		} else {
@@ -689,296 +668,9 @@ func (m *AccessGrantDocumentMutation) CreateHistoryFromDelete(ctx context.Contex
 			SetNillableApprovedAt(accessgrantdocument.ApprovedAt).
 			SetNillableApprovalMethod(accessgrantdocument.ApprovalMethod).
 			SetNillableGrantedByUserID(accessgrantdocument.GrantedByUserID).
-			SetNillableAccessRuleID(accessgrantdocument.AccessRuleID).
 			SetNillableGrantedAt(accessgrantdocument.GrantedAt).
 			SetNillableRevokedAt(accessgrantdocument.RevokedAt).
 			SetNillableRevokedByUserID(accessgrantdocument.RevokedByUserID).
-			Save(ctx)
-		if err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
-
-func (m *AccessRuleMutation) skipper(ctx context.Context) bool {
-
-	if PurgeHistoryEnabled(ctx) {
-		return true
-	}
-
-	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
-
-}
-
-func (m *AccessRuleMutation) CreateHistoryFromCreate(ctx context.Context) error {
-	ctx = history.WithContext(ctx)
-	if m.skipper(ctx) {
-		return nil
-	}
-	client := m.Client()
-
-	id, ok := m.ID()
-	if !ok {
-		return idNotFoundError
-	}
-
-	create := client.HistoryClient.AccessRuleHistory.Create()
-
-	create = create.
-		SetOperation(EntOpToHistoryOp(m.Op())).
-		SetHistoryTime(time.Now()).
-		SetRef(id)
-
-	if createdAt, exists := m.CreatedAt(); exists {
-		create = create.SetCreatedAt(createdAt)
-	}
-
-	if updatedAt, exists := m.UpdatedAt(); exists {
-		create = create.SetUpdatedAt(updatedAt)
-	}
-
-	if createdBy, exists := m.CreatedBy(); exists {
-		create = create.SetCreatedBy(createdBy)
-	}
-
-	if updatedBy, exists := m.UpdatedBy(); exists {
-		create = create.SetUpdatedBy(updatedBy)
-	}
-
-	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
-		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
-	}
-
-	if deletedAt, exists := m.DeletedAt(); exists {
-		create = create.SetDeletedAt(deletedAt)
-	}
-
-	if deletedBy, exists := m.DeletedBy(); exists {
-		create = create.SetDeletedBy(deletedBy)
-	}
-
-	if ownerID, exists := m.OwnerID(); exists {
-		create = create.SetOwnerID(ownerID)
-	}
-
-	if name, exists := m.Name(); exists {
-		create = create.SetName(name)
-	}
-
-	if trustCenterID, exists := m.TrustCenterID(); exists {
-		create = create.SetTrustCenterID(trustCenterID)
-	}
-
-	if emailDomains, exists := m.EmailDomains(); exists {
-		create = create.SetEmailDomains(emailDomains)
-	}
-
-	if federalDomains, exists := m.FederalDomains(); exists {
-		create = create.SetFederalDomains(federalDomains)
-	}
-
-	if approvalMethod, exists := m.ApprovalMethod(); exists {
-		create = create.SetApprovalMethod(approvalMethod)
-	}
-
-	if agreementWaived, exists := m.AgreementWaived(); exists {
-		create = create.SetAgreementWaived(agreementWaived)
-	}
-
-	if scope, exists := m.Scope(); exists {
-		create = create.SetScope(scope)
-	}
-
-	if enabled, exists := m.Enabled(); exists {
-		create = create.SetEnabled(enabled)
-	}
-
-	_, err := create.Save(ctx)
-
-	return err
-}
-
-func (m *AccessRuleMutation) CreateHistoryFromUpdate(ctx context.Context) error {
-	ctx = history.WithContext(ctx)
-	if m.skipper(ctx) {
-		return nil
-	}
-	// check for soft delete operation and delete instead
-	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
-		return m.CreateHistoryFromDelete(ctx)
-	}
-	client := m.Client()
-
-	ids, err := m.IDs(ctx)
-	if err != nil {
-		return fmt.Errorf("getting ids: %w", err)
-	}
-
-	for _, id := range ids {
-		accessrule, err := client.AccessRule.Get(ctx, id)
-		if err != nil {
-			return err
-		}
-
-		create := client.HistoryClient.AccessRuleHistory.Create()
-
-		create = create.
-			SetOperation(EntOpToHistoryOp(m.Op())).
-			SetHistoryTime(time.Now()).
-			SetRef(id)
-
-		if createdAt, exists := m.CreatedAt(); exists {
-			create = create.SetCreatedAt(createdAt)
-		} else {
-			create = create.SetCreatedAt(accessrule.CreatedAt)
-		}
-
-		if updatedAt, exists := m.UpdatedAt(); exists {
-			create = create.SetUpdatedAt(updatedAt)
-		} else {
-			create = create.SetUpdatedAt(accessrule.UpdatedAt)
-		}
-
-		if createdBy, exists := m.CreatedBy(); exists {
-			create = create.SetCreatedBy(createdBy)
-		} else {
-			create = create.SetCreatedBy(accessrule.CreatedBy)
-		}
-
-		if updatedBy, exists := m.UpdatedBy(); exists {
-			create = create.SetUpdatedBy(updatedBy)
-		} else {
-			create = create.SetUpdatedBy(accessrule.UpdatedBy)
-		}
-
-		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
-			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
-		} else {
-			create = create.SetNillableUpdatedByImpersonator(accessrule.UpdatedByImpersonator)
-		}
-
-		if deletedAt, exists := m.DeletedAt(); exists {
-			create = create.SetDeletedAt(deletedAt)
-		} else {
-			create = create.SetDeletedAt(accessrule.DeletedAt)
-		}
-
-		if deletedBy, exists := m.DeletedBy(); exists {
-			create = create.SetDeletedBy(deletedBy)
-		} else {
-			create = create.SetDeletedBy(accessrule.DeletedBy)
-		}
-
-		if ownerID, exists := m.OwnerID(); exists {
-			create = create.SetOwnerID(ownerID)
-		} else {
-			create = create.SetOwnerID(accessrule.OwnerID)
-		}
-
-		if name, exists := m.Name(); exists {
-			create = create.SetName(name)
-		} else {
-			create = create.SetName(accessrule.Name)
-		}
-
-		if trustCenterID, exists := m.TrustCenterID(); exists {
-			create = create.SetTrustCenterID(trustCenterID)
-		} else {
-			create = create.SetTrustCenterID(accessrule.TrustCenterID)
-		}
-
-		if emailDomains, exists := m.EmailDomains(); exists {
-			create = create.SetEmailDomains(emailDomains)
-		} else {
-			create = create.SetEmailDomains(accessrule.EmailDomains)
-		}
-
-		if federalDomains, exists := m.FederalDomains(); exists {
-			create = create.SetFederalDomains(federalDomains)
-		} else {
-			create = create.SetFederalDomains(accessrule.FederalDomains)
-		}
-
-		if approvalMethod, exists := m.ApprovalMethod(); exists {
-			create = create.SetApprovalMethod(approvalMethod)
-		} else {
-			create = create.SetApprovalMethod(accessrule.ApprovalMethod)
-		}
-
-		if agreementWaived, exists := m.AgreementWaived(); exists {
-			create = create.SetAgreementWaived(agreementWaived)
-		} else {
-			create = create.SetAgreementWaived(accessrule.AgreementWaived)
-		}
-
-		if scope, exists := m.Scope(); exists {
-			create = create.SetScope(scope)
-		} else {
-			create = create.SetScope(accessrule.Scope)
-		}
-
-		if enabled, exists := m.Enabled(); exists {
-			create = create.SetEnabled(enabled)
-		} else {
-			create = create.SetEnabled(accessrule.Enabled)
-		}
-
-		if _, err := create.Save(ctx); err != nil {
-			return err
-		}
-	}
-
-	return nil
-}
-
-func (m *AccessRuleMutation) CreateHistoryFromDelete(ctx context.Context) error {
-	ctx = history.WithContext(ctx)
-	if m.skipper(ctx) {
-		return nil
-	}
-
-	// check for soft delete operation and skip so it happens on update
-	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
-		return nil
-	}
-
-	client := m.Client()
-
-	ids, err := m.IDs(ctx)
-	if err != nil {
-		return fmt.Errorf("getting ids: %w", err)
-	}
-
-	for _, id := range ids {
-		accessrule, err := client.AccessRule.Get(ctx, id)
-		if err != nil {
-			return err
-		}
-
-		create := client.HistoryClient.AccessRuleHistory.Create()
-
-		_, err = create.
-			SetOperation(EntOpToHistoryOp(m.Op())).
-			SetHistoryTime(time.Now()).
-			SetRef(id).
-			SetCreatedAt(accessrule.CreatedAt).
-			SetUpdatedAt(accessrule.UpdatedAt).
-			SetCreatedBy(accessrule.CreatedBy).
-			SetUpdatedBy(accessrule.UpdatedBy).
-			SetNillableUpdatedByImpersonator(accessrule.UpdatedByImpersonator).
-			SetDeletedAt(accessrule.DeletedAt).
-			SetDeletedBy(accessrule.DeletedBy).
-			SetOwnerID(accessrule.OwnerID).
-			SetName(accessrule.Name).
-			SetTrustCenterID(accessrule.TrustCenterID).
-			SetEmailDomains(accessrule.EmailDomains).
-			SetFederalDomains(accessrule.FederalDomains).
-			SetApprovalMethod(accessrule.ApprovalMethod).
-			SetAgreementWaived(accessrule.AgreementWaived).
-			SetScope(accessrule.Scope).
-			SetEnabled(accessrule.Enabled).
 			Save(ctx)
 		if err != nil {
 			return err

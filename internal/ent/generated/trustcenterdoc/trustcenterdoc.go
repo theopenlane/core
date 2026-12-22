@@ -74,8 +74,6 @@ const (
 	EdgeOriginalFile = "original_file"
 	// EdgeAccessGrants holds the string denoting the access_grants edge name in mutations.
 	EdgeAccessGrants = "access_grants"
-	// EdgeAccessRules holds the string denoting the access_rules edge name in mutations.
-	EdgeAccessRules = "access_rules"
 	// EdgeTrustCenterNdaRequests holds the string denoting the trust_center_nda_requests edge name in mutations.
 	EdgeTrustCenterNdaRequests = "trust_center_nda_requests"
 	// EdgeAccessGrantDocuments holds the string denoting the access_grant_documents edge name in mutations.
@@ -136,11 +134,6 @@ const (
 	// AccessGrantsInverseTable is the table name for the AccessGrant entity.
 	// It exists in this package in order to avoid circular dependency with the "accessgrant" package.
 	AccessGrantsInverseTable = "access_grants"
-	// AccessRulesTable is the table that holds the access_rules relation/edge. The primary key declared below.
-	AccessRulesTable = "access_rule_trust_center_docs"
-	// AccessRulesInverseTable is the table name for the AccessRule entity.
-	// It exists in this package in order to avoid circular dependency with the "accessrule" package.
-	AccessRulesInverseTable = "access_rules"
 	// TrustCenterNdaRequestsTable is the table that holds the trust_center_nda_requests relation/edge. The primary key declared below.
 	TrustCenterNdaRequestsTable = "trust_center_nda_request_trust_center_docs"
 	// TrustCenterNdaRequestsInverseTable is the table name for the TrustCenterNDARequest entity.
@@ -184,9 +177,6 @@ var (
 	// AccessGrantsPrimaryKey and AccessGrantsColumn2 are the table columns denoting the
 	// primary key for the access_grants relation (M2M).
 	AccessGrantsPrimaryKey = []string{"access_grant_id", "trust_center_doc_id"}
-	// AccessRulesPrimaryKey and AccessRulesColumn2 are the table columns denoting the
-	// primary key for the access_rules relation (M2M).
-	AccessRulesPrimaryKey = []string{"access_rule_id", "trust_center_doc_id"}
 	// TrustCenterNdaRequestsPrimaryKey and TrustCenterNdaRequestsColumn2 are the table columns denoting the
 	// primary key for the trust_center_nda_requests relation (M2M).
 	TrustCenterNdaRequestsPrimaryKey = []string{"trust_center_nda_request_id", "trust_center_doc_id"}
@@ -445,20 +435,6 @@ func ByAccessGrants(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByAccessRulesCount orders the results by access_rules count.
-func ByAccessRulesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAccessRulesStep(), opts...)
-	}
-}
-
-// ByAccessRules orders the results by access_rules terms.
-func ByAccessRules(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAccessRulesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByTrustCenterNdaRequestsCount orders the results by trust_center_nda_requests count.
 func ByTrustCenterNdaRequestsCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -540,13 +516,6 @@ func newAccessGrantsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccessGrantsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2M, true, AccessGrantsTable, AccessGrantsPrimaryKey...),
-	)
-}
-func newAccessRulesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AccessRulesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2M, true, AccessRulesTable, AccessRulesPrimaryKey...),
 	)
 }
 func newTrustCenterNdaRequestsStep() *sqlgraph.Step {

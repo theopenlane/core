@@ -20,8 +20,6 @@ type Tx struct {
 	AccessGrant *AccessGrantClient
 	// AccessGrantDocument is the client for interacting with the AccessGrantDocument builders.
 	AccessGrantDocument *AccessGrantDocumentClient
-	// AccessRule is the client for interacting with the AccessRule builders.
-	AccessRule *AccessRuleClient
 	// ActionPlan is the client for interacting with the ActionPlan builders.
 	ActionPlan *ActionPlanClient
 	// Assessment is the client for interacting with the Assessment builders.
@@ -373,7 +371,6 @@ func (tx *Tx) init() {
 	tx.AccessEvent = NewAccessEventClient(tx.config)
 	tx.AccessGrant = NewAccessGrantClient(tx.config)
 	tx.AccessGrantDocument = NewAccessGrantDocumentClient(tx.config)
-	tx.AccessRule = NewAccessRuleClient(tx.config)
 	tx.ActionPlan = NewActionPlanClient(tx.config)
 	tx.Assessment = NewAssessmentClient(tx.config)
 	tx.AssessmentPolicy = NewAssessmentPolicyClient(tx.config)

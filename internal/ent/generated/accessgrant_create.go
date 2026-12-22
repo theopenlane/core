@@ -14,7 +14,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
@@ -217,20 +216,6 @@ func (_c *AccessGrantCreate) SetNillableSubAgency(v *string) *AccessGrantCreate 
 	return _c
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_c *AccessGrantCreate) SetAccessRuleID(v string) *AccessGrantCreate {
-	_c.mutation.SetAccessRuleID(v)
-	return _c
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_c *AccessGrantCreate) SetNillableAccessRuleID(v *string) *AccessGrantCreate {
-	if v != nil {
-		_c.SetAccessRuleID(*v)
-	}
-	return _c
-}
-
 // SetStatus sets the "status" field.
 func (_c *AccessGrantCreate) SetStatus(v enums.AccessGrantStatus) *AccessGrantCreate {
 	_c.mutation.SetStatus(v)
@@ -423,11 +408,6 @@ func (_c *AccessGrantCreate) AddAccessEvents(v ...*AccessEvent) *AccessGrantCrea
 		ids[i] = v[i].ID
 	}
 	return _c.AddAccessEventIDs(ids...)
-}
-
-// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
-func (_c *AccessGrantCreate) SetAccessRule(v *AccessRule) *AccessGrantCreate {
-	return _c.SetAccessRuleID(v.ID)
 }
 
 // AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
@@ -766,23 +746,6 @@ func (_c *AccessGrantCreate) createSpec() (*AccessGrant, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AccessRuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrant.AccessRuleTable,
-			Columns: []string{accessgrant.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.AccessRuleID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.OauthTokensIDs(); len(nodes) > 0 {

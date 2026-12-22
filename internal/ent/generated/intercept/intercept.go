@@ -11,7 +11,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -286,33 +285,6 @@ func (f TraverseAccessGrantDocument) Traverse(ctx context.Context, q generated.Q
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *generated.AccessGrantDocumentQuery", q)
-}
-
-// The AccessRuleFunc type is an adapter to allow the use of ordinary function as a Querier.
-type AccessRuleFunc func(context.Context, *generated.AccessRuleQuery) (generated.Value, error)
-
-// Query calls f(ctx, q).
-func (f AccessRuleFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
-	if q, ok := q.(*generated.AccessRuleQuery); ok {
-		return f(ctx, q)
-	}
-	return nil, fmt.Errorf("unexpected query type %T. expect *generated.AccessRuleQuery", q)
-}
-
-// The TraverseAccessRule type is an adapter to allow the use of ordinary function as Traverser.
-type TraverseAccessRule func(context.Context, *generated.AccessRuleQuery) error
-
-// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
-func (f TraverseAccessRule) Intercept(next generated.Querier) generated.Querier {
-	return next
-}
-
-// Traverse calls f(ctx, q).
-func (f TraverseAccessRule) Traverse(ctx context.Context, q generated.Query) error {
-	if q, ok := q.(*generated.AccessRuleQuery); ok {
-		return f(ctx, q)
-	}
-	return fmt.Errorf("unexpected query type %T. expect *generated.AccessRuleQuery", q)
 }
 
 // The ActionPlanFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -3242,8 +3214,6 @@ func NewQuery(q generated.Query) (Query, error) {
 		return &query[*generated.AccessGrantQuery, predicate.AccessGrant, accessgrant.OrderOption]{typ: generated.TypeAccessGrant, tq: q}, nil
 	case *generated.AccessGrantDocumentQuery:
 		return &query[*generated.AccessGrantDocumentQuery, predicate.AccessGrantDocument, accessgrantdocument.OrderOption]{typ: generated.TypeAccessGrantDocument, tq: q}, nil
-	case *generated.AccessRuleQuery:
-		return &query[*generated.AccessRuleQuery, predicate.AccessRule, accessrule.OrderOption]{typ: generated.TypeAccessRule, tq: q}, nil
 	case *generated.ActionPlanQuery:
 		return &query[*generated.ActionPlanQuery, predicate.ActionPlan, actionplan.OrderOption]{typ: generated.TypeActionPlan, tq: q}, nil
 	case *generated.AssessmentQuery:

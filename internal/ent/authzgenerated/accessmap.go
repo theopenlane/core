@@ -54,11 +54,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
-}, "access_rule": {
-	ObjectType:          "access_rule",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
 }, "oauth_tokens": {
 	ObjectType:          "oauth_token",
 	SkipEditCheck:       false,
@@ -90,11 +85,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
-}, "access_rule": {
-	ObjectType:          "access_rule",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
 }, "granted_by_user": {
 	ObjectType:          "user",
 	SkipEditCheck:       false,
@@ -102,32 +92,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	HasSystemOwnedField: false,
 }, "revoked_by_user": {
 	ObjectType:          "user",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
-},
-}, "access_rule": {"owner": {
-	ObjectType:          "organization",
-	SkipEditCheck:       true,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
-}, "trust_center": {
-	ObjectType:          "trust_center",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
-}, "trust_center_docs": {
-	ObjectType:          "trust_center_doc",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
-}, "access_grants": {
-	ObjectType:          "access_grant",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
-}, "access_grant_documents": {
-	ObjectType:          "access_grant_document",
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
@@ -4390,11 +4354,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
-}, "access_rules": {
-	ObjectType:          "access_rule",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
 }, "members": {
 	ObjectType:          "org_membership",
 	SkipEditCheck:       true,
@@ -6222,11 +6181,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
-}, "access_rules": {
-	ObjectType:          "access_rule",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
 }, "access_events": {
 	ObjectType:          "access_event",
 	SkipEditCheck:       false,
@@ -6291,11 +6245,6 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	HasSystemOwnedField: true,
 }, "access_grants": {
 	ObjectType:          "access_grant",
-	SkipEditCheck:       false,
-	CheckViewAccess:     false,
-	HasSystemOwnedField: false,
-}, "access_rules": {
-	ObjectType:          "access_rule",
 	SkipEditCheck:       false,
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,

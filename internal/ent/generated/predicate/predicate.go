@@ -18,9 +18,6 @@ type AccessGrant func(*sql.Selector)
 // AccessGrantDocument is the predicate function for accessgrantdocument builders.
 type AccessGrantDocument func(*sql.Selector)
 
-// AccessRule is the predicate function for accessrule builders.
-type AccessRule func(*sql.Selector)
-
 // ActionPlan is the predicate function for actionplan builders.
 type ActionPlan func(*sql.Selector)
 

@@ -55,8 +55,6 @@ type AccessGrantHistory struct {
 	Agency string `json:"agency,omitempty"`
 	// organization within the agency the email domain of the person is registered to
 	SubAgency string `json:"sub_agency,omitempty"`
-	// ID of the access rule that approved the grant, empty when a user or a signed agreement approved it
-	AccessRuleID string `json:"access_rule_id,omitempty"`
 	// status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
 	Status enums.AccessGrantStatus `json:"status,omitempty"`
 	// whether the grant covers every object included in full access grants or only the objects linked to it
@@ -87,7 +85,7 @@ func (*AccessGrantHistory) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case accessgranthistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case accessgranthistory.FieldID, accessgranthistory.FieldRef, accessgranthistory.FieldCreatedBy, accessgranthistory.FieldUpdatedBy, accessgranthistory.FieldUpdatedByImpersonator, accessgranthistory.FieldDeletedBy, accessgranthistory.FieldOwnerID, accessgranthistory.FieldTrustCenterID, accessgranthistory.FieldEmail, accessgranthistory.FieldName, accessgranthistory.FieldCompanyName, accessgranthistory.FieldAgency, accessgranthistory.FieldSubAgency, accessgranthistory.FieldAccessRuleID, accessgranthistory.FieldStatus, accessgranthistory.FieldScope, accessgranthistory.FieldApprovalMethod, accessgranthistory.FieldGrantedByUserID, accessgranthistory.FieldRevokedByUserID:
+		case accessgranthistory.FieldID, accessgranthistory.FieldRef, accessgranthistory.FieldCreatedBy, accessgranthistory.FieldUpdatedBy, accessgranthistory.FieldUpdatedByImpersonator, accessgranthistory.FieldDeletedBy, accessgranthistory.FieldOwnerID, accessgranthistory.FieldTrustCenterID, accessgranthistory.FieldEmail, accessgranthistory.FieldName, accessgranthistory.FieldCompanyName, accessgranthistory.FieldAgency, accessgranthistory.FieldSubAgency, accessgranthistory.FieldStatus, accessgranthistory.FieldScope, accessgranthistory.FieldApprovalMethod, accessgranthistory.FieldGrantedByUserID, accessgranthistory.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
 		case accessgranthistory.FieldHistoryTime, accessgranthistory.FieldCreatedAt, accessgranthistory.FieldUpdatedAt, accessgranthistory.FieldDeletedAt, accessgranthistory.FieldGrantedAt, accessgranthistory.FieldEmailVerifiedAt, accessgranthistory.FieldAgreementSignedAt, accessgranthistory.FieldRevokedAt, accessgranthistory.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
@@ -215,12 +213,6 @@ func (_m *AccessGrantHistory) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field sub_agency", values[i])
 			} else if value.Valid {
 				_m.SubAgency = value.String
-			}
-		case accessgranthistory.FieldAccessRuleID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field access_rule_id", values[i])
-			} else if value.Valid {
-				_m.AccessRuleID = value.String
 			}
 		case accessgranthistory.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -380,9 +372,6 @@ func (_m *AccessGrantHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sub_agency=")
 	builder.WriteString(_m.SubAgency)
-	builder.WriteString(", ")
-	builder.WriteString("access_rule_id=")
-	builder.WriteString(_m.AccessRuleID)
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))

@@ -18,8 +18,6 @@ type Tx struct {
 	AccessGrantDocumentHistory *AccessGrantDocumentHistoryClient
 	// AccessGrantHistory is the client for interacting with the AccessGrantHistory builders.
 	AccessGrantHistory *AccessGrantHistoryClient
-	// AccessRuleHistory is the client for interacting with the AccessRuleHistory builders.
-	AccessRuleHistory *AccessRuleHistoryClient
 	// ActionPlanHistory is the client for interacting with the ActionPlanHistory builders.
 	ActionPlanHistory *ActionPlanHistoryClient
 	// AssessmentHistory is the client for interacting with the AssessmentHistory builders.
@@ -295,7 +293,6 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.AccessGrantDocumentHistory = NewAccessGrantDocumentHistoryClient(tx.config)
 	tx.AccessGrantHistory = NewAccessGrantHistoryClient(tx.config)
-	tx.AccessRuleHistory = NewAccessRuleHistoryClient(tx.config)
 	tx.ActionPlanHistory = NewActionPlanHistoryClient(tx.config)
 	tx.AssessmentHistory = NewAssessmentHistoryClient(tx.config)
 	tx.AssessmentPolicyHistory = NewAssessmentPolicyHistoryClient(tx.config)

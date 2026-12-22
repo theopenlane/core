@@ -20,11 +20,6 @@
     "hasUpdate": true
   },
   {
-    "name": "AccessRule",
-    "hasCreate": true,
-    "hasUpdate": true
-  },
-  {
     "name": "ActionPlan",
     "hasCreate": true,
     "hasUpdate": true,

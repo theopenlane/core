@@ -10,7 +10,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -387,75 +386,6 @@ func init() {
 	accessgrantdocumentDescID := accessgrantdocumentMixinFields3[0].Descriptor()
 	// accessgrantdocument.DefaultID holds the default value on creation for the id field.
 	accessgrantdocument.DefaultID = accessgrantdocumentDescID.Default.(func() string)
-	accessruleMixin := schema.AccessRule{}.Mixin()
-	accessrule.Policy = privacy.NewPolicies(schema.AccessRule{})
-	accessrule.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := accessrule.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	accessruleMixinHooks0 := accessruleMixin[0].Hooks()
-	accessruleMixinHooks1 := accessruleMixin[1].Hooks()
-	accessruleMixinHooks3 := accessruleMixin[3].Hooks()
-	accessruleMixinHooks6 := accessruleMixin[6].Hooks()
-
-	accessrule.Hooks[1] = accessruleMixinHooks0[0]
-
-	accessrule.Hooks[2] = accessruleMixinHooks1[0]
-
-	accessrule.Hooks[3] = accessruleMixinHooks3[0]
-
-	accessrule.Hooks[4] = accessruleMixinHooks6[0]
-	accessruleMixinInters3 := accessruleMixin[3].Interceptors()
-	accessruleMixinInters6 := accessruleMixin[6].Interceptors()
-	accessrule.Interceptors[0] = accessruleMixinInters3[0]
-	accessrule.Interceptors[1] = accessruleMixinInters6[0]
-	accessrule.Interceptors[2] = accessruleMixinInters6[1]
-	accessruleMixinFields0 := accessruleMixin[0].Fields()
-	_ = accessruleMixinFields0
-	accessruleMixinFields4 := accessruleMixin[4].Fields()
-	_ = accessruleMixinFields4
-	accessruleMixinFields6 := accessruleMixin[6].Fields()
-	_ = accessruleMixinFields6
-	accessruleFields := schema.AccessRule{}.Fields()
-	_ = accessruleFields
-	// accessruleDescCreatedAt is the schema descriptor for created_at field.
-	accessruleDescCreatedAt := accessruleMixinFields0[0].Descriptor()
-	// accessrule.DefaultCreatedAt holds the default value on creation for the created_at field.
-	accessrule.DefaultCreatedAt = accessruleDescCreatedAt.Default.(func() time.Time)
-	// accessruleDescUpdatedAt is the schema descriptor for updated_at field.
-	accessruleDescUpdatedAt := accessruleMixinFields0[1].Descriptor()
-	// accessrule.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	accessrule.DefaultUpdatedAt = accessruleDescUpdatedAt.Default.(func() time.Time)
-	// accessrule.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
-	accessrule.UpdateDefaultUpdatedAt = accessruleDescUpdatedAt.UpdateDefault.(func() time.Time)
-	// accessruleDescOwnerID is the schema descriptor for owner_id field.
-	accessruleDescOwnerID := accessruleMixinFields6[0].Descriptor()
-	// accessrule.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
-	accessrule.OwnerIDValidator = accessruleDescOwnerID.Validators[0].(func(string) error)
-	// accessruleDescName is the schema descriptor for name field.
-	accessruleDescName := accessruleFields[0].Descriptor()
-	// accessrule.NameValidator is a validator for the "name" field. It is called by the builders before save.
-	accessrule.NameValidator = accessruleDescName.Validators[0].(func(string) error)
-	// accessruleDescFederalDomains is the schema descriptor for federal_domains field.
-	accessruleDescFederalDomains := accessruleFields[3].Descriptor()
-	// accessrule.DefaultFederalDomains holds the default value on creation for the federal_domains field.
-	accessrule.DefaultFederalDomains = accessruleDescFederalDomains.Default.(bool)
-	// accessruleDescAgreementWaived is the schema descriptor for agreement_waived field.
-	accessruleDescAgreementWaived := accessruleFields[5].Descriptor()
-	// accessrule.DefaultAgreementWaived holds the default value on creation for the agreement_waived field.
-	accessrule.DefaultAgreementWaived = accessruleDescAgreementWaived.Default.(bool)
-	// accessruleDescEnabled is the schema descriptor for enabled field.
-	accessruleDescEnabled := accessruleFields[7].Descriptor()
-	// accessrule.DefaultEnabled holds the default value on creation for the enabled field.
-	accessrule.DefaultEnabled = accessruleDescEnabled.Default.(bool)
-	// accessruleDescID is the schema descriptor for id field.
-	accessruleDescID := accessruleMixinFields4[0].Descriptor()
-	// accessrule.DefaultID holds the default value on creation for the id field.
-	accessrule.DefaultID = accessruleDescID.Default.(func() string)
 	actionplanMixin := schema.ActionPlan{}.Mixin()
 	actionplan.Policy = privacy.NewPolicies(actionplanMixin[12], schema.ActionPlan{})
 	actionplan.Hooks[0] = func(next ent.Mutator) ent.Mutator {

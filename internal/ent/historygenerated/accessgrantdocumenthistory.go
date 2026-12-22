@@ -51,8 +51,6 @@ type AccessGrantDocumentHistory struct {
 	ApprovalMethod *enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
 	// the user who approved the document for the access grant, empty when it was approved automatically
 	GrantedByUserID *string `json:"granted_by_user_id,omitempty"`
-	// the access rule that approved the document for the access grant, empty when a user or the document's own method approved it
-	AccessRuleID *string `json:"access_rule_id,omitempty"`
 	// when the access grant began giving access to the document
 	GrantedAt *time.Time `json:"granted_at,omitempty"`
 	// when access to the document was revoked or declined
@@ -69,7 +67,7 @@ func (*AccessGrantDocumentHistory) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case accessgrantdocumenthistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case accessgrantdocumenthistory.FieldID, accessgrantdocumenthistory.FieldRef, accessgrantdocumenthistory.FieldCreatedBy, accessgrantdocumenthistory.FieldUpdatedBy, accessgrantdocumenthistory.FieldUpdatedByImpersonator, accessgrantdocumenthistory.FieldAccessGrantID, accessgrantdocumenthistory.FieldTrustCenterDocID, accessgrantdocumenthistory.FieldStatus, accessgrantdocumenthistory.FieldApprovalMethod, accessgrantdocumenthistory.FieldGrantedByUserID, accessgrantdocumenthistory.FieldAccessRuleID, accessgrantdocumenthistory.FieldRevokedByUserID:
+		case accessgrantdocumenthistory.FieldID, accessgrantdocumenthistory.FieldRef, accessgrantdocumenthistory.FieldCreatedBy, accessgrantdocumenthistory.FieldUpdatedBy, accessgrantdocumenthistory.FieldUpdatedByImpersonator, accessgrantdocumenthistory.FieldAccessGrantID, accessgrantdocumenthistory.FieldTrustCenterDocID, accessgrantdocumenthistory.FieldStatus, accessgrantdocumenthistory.FieldApprovalMethod, accessgrantdocumenthistory.FieldGrantedByUserID, accessgrantdocumenthistory.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
 		case accessgrantdocumenthistory.FieldHistoryTime, accessgrantdocumenthistory.FieldCreatedAt, accessgrantdocumenthistory.FieldUpdatedAt, accessgrantdocumenthistory.FieldRequestedAt, accessgrantdocumenthistory.FieldApprovedAt, accessgrantdocumenthistory.FieldGrantedAt, accessgrantdocumenthistory.FieldRevokedAt:
 			values[i] = new(sql.NullTime)
@@ -188,13 +186,6 @@ func (_m *AccessGrantDocumentHistory) assignValues(columns []string, values []an
 				_m.GrantedByUserID = new(string)
 				*_m.GrantedByUserID = value.String
 			}
-		case accessgrantdocumenthistory.FieldAccessRuleID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field access_rule_id", values[i])
-			} else if value.Valid {
-				_m.AccessRuleID = new(string)
-				*_m.AccessRuleID = value.String
-			}
 		case accessgrantdocumenthistory.FieldGrantedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field granted_at", values[i])
@@ -302,11 +293,6 @@ func (_m *AccessGrantDocumentHistory) String() string {
 	builder.WriteString(", ")
 	if v := _m.GrantedByUserID; v != nil {
 		builder.WriteString("granted_by_user_id=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.AccessRuleID; v != nil {
-		builder.WriteString("access_rule_id=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

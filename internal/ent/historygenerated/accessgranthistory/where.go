@@ -148,11 +148,6 @@ func SubAgency(v string) predicate.AccessGrantHistory {
 	return predicate.AccessGrantHistory(sql.FieldEQ(FieldSubAgency, v))
 }
 
-// AccessRuleID applies equality check predicate on the "access_rule_id" field. It's identical to AccessRuleIDEQ.
-func AccessRuleID(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldEQ(FieldAccessRuleID, v))
-}
-
 // GrantedAt applies equality check predicate on the "granted_at" field. It's identical to GrantedAtEQ.
 func GrantedAt(v time.Time) predicate.AccessGrantHistory {
 	return predicate.AccessGrantHistory(sql.FieldEQ(FieldGrantedAt, v))
@@ -1286,81 +1281,6 @@ func SubAgencyEqualFold(v string) predicate.AccessGrantHistory {
 // SubAgencyContainsFold applies the ContainsFold predicate on the "sub_agency" field.
 func SubAgencyContainsFold(v string) predicate.AccessGrantHistory {
 	return predicate.AccessGrantHistory(sql.FieldContainsFold(FieldSubAgency, v))
-}
-
-// AccessRuleIDEQ applies the EQ predicate on the "access_rule_id" field.
-func AccessRuleIDEQ(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldEQ(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDNEQ applies the NEQ predicate on the "access_rule_id" field.
-func AccessRuleIDNEQ(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldNEQ(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDIn applies the In predicate on the "access_rule_id" field.
-func AccessRuleIDIn(vs ...string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldIn(FieldAccessRuleID, vs...))
-}
-
-// AccessRuleIDNotIn applies the NotIn predicate on the "access_rule_id" field.
-func AccessRuleIDNotIn(vs ...string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldNotIn(FieldAccessRuleID, vs...))
-}
-
-// AccessRuleIDGT applies the GT predicate on the "access_rule_id" field.
-func AccessRuleIDGT(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldGT(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDGTE applies the GTE predicate on the "access_rule_id" field.
-func AccessRuleIDGTE(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldGTE(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDLT applies the LT predicate on the "access_rule_id" field.
-func AccessRuleIDLT(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldLT(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDLTE applies the LTE predicate on the "access_rule_id" field.
-func AccessRuleIDLTE(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldLTE(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDContains applies the Contains predicate on the "access_rule_id" field.
-func AccessRuleIDContains(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldContains(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDHasPrefix applies the HasPrefix predicate on the "access_rule_id" field.
-func AccessRuleIDHasPrefix(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldHasPrefix(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDHasSuffix applies the HasSuffix predicate on the "access_rule_id" field.
-func AccessRuleIDHasSuffix(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldHasSuffix(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDIsNil applies the IsNil predicate on the "access_rule_id" field.
-func AccessRuleIDIsNil() predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldIsNull(FieldAccessRuleID))
-}
-
-// AccessRuleIDNotNil applies the NotNil predicate on the "access_rule_id" field.
-func AccessRuleIDNotNil() predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldNotNull(FieldAccessRuleID))
-}
-
-// AccessRuleIDEqualFold applies the EqualFold predicate on the "access_rule_id" field.
-func AccessRuleIDEqualFold(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldEqualFold(FieldAccessRuleID, v))
-}
-
-// AccessRuleIDContainsFold applies the ContainsFold predicate on the "access_rule_id" field.
-func AccessRuleIDContainsFold(v string) predicate.AccessGrantHistory {
-	return predicate.AccessGrantHistory(sql.FieldContainsFold(FieldAccessRuleID, v))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.

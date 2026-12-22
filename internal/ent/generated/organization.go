@@ -413,13 +413,11 @@ type OrganizationEdges struct {
 	Enrichments []*Enrichment `json:"enrichments,omitempty"`
 	// AccessEvents holds the value of the access_events edge.
 	AccessEvents []*AccessEvent `json:"access_events,omitempty"`
-	// AccessRules holds the value of the access_rules edge.
-	AccessRules []*AccessRule `json:"access_rules,omitempty"`
 	// Members holds the value of the members edge.
 	Members []*OrgMembership `json:"members,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [176]bool
+	loadedTypes [175]bool
 	// totalCount holds the count of the edges above.
 	totalCount [95]map[string]int
 
@@ -593,7 +591,6 @@ type OrganizationEdges struct {
 	namedAccessGrants                       map[string][]*AccessGrant
 	namedEnrichments                        map[string][]*Enrichment
 	namedAccessEvents                       map[string][]*AccessEvent
-	namedAccessRules                        map[string][]*AccessRule
 	namedMembers                            map[string][]*OrgMembership
 }
 
@@ -2171,19 +2168,10 @@ func (e OrganizationEdges) AccessEventsOrErr() ([]*AccessEvent, error) {
 	return nil, &NotLoadedError{edge: "access_events"}
 }
 
-// AccessRulesOrErr returns the AccessRules value or an error if the edge
-// was not loaded in eager-loading.
-func (e OrganizationEdges) AccessRulesOrErr() ([]*AccessRule, error) {
-	if e.loadedTypes[174] {
-		return e.AccessRules, nil
-	}
-	return nil, &NotLoadedError{edge: "access_rules"}
-}
-
 // MembersOrErr returns the Members value or an error if the edge
 // was not loaded in eager-loading.
 func (e OrganizationEdges) MembersOrErr() ([]*OrgMembership, error) {
-	if e.loadedTypes[175] {
+	if e.loadedTypes[174] {
 		return e.Members, nil
 	}
 	return nil, &NotLoadedError{edge: "members"}
@@ -3219,11 +3207,6 @@ func (_m *Organization) QueryEnrichments() *EnrichmentQuery {
 // QueryAccessEvents queries the "access_events" edge of the Organization entity.
 func (_m *Organization) QueryAccessEvents() *AccessEventQuery {
 	return NewOrganizationClient(_m.config).QueryAccessEvents(_m)
-}
-
-// QueryAccessRules queries the "access_rules" edge of the Organization entity.
-func (_m *Organization) QueryAccessRules() *AccessRuleQuery {
-	return NewOrganizationClient(_m.config).QueryAccessRules(_m)
 }
 
 // QueryMembers queries the "members" edge of the Organization entity.
@@ -7398,30 +7381,6 @@ func (_m *Organization) appendNamedAccessEvents(name string, edges ...*AccessEve
 		_m.Edges.namedAccessEvents[name] = []*AccessEvent{}
 	} else {
 		_m.Edges.namedAccessEvents[name] = append(_m.Edges.namedAccessEvents[name], edges...)
-	}
-}
-
-// NamedAccessRules returns the AccessRules named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *Organization) NamedAccessRules(name string) ([]*AccessRule, error) {
-	if _m.Edges.namedAccessRules == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedAccessRules[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *Organization) appendNamedAccessRules(name string, edges ...*AccessRule) {
-	if _m.Edges.namedAccessRules == nil {
-		_m.Edges.namedAccessRules = make(map[string][]*AccessRule)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedAccessRules[name] = []*AccessRule{}
-	} else {
-		_m.Edges.namedAccessRules[name] = append(_m.Edges.namedAccessRules[name], edges...)
 	}
 }
 

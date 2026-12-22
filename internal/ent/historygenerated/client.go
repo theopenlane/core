@@ -22,7 +22,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/entconfig"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
-	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -108,8 +107,6 @@ type Client struct {
 	AccessGrantDocumentHistory *AccessGrantDocumentHistoryClient
 	// AccessGrantHistory is the client for interacting with the AccessGrantHistory builders.
 	AccessGrantHistory *AccessGrantHistoryClient
-	// AccessRuleHistory is the client for interacting with the AccessRuleHistory builders.
-	AccessRuleHistory *AccessRuleHistoryClient
 	// ActionPlanHistory is the client for interacting with the ActionPlanHistory builders.
 	ActionPlanHistory *ActionPlanHistoryClient
 	// AssessmentHistory is the client for interacting with the AssessmentHistory builders.
@@ -271,7 +268,6 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.AccessGrantDocumentHistory = NewAccessGrantDocumentHistoryClient(c.config)
 	c.AccessGrantHistory = NewAccessGrantHistoryClient(c.config)
-	c.AccessRuleHistory = NewAccessRuleHistoryClient(c.config)
 	c.ActionPlanHistory = NewActionPlanHistoryClient(c.config)
 	c.AssessmentHistory = NewAssessmentHistoryClient(c.config)
 	c.AssessmentPolicyHistory = NewAssessmentPolicyHistoryClient(c.config)
@@ -455,7 +451,6 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:                             cfg,
 		AccessGrantDocumentHistory:         NewAccessGrantDocumentHistoryClient(cfg),
 		AccessGrantHistory:                 NewAccessGrantHistoryClient(cfg),
-		AccessRuleHistory:                  NewAccessRuleHistoryClient(cfg),
 		ActionPlanHistory:                  NewActionPlanHistoryClient(cfg),
 		AssessmentHistory:                  NewAssessmentHistoryClient(cfg),
 		AssessmentPolicyHistory:            NewAssessmentPolicyHistoryClient(cfg),
@@ -548,7 +543,6 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:                             cfg,
 		AccessGrantDocumentHistory:         NewAccessGrantDocumentHistoryClient(cfg),
 		AccessGrantHistory:                 NewAccessGrantHistoryClient(cfg),
-		AccessRuleHistory:                  NewAccessRuleHistoryClient(cfg),
 		ActionPlanHistory:                  NewActionPlanHistoryClient(cfg),
 		AssessmentHistory:                  NewAssessmentHistoryClient(cfg),
 		AssessmentPolicyHistory:            NewAssessmentPolicyHistoryClient(cfg),
@@ -649,11 +643,10 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.AccessGrantDocumentHistory, c.AccessGrantHistory, c.AccessRuleHistory,
-		c.ActionPlanHistory, c.AssessmentHistory, c.AssessmentPolicyHistory,
-		c.AssessmentResponseHistory, c.AssetHistory, c.CampaignHistory,
-		c.CampaignTargetHistory, c.ContactHistory, c.ControlHistory,
-		c.ControlImplementationHistory, c.ControlObjectiveHistory,
+		c.AccessGrantDocumentHistory, c.AccessGrantHistory, c.ActionPlanHistory,
+		c.AssessmentHistory, c.AssessmentPolicyHistory, c.AssessmentResponseHistory,
+		c.AssetHistory, c.CampaignHistory, c.CampaignTargetHistory, c.ContactHistory,
+		c.ControlHistory, c.ControlImplementationHistory, c.ControlObjectiveHistory,
 		c.CustomDomainHistory, c.DiscussionHistory, c.DocumentDataHistory,
 		c.EmailTemplateHistory, c.EnrichmentHistory, c.EntityHistory,
 		c.EntityTypeHistory, c.EvidenceHistory, c.FileHistory, c.FindingControlHistory,
@@ -685,11 +678,10 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.AccessGrantDocumentHistory, c.AccessGrantHistory, c.AccessRuleHistory,
-		c.ActionPlanHistory, c.AssessmentHistory, c.AssessmentPolicyHistory,
-		c.AssessmentResponseHistory, c.AssetHistory, c.CampaignHistory,
-		c.CampaignTargetHistory, c.ContactHistory, c.ControlHistory,
-		c.ControlImplementationHistory, c.ControlObjectiveHistory,
+		c.AccessGrantDocumentHistory, c.AccessGrantHistory, c.ActionPlanHistory,
+		c.AssessmentHistory, c.AssessmentPolicyHistory, c.AssessmentResponseHistory,
+		c.AssetHistory, c.CampaignHistory, c.CampaignTargetHistory, c.ContactHistory,
+		c.ControlHistory, c.ControlImplementationHistory, c.ControlObjectiveHistory,
 		c.CustomDomainHistory, c.DiscussionHistory, c.DocumentDataHistory,
 		c.EmailTemplateHistory, c.EnrichmentHistory, c.EntityHistory,
 		c.EntityTypeHistory, c.EvidenceHistory, c.FileHistory, c.FindingControlHistory,
@@ -776,8 +768,6 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.AccessGrantDocumentHistory.mutate(ctx, m)
 	case *AccessGrantHistoryMutation:
 		return c.AccessGrantHistory.mutate(ctx, m)
-	case *AccessRuleHistoryMutation:
-		return c.AccessRuleHistory.mutate(ctx, m)
 	case *ActionPlanHistoryMutation:
 		return c.ActionPlanHistory.mutate(ctx, m)
 	case *AssessmentHistoryMutation:
@@ -1192,141 +1182,6 @@ func (c *AccessGrantHistoryClient) mutate(ctx context.Context, m *AccessGrantHis
 		return (&AccessGrantHistoryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("historygenerated: unknown AccessGrantHistory mutation op: %q", m.Op())
-	}
-}
-
-// AccessRuleHistoryClient is a client for the AccessRuleHistory schema.
-type AccessRuleHistoryClient struct {
-	config
-}
-
-// NewAccessRuleHistoryClient returns a client for the AccessRuleHistory from the given config.
-func NewAccessRuleHistoryClient(c config) *AccessRuleHistoryClient {
-	return &AccessRuleHistoryClient{config: c}
-}
-
-// Use adds a list of mutation hooks to the hooks stack.
-// A call to `Use(f, g, h)` equals to `accessrulehistory.Hooks(f(g(h())))`.
-func (c *AccessRuleHistoryClient) Use(hooks ...Hook) {
-	c.hooks.AccessRuleHistory = append(c.hooks.AccessRuleHistory, hooks...)
-}
-
-// Intercept adds a list of query interceptors to the interceptors stack.
-// A call to `Intercept(f, g, h)` equals to `accessrulehistory.Intercept(f(g(h())))`.
-func (c *AccessRuleHistoryClient) Intercept(interceptors ...Interceptor) {
-	c.inters.AccessRuleHistory = append(c.inters.AccessRuleHistory, interceptors...)
-}
-
-// Create returns a builder for creating a AccessRuleHistory entity.
-func (c *AccessRuleHistoryClient) Create() *AccessRuleHistoryCreate {
-	mutation := newAccessRuleHistoryMutation(c.config, OpCreate)
-	return &AccessRuleHistoryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// CreateBulk returns a builder for creating a bulk of AccessRuleHistory entities.
-func (c *AccessRuleHistoryClient) CreateBulk(builders ...*AccessRuleHistoryCreate) *AccessRuleHistoryCreateBulk {
-	return &AccessRuleHistoryCreateBulk{config: c.config, builders: builders}
-}
-
-// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
-// a builder and applies setFunc on it.
-func (c *AccessRuleHistoryClient) MapCreateBulk(slice any, setFunc func(*AccessRuleHistoryCreate, int)) *AccessRuleHistoryCreateBulk {
-	rv := reflect.ValueOf(slice)
-	if rv.Kind() != reflect.Slice {
-		return &AccessRuleHistoryCreateBulk{err: fmt.Errorf("calling to AccessRuleHistoryClient.MapCreateBulk with wrong type %T, need slice", slice)}
-	}
-	builders := make([]*AccessRuleHistoryCreate, rv.Len())
-	for i := 0; i < rv.Len(); i++ {
-		builders[i] = c.Create()
-		setFunc(builders[i], i)
-	}
-	return &AccessRuleHistoryCreateBulk{config: c.config, builders: builders}
-}
-
-// Update returns an update builder for AccessRuleHistory.
-func (c *AccessRuleHistoryClient) Update() *AccessRuleHistoryUpdate {
-	mutation := newAccessRuleHistoryMutation(c.config, OpUpdate)
-	return &AccessRuleHistoryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOne returns an update builder for the given entity.
-func (c *AccessRuleHistoryClient) UpdateOne(_m *AccessRuleHistory) *AccessRuleHistoryUpdateOne {
-	mutation := newAccessRuleHistoryMutation(c.config, OpUpdateOne, withAccessRuleHistory(_m))
-	return &AccessRuleHistoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// UpdateOneID returns an update builder for the given id.
-func (c *AccessRuleHistoryClient) UpdateOneID(id string) *AccessRuleHistoryUpdateOne {
-	mutation := newAccessRuleHistoryMutation(c.config, OpUpdateOne, withAccessRuleHistoryID(id))
-	return &AccessRuleHistoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// Delete returns a delete builder for AccessRuleHistory.
-func (c *AccessRuleHistoryClient) Delete() *AccessRuleHistoryDelete {
-	mutation := newAccessRuleHistoryMutation(c.config, OpDelete)
-	return &AccessRuleHistoryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
-}
-
-// DeleteOne returns a builder for deleting the given entity.
-func (c *AccessRuleHistoryClient) DeleteOne(_m *AccessRuleHistory) *AccessRuleHistoryDeleteOne {
-	return c.DeleteOneID(_m.ID)
-}
-
-// DeleteOneID returns a builder for deleting the given entity by its id.
-func (c *AccessRuleHistoryClient) DeleteOneID(id string) *AccessRuleHistoryDeleteOne {
-	builder := c.Delete().Where(accessrulehistory.ID(id))
-	builder.mutation.id = &id
-	builder.mutation.op = OpDeleteOne
-	return &AccessRuleHistoryDeleteOne{builder}
-}
-
-// Query returns a query builder for AccessRuleHistory.
-func (c *AccessRuleHistoryClient) Query() *AccessRuleHistoryQuery {
-	return &AccessRuleHistoryQuery{
-		config: c.config,
-		ctx:    &QueryContext{Type: TypeAccessRuleHistory},
-		inters: c.Interceptors(),
-	}
-}
-
-// Get returns a AccessRuleHistory entity by its id.
-func (c *AccessRuleHistoryClient) Get(ctx context.Context, id string) (*AccessRuleHistory, error) {
-	return c.Query().Where(accessrulehistory.ID(id)).Only(ctx)
-}
-
-// GetX is like Get, but panics if an error occurs.
-func (c *AccessRuleHistoryClient) GetX(ctx context.Context, id string) *AccessRuleHistory {
-	obj, err := c.Get(ctx, id)
-	if err != nil {
-		panic(err)
-	}
-	return obj
-}
-
-// Hooks returns the client hooks.
-func (c *AccessRuleHistoryClient) Hooks() []Hook {
-	hooks := c.hooks.AccessRuleHistory
-	return append(hooks[:len(hooks):len(hooks)], accessrulehistory.Hooks[:]...)
-}
-
-// Interceptors returns the client interceptors.
-func (c *AccessRuleHistoryClient) Interceptors() []Interceptor {
-	inters := c.inters.AccessRuleHistory
-	return append(inters[:len(inters):len(inters)], accessrulehistory.Interceptors[:]...)
-}
-
-func (c *AccessRuleHistoryClient) mutate(ctx context.Context, m *AccessRuleHistoryMutation) (Value, error) {
-	switch m.Op() {
-	case OpCreate:
-		return (&AccessRuleHistoryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdate:
-		return (&AccessRuleHistoryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpUpdateOne:
-		return (&AccessRuleHistoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
-	case OpDelete, OpDeleteOne:
-		return (&AccessRuleHistoryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
-	default:
-		return nil, fmt.Errorf("historygenerated: unknown AccessRuleHistory mutation op: %q", m.Op())
 	}
 }
 
@@ -10916,15 +10771,14 @@ func (c *WorkflowDefinitionHistoryClient) mutate(ctx context.Context, m *Workflo
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		AccessGrantDocumentHistory, AccessGrantHistory, AccessRuleHistory,
-		ActionPlanHistory, AssessmentHistory, AssessmentPolicyHistory,
-		AssessmentResponseHistory, AssetHistory, CampaignHistory,
-		CampaignTargetHistory, ContactHistory, ControlHistory,
-		ControlImplementationHistory, ControlObjectiveHistory, CustomDomainHistory,
-		DiscussionHistory, DocumentDataHistory, EmailTemplateHistory,
-		EnrichmentHistory, EntityHistory, EntityTypeHistory, EvidenceHistory,
-		FileHistory, FindingControlHistory, FindingHistory, GroupHistory,
-		GroupMembershipHistory, GroupSettingHistory, HushHistory,
+		AccessGrantDocumentHistory, AccessGrantHistory, ActionPlanHistory,
+		AssessmentHistory, AssessmentPolicyHistory, AssessmentResponseHistory,
+		AssetHistory, CampaignHistory, CampaignTargetHistory, ContactHistory,
+		ControlHistory, ControlImplementationHistory, ControlObjectiveHistory,
+		CustomDomainHistory, DiscussionHistory, DocumentDataHistory,
+		EmailTemplateHistory, EnrichmentHistory, EntityHistory, EntityTypeHistory,
+		EvidenceHistory, FileHistory, FindingControlHistory, FindingHistory,
+		GroupHistory, GroupMembershipHistory, GroupSettingHistory, HushHistory,
 		IdentityHolderHistory, InternalPolicyHistory, MappableDomainHistory,
 		MappedControlHistory, NarrativeHistory, NoteHistory,
 		NotificationPreferenceHistory, NotificationTemplateHistory,
@@ -10942,15 +10796,14 @@ type (
 		WorkflowAssignmentTargetHistory, WorkflowDefinitionHistory []ent.Hook
 	}
 	inters struct {
-		AccessGrantDocumentHistory, AccessGrantHistory, AccessRuleHistory,
-		ActionPlanHistory, AssessmentHistory, AssessmentPolicyHistory,
-		AssessmentResponseHistory, AssetHistory, CampaignHistory,
-		CampaignTargetHistory, ContactHistory, ControlHistory,
-		ControlImplementationHistory, ControlObjectiveHistory, CustomDomainHistory,
-		DiscussionHistory, DocumentDataHistory, EmailTemplateHistory,
-		EnrichmentHistory, EntityHistory, EntityTypeHistory, EvidenceHistory,
-		FileHistory, FindingControlHistory, FindingHistory, GroupHistory,
-		GroupMembershipHistory, GroupSettingHistory, HushHistory,
+		AccessGrantDocumentHistory, AccessGrantHistory, ActionPlanHistory,
+		AssessmentHistory, AssessmentPolicyHistory, AssessmentResponseHistory,
+		AssetHistory, CampaignHistory, CampaignTargetHistory, ContactHistory,
+		ControlHistory, ControlImplementationHistory, ControlObjectiveHistory,
+		CustomDomainHistory, DiscussionHistory, DocumentDataHistory,
+		EmailTemplateHistory, EnrichmentHistory, EntityHistory, EntityTypeHistory,
+		EvidenceHistory, FileHistory, FindingControlHistory, FindingHistory,
+		GroupHistory, GroupMembershipHistory, GroupSettingHistory, HushHistory,
 		IdentityHolderHistory, InternalPolicyHistory, MappableDomainHistory,
 		MappedControlHistory, NarrativeHistory, NoteHistory,
 		NotificationPreferenceHistory, NotificationTemplateHistory,

@@ -38,7 +38,6 @@ type DirectiveRoot struct {
 type ComplexityRoot struct {
 	AccessGrantDocumentHistory struct {
 		AccessGrantID         func(childComplexity int) int
-		AccessRuleID          func(childComplexity int) int
 		ApprovalMethod        func(childComplexity int) int
 		ApprovedAt            func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
@@ -71,7 +70,6 @@ type ComplexityRoot struct {
 	}
 
 	AccessGrantHistory struct {
-		AccessRuleID          func(childComplexity int) int
 		Agency                func(childComplexity int) int
 		AgreementSignedAt     func(childComplexity int) int
 		ApprovalMethod        func(childComplexity int) int
@@ -107,38 +105,6 @@ type ComplexityRoot struct {
 	}
 
 	AccessGrantHistoryEdge struct {
-		Cursor func(childComplexity int) int
-		Node   func(childComplexity int) int
-	}
-
-	AccessRuleHistory struct {
-		AgreementWaived       func(childComplexity int) int
-		ApprovalMethod        func(childComplexity int) int
-		CreatedAt             func(childComplexity int) int
-		CreatedBy             func(childComplexity int) int
-		EmailDomains          func(childComplexity int) int
-		Enabled               func(childComplexity int) int
-		FederalDomains        func(childComplexity int) int
-		HistoryTime           func(childComplexity int) int
-		ID                    func(childComplexity int) int
-		Name                  func(childComplexity int) int
-		Operation             func(childComplexity int) int
-		OwnerID               func(childComplexity int) int
-		Ref                   func(childComplexity int) int
-		Scope                 func(childComplexity int) int
-		TrustCenterID         func(childComplexity int) int
-		UpdatedAt             func(childComplexity int) int
-		UpdatedBy             func(childComplexity int) int
-		UpdatedByImpersonator func(childComplexity int) int
-	}
-
-	AccessRuleHistoryConnection struct {
-		Edges      func(childComplexity int) int
-		PageInfo   func(childComplexity int) int
-		TotalCount func(childComplexity int) int
-	}
-
-	AccessRuleHistoryEdge struct {
 		Cursor func(childComplexity int) int
 		Node   func(childComplexity int) int
 	}
@@ -2153,7 +2119,6 @@ type ComplexityRoot struct {
 	Query struct {
 		AccessGrantDocumentHistories         func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AccessGrantDocumentHistoryOrder, where *historygenerated.AccessGrantDocumentHistoryWhereInput) int
 		AccessGrantHistories                 func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AccessGrantHistoryOrder, where *historygenerated.AccessGrantHistoryWhereInput) int
-		AccessRuleHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AccessRuleHistoryOrder, where *historygenerated.AccessRuleHistoryWhereInput) int
 		ActionPlanHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.ActionPlanHistoryOrder, where *historygenerated.ActionPlanHistoryWhereInput) int
 		AssessmentHistories                  func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentHistoryOrder, where *historygenerated.AssessmentHistoryWhereInput) int
 		AssessmentPolicyHistories            func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.AssessmentPolicyHistoryOrder, where *historygenerated.AssessmentPolicyHistoryWhereInput) int
@@ -3513,12 +3478,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccessGrantDocumentHistory.AccessGrantID(childComplexity), true
-	case "AccessGrantDocumentHistory.accessRuleID":
-		if e.ComplexityRoot.AccessGrantDocumentHistory.AccessRuleID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessGrantDocumentHistory.AccessRuleID(childComplexity), true
 	case "AccessGrantDocumentHistory.approvalMethod":
 		if e.ComplexityRoot.AccessGrantDocumentHistory.ApprovalMethod == nil {
 			break
@@ -3660,12 +3619,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AccessGrantDocumentHistoryEdge.Node(childComplexity), true
 
-	case "AccessGrantHistory.accessRuleID":
-		if e.ComplexityRoot.AccessGrantHistory.AccessRuleID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessGrantHistory.AccessRuleID(childComplexity), true
 	case "AccessGrantHistory.agency":
 		if e.ComplexityRoot.AccessGrantHistory.Agency == nil {
 			break
@@ -3854,147 +3807,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AccessGrantHistoryEdge.Node(childComplexity), true
-
-	case "AccessRuleHistory.agreementWaived":
-		if e.ComplexityRoot.AccessRuleHistory.AgreementWaived == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.AgreementWaived(childComplexity), true
-	case "AccessRuleHistory.approvalMethod":
-		if e.ComplexityRoot.AccessRuleHistory.ApprovalMethod == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.ApprovalMethod(childComplexity), true
-	case "AccessRuleHistory.createdAt":
-		if e.ComplexityRoot.AccessRuleHistory.CreatedAt == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.CreatedAt(childComplexity), true
-	case "AccessRuleHistory.createdBy":
-		if e.ComplexityRoot.AccessRuleHistory.CreatedBy == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.CreatedBy(childComplexity), true
-	case "AccessRuleHistory.emailDomains":
-		if e.ComplexityRoot.AccessRuleHistory.EmailDomains == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.EmailDomains(childComplexity), true
-	case "AccessRuleHistory.enabled":
-		if e.ComplexityRoot.AccessRuleHistory.Enabled == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.Enabled(childComplexity), true
-	case "AccessRuleHistory.federalDomains":
-		if e.ComplexityRoot.AccessRuleHistory.FederalDomains == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.FederalDomains(childComplexity), true
-	case "AccessRuleHistory.historyTime":
-		if e.ComplexityRoot.AccessRuleHistory.HistoryTime == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.HistoryTime(childComplexity), true
-	case "AccessRuleHistory.id":
-		if e.ComplexityRoot.AccessRuleHistory.ID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.ID(childComplexity), true
-	case "AccessRuleHistory.name":
-		if e.ComplexityRoot.AccessRuleHistory.Name == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.Name(childComplexity), true
-	case "AccessRuleHistory.operation":
-		if e.ComplexityRoot.AccessRuleHistory.Operation == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.Operation(childComplexity), true
-	case "AccessRuleHistory.ownerID":
-		if e.ComplexityRoot.AccessRuleHistory.OwnerID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.OwnerID(childComplexity), true
-	case "AccessRuleHistory.ref":
-		if e.ComplexityRoot.AccessRuleHistory.Ref == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.Ref(childComplexity), true
-	case "AccessRuleHistory.scope":
-		if e.ComplexityRoot.AccessRuleHistory.Scope == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.Scope(childComplexity), true
-	case "AccessRuleHistory.trustCenterID":
-		if e.ComplexityRoot.AccessRuleHistory.TrustCenterID == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.TrustCenterID(childComplexity), true
-	case "AccessRuleHistory.updatedAt":
-		if e.ComplexityRoot.AccessRuleHistory.UpdatedAt == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.UpdatedAt(childComplexity), true
-	case "AccessRuleHistory.updatedBy":
-		if e.ComplexityRoot.AccessRuleHistory.UpdatedBy == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.UpdatedBy(childComplexity), true
-	case "AccessRuleHistory.updatedByImpersonator":
-		if e.ComplexityRoot.AccessRuleHistory.UpdatedByImpersonator == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistory.UpdatedByImpersonator(childComplexity), true
-
-	case "AccessRuleHistoryConnection.edges":
-		if e.ComplexityRoot.AccessRuleHistoryConnection.Edges == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistoryConnection.Edges(childComplexity), true
-	case "AccessRuleHistoryConnection.pageInfo":
-		if e.ComplexityRoot.AccessRuleHistoryConnection.PageInfo == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistoryConnection.PageInfo(childComplexity), true
-	case "AccessRuleHistoryConnection.totalCount":
-		if e.ComplexityRoot.AccessRuleHistoryConnection.TotalCount == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistoryConnection.TotalCount(childComplexity), true
-
-	case "AccessRuleHistoryEdge.cursor":
-		if e.ComplexityRoot.AccessRuleHistoryEdge.Cursor == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistoryEdge.Cursor(childComplexity), true
-	case "AccessRuleHistoryEdge.node":
-		if e.ComplexityRoot.AccessRuleHistoryEdge.Node == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AccessRuleHistoryEdge.Node(childComplexity), true
 
 	case "ActionPlanHistory.actionPlanKindID":
 		if e.ComplexityRoot.ActionPlanHistory.ActionPlanKindID == nil {
@@ -13901,17 +13713,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.AccessGrantHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.AccessGrantHistoryOrder), args["where"].(*historygenerated.AccessGrantHistoryWhereInput)), true
-	case "Query.accessRuleHistories":
-		if e.ComplexityRoot.Query.AccessRuleHistories == nil {
-			break
-		}
-
-		args, err := ec.field_Query_accessRuleHistories_args(ctx, rawArgs)
-		if err != nil {
-			return 0, false
-		}
-
-		return e.ComplexityRoot.Query.AccessRuleHistories(childComplexity, args["after"].(*entgql.Cursor[string]), args["first"].(*int), args["before"].(*entgql.Cursor[string]), args["last"].(*int), args["orderBy"].(*historygenerated.AccessRuleHistoryOrder), args["where"].(*historygenerated.AccessRuleHistoryWhereInput)), true
 	case "Query.actionPlanHistories":
 		if e.ComplexityRoot.Query.ActionPlanHistories == nil {
 			break
@@ -20829,8 +20630,6 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			graphql.NewInputUnmarshaler("AccessGrantDocumentHistoryWhereInput", ec.unmarshalInputAccessGrantDocumentHistoryWhereInput),
 			graphql.NewInputUnmarshaler("AccessGrantHistoryOrder", ec.unmarshalInputAccessGrantHistoryOrder),
 			graphql.NewInputUnmarshaler("AccessGrantHistoryWhereInput", ec.unmarshalInputAccessGrantHistoryWhereInput),
-			graphql.NewInputUnmarshaler("AccessRuleHistoryOrder", ec.unmarshalInputAccessRuleHistoryOrder),
-			graphql.NewInputUnmarshaler("AccessRuleHistoryWhereInput", ec.unmarshalInputAccessRuleHistoryWhereInput),
 			graphql.NewInputUnmarshaler("ActionPlanHistoryOrder", ec.unmarshalInputActionPlanHistoryOrder),
 			graphql.NewInputUnmarshaler("ActionPlanHistoryWhereInput", ec.unmarshalInputActionPlanHistoryWhereInput),
 			graphql.NewInputUnmarshaler("AssessmentHistoryOrder", ec.unmarshalInputAssessmentHistoryOrder),
@@ -21318,10 +21117,6 @@ type AccessGrantDocumentHistory implements Node {
   """
   grantedByUserID: String
   """
-  the access rule that approved the document for the access grant, empty when a user or the document's own method approved it
-  """
-  accessRuleID: String
-  """
   when the access grant began giving access to the document
   """
   grantedAt: Time
@@ -21560,10 +21355,6 @@ type AccessGrantHistory implements Node {
   """
   subAgency: String
   """
-  ID of the access rule that approved the grant, empty when a user or a signed agreement approved it
-  """
-  accessRuleID: String
-  """
   status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
   """
   status: AccessGrantHistoryAccessGrantStatus!
@@ -21736,255 +21527,6 @@ input AccessGrantHistoryWhereInput {
   operationNEQ: AccessGrantHistoryOpType
   operationIn: [AccessGrantHistoryOpType!]
   operationNotIn: [AccessGrantHistoryOpType!]
-  """
-  created_at field predicates
-  """
-  createdAt: Time
-  createdAtGT: Time
-  createdAtGTE: Time
-  createdAtLT: Time
-  createdAtLTE: Time
-  createdAtIsNil: Boolean
-  createdAtNotNil: Boolean
-  """
-  updated_at field predicates
-  """
-  updatedAt: Time
-  updatedAtGT: Time
-  updatedAtGTE: Time
-  updatedAtLT: Time
-  updatedAtLTE: Time
-  updatedAtIsNil: Boolean
-  updatedAtNotNil: Boolean
-  """
-  created_by field predicates
-  """
-  createdBy: String
-  createdByNEQ: String
-  createdByIn: [String!]
-  createdByNotIn: [String!]
-  createdByContains: String
-  createdByHasPrefix: String
-  createdByHasSuffix: String
-  createdByIsNil: Boolean
-  createdByNotNil: Boolean
-  createdByEqualFold: String
-  createdByContainsFold: String
-  """
-  updated_by field predicates
-  """
-  updatedBy: String
-  updatedByNEQ: String
-  updatedByIn: [String!]
-  updatedByNotIn: [String!]
-  updatedByContains: String
-  updatedByHasPrefix: String
-  updatedByHasSuffix: String
-  updatedByIsNil: Boolean
-  updatedByNotNil: Boolean
-  updatedByEqualFold: String
-  updatedByContainsFold: String
-  """
-  updated_by_impersonator field predicates
-  """
-  updatedByImpersonator: String
-  updatedByImpersonatorNEQ: String
-  updatedByImpersonatorIn: [String!]
-  updatedByImpersonatorNotIn: [String!]
-  updatedByImpersonatorContains: String
-  updatedByImpersonatorHasPrefix: String
-  updatedByImpersonatorHasSuffix: String
-  updatedByImpersonatorIsNil: Boolean
-  updatedByImpersonatorNotNil: Boolean
-  updatedByImpersonatorEqualFold: String
-  updatedByImpersonatorContainsFold: String
-  """
-  owner_id field predicates
-  """
-  ownerID: String
-  ownerIDNEQ: String
-  ownerIDIn: [String!]
-  ownerIDNotIn: [String!]
-  ownerIDContains: String
-  ownerIDHasPrefix: String
-  ownerIDHasSuffix: String
-  ownerIDIsNil: Boolean
-  ownerIDNotNil: Boolean
-  ownerIDEqualFold: String
-  ownerIDContainsFold: String
-}
-type AccessRuleHistory implements Node {
-  id: ID!
-  historyTime: Time!
-  ref: String
-  operation: AccessRuleHistoryOpType!
-  createdAt: Time
-  updatedAt: Time
-  createdBy: String
-  updatedBy: String
-  """
-  the real user acting through an impersonation session when the record was last mutated, if any
-  """
-  updatedByImpersonator: String
-  """
-  the organization id that owns the object
-  """
-  ownerID: String
-  """
-  name of the rule
-  """
-  name: String!
-  """
-  trust center the rule applies to, empty for every one in the organization
-  """
-  trustCenterID: String
-  """
-  email domains the rule matches, a leading dot matches every domain ending in it
-  """
-  emailDomains: [String!]
-  """
-  whether the rule matches every domain registered to a federal agency
-  """
-  federalDomains: Boolean!
-  """
-  whether a user approves a matching request or it is approved automatically, overrides the method of the document
-  """
-  approvalMethod: AccessRuleHistoryAccessGrantApprovalMethod!
-  """
-  whether a matching request gets access without signing the agreement a document requires
-  """
-  agreementWaived: Boolean!
-  """
-  whether the rule covers every document or only the documents linked to it
-  """
-  scope: AccessRuleHistoryAccessGrantScope!
-  """
-  whether the rule is applied
-  """
-  enabled: Boolean!
-}
-"""
-AccessRuleHistoryAccessGrantApprovalMethod is enum for the field approval_method
-"""
-enum AccessRuleHistoryAccessGrantApprovalMethod @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantApprovalMethod") {
-  MANUAL
-  AUTOMATIC
-}
-"""
-AccessRuleHistoryAccessGrantScope is enum for the field scope
-"""
-enum AccessRuleHistoryAccessGrantScope @goModel(model: "github.com/theopenlane/core/common/enums.AccessGrantScope") {
-  ALL
-  SELECTED
-}
-"""
-A connection to a list of items.
-"""
-type AccessRuleHistoryConnection {
-  """
-  A list of edges.
-  """
-  edges: [AccessRuleHistoryEdge]
-  """
-  Information to aid in pagination.
-  """
-  pageInfo: PageInfo!
-  """
-  Identifies the total count of items in the connection.
-  """
-  totalCount: Int!
-}
-"""
-An edge in a connection.
-"""
-type AccessRuleHistoryEdge {
-  """
-  The item at the end of the edge.
-  """
-  node: AccessRuleHistory
-  """
-  A cursor for use in pagination.
-  """
-  cursor: Cursor!
-}
-"""
-AccessRuleHistoryOpType is enum for the field operation
-"""
-enum AccessRuleHistoryOpType @goModel(model: "github.com/theopenlane/entx/history.OpType") {
-  INSERT
-  UPDATE
-  DELETE
-}
-"""
-Ordering options for AccessRuleHistory connections
-"""
-input AccessRuleHistoryOrder {
-  """
-  The ordering direction.
-  """
-  direction: OrderDirection! = ASC
-  """
-  The field by which to order AccessRuleHistories.
-  """
-  field: AccessRuleHistoryOrderField!
-}
-"""
-Properties by which AccessRuleHistory connections can be ordered.
-"""
-enum AccessRuleHistoryOrderField {
-  history_time
-  created_at
-  updated_at
-  name
-  approval_method
-  enabled
-}
-"""
-AccessRuleHistoryWhereInput is used for filtering AccessRuleHistory objects.
-Input was generated by ent.
-"""
-input AccessRuleHistoryWhereInput {
-  not: AccessRuleHistoryWhereInput
-  and: [AccessRuleHistoryWhereInput!]
-  or: [AccessRuleHistoryWhereInput!]
-  """
-  id field predicates
-  """
-  id: ID
-  idNEQ: ID
-  idIn: [ID!]
-  idNotIn: [ID!]
-  idEqualFold: ID
-  idContainsFold: ID
-  """
-  history_time field predicates
-  """
-  historyTime: Time
-  historyTimeGT: Time
-  historyTimeGTE: Time
-  historyTimeLT: Time
-  historyTimeLTE: Time
-  """
-  ref field predicates
-  """
-  ref: String
-  refNEQ: String
-  refIn: [String!]
-  refNotIn: [String!]
-  refContains: String
-  refHasPrefix: String
-  refHasSuffix: String
-  refIsNil: Boolean
-  refNotNil: Boolean
-  refEqualFold: String
-  refContainsFold: String
-  """
-  operation field predicates
-  """
-  operation: AccessRuleHistoryOpType
-  operationNEQ: AccessRuleHistoryOpType
-  operationIn: [AccessRuleHistoryOpType!]
-  operationNotIn: [AccessRuleHistoryOpType!]
   """
   created_at field predicates
   """
@@ -35279,37 +34821,6 @@ type Query {
     """
     where: AccessGrantHistoryWhereInput
   ): AccessGrantHistoryConnection!
-  accessRuleHistories(
-    """
-    Returns the elements in the list that come after the specified cursor.
-    """
-    after: Cursor
-
-    """
-    Returns the first _n_ elements from the list.
-    """
-    first: Int
-
-    """
-    Returns the elements in the list that come before the specified cursor.
-    """
-    before: Cursor
-
-    """
-    Returns the last _n_ elements from the list.
-    """
-    last: Int
-
-    """
-    Ordering options for AccessRuleHistories returned from the connection.
-    """
-    orderBy: AccessRuleHistoryOrder
-
-    """
-    Filtering options for AccessRuleHistories returned from the connection.
-    """
-    where: AccessRuleHistoryWhereInput
-  ): AccessRuleHistoryConnection!
   actionPlanHistories(
     """
     Returns the elements in the list that come after the specified cursor.
@@ -45603,8 +45114,6 @@ func (ec *executionContext) childFields_AccessGrantDocumentHistory(ctx context.C
 		return ec.fieldContext_AccessGrantDocumentHistory_approvalMethod(ctx, field)
 	case "grantedByUserID":
 		return ec.fieldContext_AccessGrantDocumentHistory_grantedByUserID(ctx, field)
-	case "accessRuleID":
-		return ec.fieldContext_AccessGrantDocumentHistory_accessRuleID(ctx, field)
 	case "grantedAt":
 		return ec.fieldContext_AccessGrantDocumentHistory_grantedAt(ctx, field)
 	case "revokedAt":
@@ -45671,8 +45180,6 @@ func (ec *executionContext) childFields_AccessGrantHistory(ctx context.Context, 
 		return ec.fieldContext_AccessGrantHistory_agency(ctx, field)
 	case "subAgency":
 		return ec.fieldContext_AccessGrantHistory_subAgency(ctx, field)
-	case "accessRuleID":
-		return ec.fieldContext_AccessGrantHistory_accessRuleID(ctx, field)
 	case "status":
 		return ec.fieldContext_AccessGrantHistory_status(ctx, field)
 	case "scope":
@@ -45717,70 +45224,6 @@ func (ec *executionContext) childFields_AccessGrantHistoryEdge(ctx context.Conte
 		return ec.fieldContext_AccessGrantHistoryEdge_cursor(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type AccessGrantHistoryEdge", field.Name)
-}
-
-func (ec *executionContext) childFields_AccessRuleHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "id":
-		return ec.fieldContext_AccessRuleHistory_id(ctx, field)
-	case "historyTime":
-		return ec.fieldContext_AccessRuleHistory_historyTime(ctx, field)
-	case "ref":
-		return ec.fieldContext_AccessRuleHistory_ref(ctx, field)
-	case "operation":
-		return ec.fieldContext_AccessRuleHistory_operation(ctx, field)
-	case "createdAt":
-		return ec.fieldContext_AccessRuleHistory_createdAt(ctx, field)
-	case "updatedAt":
-		return ec.fieldContext_AccessRuleHistory_updatedAt(ctx, field)
-	case "createdBy":
-		return ec.fieldContext_AccessRuleHistory_createdBy(ctx, field)
-	case "updatedBy":
-		return ec.fieldContext_AccessRuleHistory_updatedBy(ctx, field)
-	case "updatedByImpersonator":
-		return ec.fieldContext_AccessRuleHistory_updatedByImpersonator(ctx, field)
-	case "ownerID":
-		return ec.fieldContext_AccessRuleHistory_ownerID(ctx, field)
-	case "name":
-		return ec.fieldContext_AccessRuleHistory_name(ctx, field)
-	case "trustCenterID":
-		return ec.fieldContext_AccessRuleHistory_trustCenterID(ctx, field)
-	case "emailDomains":
-		return ec.fieldContext_AccessRuleHistory_emailDomains(ctx, field)
-	case "federalDomains":
-		return ec.fieldContext_AccessRuleHistory_federalDomains(ctx, field)
-	case "approvalMethod":
-		return ec.fieldContext_AccessRuleHistory_approvalMethod(ctx, field)
-	case "agreementWaived":
-		return ec.fieldContext_AccessRuleHistory_agreementWaived(ctx, field)
-	case "scope":
-		return ec.fieldContext_AccessRuleHistory_scope(ctx, field)
-	case "enabled":
-		return ec.fieldContext_AccessRuleHistory_enabled(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type AccessRuleHistory", field.Name)
-}
-
-func (ec *executionContext) childFields_AccessRuleHistoryConnection(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "edges":
-		return ec.fieldContext_AccessRuleHistoryConnection_edges(ctx, field)
-	case "pageInfo":
-		return ec.fieldContext_AccessRuleHistoryConnection_pageInfo(ctx, field)
-	case "totalCount":
-		return ec.fieldContext_AccessRuleHistoryConnection_totalCount(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type AccessRuleHistoryConnection", field.Name)
-}
-
-func (ec *executionContext) childFields_AccessRuleHistoryEdge(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "node":
-		return ec.fieldContext_AccessRuleHistoryEdge_node(ctx, field)
-	case "cursor":
-		return ec.fieldContext_AccessRuleHistoryEdge_cursor(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type AccessRuleHistoryEdge", field.Name)
 }
 
 func (ec *executionContext) childFields_ActionPlanHistory(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {

@@ -74,10 +74,6 @@ func (AccessGrantDocument) Fields() []ent.Field {
 			Comment("the user who approved the document for the access grant, empty when it was approved automatically").
 			Optional().
 			Nillable(),
-		field.String("access_rule_id").
-			Comment("the access rule that approved the document for the access grant, empty when a user or the document's own method approved it").
-			Optional().
-			Nillable(),
 		field.Time("granted_at").
 			Comment("when the access grant began giving access to the document").
 			Optional().
@@ -112,11 +108,6 @@ func (a AccessGrantDocument) Edges() []ent.Edge {
 			field:      "trust_center_doc_id",
 			required:   true,
 			immutable:  true,
-		}),
-		uniqueEdgeFrom(&edgeDefinition{
-			fromSchema: a,
-			edgeSchema: AccessRule{},
-			field:      "access_rule_id",
 		}),
 		edge.To("granted_by_user", User.Type).
 			Field("granted_by_user_id").

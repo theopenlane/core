@@ -14,7 +14,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -591,61 +590,6 @@ func init() {
 			},
 			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
 				return client.AccessGrantDocument.Query().Where(accessgrantdocument.CreatedByEQ(userID)).IDs(ctx)
-			},
-		},
-	}
-	SchemaAccessRule.targets = []objectTarget{
-		{
-			key:   "CREATED_BY",
-			label: "CreatedBy",
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				row, err := client.AccessRule.Query().Where(accessrule.IDEQ(id)).Select(accessrule.FieldCreatedBy).Only(ctx)
-				if err != nil {
-					return nil, err
-				}
-
-				return lo.Compact([]string{row.CreatedBy}), nil
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				return client.AccessRule.Query().Where(accessrule.CreatedByEQ(userID)).IDs(ctx)
-			},
-		},
-		{
-			key:   "OWNER",
-			label: "Owner",
-			edge:  "owner",
-			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
-				return client.AccessRule.Query().Where(accessrule.IDEQ(id)).QueryOwner().IDs(ctx)
-			},
-			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
-				orgIDs, err := client.AccessRule.Query().Where(accessrule.IDEQ(id)).QueryOwner().IDs(ctx)
-				if err != nil {
-					return nil, err
-				}
-
-				var userIDs []string
-
-				for _, orgID := range orgIDs {
-					owners, err := OrgUserIDsByRole(ctx, client, orgID, enums.RoleOwner)
-					if err != nil {
-						return nil, err
-					}
-
-					userIDs = append(userIDs, owners...)
-				}
-
-				return userPeople(lo.Uniq(userIDs)), nil
-			},
-			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
-				orgIDs, err := client.OrgMembership.Query().
-					Where(orgmembership.UserIDEQ(userID), orgmembership.RoleEQ(enums.RoleOwner)).
-					Select(orgmembership.FieldOrganizationID).
-					Strings(ctx)
-				if err != nil {
-					return nil, err
-				}
-
-				return client.AccessRule.Query().Where(accessrule.OwnerIDIn(orgIDs...)).IDs(ctx)
 			},
 		},
 	}

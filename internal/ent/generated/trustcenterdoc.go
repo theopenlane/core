@@ -87,22 +87,19 @@ type TrustCenterDocEdges struct {
 	OriginalFile *File `json:"original_file,omitempty"`
 	// the access grants that name the document
 	AccessGrants []*AccessGrant `json:"access_grants,omitempty"`
-	// the access rules that name the document
-	AccessRules []*AccessRule `json:"access_rules,omitempty"`
 	// the NDA requests that asked for the document
 	TrustCenterNdaRequests []*TrustCenterNDARequest `json:"trust_center_nda_requests,omitempty"`
 	// AccessGrantDocuments holds the value of the access_grant_documents edge.
 	AccessGrantDocuments []*AccessGrantDocument `json:"access_grant_documents,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [11]bool
+	loadedTypes [10]bool
 	// totalCount holds the count of the edges above.
 	totalCount [7]map[string]int
 
 	namedBlockedGroups          map[string][]*Group
 	namedEditors                map[string][]*Group
 	namedAccessGrants           map[string][]*AccessGrant
-	namedAccessRules            map[string][]*AccessRule
 	namedTrustCenterNdaRequests map[string][]*TrustCenterNDARequest
 	namedAccessGrantDocuments   map[string][]*AccessGrantDocument
 }
@@ -189,19 +186,10 @@ func (e TrustCenterDocEdges) AccessGrantsOrErr() ([]*AccessGrant, error) {
 	return nil, &NotLoadedError{edge: "access_grants"}
 }
 
-// AccessRulesOrErr returns the AccessRules value or an error if the edge
-// was not loaded in eager-loading.
-func (e TrustCenterDocEdges) AccessRulesOrErr() ([]*AccessRule, error) {
-	if e.loadedTypes[8] {
-		return e.AccessRules, nil
-	}
-	return nil, &NotLoadedError{edge: "access_rules"}
-}
-
 // TrustCenterNdaRequestsOrErr returns the TrustCenterNdaRequests value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterDocEdges) TrustCenterNdaRequestsOrErr() ([]*TrustCenterNDARequest, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[8] {
 		return e.TrustCenterNdaRequests, nil
 	}
 	return nil, &NotLoadedError{edge: "trust_center_nda_requests"}
@@ -210,7 +198,7 @@ func (e TrustCenterDocEdges) TrustCenterNdaRequestsOrErr() ([]*TrustCenterNDAReq
 // AccessGrantDocumentsOrErr returns the AccessGrantDocuments value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterDocEdges) AccessGrantDocumentsOrErr() ([]*AccessGrantDocument, error) {
-	if e.loadedTypes[10] {
+	if e.loadedTypes[9] {
 		return e.AccessGrantDocuments, nil
 	}
 	return nil, &NotLoadedError{edge: "access_grant_documents"}
@@ -428,11 +416,6 @@ func (_m *TrustCenterDoc) QueryAccessGrants() *AccessGrantQuery {
 	return NewTrustCenterDocClient(_m.config).QueryAccessGrants(_m)
 }
 
-// QueryAccessRules queries the "access_rules" edge of the TrustCenterDoc entity.
-func (_m *TrustCenterDoc) QueryAccessRules() *AccessRuleQuery {
-	return NewTrustCenterDocClient(_m.config).QueryAccessRules(_m)
-}
-
 // QueryTrustCenterNdaRequests queries the "trust_center_nda_requests" edge of the TrustCenterDoc entity.
 func (_m *TrustCenterDoc) QueryTrustCenterNdaRequests() *TrustCenterNDARequestQuery {
 	return NewTrustCenterDocClient(_m.config).QueryTrustCenterNdaRequests(_m)
@@ -604,30 +587,6 @@ func (_m *TrustCenterDoc) appendNamedAccessGrants(name string, edges ...*AccessG
 		_m.Edges.namedAccessGrants[name] = []*AccessGrant{}
 	} else {
 		_m.Edges.namedAccessGrants[name] = append(_m.Edges.namedAccessGrants[name], edges...)
-	}
-}
-
-// NamedAccessRules returns the AccessRules named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *TrustCenterDoc) NamedAccessRules(name string) ([]*AccessRule, error) {
-	if _m.Edges.namedAccessRules == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedAccessRules[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *TrustCenterDoc) appendNamedAccessRules(name string, edges ...*AccessRule) {
-	if _m.Edges.namedAccessRules == nil {
-		_m.Edges.namedAccessRules = make(map[string][]*AccessRule)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedAccessRules[name] = []*AccessRule{}
-	} else {
-		_m.Edges.namedAccessRules[name] = append(_m.Edges.namedAccessRules[name], edges...)
 	}
 }
 

@@ -13,7 +13,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
@@ -376,21 +375,6 @@ func (_c *TrustCenterDocCreate) AddAccessGrants(v ...*AccessGrant) *TrustCenterD
 		ids[i] = v[i].ID
 	}
 	return _c.AddAccessGrantIDs(ids...)
-}
-
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
-func (_c *TrustCenterDocCreate) AddAccessRuleIDs(ids ...string) *TrustCenterDocCreate {
-	_c.mutation.AddAccessRuleIDs(ids...)
-	return _c
-}
-
-// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
-func (_c *TrustCenterDocCreate) AddAccessRules(v ...*AccessRule) *TrustCenterDocCreate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _c.AddAccessRuleIDs(ids...)
 }
 
 // AddTrustCenterNdaRequestIDs adds the "trust_center_nda_requests" edge to the TrustCenterNDARequest entity by IDs.
@@ -772,22 +756,6 @@ func (_c *TrustCenterDocCreate) createSpec() (*TrustCenterDoc, *sqlgraph.CreateS
 		edge.Target.Fields = specE.Fields
 		if specE.ID.Value != nil {
 			edge.Target.Fields = append(edge.Target.Fields, specE.ID)
-		}
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AccessRulesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2M,
-			Inverse: true,
-			Table:   trustcenterdoc.AccessRulesTable,
-			Columns: trustcenterdoc.AccessRulesPrimaryKey,
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}

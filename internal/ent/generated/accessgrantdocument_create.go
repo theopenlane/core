@@ -13,7 +13,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
@@ -177,20 +176,6 @@ func (_c *AccessGrantDocumentCreate) SetNillableGrantedByUserID(v *string) *Acce
 	return _c
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_c *AccessGrantDocumentCreate) SetAccessRuleID(v string) *AccessGrantDocumentCreate {
-	_c.mutation.SetAccessRuleID(v)
-	return _c
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_c *AccessGrantDocumentCreate) SetNillableAccessRuleID(v *string) *AccessGrantDocumentCreate {
-	if v != nil {
-		_c.SetAccessRuleID(*v)
-	}
-	return _c
-}
-
 // SetGrantedAt sets the "granted_at" field.
 func (_c *AccessGrantDocumentCreate) SetGrantedAt(v time.Time) *AccessGrantDocumentCreate {
 	_c.mutation.SetGrantedAt(v)
@@ -255,11 +240,6 @@ func (_c *AccessGrantDocumentCreate) SetAccessGrant(v *AccessGrant) *AccessGrant
 // SetTrustCenterDoc sets the "trust_center_doc" edge to the TrustCenterDoc entity.
 func (_c *AccessGrantDocumentCreate) SetTrustCenterDoc(v *TrustCenterDoc) *AccessGrantDocumentCreate {
 	return _c.SetTrustCenterDocID(v.ID)
-}
-
-// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
-func (_c *AccessGrantDocumentCreate) SetAccessRule(v *AccessRule) *AccessGrantDocumentCreate {
-	return _c.SetAccessRuleID(v.ID)
 }
 
 // SetGrantedByUser sets the "granted_by_user" edge to the User entity.
@@ -485,23 +465,6 @@ func (_c *AccessGrantDocumentCreate) createSpec() (*AccessGrantDocument, *sqlgra
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.TrustCenterDocID = nodes[0]
-		_spec.Edges = append(_spec.Edges, edge)
-	}
-	if nodes := _c.mutation.AccessRuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrantdocument.AccessRuleTable,
-			Columns: []string{accessgrantdocument.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_node.AccessRuleID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.GrantedByUserIDs(); len(nodes) > 0 {

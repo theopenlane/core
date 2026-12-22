@@ -399,8 +399,6 @@ const (
 	EdgeEnrichments = "enrichments"
 	// EdgeAccessEvents holds the string denoting the access_events edge name in mutations.
 	EdgeAccessEvents = "access_events"
-	// EdgeAccessRules holds the string denoting the access_rules edge name in mutations.
-	EdgeAccessRules = "access_rules"
 	// EdgeMembers holds the string denoting the members edge name in mutations.
 	EdgeMembers = "members"
 	// Table holds the table name of the organization in the database.
@@ -1609,13 +1607,6 @@ const (
 	AccessEventsInverseTable = "access_events"
 	// AccessEventsColumn is the table column denoting the access_events relation/edge.
 	AccessEventsColumn = "owner_id"
-	// AccessRulesTable is the table that holds the access_rules relation/edge.
-	AccessRulesTable = "access_rules"
-	// AccessRulesInverseTable is the table name for the AccessRule entity.
-	// It exists in this package in order to avoid circular dependency with the "accessrule" package.
-	AccessRulesInverseTable = "access_rules"
-	// AccessRulesColumn is the table column denoting the access_rules relation/edge.
-	AccessRulesColumn = "owner_id"
 	// MembersTable is the table that holds the members relation/edge.
 	MembersTable = "org_memberships"
 	// MembersInverseTable is the table name for the OrgMembership entity.
@@ -4209,20 +4200,6 @@ func ByAccessEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByAccessRulesCount orders the results by access_rules count.
-func ByAccessRulesCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newAccessRulesStep(), opts...)
-	}
-}
-
-// ByAccessRules orders the results by access_rules terms.
-func ByAccessRules(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAccessRulesStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
-
 // ByMembersCount orders the results by members count.
 func ByMembersCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -5452,13 +5429,6 @@ func newAccessEventsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccessEventsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AccessEventsTable, AccessEventsColumn),
-	)
-}
-func newAccessRulesStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AccessRulesInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2M, false, AccessRulesTable, AccessRulesColumn),
 	)
 }
 func newMembersStep() *sqlgraph.Step {

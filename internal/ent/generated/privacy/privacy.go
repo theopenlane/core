@@ -207,30 +207,6 @@ func (f AccessGrantDocumentMutationRuleFunc) EvalMutation(ctx context.Context, m
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessGrantDocumentMutation", m)
 }
 
-// The AccessRuleQueryRuleFunc type is an adapter to allow the use of ordinary
-// functions as a query rule.
-type AccessRuleQueryRuleFunc func(context.Context, *generated.AccessRuleQuery) error
-
-// EvalQuery return f(ctx, q).
-func (f AccessRuleQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
-	if q, ok := q.(*generated.AccessRuleQuery); ok {
-		return f(ctx, q)
-	}
-	return Denyf("generated/privacy: unexpected query type %T, expect *generated.AccessRuleQuery", q)
-}
-
-// The AccessRuleMutationRuleFunc type is an adapter to allow the use of ordinary
-// functions as a mutation rule.
-type AccessRuleMutationRuleFunc func(context.Context, *generated.AccessRuleMutation) error
-
-// EvalMutation calls f(ctx, m).
-func (f AccessRuleMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
-	if m, ok := m.(*generated.AccessRuleMutation); ok {
-		return f(ctx, m)
-	}
-	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.AccessRuleMutation", m)
-}
-
 // The ActionPlanQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ActionPlanQueryRuleFunc func(context.Context, *generated.ActionPlanQuery) error
@@ -2866,8 +2842,6 @@ func queryFilter(q generated.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *generated.AccessGrantDocumentQuery:
 		return q.Filter(), nil
-	case *generated.AccessRuleQuery:
-		return q.Filter(), nil
 	case *generated.ActionPlanQuery:
 		return q.Filter(), nil
 	case *generated.AssessmentQuery:
@@ -3098,8 +3072,6 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	case *generated.AccessGrantMutation:
 		return m.Filter(), nil
 	case *generated.AccessGrantDocumentMutation:
-		return m.Filter(), nil
-	case *generated.AccessRuleMutation:
 		return m.Filter(), nil
 	case *generated.ActionPlanMutation:
 		return m.Filter(), nil

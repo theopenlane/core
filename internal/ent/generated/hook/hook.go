@@ -57,18 +57,6 @@ func (f AccessGrantDocumentFunc) Mutate(ctx context.Context, m generated.Mutatio
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.AccessGrantDocumentMutation", m)
 }
 
-// The AccessRuleFunc type is an adapter to allow the use of ordinary
-// function as AccessRule mutator.
-type AccessRuleFunc func(context.Context, *generated.AccessRuleMutation) (generated.Value, error)
-
-// Mutate calls f(ctx, m).
-func (f AccessRuleFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
-	if mv, ok := m.(*generated.AccessRuleMutation); ok {
-		return f(ctx, mv)
-	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.AccessRuleMutation", m)
-}
-
 // The ActionPlanFunc type is an adapter to allow the use of ordinary
 // function as ActionPlan mutator.
 type ActionPlanFunc func(context.Context, *generated.ActionPlanMutation) (generated.Value, error)

@@ -12,7 +12,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
@@ -46,8 +45,6 @@ type AccessGrantDocument struct {
 	ApprovalMethod *enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
 	// the user who approved the document for the access grant, empty when it was approved automatically
 	GrantedByUserID *string `json:"granted_by_user_id,omitempty"`
-	// the access rule that approved the document for the access grant, empty when a user or the document's own method approved it
-	AccessRuleID *string `json:"access_rule_id,omitempty"`
 	// when the access grant began giving access to the document
 	GrantedAt *time.Time `json:"granted_at,omitempty"`
 	// when access to the document was revoked or declined
@@ -66,17 +63,15 @@ type AccessGrantDocumentEdges struct {
 	AccessGrant *AccessGrant `json:"access_grant,omitempty"`
 	// TrustCenterDoc holds the value of the trust_center_doc edge.
 	TrustCenterDoc *TrustCenterDoc `json:"trust_center_doc,omitempty"`
-	// AccessRule holds the value of the access_rule edge.
-	AccessRule *AccessRule `json:"access_rule,omitempty"`
 	// GrantedByUser holds the value of the granted_by_user edge.
 	GrantedByUser *User `json:"granted_by_user,omitempty"`
 	// RevokedByUser holds the value of the revoked_by_user edge.
 	RevokedByUser *User `json:"revoked_by_user,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [4]bool
 	// totalCount holds the count of the edges above.
-	totalCount [5]map[string]int
+	totalCount [4]map[string]int
 }
 
 // AccessGrantOrErr returns the AccessGrant value or an error if the edge
@@ -101,23 +96,12 @@ func (e AccessGrantDocumentEdges) TrustCenterDocOrErr() (*TrustCenterDoc, error)
 	return nil, &NotLoadedError{edge: "trust_center_doc"}
 }
 
-// AccessRuleOrErr returns the AccessRule value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e AccessGrantDocumentEdges) AccessRuleOrErr() (*AccessRule, error) {
-	if e.AccessRule != nil {
-		return e.AccessRule, nil
-	} else if e.loadedTypes[2] {
-		return nil, &NotFoundError{label: accessrule.Label}
-	}
-	return nil, &NotLoadedError{edge: "access_rule"}
-}
-
 // GrantedByUserOrErr returns the GrantedByUser value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e AccessGrantDocumentEdges) GrantedByUserOrErr() (*User, error) {
 	if e.GrantedByUser != nil {
 		return e.GrantedByUser, nil
-	} else if e.loadedTypes[3] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "granted_by_user"}
@@ -128,7 +112,7 @@ func (e AccessGrantDocumentEdges) GrantedByUserOrErr() (*User, error) {
 func (e AccessGrantDocumentEdges) RevokedByUserOrErr() (*User, error) {
 	if e.RevokedByUser != nil {
 		return e.RevokedByUser, nil
-	} else if e.loadedTypes[4] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "revoked_by_user"}
@@ -139,7 +123,7 @@ func (*AccessGrantDocument) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case accessgrantdocument.FieldID, accessgrantdocument.FieldCreatedBy, accessgrantdocument.FieldUpdatedBy, accessgrantdocument.FieldUpdatedByImpersonator, accessgrantdocument.FieldAccessGrantID, accessgrantdocument.FieldTrustCenterDocID, accessgrantdocument.FieldStatus, accessgrantdocument.FieldApprovalMethod, accessgrantdocument.FieldGrantedByUserID, accessgrantdocument.FieldAccessRuleID, accessgrantdocument.FieldRevokedByUserID:
+		case accessgrantdocument.FieldID, accessgrantdocument.FieldCreatedBy, accessgrantdocument.FieldUpdatedBy, accessgrantdocument.FieldUpdatedByImpersonator, accessgrantdocument.FieldAccessGrantID, accessgrantdocument.FieldTrustCenterDocID, accessgrantdocument.FieldStatus, accessgrantdocument.FieldApprovalMethod, accessgrantdocument.FieldGrantedByUserID, accessgrantdocument.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
 		case accessgrantdocument.FieldCreatedAt, accessgrantdocument.FieldUpdatedAt, accessgrantdocument.FieldRequestedAt, accessgrantdocument.FieldApprovedAt, accessgrantdocument.FieldGrantedAt, accessgrantdocument.FieldRevokedAt:
 			values[i] = new(sql.NullTime)
@@ -240,13 +224,6 @@ func (_m *AccessGrantDocument) assignValues(columns []string, values []any) erro
 				_m.GrantedByUserID = new(string)
 				*_m.GrantedByUserID = value.String
 			}
-		case accessgrantdocument.FieldAccessRuleID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field access_rule_id", values[i])
-			} else if value.Valid {
-				_m.AccessRuleID = new(string)
-				*_m.AccessRuleID = value.String
-			}
 		case accessgrantdocument.FieldGrantedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field granted_at", values[i])
@@ -289,11 +266,6 @@ func (_m *AccessGrantDocument) QueryAccessGrant() *AccessGrantQuery {
 // QueryTrustCenterDoc queries the "trust_center_doc" edge of the AccessGrantDocument entity.
 func (_m *AccessGrantDocument) QueryTrustCenterDoc() *TrustCenterDocQuery {
 	return NewAccessGrantDocumentClient(_m.config).QueryTrustCenterDoc(_m)
-}
-
-// QueryAccessRule queries the "access_rule" edge of the AccessGrantDocument entity.
-func (_m *AccessGrantDocument) QueryAccessRule() *AccessRuleQuery {
-	return NewAccessGrantDocumentClient(_m.config).QueryAccessRule(_m)
 }
 
 // QueryGrantedByUser queries the "granted_by_user" edge of the AccessGrantDocument entity.
@@ -370,11 +342,6 @@ func (_m *AccessGrantDocument) String() string {
 	builder.WriteString(", ")
 	if v := _m.GrantedByUserID; v != nil {
 		builder.WriteString("granted_by_user_id=")
-		builder.WriteString(*v)
-	}
-	builder.WriteString(", ")
-	if v := _m.AccessRuleID; v != nil {
-		builder.WriteString("access_rule_id=")
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")

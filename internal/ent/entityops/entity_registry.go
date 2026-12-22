@@ -28,7 +28,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -2319,30 +2318,6 @@ var (
 			ref := SchemaRef{Schema: "access_grant_document", Operation: refOpLoad, EntityID: entityID}
 
 			entity, err := client.AccessGrantDocument.Get(ctx, entityID)
-			if err != nil {
-				return nil, logError(ctx, ref, ErrLoadFailed, err)
-			}
-
-			data, err := json.Marshal(entity)
-			if err != nil {
-				return nil, logError(ctx, ref, ErrMarshalFailed, err)
-			}
-
-			return data, nil
-		},
-	}
-	SchemaAccessRule = &Schema{
-		SchemaDescriptor: SchemaDescriptor{
-			Name:   "AccessRule",
-			Snake:  "access_rule",
-			Lower:  "accessrule",
-			Plural: "access_rules",
-		},
-		OwnerField: accessrule.FieldOwnerID,
-		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
-			ref := SchemaRef{Schema: "access_rule", Operation: refOpLoad, EntityID: entityID}
-
-			entity, err := client.AccessRule.Get(ctx, entityID)
 			if err != nil {
 				return nil, logError(ctx, ref, ErrLoadFailed, err)
 			}
@@ -8721,7 +8696,6 @@ func init() {
 		{Name: "user_agent", Label: "UserAgent", Type: "string", MatchKey: true, Clearable: true},
 	}
 	SchemaAccessGrant.Fields = []FieldDescriptor{
-		{Name: "access_rule_id", Label: "AccessRuleID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "agency", Label: "Agency", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "agreement_signed_at", Label: "AgreementSignedAt", Type: "time.Time", Clearable: true},
 		{Name: "approval_method", Label: "ApprovalMethod", Type: "enums.AccessGrantApprovalMethod", Clearable: true},
@@ -8749,7 +8723,6 @@ func init() {
 	}
 	SchemaAccessGrantDocument.Fields = []FieldDescriptor{
 		{Name: "access_grant_id", Label: "AccessGrantID", Type: "string", MatchKey: true},
-		{Name: "access_rule_id", Label: "AccessRuleID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "approval_method", Label: "ApprovalMethod", Type: "enums.AccessGrantApprovalMethod", Clearable: true},
 		{Name: "approved_at", Label: "ApprovedAt", Type: "time.Time", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
@@ -8761,24 +8734,6 @@ func init() {
 		{Name: "revoked_by_user_id", Label: "RevokedByUserID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "status", Label: "Status", Type: "enums.AccessGrantStatus"},
 		{Name: "trust_center_doc_id", Label: "TrustCenterDocID", Type: "string", MatchKey: true},
-		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
-		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-	}
-	SchemaAccessRule.Fields = []FieldDescriptor{
-		{Name: "agreement_waived", Label: "AgreementWaived", Type: "bool"},
-		{Name: "approval_method", Label: "ApprovalMethod", Type: "enums.AccessGrantApprovalMethod"},
-		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
-		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
-		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "email_domains", Label: "EmailDomains", Type: "[]string", Clearable: true},
-		{Name: "enabled", Label: "Enabled", Type: "bool"},
-		{Name: "federal_domains", Label: "FederalDomains", Type: "bool"},
-		{Name: "name", Label: "Name", Type: "string", MatchKey: true},
-		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
-		{Name: "scope", Label: "Scope", Type: "enums.AccessGrantScope"},
-		{Name: "trust_center_id", Label: "TrustCenterID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -11983,15 +11938,6 @@ func init() {
 			},
 		},
 		{
-			Name:        "access_rule",
-			Label:       "AccessRule",
-			Target:      SchemaAccessRule,
-			TargetType:  "AccessRule",
-			Unique:      true,
-			CreateField: "access_rule_id",
-			Field:       "access_rule_id",
-		},
-		{
 			Name:        "granted_by_user",
 			Label:       "GrantedByUser",
 			Target:      SchemaUser,
@@ -12093,15 +12039,6 @@ func init() {
 			Field:       "access_grant_id",
 		},
 		{
-			Name:        "access_rule",
-			Label:       "AccessRule",
-			Target:      SchemaAccessRule,
-			TargetType:  "AccessRule",
-			Unique:      true,
-			CreateField: "access_rule_id",
-			Field:       "access_rule_id",
-		},
-		{
 			Name:        "granted_by_user",
 			Label:       "GrantedByUser",
 			Target:      SchemaUser,
@@ -12127,72 +12064,6 @@ func init() {
 			Unique:      true,
 			CreateField: "trust_center_doc_id",
 			Field:       "trust_center_doc_id",
-		},
-	}
-	SchemaAccessRule.Edges = []EdgeDescriptor{
-		{
-			Name:        "access_grant_documents",
-			Label:       "AccessGrantDocuments",
-			Target:      SchemaAccessGrantDocument,
-			TargetType:  "AccessGrantDocument",
-			CreateField: "access_grant_document_ids",
-			AddField:    "add_access_grant_document_ids",
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.AccessRule.Query().
-					Where(predicate.AccessRule(sql.FieldEQ("id", sourceID))).
-					QueryAccessGrantDocuments().
-					Where(predicate.AccessGrantDocument(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
-		},
-		{
-			Name:        "access_grants",
-			Label:       "AccessGrants",
-			Target:      SchemaAccessGrant,
-			TargetType:  "AccessGrant",
-			CreateField: "access_grant_ids",
-			AddField:    "add_access_grant_ids",
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.AccessRule.Query().
-					Where(predicate.AccessRule(sql.FieldEQ("id", sourceID))).
-					QueryAccessGrants().
-					Where(predicate.AccessGrant(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
-		},
-		{
-			Name:        "owner",
-			Label:       "Owner",
-			Target:      SchemaOrganization,
-			TargetType:  "Organization",
-			Unique:      true,
-			CreateField: "owner_id",
-			Field:       "owner_id",
-		},
-		{
-			Name:        "trust_center",
-			Label:       "TrustCenter",
-			Target:      SchemaTrustCenter,
-			TargetType:  "TrustCenter",
-			Unique:      true,
-			CreateField: "trust_center_id",
-			Field:       "trust_center_id",
-		},
-		{
-			Name:        "trust_center_docs",
-			Label:       "TrustCenterDocs",
-			Target:      SchemaTrustCenterDoc,
-			TargetType:  "TrustCenterDoc",
-			CreateField: "trust_center_doc_ids",
-			AddField:    "add_trust_center_doc_ids",
-			ManyToMany:  true,
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.AccessRule.Query().
-					Where(predicate.AccessRule(sql.FieldEQ("id", sourceID))).
-					QueryTrustCenterDocs().
-					Where(predicate.TrustCenterDoc(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
 		},
 	}
 	SchemaActionPlan.Edges = []EdgeDescriptor{
@@ -21475,21 +21346,6 @@ func init() {
 			},
 		},
 		{
-			Name:        "access_rules",
-			Label:       "AccessRules",
-			Target:      SchemaAccessRule,
-			TargetType:  "AccessRule",
-			CreateField: "access_rule_ids",
-			AddField:    "add_access_rule_ids",
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.Organization.Query().
-					Where(predicate.Organization(sql.FieldEQ("id", sourceID))).
-					QueryAccessRules().
-					Where(predicate.AccessRule(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
-		},
-		{
 			Name:        "action_plan_creators",
 			Label:       "ActionPlanCreators",
 			Target:      SchemaGroup,
@@ -28757,21 +28613,6 @@ func init() {
 			},
 		},
 		{
-			Name:        "access_rules",
-			Label:       "AccessRules",
-			Target:      SchemaAccessRule,
-			TargetType:  "AccessRule",
-			CreateField: "access_rule_ids",
-			AddField:    "add_access_rule_ids",
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.TrustCenter.Query().
-					Where(predicate.TrustCenter(sql.FieldEQ("id", sourceID))).
-					QueryAccessRules().
-					Where(predicate.AccessRule(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
-			},
-		},
-		{
 			Name:        "blocked_groups",
 			Label:       "BlockedGroups",
 			Target:      SchemaGroup,
@@ -29124,22 +28965,6 @@ func init() {
 					Where(accessgrantdocument.TrustCenterDocID(sourceID), accessgrantdocument.AccessGrantIDIn(targetIDs...)).
 					Select(accessgrantdocument.FieldAccessGrantID).
 					Strings(ctx)
-			},
-		},
-		{
-			Name:        "access_rules",
-			Label:       "AccessRules",
-			Target:      SchemaAccessRule,
-			TargetType:  "AccessRule",
-			CreateField: "access_rule_ids",
-			AddField:    "add_access_rule_ids",
-			ManyToMany:  true,
-			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
-				return client.TrustCenterDoc.Query().
-					Where(predicate.TrustCenterDoc(sql.FieldEQ("id", sourceID))).
-					QueryAccessRules().
-					Where(predicate.AccessRule(sql.FieldIn("id", targetIDs...))).
-					IDs(ctx)
 			},
 		},
 		{
@@ -39494,7 +39319,6 @@ var allSchemas = []*Schema{
 	SchemaAccessEvent,
 	SchemaAccessGrant,
 	SchemaAccessGrantDocument,
-	SchemaAccessRule,
 	SchemaActionPlan,
 	SchemaAssessment,
 	SchemaAssessmentPolicy,

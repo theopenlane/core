@@ -29,7 +29,6 @@ var (
 		{Name: "approved_at", Type: field.TypeTime, Nullable: true},
 		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
 		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
-		{Name: "access_rule_id", Type: field.TypeString, Nullable: true},
 		{Name: "granted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
@@ -67,7 +66,6 @@ var (
 		{Name: "company_name", Type: field.TypeString, Nullable: true},
 		{Name: "agency", Type: field.TypeString, Nullable: true},
 		{Name: "sub_agency", Type: field.TypeString, Nullable: true},
-		{Name: "access_rule_id", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
 		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
 		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
@@ -89,42 +87,6 @@ var (
 				Name:    "accessgranthistory_history_time",
 				Unique:  false,
 				Columns: []*schema.Column{AccessGrantHistoryColumns[1]},
-			},
-		},
-	}
-	// AccessRuleHistoryColumns holds the columns for the "access_rule_history" table.
-	AccessRuleHistoryColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString},
-		{Name: "history_time", Type: field.TypeTime},
-		{Name: "ref", Type: field.TypeString, Nullable: true},
-		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
-		{Name: "created_by", Type: field.TypeString, Nullable: true},
-		{Name: "updated_by", Type: field.TypeString, Nullable: true},
-		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
-		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
-		{Name: "owner_id", Type: field.TypeString, Nullable: true},
-		{Name: "name", Type: field.TypeString},
-		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
-		{Name: "email_domains", Type: field.TypeJSON, Nullable: true},
-		{Name: "federal_domains", Type: field.TypeBool, Default: false},
-		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "MANUAL"},
-		{Name: "agreement_waived", Type: field.TypeBool, Default: false},
-		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
-		{Name: "enabled", Type: field.TypeBool, Default: true},
-	}
-	// AccessRuleHistoryTable holds the schema information for the "access_rule_history" table.
-	AccessRuleHistoryTable = &schema.Table{
-		Name:       "access_rule_history",
-		Columns:    AccessRuleHistoryColumns,
-		PrimaryKey: []*schema.Column{AccessRuleHistoryColumns[0]},
-		Indexes: []*schema.Index{
-			{
-				Name:    "accessrulehistory_history_time",
-				Unique:  false,
-				Columns: []*schema.Column{AccessRuleHistoryColumns[1]},
 			},
 		},
 	}
@@ -3688,7 +3650,6 @@ var (
 	Tables = []*schema.Table{
 		AccessGrantDocumentHistoryTable,
 		AccessGrantHistoryTable,
-		AccessRuleHistoryTable,
 		ActionPlanHistoryTable,
 		AssessmentHistoryTable,
 		AssessmentPolicyHistoryTable,
@@ -3769,9 +3730,6 @@ func init() {
 	}
 	AccessGrantHistoryTable.Annotation = &entsql.Annotation{
 		Table: "access_grant_history",
-	}
-	AccessRuleHistoryTable.Annotation = &entsql.Annotation{
-		Table: "access_rule_history",
 	}
 	ActionPlanHistoryTable.Annotation = &entsql.Annotation{
 		Table: "action_plan_history",

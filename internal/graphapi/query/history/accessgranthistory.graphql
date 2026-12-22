@@ -9,7 +9,6 @@ query GetAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $before:
 		}
 		edges {
 			node {
-				accessRuleID
 				agency
 				agreementSignedAt
 				approvalMethod
@@ -51,7 +50,6 @@ query GetAllAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $befo
 		}
 		edges {
 			node {
-				accessRuleID
 				agency
 				agreementSignedAt
 				approvalMethod

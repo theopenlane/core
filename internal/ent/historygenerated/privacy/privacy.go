@@ -160,30 +160,6 @@ func (f AccessGrantHistoryMutationRuleFunc) EvalMutation(ctx context.Context, m 
 	return Denyf("historygenerated/privacy: unexpected mutation type %T, expect *historygenerated.AccessGrantHistoryMutation", m)
 }
 
-// The AccessRuleHistoryQueryRuleFunc type is an adapter to allow the use of ordinary
-// functions as a query rule.
-type AccessRuleHistoryQueryRuleFunc func(context.Context, *historygenerated.AccessRuleHistoryQuery) error
-
-// EvalQuery return f(ctx, q).
-func (f AccessRuleHistoryQueryRuleFunc) EvalQuery(ctx context.Context, q historygenerated.Query) error {
-	if q, ok := q.(*historygenerated.AccessRuleHistoryQuery); ok {
-		return f(ctx, q)
-	}
-	return Denyf("historygenerated/privacy: unexpected query type %T, expect *historygenerated.AccessRuleHistoryQuery", q)
-}
-
-// The AccessRuleHistoryMutationRuleFunc type is an adapter to allow the use of ordinary
-// functions as a mutation rule.
-type AccessRuleHistoryMutationRuleFunc func(context.Context, *historygenerated.AccessRuleHistoryMutation) error
-
-// EvalMutation calls f(ctx, m).
-func (f AccessRuleHistoryMutationRuleFunc) EvalMutation(ctx context.Context, m historygenerated.Mutation) error {
-	if m, ok := m.(*historygenerated.AccessRuleHistoryMutation); ok {
-		return f(ctx, m)
-	}
-	return Denyf("historygenerated/privacy: unexpected mutation type %T, expect *historygenerated.AccessRuleHistoryMutation", m)
-}
-
 // The ActionPlanHistoryQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type ActionPlanHistoryQueryRuleFunc func(context.Context, *historygenerated.ActionPlanHistoryQuery) error

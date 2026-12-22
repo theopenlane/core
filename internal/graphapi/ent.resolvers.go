@@ -179,39 +179,6 @@ func (r *queryResolver) AccessGrantDocuments(ctx context.Context, after *entgql.
 	return res, err
 }
 
-// AccessRules is the resolver for the accessRules field.
-func (r *queryResolver) AccessRules(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessRuleOrder, where *generated.AccessRuleWhereInput) (*generated.AccessRuleConnection, error) {
-	// set page limit if nothing was set
-	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
-
-	if orderBy == nil {
-		orderBy = []*generated.AccessRuleOrder{
-			{
-				Field:     generated.AccessRuleOrderFieldCreatedAt,
-				Direction: entgql.OrderDirectionDesc,
-			},
-		}
-	}
-	query, err := withTransactionalMutation(ctx).AccessRule.Query().CollectFields(ctx)
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessrule"})
-	}
-
-	res, err := query.Paginate(
-		ctx,
-		after,
-		first,
-		before,
-		last,
-		generated.WithAccessRuleOrder(orderBy),
-		generated.WithAccessRuleFilter(where.Filter))
-	if err != nil {
-		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessrule"})
-	}
-
-	return res, err
-}
-
 // ActionPlans is the resolver for the actionPlans field.
 func (r *queryResolver) ActionPlans(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.ActionPlanOrder, where *generated.ActionPlanWhereInput) (*generated.ActionPlanConnection, error) {
 	// set page limit if nothing was set

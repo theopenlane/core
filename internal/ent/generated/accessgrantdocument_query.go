@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -31,7 +30,6 @@ type AccessGrantDocumentQuery struct {
 	predicates         []predicate.AccessGrantDocument
 	withAccessGrant    *AccessGrantQuery
 	withTrustCenterDoc *TrustCenterDocQuery
-	withAccessRule     *AccessRuleQuery
 	withGrantedByUser  *UserQuery
 	withRevokedByUser  *UserQuery
 	loadTotal          []func(context.Context, []*AccessGrantDocument) error
@@ -109,28 +107,6 @@ func (_q *AccessGrantDocumentQuery) QueryTrustCenterDoc() *TrustCenterDocQuery {
 			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, selector),
 			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, false, accessgrantdocument.TrustCenterDocTable, accessgrantdocument.TrustCenterDocColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
-// QueryAccessRule chains the current query on the "access_rule" edge.
-func (_q *AccessGrantDocumentQuery) QueryAccessRule() *AccessRuleQuery {
-	query := (&AccessRuleClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(accessgrantdocument.Table, accessgrantdocument.FieldID, selector),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, true, accessgrantdocument.AccessRuleTable, accessgrantdocument.AccessRuleColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -376,7 +352,6 @@ func (_q *AccessGrantDocumentQuery) Clone() *AccessGrantDocumentQuery {
 		predicates:         append([]predicate.AccessGrantDocument{}, _q.predicates...),
 		withAccessGrant:    _q.withAccessGrant.Clone(),
 		withTrustCenterDoc: _q.withTrustCenterDoc.Clone(),
-		withAccessRule:     _q.withAccessRule.Clone(),
 		withGrantedByUser:  _q.withGrantedByUser.Clone(),
 		withRevokedByUser:  _q.withRevokedByUser.Clone(),
 		// clone intermediate query.
@@ -405,17 +380,6 @@ func (_q *AccessGrantDocumentQuery) WithTrustCenterDoc(opts ...func(*TrustCenter
 		opt(query)
 	}
 	_q.withTrustCenterDoc = query
-	return _q
-}
-
-// WithAccessRule tells the query-builder to eager-load the nodes that are connected to
-// the "access_rule" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *AccessGrantDocumentQuery) WithAccessRule(opts ...func(*AccessRuleQuery)) *AccessGrantDocumentQuery {
-	query := (&AccessRuleClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withAccessRule = query
 	return _q
 }
 
@@ -525,10 +489,9 @@ func (_q *AccessGrantDocumentQuery) sqlAll(ctx context.Context, hooks ...queryHo
 	var (
 		nodes       = []*AccessGrantDocument{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [4]bool{
 			_q.withAccessGrant != nil,
 			_q.withTrustCenterDoc != nil,
-			_q.withAccessRule != nil,
 			_q.withGrantedByUser != nil,
 			_q.withRevokedByUser != nil,
 		}
@@ -563,12 +526,6 @@ func (_q *AccessGrantDocumentQuery) sqlAll(ctx context.Context, hooks ...queryHo
 	if query := _q.withTrustCenterDoc; query != nil {
 		if err := _q.loadTrustCenterDoc(ctx, query, nodes, nil,
 			func(n *AccessGrantDocument, e *TrustCenterDoc) { n.Edges.TrustCenterDoc = e }); err != nil {
-			return nil, err
-		}
-	}
-	if query := _q.withAccessRule; query != nil {
-		if err := _q.loadAccessRule(ctx, query, nodes, nil,
-			func(n *AccessGrantDocument, e *AccessRule) { n.Edges.AccessRule = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -643,38 +600,6 @@ func (_q *AccessGrantDocumentQuery) loadTrustCenterDoc(ctx context.Context, quer
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "trust_center_doc_id" returned %v`, n.ID)
-		}
-		for i := range nodes {
-			assign(nodes[i], n)
-		}
-	}
-	return nil
-}
-func (_q *AccessGrantDocumentQuery) loadAccessRule(ctx context.Context, query *AccessRuleQuery, nodes []*AccessGrantDocument, init func(*AccessGrantDocument), assign func(*AccessGrantDocument, *AccessRule)) error {
-	ids := make([]string, 0, len(nodes))
-	nodeids := make(map[string][]*AccessGrantDocument)
-	for i := range nodes {
-		if nodes[i].AccessRuleID == nil {
-			continue
-		}
-		fk := *nodes[i].AccessRuleID
-		if _, ok := nodeids[fk]; !ok {
-			ids = append(ids, fk)
-		}
-		nodeids[fk] = append(nodeids[fk], nodes[i])
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	query.Where(accessrule.IDIn(ids...))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		nodes, ok := nodeids[n.ID]
-		if !ok {
-			return fmt.Errorf(`unexpected foreign-key "access_rule_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -780,9 +705,6 @@ func (_q *AccessGrantDocumentQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withTrustCenterDoc != nil {
 			_spec.Node.AddColumnOnce(accessgrantdocument.FieldTrustCenterDocID)
-		}
-		if _q.withAccessRule != nil {
-			_spec.Node.AddColumnOnce(accessgrantdocument.FieldAccessRuleID)
 		}
 		if _q.withGrantedByUser != nil {
 			_spec.Node.AddColumnOnce(accessgrantdocument.FieldGrantedByUserID)

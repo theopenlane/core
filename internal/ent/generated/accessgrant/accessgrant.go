@@ -46,8 +46,6 @@ const (
 	FieldAgency = "agency"
 	// FieldSubAgency holds the string denoting the sub_agency field in the database.
 	FieldSubAgency = "sub_agency"
-	// FieldAccessRuleID holds the string denoting the access_rule_id field in the database.
-	FieldAccessRuleID = "access_rule_id"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldScope holds the string denoting the scope field in the database.
@@ -76,8 +74,6 @@ const (
 	EdgeTrustCenterDocs = "trust_center_docs"
 	// EdgeAccessEvents holds the string denoting the access_events edge name in mutations.
 	EdgeAccessEvents = "access_events"
-	// EdgeAccessRule holds the string denoting the access_rule edge name in mutations.
-	EdgeAccessRule = "access_rule"
 	// EdgeOauthTokens holds the string denoting the oauth_tokens edge name in mutations.
 	EdgeOauthTokens = "oauth_tokens"
 	// EdgeGrantedByUser holds the string denoting the granted_by_user edge name in mutations.
@@ -114,13 +110,6 @@ const (
 	AccessEventsInverseTable = "access_events"
 	// AccessEventsColumn is the table column denoting the access_events relation/edge.
 	AccessEventsColumn = "access_grant_id"
-	// AccessRuleTable is the table that holds the access_rule relation/edge.
-	AccessRuleTable = "access_grants"
-	// AccessRuleInverseTable is the table name for the AccessRule entity.
-	// It exists in this package in order to avoid circular dependency with the "accessrule" package.
-	AccessRuleInverseTable = "access_rules"
-	// AccessRuleColumn is the table column denoting the access_rule relation/edge.
-	AccessRuleColumn = "access_rule_id"
 	// OauthTokensTable is the table that holds the oauth_tokens relation/edge.
 	OauthTokensTable = "oauth_tokens"
 	// OauthTokensInverseTable is the table name for the OauthToken entity.
@@ -168,7 +157,6 @@ var Columns = []string{
 	FieldCompanyName,
 	FieldAgency,
 	FieldSubAgency,
-	FieldAccessRuleID,
 	FieldStatus,
 	FieldScope,
 	FieldApprovalMethod,
@@ -334,11 +322,6 @@ func BySubAgency(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubAgency, opts...).ToFunc()
 }
 
-// ByAccessRuleID orders the results by the access_rule_id field.
-func ByAccessRuleID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAccessRuleID, opts...).ToFunc()
-}
-
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
@@ -431,13 +414,6 @@ func ByAccessEvents(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByAccessRuleField orders the results by access_rule field.
-func ByAccessRuleField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newAccessRuleStep(), sql.OrderByField(field, opts...))
-	}
-}
-
 // ByOauthTokensCount orders the results by oauth_tokens count.
 func ByOauthTokensCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -505,13 +481,6 @@ func newAccessEventsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AccessEventsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AccessEventsTable, AccessEventsColumn),
-	)
-}
-func newAccessRuleStep() *sqlgraph.Step {
-	return sqlgraph.NewStep(
-		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(AccessRuleInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.M2O, true, AccessRuleTable, AccessRuleColumn),
 	)
 }
 func newOauthTokensStep() *sqlgraph.Step {

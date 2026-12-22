@@ -11,7 +11,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -50,8 +49,6 @@ type AccessGrant struct {
 	Agency string `json:"agency,omitempty"`
 	// organization within the agency the email domain of the person is registered to
 	SubAgency string `json:"sub_agency,omitempty"`
-	// ID of the access rule that approved the grant, empty when a user or a signed agreement approved it
-	AccessRuleID string `json:"access_rule_id,omitempty"`
 	// status of the grant, set when the grant is approved, completed by a signed agreement, or revoked
 	Status enums.AccessGrantStatus `json:"status,omitempty"`
 	// whether the grant covers every object included in full access grants or only the objects linked to it
@@ -88,8 +85,6 @@ type AccessGrantEdges struct {
 	TrustCenterDocs []*TrustCenterDoc `json:"trust_center_docs,omitempty"`
 	// the access served under the grant
 	AccessEvents []*AccessEvent `json:"access_events,omitempty"`
-	// the access rule that approved the grant
-	AccessRule *AccessRule `json:"access_rule,omitempty"`
 	// the credentials issued for the grant
 	OauthTokens []*OauthToken `json:"oauth_tokens,omitempty"`
 	// GrantedByUser holds the value of the granted_by_user edge.
@@ -100,9 +95,9 @@ type AccessGrantEdges struct {
 	AccessGrantDocuments []*AccessGrantDocument `json:"access_grant_documents,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [8]bool
 	// totalCount holds the count of the edges above.
-	totalCount [8]map[string]int
+	totalCount [7]map[string]int
 
 	namedTrustCenterDocs      map[string][]*TrustCenterDoc
 	namedAccessEvents         map[string][]*AccessEvent
@@ -150,21 +145,10 @@ func (e AccessGrantEdges) AccessEventsOrErr() ([]*AccessEvent, error) {
 	return nil, &NotLoadedError{edge: "access_events"}
 }
 
-// AccessRuleOrErr returns the AccessRule value or an error if the edge
-// was not loaded in eager-loading, or loaded but was not found.
-func (e AccessGrantEdges) AccessRuleOrErr() (*AccessRule, error) {
-	if e.AccessRule != nil {
-		return e.AccessRule, nil
-	} else if e.loadedTypes[4] {
-		return nil, &NotFoundError{label: accessrule.Label}
-	}
-	return nil, &NotLoadedError{edge: "access_rule"}
-}
-
 // OauthTokensOrErr returns the OauthTokens value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccessGrantEdges) OauthTokensOrErr() ([]*OauthToken, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[4] {
 		return e.OauthTokens, nil
 	}
 	return nil, &NotLoadedError{edge: "oauth_tokens"}
@@ -175,7 +159,7 @@ func (e AccessGrantEdges) OauthTokensOrErr() ([]*OauthToken, error) {
 func (e AccessGrantEdges) GrantedByUserOrErr() (*User, error) {
 	if e.GrantedByUser != nil {
 		return e.GrantedByUser, nil
-	} else if e.loadedTypes[6] {
+	} else if e.loadedTypes[5] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "granted_by_user"}
@@ -186,7 +170,7 @@ func (e AccessGrantEdges) GrantedByUserOrErr() (*User, error) {
 func (e AccessGrantEdges) RevokedByUserOrErr() (*User, error) {
 	if e.RevokedByUser != nil {
 		return e.RevokedByUser, nil
-	} else if e.loadedTypes[7] {
+	} else if e.loadedTypes[6] {
 		return nil, &NotFoundError{label: user.Label}
 	}
 	return nil, &NotLoadedError{edge: "revoked_by_user"}
@@ -195,7 +179,7 @@ func (e AccessGrantEdges) RevokedByUserOrErr() (*User, error) {
 // AccessGrantDocumentsOrErr returns the AccessGrantDocuments value or an error if the edge
 // was not loaded in eager-loading.
 func (e AccessGrantEdges) AccessGrantDocumentsOrErr() ([]*AccessGrantDocument, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[7] {
 		return e.AccessGrantDocuments, nil
 	}
 	return nil, &NotLoadedError{edge: "access_grant_documents"}
@@ -206,7 +190,7 @@ func (*AccessGrant) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case accessgrant.FieldID, accessgrant.FieldCreatedBy, accessgrant.FieldUpdatedBy, accessgrant.FieldUpdatedByImpersonator, accessgrant.FieldDeletedBy, accessgrant.FieldOwnerID, accessgrant.FieldTrustCenterID, accessgrant.FieldEmail, accessgrant.FieldName, accessgrant.FieldCompanyName, accessgrant.FieldAgency, accessgrant.FieldSubAgency, accessgrant.FieldAccessRuleID, accessgrant.FieldStatus, accessgrant.FieldScope, accessgrant.FieldApprovalMethod, accessgrant.FieldGrantedByUserID, accessgrant.FieldRevokedByUserID:
+		case accessgrant.FieldID, accessgrant.FieldCreatedBy, accessgrant.FieldUpdatedBy, accessgrant.FieldUpdatedByImpersonator, accessgrant.FieldDeletedBy, accessgrant.FieldOwnerID, accessgrant.FieldTrustCenterID, accessgrant.FieldEmail, accessgrant.FieldName, accessgrant.FieldCompanyName, accessgrant.FieldAgency, accessgrant.FieldSubAgency, accessgrant.FieldStatus, accessgrant.FieldScope, accessgrant.FieldApprovalMethod, accessgrant.FieldGrantedByUserID, accessgrant.FieldRevokedByUserID:
 			values[i] = new(sql.NullString)
 		case accessgrant.FieldCreatedAt, accessgrant.FieldUpdatedAt, accessgrant.FieldDeletedAt, accessgrant.FieldGrantedAt, accessgrant.FieldEmailVerifiedAt, accessgrant.FieldAgreementSignedAt, accessgrant.FieldRevokedAt, accessgrant.FieldExpiresAt:
 			values[i] = new(sql.NullTime)
@@ -317,12 +301,6 @@ func (_m *AccessGrant) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SubAgency = value.String
 			}
-		case accessgrant.FieldAccessRuleID:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field access_rule_id", values[i])
-			} else if value.Valid {
-				_m.AccessRuleID = value.String
-			}
 		case accessgrant.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
@@ -424,11 +402,6 @@ func (_m *AccessGrant) QueryAccessEvents() *AccessEventQuery {
 	return NewAccessGrantClient(_m.config).QueryAccessEvents(_m)
 }
 
-// QueryAccessRule queries the "access_rule" edge of the AccessGrant entity.
-func (_m *AccessGrant) QueryAccessRule() *AccessRuleQuery {
-	return NewAccessGrantClient(_m.config).QueryAccessRule(_m)
-}
-
 // QueryOauthTokens queries the "oauth_tokens" edge of the AccessGrant entity.
 func (_m *AccessGrant) QueryOauthTokens() *OauthTokenQuery {
 	return NewAccessGrantClient(_m.config).QueryOauthTokens(_m)
@@ -517,9 +490,6 @@ func (_m *AccessGrant) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sub_agency=")
 	builder.WriteString(_m.SubAgency)
-	builder.WriteString(", ")
-	builder.WriteString("access_rule_id=")
-	builder.WriteString(_m.AccessRuleID)
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))

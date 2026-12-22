@@ -83,12 +83,6 @@ func (AccessGrant) Fields() []ent.Field {
 			Annotations(
 				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
 			),
-		field.String("access_rule_id").
-			Comment("ID of the access rule that approved the grant, empty when a user or a signed agreement approved it").
-			Optional().
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
-			),
 		field.Enum("status").
 			Comment("status of the grant, set when the grant is approved, completed by a signed agreement, or revoked").
 			GoType(enums.AccessGrantStatus("")).
@@ -198,15 +192,6 @@ func (a AccessGrant) Edges() []ent.Edge {
 			fromSchema: a,
 			edgeSchema: AccessEvent{},
 			comment:    "the access served under the grant",
-			annotations: []schema.Annotation{
-				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
-			},
-		}),
-		uniqueEdgeFrom(&edgeDefinition{
-			fromSchema: a,
-			edgeSchema: AccessRule{},
-			field:      "access_rule_id",
-			comment:    "the access rule that approved the grant",
 			annotations: []schema.Annotation{
 				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
 			},

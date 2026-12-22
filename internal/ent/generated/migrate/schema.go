@@ -158,7 +158,6 @@ var (
 		{Name: "expires_at", Type: field.TypeTime, Nullable: true},
 		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
-		{Name: "access_rule_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 	}
@@ -181,30 +180,19 @@ var (
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "access_grants_access_rules_access_grants",
-				Columns:    []*schema.Column{AccessGrantsColumns[23]},
-				RefColumns: []*schema.Column{AccessRulesColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
 				Symbol:     "access_grants_organizations_access_grants",
-				Columns:    []*schema.Column{AccessGrantsColumns[24]},
+				Columns:    []*schema.Column{AccessGrantsColumns[23]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "access_grants_trust_centers_access_grants",
-				Columns:    []*schema.Column{AccessGrantsColumns[25]},
+				Columns:    []*schema.Column{AccessGrantsColumns[24]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
-			{
-				Name:    "access_grant_access_rule_id_idx",
-				Unique:  false,
-				Columns: []*schema.Column{AccessGrantsColumns[23]},
-			},
 			{
 				Name:    "access_grant_granted_by_user_id_idx",
 				Unique:  false,
@@ -218,12 +206,12 @@ var (
 			{
 				Name:    "access_grant_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AccessGrantsColumns[24]},
+				Columns: []*schema.Column{AccessGrantsColumns[23]},
 			},
 			{
 				Name:    "accessgrant_trust_center_id_email",
 				Unique:  true,
-				Columns: []*schema.Column{AccessGrantsColumns[25], AccessGrantsColumns[8]},
+				Columns: []*schema.Column{AccessGrantsColumns[24], AccessGrantsColumns[8]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -248,7 +236,6 @@ var (
 		{Name: "trust_center_doc_id", Type: field.TypeString},
 		{Name: "granted_by_user_id", Type: field.TypeString, Nullable: true},
 		{Name: "revoked_by_user_id", Type: field.TypeString, Nullable: true},
-		{Name: "access_rule_id", Type: field.TypeString, Nullable: true},
 	}
 	// AccessGrantDocumentsTable holds the schema information for the "access_grant_documents" table.
 	AccessGrantDocumentsTable = &schema.Table{
@@ -280,23 +267,12 @@ var (
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
-			{
-				Symbol:     "access_grant_documents_access_rules_access_grant_documents",
-				Columns:    []*schema.Column{AccessGrantDocumentsColumns[16]},
-				RefColumns: []*schema.Column{AccessRulesColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
 		},
 		Indexes: []*schema.Index{
 			{
 				Name:    "access_grant_document_trust_center_doc_id_idx",
 				Unique:  false,
 				Columns: []*schema.Column{AccessGrantDocumentsColumns[13]},
-			},
-			{
-				Name:    "access_grant_document_access_rule_id_idx",
-				Unique:  false,
-				Columns: []*schema.Column{AccessGrantDocumentsColumns[16]},
 			},
 			{
 				Name:    "access_grant_document_granted_by_user_id_idx",
@@ -312,58 +288,6 @@ var (
 				Name:    "accessgrantdocument_access_grant_id_trust_center_doc_id",
 				Unique:  true,
 				Columns: []*schema.Column{AccessGrantDocumentsColumns[12], AccessGrantDocumentsColumns[13]},
-			},
-		},
-	}
-	// AccessRulesColumns holds the columns for the "access_rules" table.
-	AccessRulesColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString},
-		{Name: "created_at", Type: field.TypeTime, Nullable: true},
-		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
-		{Name: "created_by", Type: field.TypeString, Nullable: true},
-		{Name: "updated_by", Type: field.TypeString, Nullable: true},
-		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
-		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
-		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
-		{Name: "name", Type: field.TypeString},
-		{Name: "email_domains", Type: field.TypeJSON, Nullable: true},
-		{Name: "federal_domains", Type: field.TypeBool, Default: false},
-		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "MANUAL"},
-		{Name: "agreement_waived", Type: field.TypeBool, Default: false},
-		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
-		{Name: "enabled", Type: field.TypeBool, Default: true},
-		{Name: "owner_id", Type: field.TypeString, Nullable: true},
-		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
-	}
-	// AccessRulesTable holds the schema information for the "access_rules" table.
-	AccessRulesTable = &schema.Table{
-		Name:       "access_rules",
-		Columns:    AccessRulesColumns,
-		PrimaryKey: []*schema.Column{AccessRulesColumns[0]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "access_rules_organizations_access_rules",
-				Columns:    []*schema.Column{AccessRulesColumns[15]},
-				RefColumns: []*schema.Column{OrganizationsColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "access_rules_trust_centers_access_rules",
-				Columns:    []*schema.Column{AccessRulesColumns[16]},
-				RefColumns: []*schema.Column{TrustCentersColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-		},
-		Indexes: []*schema.Index{
-			{
-				Name:    "access_rule_owner_id_idx",
-				Unique:  false,
-				Columns: []*schema.Column{AccessRulesColumns[15]},
-			},
-			{
-				Name:    "accessrule_trust_center_id_enabled",
-				Unique:  false,
-				Columns: []*schema.Column{AccessRulesColumns[16], AccessRulesColumns[14]},
 			},
 		},
 	}
@@ -3470,7 +3394,7 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "requestor_id", Type: field.TypeString, Nullable: true},
-		{Name: "export_type", Type: field.TypeEnum, Enums: []string{"ACCESS_EVENT", "ASSESSMENT", "ASSET", "CAMPAIGN", "CHECK_RESULT", "CONTACT", "CONTROL", "DIRECTORY_MEMBERSHIP", "ENTITY", "EVIDENCE", "FINDING", "IDENTITY_HOLDER", "INTERNAL_POLICY", "PROCEDURE", "REMEDIATION", "REVIEW", "RISK", "SUBPROCESSOR", "SUBSCRIBER", "SYSTEM_DETAIL", "TASK", "TRUST_CENTER_FAQ", "TRUST_CENTER_SUBPROCESSOR", "VENDOR_RISK_SCORE", "VENDOR_SCORING_CONFIG", "VULNERABILITY"}},
+		{Name: "export_type", Type: field.TypeEnum, Enums: []string{"ACCESS_EVENT", "ACCESS_GRANT", "ASSESSMENT", "ASSET", "CAMPAIGN", "CHECK_RESULT", "CONTACT", "CONTROL", "DIRECTORY_MEMBERSHIP", "ENTITY", "EVIDENCE", "FINDING", "IDENTITY_HOLDER", "INTERNAL_POLICY", "PROCEDURE", "REMEDIATION", "REVIEW", "RISK", "SUBPROCESSOR", "SUBSCRIBER", "SYSTEM_DETAIL", "TASK", "TRUST_CENTER_FAQ", "TRUST_CENTER_SUBPROCESSOR", "VENDOR_RISK_SCORE", "VENDOR_SCORING_CONFIG", "VULNERABILITY"}},
 		{Name: "format", Type: field.TypeEnum, Enums: []string{"CSV", "MARKDOWN", "HTML", "DOCX", "PDF"}, Default: "CSV"},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "FAILED", "READY", "NODATA"}, Default: "PENDING"},
 		{Name: "fields", Type: field.TypeJSON, Nullable: true},
@@ -12112,31 +12036,6 @@ var (
 			},
 		},
 	}
-	// AccessRuleTrustCenterDocsColumns holds the columns for the "access_rule_trust_center_docs" table.
-	AccessRuleTrustCenterDocsColumns = []*schema.Column{
-		{Name: "access_rule_id", Type: field.TypeString},
-		{Name: "trust_center_doc_id", Type: field.TypeString},
-	}
-	// AccessRuleTrustCenterDocsTable holds the schema information for the "access_rule_trust_center_docs" table.
-	AccessRuleTrustCenterDocsTable = &schema.Table{
-		Name:       "access_rule_trust_center_docs",
-		Columns:    AccessRuleTrustCenterDocsColumns,
-		PrimaryKey: []*schema.Column{AccessRuleTrustCenterDocsColumns[0], AccessRuleTrustCenterDocsColumns[1]},
-		ForeignKeys: []*schema.ForeignKey{
-			{
-				Symbol:     "access_rule_trust_center_docs_access_rule_id",
-				Columns:    []*schema.Column{AccessRuleTrustCenterDocsColumns[0]},
-				RefColumns: []*schema.Column{AccessRulesColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-			{
-				Symbol:     "access_rule_trust_center_docs_trust_center_doc_id",
-				Columns:    []*schema.Column{AccessRuleTrustCenterDocsColumns[1]},
-				RefColumns: []*schema.Column{TrustCenterDocsColumns[0]},
-				OnDelete:   schema.Cascade,
-			},
-		},
-	}
 	// ActionPlanIntegrationRunsColumns holds the columns for the "action_plan_integration_runs" table.
 	ActionPlanIntegrationRunsColumns = []*schema.Column{
 		{Name: "action_plan_id", Type: field.TypeString},
@@ -18143,7 +18042,6 @@ var (
 		AccessEventsTable,
 		AccessGrantsTable,
 		AccessGrantDocumentsTable,
-		AccessRulesTable,
 		ActionPlansTable,
 		AssessmentsTable,
 		AssessmentPoliciesTable,
@@ -18252,7 +18150,6 @@ var (
 		WorkflowInstancesTable,
 		WorkflowObjectRefsTable,
 		WorkflowProposalsTable,
-		AccessRuleTrustCenterDocsTable,
 		ActionPlanIntegrationRunsTable,
 		ActionPlanBlockedGroupsTable,
 		ActionPlanEditorsTable,
@@ -18503,16 +18400,12 @@ func init() {
 	AccessEventsTable.ForeignKeys[2].RefTable = TrustCentersTable
 	AccessGrantsTable.ForeignKeys[0].RefTable = UsersTable
 	AccessGrantsTable.ForeignKeys[1].RefTable = UsersTable
-	AccessGrantsTable.ForeignKeys[2].RefTable = AccessRulesTable
-	AccessGrantsTable.ForeignKeys[3].RefTable = OrganizationsTable
-	AccessGrantsTable.ForeignKeys[4].RefTable = TrustCentersTable
+	AccessGrantsTable.ForeignKeys[2].RefTable = OrganizationsTable
+	AccessGrantsTable.ForeignKeys[3].RefTable = TrustCentersTable
 	AccessGrantDocumentsTable.ForeignKeys[0].RefTable = AccessGrantsTable
 	AccessGrantDocumentsTable.ForeignKeys[1].RefTable = TrustCenterDocsTable
 	AccessGrantDocumentsTable.ForeignKeys[2].RefTable = UsersTable
 	AccessGrantDocumentsTable.ForeignKeys[3].RefTable = UsersTable
-	AccessGrantDocumentsTable.ForeignKeys[4].RefTable = AccessRulesTable
-	AccessRulesTable.ForeignKeys[0].RefTable = OrganizationsTable
-	AccessRulesTable.ForeignKeys[1].RefTable = TrustCentersTable
 	ActionPlansTable.ForeignKeys[0].RefTable = GroupsTable
 	ActionPlansTable.ForeignKeys[1].RefTable = GroupsTable
 	ActionPlansTable.ForeignKeys[2].RefTable = CustomTypeEnumsTable
@@ -19191,8 +19084,6 @@ func init() {
 	WorkflowProposalsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	WorkflowProposalsTable.ForeignKeys[1].RefTable = WorkflowObjectRefsTable
 	WorkflowProposalsTable.ForeignKeys[2].RefTable = UsersTable
-	AccessRuleTrustCenterDocsTable.ForeignKeys[0].RefTable = AccessRulesTable
-	AccessRuleTrustCenterDocsTable.ForeignKeys[1].RefTable = TrustCenterDocsTable
 	ActionPlanIntegrationRunsTable.ForeignKeys[0].RefTable = ActionPlansTable
 	ActionPlanIntegrationRunsTable.ForeignKeys[1].RefTable = IntegrationRunsTable
 	ActionPlanBlockedGroupsTable.ForeignKeys[0].RefTable = ActionPlansTable

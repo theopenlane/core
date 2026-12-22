@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
@@ -596,21 +595,6 @@ func (_u *TrustCenterUpdate) AddCampaigns(v ...*Campaign) *TrustCenterUpdate {
 	return _u.AddCampaignIDs(ids...)
 }
 
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
-func (_u *TrustCenterUpdate) AddAccessRuleIDs(ids ...string) *TrustCenterUpdate {
-	_u.mutation.AddAccessRuleIDs(ids...)
-	return _u
-}
-
-// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
-func (_u *TrustCenterUpdate) AddAccessRules(v ...*AccessRule) *TrustCenterUpdate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAccessRuleIDs(ids...)
-}
-
 // AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
 func (_u *TrustCenterUpdate) AddAccessEventIDs(ids ...string) *TrustCenterUpdate {
 	_u.mutation.AddAccessEventIDs(ids...)
@@ -953,27 +937,6 @@ func (_u *TrustCenterUpdate) RemoveCampaigns(v ...*Campaign) *TrustCenterUpdate 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveCampaignIDs(ids...)
-}
-
-// ClearAccessRules clears all "access_rules" edges to the AccessRule entity.
-func (_u *TrustCenterUpdate) ClearAccessRules() *TrustCenterUpdate {
-	_u.mutation.ClearAccessRules()
-	return _u
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to AccessRule entities by IDs.
-func (_u *TrustCenterUpdate) RemoveAccessRuleIDs(ids ...string) *TrustCenterUpdate {
-	_u.mutation.RemoveAccessRuleIDs(ids...)
-	return _u
-}
-
-// RemoveAccessRules removes "access_rules" edges to AccessRule entities.
-func (_u *TrustCenterUpdate) RemoveAccessRules(v ...*AccessRule) *TrustCenterUpdate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAccessRuleIDs(ids...)
 }
 
 // ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
@@ -1940,51 +1903,6 @@ func (_u *TrustCenterUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   trustcenter.AccessRulesTable,
-			Columns: []string{trustcenter.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAccessRulesIDs(); len(nodes) > 0 && !_u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   trustcenter.AccessRulesTable,
-			Columns: []string{trustcenter.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRulesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   trustcenter.AccessRulesTable,
-			Columns: []string{trustcenter.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.AccessEventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -2599,21 +2517,6 @@ func (_u *TrustCenterUpdateOne) AddCampaigns(v ...*Campaign) *TrustCenterUpdateO
 	return _u.AddCampaignIDs(ids...)
 }
 
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
-func (_u *TrustCenterUpdateOne) AddAccessRuleIDs(ids ...string) *TrustCenterUpdateOne {
-	_u.mutation.AddAccessRuleIDs(ids...)
-	return _u
-}
-
-// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
-func (_u *TrustCenterUpdateOne) AddAccessRules(v ...*AccessRule) *TrustCenterUpdateOne {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAccessRuleIDs(ids...)
-}
-
 // AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
 func (_u *TrustCenterUpdateOne) AddAccessEventIDs(ids ...string) *TrustCenterUpdateOne {
 	_u.mutation.AddAccessEventIDs(ids...)
@@ -2956,27 +2859,6 @@ func (_u *TrustCenterUpdateOne) RemoveCampaigns(v ...*Campaign) *TrustCenterUpda
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveCampaignIDs(ids...)
-}
-
-// ClearAccessRules clears all "access_rules" edges to the AccessRule entity.
-func (_u *TrustCenterUpdateOne) ClearAccessRules() *TrustCenterUpdateOne {
-	_u.mutation.ClearAccessRules()
-	return _u
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to AccessRule entities by IDs.
-func (_u *TrustCenterUpdateOne) RemoveAccessRuleIDs(ids ...string) *TrustCenterUpdateOne {
-	_u.mutation.RemoveAccessRuleIDs(ids...)
-	return _u
-}
-
-// RemoveAccessRules removes "access_rules" edges to AccessRule entities.
-func (_u *TrustCenterUpdateOne) RemoveAccessRules(v ...*AccessRule) *TrustCenterUpdateOne {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAccessRuleIDs(ids...)
 }
 
 // ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
@@ -3966,51 +3848,6 @@ func (_u *TrustCenterUpdateOne) sqlSave(ctx context.Context) (_node *TrustCenter
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(campaign.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   trustcenter.AccessRulesTable,
-			Columns: []string{trustcenter.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAccessRulesIDs(); len(nodes) > 0 && !_u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   trustcenter.AccessRulesTable,
-			Columns: []string{trustcenter.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRulesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   trustcenter.AccessRulesTable,
-			Columns: []string{trustcenter.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

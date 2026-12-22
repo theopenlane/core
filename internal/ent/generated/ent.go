@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -189,7 +188,6 @@ func checkColumn(t, c string) error {
 			accessevent.Table:                 accessevent.ValidColumn,
 			accessgrant.Table:                 accessgrant.ValidColumn,
 			accessgrantdocument.Table:         accessgrantdocument.ValidColumn,
-			accessrule.Table:                  accessrule.ValidColumn,
 			actionplan.Table:                  actionplan.ValidColumn,
 			assessment.Table:                  assessment.ValidColumn,
 			assessmentpolicy.Table:            assessmentpolicy.ValidColumn,

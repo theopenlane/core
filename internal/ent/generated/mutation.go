@@ -17,7 +17,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -144,7 +143,6 @@ const (
 	TypeAccessEvent                 = "AccessEvent"
 	TypeAccessGrant                 = "AccessGrant"
 	TypeAccessGrantDocument         = "AccessGrantDocument"
-	TypeAccessRule                  = "AccessRule"
 	TypeActionPlan                  = "ActionPlan"
 	TypeAssessment                  = "Assessment"
 	TypeAssessmentPolicy            = "AssessmentPolicy"
@@ -4078,8 +4076,6 @@ type AccessGrantMutation struct {
 	access_events                 map[string]struct{}
 	removedaccess_events          map[string]struct{}
 	clearedaccess_events          bool
-	access_rule                   *string
-	clearedaccess_rule            bool
 	oauth_tokens                  map[string]struct{}
 	removedoauth_tokens           map[string]struct{}
 	clearedoauth_tokens           bool
@@ -4872,55 +4868,6 @@ func (m *AccessGrantMutation) ResetSubAgency() {
 	delete(m.clearedFields, accessgrant.FieldSubAgency)
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (m *AccessGrantMutation) SetAccessRuleID(s string) {
-	m.access_rule = &s
-}
-
-// AccessRuleID returns the value of the "access_rule_id" field in the mutation.
-func (m *AccessGrantMutation) AccessRuleID() (r string, exists bool) {
-	v := m.access_rule
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccessRuleID returns the old "access_rule_id" field's value of the AccessGrant entity.
-// If the AccessGrant object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessGrantMutation) OldAccessRuleID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccessRuleID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccessRuleID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccessRuleID: %w", err)
-	}
-	return oldValue.AccessRuleID, nil
-}
-
-// ClearAccessRuleID clears the value of the "access_rule_id" field.
-func (m *AccessGrantMutation) ClearAccessRuleID() {
-	m.access_rule = nil
-	m.clearedFields[accessgrant.FieldAccessRuleID] = struct{}{}
-}
-
-// AccessRuleIDCleared returns if the "access_rule_id" field was cleared in this mutation.
-func (m *AccessGrantMutation) AccessRuleIDCleared() bool {
-	_, ok := m.clearedFields[accessgrant.FieldAccessRuleID]
-	return ok
-}
-
-// ResetAccessRuleID resets all changes to the "access_rule_id" field.
-func (m *AccessGrantMutation) ResetAccessRuleID() {
-	m.access_rule = nil
-	delete(m.clearedFields, accessgrant.FieldAccessRuleID)
-}
-
 // SetStatus sets the "status" field.
 func (m *AccessGrantMutation) SetStatus(egs enums.AccessGrantStatus) {
 	m.status = &egs
@@ -5547,33 +5494,6 @@ func (m *AccessGrantMutation) ResetAccessEvents() {
 	m.removedaccess_events = nil
 }
 
-// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
-func (m *AccessGrantMutation) ClearAccessRule() {
-	m.clearedaccess_rule = true
-	m.clearedFields[accessgrant.FieldAccessRuleID] = struct{}{}
-}
-
-// AccessRuleCleared reports if the "access_rule" edge to the AccessRule entity was cleared.
-func (m *AccessGrantMutation) AccessRuleCleared() bool {
-	return m.AccessRuleIDCleared() || m.clearedaccess_rule
-}
-
-// AccessRuleIDs returns the "access_rule" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AccessRuleID instead. It exists only for internal usage by the builders.
-func (m *AccessGrantMutation) AccessRuleIDs() (ids []string) {
-	if id := m.access_rule; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAccessRule resets all changes to the "access_rule" edge.
-func (m *AccessGrantMutation) ResetAccessRule() {
-	m.access_rule = nil
-	m.clearedaccess_rule = false
-}
-
 // AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by ids.
 func (m *AccessGrantMutation) AddOauthTokenIDs(ids ...string) {
 	if m.oauth_tokens == nil {
@@ -5770,7 +5690,7 @@ func (m *AccessGrantMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccessGrantMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, accessgrant.FieldCreatedAt)
 	}
@@ -5812,9 +5732,6 @@ func (m *AccessGrantMutation) Fields() []string {
 	}
 	if m.sub_agency != nil {
 		fields = append(fields, accessgrant.FieldSubAgency)
-	}
-	if m.access_rule != nil {
-		fields = append(fields, accessgrant.FieldAccessRuleID)
 	}
 	if m.status != nil {
 		fields = append(fields, accessgrant.FieldStatus)
@@ -5882,8 +5799,6 @@ func (m *AccessGrantMutation) Field(name string) (ent.Value, bool) {
 		return m.Agency()
 	case accessgrant.FieldSubAgency:
 		return m.SubAgency()
-	case accessgrant.FieldAccessRuleID:
-		return m.AccessRuleID()
 	case accessgrant.FieldStatus:
 		return m.Status()
 	case accessgrant.FieldScope:
@@ -5941,8 +5856,6 @@ func (m *AccessGrantMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldAgency(ctx)
 	case accessgrant.FieldSubAgency:
 		return m.OldSubAgency(ctx)
-	case accessgrant.FieldAccessRuleID:
-		return m.OldAccessRuleID(ctx)
 	case accessgrant.FieldStatus:
 		return m.OldStatus(ctx)
 	case accessgrant.FieldScope:
@@ -6069,13 +5982,6 @@ func (m *AccessGrantMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetSubAgency(v)
-		return nil
-	case accessgrant.FieldAccessRuleID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccessRuleID(v)
 		return nil
 	case accessgrant.FieldStatus:
 		v, ok := value.(enums.AccessGrantStatus)
@@ -6216,9 +6122,6 @@ func (m *AccessGrantMutation) ClearedFields() []string {
 	if m.FieldCleared(accessgrant.FieldSubAgency) {
 		fields = append(fields, accessgrant.FieldSubAgency)
 	}
-	if m.FieldCleared(accessgrant.FieldAccessRuleID) {
-		fields = append(fields, accessgrant.FieldAccessRuleID)
-	}
 	if m.FieldCleared(accessgrant.FieldApprovalMethod) {
 		fields = append(fields, accessgrant.FieldApprovalMethod)
 	}
@@ -6296,9 +6199,6 @@ func (m *AccessGrantMutation) ClearField(name string) error {
 	case accessgrant.FieldSubAgency:
 		m.ClearSubAgency()
 		return nil
-	case accessgrant.FieldAccessRuleID:
-		m.ClearAccessRuleID()
-		return nil
 	case accessgrant.FieldApprovalMethod:
 		m.ClearApprovalMethod()
 		return nil
@@ -6373,9 +6273,6 @@ func (m *AccessGrantMutation) ResetField(name string) error {
 	case accessgrant.FieldSubAgency:
 		m.ResetSubAgency()
 		return nil
-	case accessgrant.FieldAccessRuleID:
-		m.ResetAccessRuleID()
-		return nil
 	case accessgrant.FieldStatus:
 		m.ResetStatus()
 		return nil
@@ -6412,7 +6309,7 @@ func (m *AccessGrantMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccessGrantMutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 8)
 	if m.owner != nil {
 		edges = append(edges, accessgrant.EdgeOwner)
 	}
@@ -6424,9 +6321,6 @@ func (m *AccessGrantMutation) AddedEdges() []string {
 	}
 	if m.access_events != nil {
 		edges = append(edges, accessgrant.EdgeAccessEvents)
-	}
-	if m.access_rule != nil {
-		edges = append(edges, accessgrant.EdgeAccessRule)
 	}
 	if m.oauth_tokens != nil {
 		edges = append(edges, accessgrant.EdgeOauthTokens)
@@ -6467,10 +6361,6 @@ func (m *AccessGrantMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case accessgrant.EdgeAccessRule:
-		if id := m.access_rule; id != nil {
-			return []ent.Value{*id}
-		}
 	case accessgrant.EdgeOauthTokens:
 		ids := make([]ent.Value, 0, len(m.oauth_tokens))
 		for id := range m.oauth_tokens {
@@ -6497,7 +6387,7 @@ func (m *AccessGrantMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccessGrantMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 8)
 	if m.removedtrust_center_docs != nil {
 		edges = append(edges, accessgrant.EdgeTrustCenterDocs)
 	}
@@ -6547,7 +6437,7 @@ func (m *AccessGrantMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccessGrantMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 8)
 	if m.clearedowner {
 		edges = append(edges, accessgrant.EdgeOwner)
 	}
@@ -6559,9 +6449,6 @@ func (m *AccessGrantMutation) ClearedEdges() []string {
 	}
 	if m.clearedaccess_events {
 		edges = append(edges, accessgrant.EdgeAccessEvents)
-	}
-	if m.clearedaccess_rule {
-		edges = append(edges, accessgrant.EdgeAccessRule)
 	}
 	if m.clearedoauth_tokens {
 		edges = append(edges, accessgrant.EdgeOauthTokens)
@@ -6590,8 +6477,6 @@ func (m *AccessGrantMutation) EdgeCleared(name string) bool {
 		return m.clearedtrust_center_docs
 	case accessgrant.EdgeAccessEvents:
 		return m.clearedaccess_events
-	case accessgrant.EdgeAccessRule:
-		return m.clearedaccess_rule
 	case accessgrant.EdgeOauthTokens:
 		return m.clearedoauth_tokens
 	case accessgrant.EdgeGrantedByUser:
@@ -6613,9 +6498,6 @@ func (m *AccessGrantMutation) ClearEdge(name string) error {
 		return nil
 	case accessgrant.EdgeTrustCenter:
 		m.ClearTrustCenter()
-		return nil
-	case accessgrant.EdgeAccessRule:
-		m.ClearAccessRule()
 		return nil
 	case accessgrant.EdgeGrantedByUser:
 		m.ClearGrantedByUser()
@@ -6642,9 +6524,6 @@ func (m *AccessGrantMutation) ResetEdge(name string) error {
 		return nil
 	case accessgrant.EdgeAccessEvents:
 		m.ResetAccessEvents()
-		return nil
-	case accessgrant.EdgeAccessRule:
-		m.ResetAccessRule()
 		return nil
 	case accessgrant.EdgeOauthTokens:
 		m.ResetOauthTokens()
@@ -6684,8 +6563,6 @@ type AccessGrantDocumentMutation struct {
 	clearedaccess_grant     bool
 	trust_center_doc        *string
 	clearedtrust_center_doc bool
-	access_rule             *string
-	clearedaccess_rule      bool
 	granted_by_user         *string
 	clearedgranted_by_user  bool
 	revoked_by_user         *string
@@ -7335,55 +7212,6 @@ func (m *AccessGrantDocumentMutation) ResetGrantedByUserID() {
 	delete(m.clearedFields, accessgrantdocument.FieldGrantedByUserID)
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (m *AccessGrantDocumentMutation) SetAccessRuleID(s string) {
-	m.access_rule = &s
-}
-
-// AccessRuleID returns the value of the "access_rule_id" field in the mutation.
-func (m *AccessGrantDocumentMutation) AccessRuleID() (r string, exists bool) {
-	v := m.access_rule
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAccessRuleID returns the old "access_rule_id" field's value of the AccessGrantDocument entity.
-// If the AccessGrantDocument object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessGrantDocumentMutation) OldAccessRuleID(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAccessRuleID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAccessRuleID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAccessRuleID: %w", err)
-	}
-	return oldValue.AccessRuleID, nil
-}
-
-// ClearAccessRuleID clears the value of the "access_rule_id" field.
-func (m *AccessGrantDocumentMutation) ClearAccessRuleID() {
-	m.access_rule = nil
-	m.clearedFields[accessgrantdocument.FieldAccessRuleID] = struct{}{}
-}
-
-// AccessRuleIDCleared returns if the "access_rule_id" field was cleared in this mutation.
-func (m *AccessGrantDocumentMutation) AccessRuleIDCleared() bool {
-	_, ok := m.clearedFields[accessgrantdocument.FieldAccessRuleID]
-	return ok
-}
-
-// ResetAccessRuleID resets all changes to the "access_rule_id" field.
-func (m *AccessGrantDocumentMutation) ResetAccessRuleID() {
-	m.access_rule = nil
-	delete(m.clearedFields, accessgrantdocument.FieldAccessRuleID)
-}
-
 // SetGrantedAt sets the "granted_at" field.
 func (m *AccessGrantDocumentMutation) SetGrantedAt(t time.Time) {
 	m.granted_at = &t
@@ -7585,33 +7413,6 @@ func (m *AccessGrantDocumentMutation) ResetTrustCenterDoc() {
 	m.clearedtrust_center_doc = false
 }
 
-// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
-func (m *AccessGrantDocumentMutation) ClearAccessRule() {
-	m.clearedaccess_rule = true
-	m.clearedFields[accessgrantdocument.FieldAccessRuleID] = struct{}{}
-}
-
-// AccessRuleCleared reports if the "access_rule" edge to the AccessRule entity was cleared.
-func (m *AccessGrantDocumentMutation) AccessRuleCleared() bool {
-	return m.AccessRuleIDCleared() || m.clearedaccess_rule
-}
-
-// AccessRuleIDs returns the "access_rule" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// AccessRuleID instead. It exists only for internal usage by the builders.
-func (m *AccessGrantDocumentMutation) AccessRuleIDs() (ids []string) {
-	if id := m.access_rule; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetAccessRule resets all changes to the "access_rule" edge.
-func (m *AccessGrantDocumentMutation) ResetAccessRule() {
-	m.access_rule = nil
-	m.clearedaccess_rule = false
-}
-
 // ClearGrantedByUser clears the "granted_by_user" edge to the User entity.
 func (m *AccessGrantDocumentMutation) ClearGrantedByUser() {
 	m.clearedgranted_by_user = true
@@ -7700,7 +7501,7 @@ func (m *AccessGrantDocumentMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccessGrantDocumentMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 15)
 	if m.created_at != nil {
 		fields = append(fields, accessgrantdocument.FieldCreatedAt)
 	}
@@ -7736,9 +7537,6 @@ func (m *AccessGrantDocumentMutation) Fields() []string {
 	}
 	if m.granted_by_user != nil {
 		fields = append(fields, accessgrantdocument.FieldGrantedByUserID)
-	}
-	if m.access_rule != nil {
-		fields = append(fields, accessgrantdocument.FieldAccessRuleID)
 	}
 	if m.granted_at != nil {
 		fields = append(fields, accessgrantdocument.FieldGrantedAt)
@@ -7781,8 +7579,6 @@ func (m *AccessGrantDocumentMutation) Field(name string) (ent.Value, bool) {
 		return m.ApprovalMethod()
 	case accessgrantdocument.FieldGrantedByUserID:
 		return m.GrantedByUserID()
-	case accessgrantdocument.FieldAccessRuleID:
-		return m.AccessRuleID()
 	case accessgrantdocument.FieldGrantedAt:
 		return m.GrantedAt()
 	case accessgrantdocument.FieldRevokedAt:
@@ -7822,8 +7618,6 @@ func (m *AccessGrantDocumentMutation) OldField(ctx context.Context, name string)
 		return m.OldApprovalMethod(ctx)
 	case accessgrantdocument.FieldGrantedByUserID:
 		return m.OldGrantedByUserID(ctx)
-	case accessgrantdocument.FieldAccessRuleID:
-		return m.OldAccessRuleID(ctx)
 	case accessgrantdocument.FieldGrantedAt:
 		return m.OldGrantedAt(ctx)
 	case accessgrantdocument.FieldRevokedAt:
@@ -7923,13 +7717,6 @@ func (m *AccessGrantDocumentMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetGrantedByUserID(v)
 		return nil
-	case accessgrantdocument.FieldAccessRuleID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAccessRuleID(v)
-		return nil
 	case accessgrantdocument.FieldGrantedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -8005,9 +7792,6 @@ func (m *AccessGrantDocumentMutation) ClearedFields() []string {
 	if m.FieldCleared(accessgrantdocument.FieldGrantedByUserID) {
 		fields = append(fields, accessgrantdocument.FieldGrantedByUserID)
 	}
-	if m.FieldCleared(accessgrantdocument.FieldAccessRuleID) {
-		fields = append(fields, accessgrantdocument.FieldAccessRuleID)
-	}
 	if m.FieldCleared(accessgrantdocument.FieldGrantedAt) {
 		fields = append(fields, accessgrantdocument.FieldGrantedAt)
 	}
@@ -8054,9 +7838,6 @@ func (m *AccessGrantDocumentMutation) ClearField(name string) error {
 		return nil
 	case accessgrantdocument.FieldGrantedByUserID:
 		m.ClearGrantedByUserID()
-		return nil
-	case accessgrantdocument.FieldAccessRuleID:
-		m.ClearAccessRuleID()
 		return nil
 	case accessgrantdocument.FieldGrantedAt:
 		m.ClearGrantedAt()
@@ -8111,9 +7892,6 @@ func (m *AccessGrantDocumentMutation) ResetField(name string) error {
 	case accessgrantdocument.FieldGrantedByUserID:
 		m.ResetGrantedByUserID()
 		return nil
-	case accessgrantdocument.FieldAccessRuleID:
-		m.ResetAccessRuleID()
-		return nil
 	case accessgrantdocument.FieldGrantedAt:
 		m.ResetGrantedAt()
 		return nil
@@ -8129,15 +7907,12 @@ func (m *AccessGrantDocumentMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccessGrantDocumentMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 4)
 	if m.access_grant != nil {
 		edges = append(edges, accessgrantdocument.EdgeAccessGrant)
 	}
 	if m.trust_center_doc != nil {
 		edges = append(edges, accessgrantdocument.EdgeTrustCenterDoc)
-	}
-	if m.access_rule != nil {
-		edges = append(edges, accessgrantdocument.EdgeAccessRule)
 	}
 	if m.granted_by_user != nil {
 		edges = append(edges, accessgrantdocument.EdgeGrantedByUser)
@@ -8160,10 +7935,6 @@ func (m *AccessGrantDocumentMutation) AddedIDs(name string) []ent.Value {
 		if id := m.trust_center_doc; id != nil {
 			return []ent.Value{*id}
 		}
-	case accessgrantdocument.EdgeAccessRule:
-		if id := m.access_rule; id != nil {
-			return []ent.Value{*id}
-		}
 	case accessgrantdocument.EdgeGrantedByUser:
 		if id := m.granted_by_user; id != nil {
 			return []ent.Value{*id}
@@ -8178,7 +7949,7 @@ func (m *AccessGrantDocumentMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccessGrantDocumentMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 4)
 	return edges
 }
 
@@ -8190,15 +7961,12 @@ func (m *AccessGrantDocumentMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccessGrantDocumentMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 4)
 	if m.clearedaccess_grant {
 		edges = append(edges, accessgrantdocument.EdgeAccessGrant)
 	}
 	if m.clearedtrust_center_doc {
 		edges = append(edges, accessgrantdocument.EdgeTrustCenterDoc)
-	}
-	if m.clearedaccess_rule {
-		edges = append(edges, accessgrantdocument.EdgeAccessRule)
 	}
 	if m.clearedgranted_by_user {
 		edges = append(edges, accessgrantdocument.EdgeGrantedByUser)
@@ -8217,8 +7985,6 @@ func (m *AccessGrantDocumentMutation) EdgeCleared(name string) bool {
 		return m.clearedaccess_grant
 	case accessgrantdocument.EdgeTrustCenterDoc:
 		return m.clearedtrust_center_doc
-	case accessgrantdocument.EdgeAccessRule:
-		return m.clearedaccess_rule
 	case accessgrantdocument.EdgeGrantedByUser:
 		return m.clearedgranted_by_user
 	case accessgrantdocument.EdgeRevokedByUser:
@@ -8236,9 +8002,6 @@ func (m *AccessGrantDocumentMutation) ClearEdge(name string) error {
 		return nil
 	case accessgrantdocument.EdgeTrustCenterDoc:
 		m.ClearTrustCenterDoc()
-		return nil
-	case accessgrantdocument.EdgeAccessRule:
-		m.ClearAccessRule()
 		return nil
 	case accessgrantdocument.EdgeGrantedByUser:
 		m.ClearGrantedByUser()
@@ -8260,9 +8023,6 @@ func (m *AccessGrantDocumentMutation) ResetEdge(name string) error {
 	case accessgrantdocument.EdgeTrustCenterDoc:
 		m.ResetTrustCenterDoc()
 		return nil
-	case accessgrantdocument.EdgeAccessRule:
-		m.ResetAccessRule()
-		return nil
 	case accessgrantdocument.EdgeGrantedByUser:
 		m.ResetGrantedByUser()
 		return nil
@@ -8271,1709 +8031,6 @@ func (m *AccessGrantDocumentMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown AccessGrantDocument edge %s", name)
-}
-
-// AccessRuleMutation represents an operation that mutates the AccessRule nodes in the graph.
-type AccessRuleMutation struct {
-	config
-	op                            Op
-	typ                           string
-	id                            *string
-	created_at                    *time.Time
-	updated_at                    *time.Time
-	created_by                    *string
-	updated_by                    *string
-	updated_by_impersonator       *string
-	deleted_at                    *time.Time
-	deleted_by                    *string
-	name                          *string
-	email_domains                 *[]string
-	appendemail_domains           []string
-	federal_domains               *bool
-	approval_method               *enums.AccessGrantApprovalMethod
-	agreement_waived              *bool
-	scope                         *enums.AccessGrantScope
-	enabled                       *bool
-	clearedFields                 map[string]struct{}
-	owner                         *string
-	clearedowner                  bool
-	trust_center                  *string
-	clearedtrust_center           bool
-	trust_center_docs             map[string]struct{}
-	removedtrust_center_docs      map[string]struct{}
-	clearedtrust_center_docs      bool
-	access_grants                 map[string]struct{}
-	removedaccess_grants          map[string]struct{}
-	clearedaccess_grants          bool
-	access_grant_documents        map[string]struct{}
-	removedaccess_grant_documents map[string]struct{}
-	clearedaccess_grant_documents bool
-	done                          bool
-	oldValue                      func(context.Context) (*AccessRule, error)
-	predicates                    []predicate.AccessRule
-}
-
-var _ ent.Mutation = (*AccessRuleMutation)(nil)
-
-// accessruleOption allows management of the mutation configuration using functional options.
-type accessruleOption func(*AccessRuleMutation)
-
-// newAccessRuleMutation creates new mutation for the AccessRule entity.
-func newAccessRuleMutation(c config, op Op, opts ...accessruleOption) *AccessRuleMutation {
-	m := &AccessRuleMutation{
-		config:        c,
-		op:            op,
-		typ:           TypeAccessRule,
-		clearedFields: make(map[string]struct{}),
-	}
-	for _, opt := range opts {
-		opt(m)
-	}
-	return m
-}
-
-// withAccessRuleID sets the ID field of the mutation.
-func withAccessRuleID(id string) accessruleOption {
-	return func(m *AccessRuleMutation) {
-		var (
-			err   error
-			once  sync.Once
-			value *AccessRule
-		)
-		m.oldValue = func(ctx context.Context) (*AccessRule, error) {
-			once.Do(func() {
-				if m.done {
-					err = errors.New("querying old values post mutation is not allowed")
-				} else {
-					value, err = m.Client().AccessRule.Get(ctx, id)
-				}
-			})
-			return value, err
-		}
-		m.id = &id
-	}
-}
-
-// withAccessRule sets the old AccessRule of the mutation.
-func withAccessRule(node *AccessRule) accessruleOption {
-	return func(m *AccessRuleMutation) {
-		m.oldValue = func(context.Context) (*AccessRule, error) {
-			return node, nil
-		}
-		m.id = &node.ID
-	}
-}
-
-// Client returns a new `ent.Client` from the mutation. If the mutation was
-// executed in a transaction (ent.Tx), a transactional client is returned.
-func (m AccessRuleMutation) Client() *Client {
-	client := &Client{config: m.config}
-	client.init()
-	return client
-}
-
-// Tx returns an `ent.Tx` for mutations that were executed in transactions;
-// it returns an error otherwise.
-func (m AccessRuleMutation) Tx() (*Tx, error) {
-	if _, ok := m.driver.(*txDriver); !ok {
-		return nil, errors.New("generated: mutation is not running in a transaction")
-	}
-	tx := &Tx{config: m.config}
-	tx.init()
-	return tx, nil
-}
-
-// SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of AccessRule entities.
-func (m *AccessRuleMutation) SetID(id string) {
-	m.id = &id
-}
-
-// ID returns the ID value in the mutation. Note that the ID is only available
-// if it was provided to the builder or after it was returned from the database.
-func (m *AccessRuleMutation) ID() (id string, exists bool) {
-	if m.id == nil {
-		return
-	}
-	return *m.id, true
-}
-
-// IDs queries the database and returns the entity ids that match the mutation's predicate.
-// That means, if the mutation is applied within a transaction with an isolation level such
-// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
-// or updated by the mutation.
-func (m *AccessRuleMutation) IDs(ctx context.Context) ([]string, error) {
-	switch {
-	case m.op.Is(OpUpdateOne | OpDeleteOne):
-		id, exists := m.ID()
-		if exists {
-			return []string{id}, nil
-		}
-		fallthrough
-	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().AccessRule.Query().Where(m.predicates...).IDs(ctx)
-	default:
-		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
-	}
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (m *AccessRuleMutation) SetCreatedAt(t time.Time) {
-	m.created_at = &t
-}
-
-// CreatedAt returns the value of the "created_at" field in the mutation.
-func (m *AccessRuleMutation) CreatedAt() (r time.Time, exists bool) {
-	v := m.created_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedAt returns the old "created_at" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
-	}
-	return oldValue.CreatedAt, nil
-}
-
-// ClearCreatedAt clears the value of the "created_at" field.
-func (m *AccessRuleMutation) ClearCreatedAt() {
-	m.created_at = nil
-	m.clearedFields[accessrule.FieldCreatedAt] = struct{}{}
-}
-
-// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
-func (m *AccessRuleMutation) CreatedAtCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldCreatedAt]
-	return ok
-}
-
-// ResetCreatedAt resets all changes to the "created_at" field.
-func (m *AccessRuleMutation) ResetCreatedAt() {
-	m.created_at = nil
-	delete(m.clearedFields, accessrule.FieldCreatedAt)
-}
-
-// SetUpdatedAt sets the "updated_at" field.
-func (m *AccessRuleMutation) SetUpdatedAt(t time.Time) {
-	m.updated_at = &t
-}
-
-// UpdatedAt returns the value of the "updated_at" field in the mutation.
-func (m *AccessRuleMutation) UpdatedAt() (r time.Time, exists bool) {
-	v := m.updated_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedAt returns the old "updated_at" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
-	}
-	return oldValue.UpdatedAt, nil
-}
-
-// ClearUpdatedAt clears the value of the "updated_at" field.
-func (m *AccessRuleMutation) ClearUpdatedAt() {
-	m.updated_at = nil
-	m.clearedFields[accessrule.FieldUpdatedAt] = struct{}{}
-}
-
-// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
-func (m *AccessRuleMutation) UpdatedAtCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldUpdatedAt]
-	return ok
-}
-
-// ResetUpdatedAt resets all changes to the "updated_at" field.
-func (m *AccessRuleMutation) ResetUpdatedAt() {
-	m.updated_at = nil
-	delete(m.clearedFields, accessrule.FieldUpdatedAt)
-}
-
-// SetCreatedBy sets the "created_by" field.
-func (m *AccessRuleMutation) SetCreatedBy(s string) {
-	m.created_by = &s
-}
-
-// CreatedBy returns the value of the "created_by" field in the mutation.
-func (m *AccessRuleMutation) CreatedBy() (r string, exists bool) {
-	v := m.created_by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldCreatedBy returns the old "created_by" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
-	}
-	return oldValue.CreatedBy, nil
-}
-
-// ClearCreatedBy clears the value of the "created_by" field.
-func (m *AccessRuleMutation) ClearCreatedBy() {
-	m.created_by = nil
-	m.clearedFields[accessrule.FieldCreatedBy] = struct{}{}
-}
-
-// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
-func (m *AccessRuleMutation) CreatedByCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldCreatedBy]
-	return ok
-}
-
-// ResetCreatedBy resets all changes to the "created_by" field.
-func (m *AccessRuleMutation) ResetCreatedBy() {
-	m.created_by = nil
-	delete(m.clearedFields, accessrule.FieldCreatedBy)
-}
-
-// SetUpdatedBy sets the "updated_by" field.
-func (m *AccessRuleMutation) SetUpdatedBy(s string) {
-	m.updated_by = &s
-}
-
-// UpdatedBy returns the value of the "updated_by" field in the mutation.
-func (m *AccessRuleMutation) UpdatedBy() (r string, exists bool) {
-	v := m.updated_by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedBy returns the old "updated_by" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
-	}
-	return oldValue.UpdatedBy, nil
-}
-
-// ClearUpdatedBy clears the value of the "updated_by" field.
-func (m *AccessRuleMutation) ClearUpdatedBy() {
-	m.updated_by = nil
-	m.clearedFields[accessrule.FieldUpdatedBy] = struct{}{}
-}
-
-// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
-func (m *AccessRuleMutation) UpdatedByCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldUpdatedBy]
-	return ok
-}
-
-// ResetUpdatedBy resets all changes to the "updated_by" field.
-func (m *AccessRuleMutation) ResetUpdatedBy() {
-	m.updated_by = nil
-	delete(m.clearedFields, accessrule.FieldUpdatedBy)
-}
-
-// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
-func (m *AccessRuleMutation) SetUpdatedByImpersonator(s string) {
-	m.updated_by_impersonator = &s
-}
-
-// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
-func (m *AccessRuleMutation) UpdatedByImpersonator() (r string, exists bool) {
-	v := m.updated_by_impersonator
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
-	}
-	return oldValue.UpdatedByImpersonator, nil
-}
-
-// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
-func (m *AccessRuleMutation) ClearUpdatedByImpersonator() {
-	m.updated_by_impersonator = nil
-	m.clearedFields[accessrule.FieldUpdatedByImpersonator] = struct{}{}
-}
-
-// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
-func (m *AccessRuleMutation) UpdatedByImpersonatorCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldUpdatedByImpersonator]
-	return ok
-}
-
-// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
-func (m *AccessRuleMutation) ResetUpdatedByImpersonator() {
-	m.updated_by_impersonator = nil
-	delete(m.clearedFields, accessrule.FieldUpdatedByImpersonator)
-}
-
-// SetDeletedAt sets the "deleted_at" field.
-func (m *AccessRuleMutation) SetDeletedAt(t time.Time) {
-	m.deleted_at = &t
-}
-
-// DeletedAt returns the value of the "deleted_at" field in the mutation.
-func (m *AccessRuleMutation) DeletedAt() (r time.Time, exists bool) {
-	v := m.deleted_at
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedAt returns the old "deleted_at" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldDeletedAt(ctx context.Context) (v time.Time, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedAt is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedAt requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedAt: %w", err)
-	}
-	return oldValue.DeletedAt, nil
-}
-
-// ClearDeletedAt clears the value of the "deleted_at" field.
-func (m *AccessRuleMutation) ClearDeletedAt() {
-	m.deleted_at = nil
-	m.clearedFields[accessrule.FieldDeletedAt] = struct{}{}
-}
-
-// DeletedAtCleared returns if the "deleted_at" field was cleared in this mutation.
-func (m *AccessRuleMutation) DeletedAtCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldDeletedAt]
-	return ok
-}
-
-// ResetDeletedAt resets all changes to the "deleted_at" field.
-func (m *AccessRuleMutation) ResetDeletedAt() {
-	m.deleted_at = nil
-	delete(m.clearedFields, accessrule.FieldDeletedAt)
-}
-
-// SetDeletedBy sets the "deleted_by" field.
-func (m *AccessRuleMutation) SetDeletedBy(s string) {
-	m.deleted_by = &s
-}
-
-// DeletedBy returns the value of the "deleted_by" field in the mutation.
-func (m *AccessRuleMutation) DeletedBy() (r string, exists bool) {
-	v := m.deleted_by
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldDeletedBy returns the old "deleted_by" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldDeletedBy(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldDeletedBy is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldDeletedBy requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldDeletedBy: %w", err)
-	}
-	return oldValue.DeletedBy, nil
-}
-
-// ClearDeletedBy clears the value of the "deleted_by" field.
-func (m *AccessRuleMutation) ClearDeletedBy() {
-	m.deleted_by = nil
-	m.clearedFields[accessrule.FieldDeletedBy] = struct{}{}
-}
-
-// DeletedByCleared returns if the "deleted_by" field was cleared in this mutation.
-func (m *AccessRuleMutation) DeletedByCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldDeletedBy]
-	return ok
-}
-
-// ResetDeletedBy resets all changes to the "deleted_by" field.
-func (m *AccessRuleMutation) ResetDeletedBy() {
-	m.deleted_by = nil
-	delete(m.clearedFields, accessrule.FieldDeletedBy)
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (m *AccessRuleMutation) SetOwnerID(s string) {
-	m.owner = &s
-}
-
-// OwnerID returns the value of the "owner_id" field in the mutation.
-func (m *AccessRuleMutation) OwnerID() (r string, exists bool) {
-	v := m.owner
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldOwnerID returns the old "owner_id" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldOwnerID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldOwnerID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldOwnerID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldOwnerID: %w", err)
-	}
-	return oldValue.OwnerID, nil
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (m *AccessRuleMutation) ClearOwnerID() {
-	m.owner = nil
-	m.clearedFields[accessrule.FieldOwnerID] = struct{}{}
-}
-
-// OwnerIDCleared returns if the "owner_id" field was cleared in this mutation.
-func (m *AccessRuleMutation) OwnerIDCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldOwnerID]
-	return ok
-}
-
-// ResetOwnerID resets all changes to the "owner_id" field.
-func (m *AccessRuleMutation) ResetOwnerID() {
-	m.owner = nil
-	delete(m.clearedFields, accessrule.FieldOwnerID)
-}
-
-// SetName sets the "name" field.
-func (m *AccessRuleMutation) SetName(s string) {
-	m.name = &s
-}
-
-// Name returns the value of the "name" field in the mutation.
-func (m *AccessRuleMutation) Name() (r string, exists bool) {
-	v := m.name
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldName returns the old "name" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldName(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldName is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldName requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldName: %w", err)
-	}
-	return oldValue.Name, nil
-}
-
-// ResetName resets all changes to the "name" field.
-func (m *AccessRuleMutation) ResetName() {
-	m.name = nil
-}
-
-// SetTrustCenterID sets the "trust_center_id" field.
-func (m *AccessRuleMutation) SetTrustCenterID(s string) {
-	m.trust_center = &s
-}
-
-// TrustCenterID returns the value of the "trust_center_id" field in the mutation.
-func (m *AccessRuleMutation) TrustCenterID() (r string, exists bool) {
-	v := m.trust_center
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldTrustCenterID returns the old "trust_center_id" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldTrustCenterID(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldTrustCenterID is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldTrustCenterID requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldTrustCenterID: %w", err)
-	}
-	return oldValue.TrustCenterID, nil
-}
-
-// ClearTrustCenterID clears the value of the "trust_center_id" field.
-func (m *AccessRuleMutation) ClearTrustCenterID() {
-	m.trust_center = nil
-	m.clearedFields[accessrule.FieldTrustCenterID] = struct{}{}
-}
-
-// TrustCenterIDCleared returns if the "trust_center_id" field was cleared in this mutation.
-func (m *AccessRuleMutation) TrustCenterIDCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldTrustCenterID]
-	return ok
-}
-
-// ResetTrustCenterID resets all changes to the "trust_center_id" field.
-func (m *AccessRuleMutation) ResetTrustCenterID() {
-	m.trust_center = nil
-	delete(m.clearedFields, accessrule.FieldTrustCenterID)
-}
-
-// SetEmailDomains sets the "email_domains" field.
-func (m *AccessRuleMutation) SetEmailDomains(s []string) {
-	m.email_domains = &s
-	m.appendemail_domains = nil
-}
-
-// EmailDomains returns the value of the "email_domains" field in the mutation.
-func (m *AccessRuleMutation) EmailDomains() (r []string, exists bool) {
-	v := m.email_domains
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEmailDomains returns the old "email_domains" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldEmailDomains(ctx context.Context) (v []string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEmailDomains is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEmailDomains requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEmailDomains: %w", err)
-	}
-	return oldValue.EmailDomains, nil
-}
-
-// AppendEmailDomains adds s to the "email_domains" field.
-func (m *AccessRuleMutation) AppendEmailDomains(s []string) {
-	m.appendemail_domains = append(m.appendemail_domains, s...)
-}
-
-// AppendedEmailDomains returns the list of values that were appended to the "email_domains" field in this mutation.
-func (m *AccessRuleMutation) AppendedEmailDomains() ([]string, bool) {
-	if len(m.appendemail_domains) == 0 {
-		return nil, false
-	}
-	return m.appendemail_domains, true
-}
-
-// ClearEmailDomains clears the value of the "email_domains" field.
-func (m *AccessRuleMutation) ClearEmailDomains() {
-	m.email_domains = nil
-	m.appendemail_domains = nil
-	m.clearedFields[accessrule.FieldEmailDomains] = struct{}{}
-}
-
-// EmailDomainsCleared returns if the "email_domains" field was cleared in this mutation.
-func (m *AccessRuleMutation) EmailDomainsCleared() bool {
-	_, ok := m.clearedFields[accessrule.FieldEmailDomains]
-	return ok
-}
-
-// ResetEmailDomains resets all changes to the "email_domains" field.
-func (m *AccessRuleMutation) ResetEmailDomains() {
-	m.email_domains = nil
-	m.appendemail_domains = nil
-	delete(m.clearedFields, accessrule.FieldEmailDomains)
-}
-
-// SetFederalDomains sets the "federal_domains" field.
-func (m *AccessRuleMutation) SetFederalDomains(b bool) {
-	m.federal_domains = &b
-}
-
-// FederalDomains returns the value of the "federal_domains" field in the mutation.
-func (m *AccessRuleMutation) FederalDomains() (r bool, exists bool) {
-	v := m.federal_domains
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldFederalDomains returns the old "federal_domains" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldFederalDomains(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldFederalDomains is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldFederalDomains requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldFederalDomains: %w", err)
-	}
-	return oldValue.FederalDomains, nil
-}
-
-// ResetFederalDomains resets all changes to the "federal_domains" field.
-func (m *AccessRuleMutation) ResetFederalDomains() {
-	m.federal_domains = nil
-}
-
-// SetApprovalMethod sets the "approval_method" field.
-func (m *AccessRuleMutation) SetApprovalMethod(egam enums.AccessGrantApprovalMethod) {
-	m.approval_method = &egam
-}
-
-// ApprovalMethod returns the value of the "approval_method" field in the mutation.
-func (m *AccessRuleMutation) ApprovalMethod() (r enums.AccessGrantApprovalMethod, exists bool) {
-	v := m.approval_method
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldApprovalMethod returns the old "approval_method" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldApprovalMethod(ctx context.Context) (v enums.AccessGrantApprovalMethod, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldApprovalMethod is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldApprovalMethod requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldApprovalMethod: %w", err)
-	}
-	return oldValue.ApprovalMethod, nil
-}
-
-// ResetApprovalMethod resets all changes to the "approval_method" field.
-func (m *AccessRuleMutation) ResetApprovalMethod() {
-	m.approval_method = nil
-}
-
-// SetAgreementWaived sets the "agreement_waived" field.
-func (m *AccessRuleMutation) SetAgreementWaived(b bool) {
-	m.agreement_waived = &b
-}
-
-// AgreementWaived returns the value of the "agreement_waived" field in the mutation.
-func (m *AccessRuleMutation) AgreementWaived() (r bool, exists bool) {
-	v := m.agreement_waived
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAgreementWaived returns the old "agreement_waived" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldAgreementWaived(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAgreementWaived is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAgreementWaived requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAgreementWaived: %w", err)
-	}
-	return oldValue.AgreementWaived, nil
-}
-
-// ResetAgreementWaived resets all changes to the "agreement_waived" field.
-func (m *AccessRuleMutation) ResetAgreementWaived() {
-	m.agreement_waived = nil
-}
-
-// SetScope sets the "scope" field.
-func (m *AccessRuleMutation) SetScope(egs enums.AccessGrantScope) {
-	m.scope = &egs
-}
-
-// Scope returns the value of the "scope" field in the mutation.
-func (m *AccessRuleMutation) Scope() (r enums.AccessGrantScope, exists bool) {
-	v := m.scope
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldScope returns the old "scope" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldScope(ctx context.Context) (v enums.AccessGrantScope, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldScope is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldScope requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldScope: %w", err)
-	}
-	return oldValue.Scope, nil
-}
-
-// ResetScope resets all changes to the "scope" field.
-func (m *AccessRuleMutation) ResetScope() {
-	m.scope = nil
-}
-
-// SetEnabled sets the "enabled" field.
-func (m *AccessRuleMutation) SetEnabled(b bool) {
-	m.enabled = &b
-}
-
-// Enabled returns the value of the "enabled" field in the mutation.
-func (m *AccessRuleMutation) Enabled() (r bool, exists bool) {
-	v := m.enabled
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldEnabled returns the old "enabled" field's value of the AccessRule entity.
-// If the AccessRule object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AccessRuleMutation) OldEnabled(ctx context.Context) (v bool, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldEnabled requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
-	}
-	return oldValue.Enabled, nil
-}
-
-// ResetEnabled resets all changes to the "enabled" field.
-func (m *AccessRuleMutation) ResetEnabled() {
-	m.enabled = nil
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (m *AccessRuleMutation) ClearOwner() {
-	m.clearedowner = true
-	m.clearedFields[accessrule.FieldOwnerID] = struct{}{}
-}
-
-// OwnerCleared reports if the "owner" edge to the Organization entity was cleared.
-func (m *AccessRuleMutation) OwnerCleared() bool {
-	return m.OwnerIDCleared() || m.clearedowner
-}
-
-// OwnerIDs returns the "owner" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OwnerID instead. It exists only for internal usage by the builders.
-func (m *AccessRuleMutation) OwnerIDs() (ids []string) {
-	if id := m.owner; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetOwner resets all changes to the "owner" edge.
-func (m *AccessRuleMutation) ResetOwner() {
-	m.owner = nil
-	m.clearedowner = false
-}
-
-// ClearTrustCenter clears the "trust_center" edge to the TrustCenter entity.
-func (m *AccessRuleMutation) ClearTrustCenter() {
-	m.clearedtrust_center = true
-	m.clearedFields[accessrule.FieldTrustCenterID] = struct{}{}
-}
-
-// TrustCenterCleared reports if the "trust_center" edge to the TrustCenter entity was cleared.
-func (m *AccessRuleMutation) TrustCenterCleared() bool {
-	return m.TrustCenterIDCleared() || m.clearedtrust_center
-}
-
-// TrustCenterIDs returns the "trust_center" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// TrustCenterID instead. It exists only for internal usage by the builders.
-func (m *AccessRuleMutation) TrustCenterIDs() (ids []string) {
-	if id := m.trust_center; id != nil {
-		ids = append(ids, *id)
-	}
-	return
-}
-
-// ResetTrustCenter resets all changes to the "trust_center" edge.
-func (m *AccessRuleMutation) ResetTrustCenter() {
-	m.trust_center = nil
-	m.clearedtrust_center = false
-}
-
-// AddTrustCenterDocIDs adds the "trust_center_docs" edge to the TrustCenterDoc entity by ids.
-func (m *AccessRuleMutation) AddTrustCenterDocIDs(ids ...string) {
-	if m.trust_center_docs == nil {
-		m.trust_center_docs = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.trust_center_docs[ids[i]] = struct{}{}
-	}
-}
-
-// ClearTrustCenterDocs clears the "trust_center_docs" edge to the TrustCenterDoc entity.
-func (m *AccessRuleMutation) ClearTrustCenterDocs() {
-	m.clearedtrust_center_docs = true
-}
-
-// TrustCenterDocsCleared reports if the "trust_center_docs" edge to the TrustCenterDoc entity was cleared.
-func (m *AccessRuleMutation) TrustCenterDocsCleared() bool {
-	return m.clearedtrust_center_docs
-}
-
-// RemoveTrustCenterDocIDs removes the "trust_center_docs" edge to the TrustCenterDoc entity by IDs.
-func (m *AccessRuleMutation) RemoveTrustCenterDocIDs(ids ...string) {
-	if m.removedtrust_center_docs == nil {
-		m.removedtrust_center_docs = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.trust_center_docs, ids[i])
-		m.removedtrust_center_docs[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedTrustCenterDocs returns the removed IDs of the "trust_center_docs" edge to the TrustCenterDoc entity.
-func (m *AccessRuleMutation) RemovedTrustCenterDocsIDs() (ids []string) {
-	for id := range m.removedtrust_center_docs {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// TrustCenterDocsIDs returns the "trust_center_docs" edge IDs in the mutation.
-func (m *AccessRuleMutation) TrustCenterDocsIDs() (ids []string) {
-	for id := range m.trust_center_docs {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetTrustCenterDocs resets all changes to the "trust_center_docs" edge.
-func (m *AccessRuleMutation) ResetTrustCenterDocs() {
-	m.trust_center_docs = nil
-	m.clearedtrust_center_docs = false
-	m.removedtrust_center_docs = nil
-}
-
-// AddAccessGrantIDs adds the "access_grants" edge to the AccessGrant entity by ids.
-func (m *AccessRuleMutation) AddAccessGrantIDs(ids ...string) {
-	if m.access_grants == nil {
-		m.access_grants = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.access_grants[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAccessGrants clears the "access_grants" edge to the AccessGrant entity.
-func (m *AccessRuleMutation) ClearAccessGrants() {
-	m.clearedaccess_grants = true
-}
-
-// AccessGrantsCleared reports if the "access_grants" edge to the AccessGrant entity was cleared.
-func (m *AccessRuleMutation) AccessGrantsCleared() bool {
-	return m.clearedaccess_grants
-}
-
-// RemoveAccessGrantIDs removes the "access_grants" edge to the AccessGrant entity by IDs.
-func (m *AccessRuleMutation) RemoveAccessGrantIDs(ids ...string) {
-	if m.removedaccess_grants == nil {
-		m.removedaccess_grants = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.access_grants, ids[i])
-		m.removedaccess_grants[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAccessGrants returns the removed IDs of the "access_grants" edge to the AccessGrant entity.
-func (m *AccessRuleMutation) RemovedAccessGrantsIDs() (ids []string) {
-	for id := range m.removedaccess_grants {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AccessGrantsIDs returns the "access_grants" edge IDs in the mutation.
-func (m *AccessRuleMutation) AccessGrantsIDs() (ids []string) {
-	for id := range m.access_grants {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAccessGrants resets all changes to the "access_grants" edge.
-func (m *AccessRuleMutation) ResetAccessGrants() {
-	m.access_grants = nil
-	m.clearedaccess_grants = false
-	m.removedaccess_grants = nil
-}
-
-// AddAccessGrantDocumentIDs adds the "access_grant_documents" edge to the AccessGrantDocument entity by ids.
-func (m *AccessRuleMutation) AddAccessGrantDocumentIDs(ids ...string) {
-	if m.access_grant_documents == nil {
-		m.access_grant_documents = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.access_grant_documents[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAccessGrantDocuments clears the "access_grant_documents" edge to the AccessGrantDocument entity.
-func (m *AccessRuleMutation) ClearAccessGrantDocuments() {
-	m.clearedaccess_grant_documents = true
-}
-
-// AccessGrantDocumentsCleared reports if the "access_grant_documents" edge to the AccessGrantDocument entity was cleared.
-func (m *AccessRuleMutation) AccessGrantDocumentsCleared() bool {
-	return m.clearedaccess_grant_documents
-}
-
-// RemoveAccessGrantDocumentIDs removes the "access_grant_documents" edge to the AccessGrantDocument entity by IDs.
-func (m *AccessRuleMutation) RemoveAccessGrantDocumentIDs(ids ...string) {
-	if m.removedaccess_grant_documents == nil {
-		m.removedaccess_grant_documents = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.access_grant_documents, ids[i])
-		m.removedaccess_grant_documents[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAccessGrantDocuments returns the removed IDs of the "access_grant_documents" edge to the AccessGrantDocument entity.
-func (m *AccessRuleMutation) RemovedAccessGrantDocumentsIDs() (ids []string) {
-	for id := range m.removedaccess_grant_documents {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AccessGrantDocumentsIDs returns the "access_grant_documents" edge IDs in the mutation.
-func (m *AccessRuleMutation) AccessGrantDocumentsIDs() (ids []string) {
-	for id := range m.access_grant_documents {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAccessGrantDocuments resets all changes to the "access_grant_documents" edge.
-func (m *AccessRuleMutation) ResetAccessGrantDocuments() {
-	m.access_grant_documents = nil
-	m.clearedaccess_grant_documents = false
-	m.removedaccess_grant_documents = nil
-}
-
-// Where appends a list predicates to the AccessRuleMutation builder.
-func (m *AccessRuleMutation) Where(ps ...predicate.AccessRule) {
-	m.predicates = append(m.predicates, ps...)
-}
-
-// WhereP appends storage-level predicates to the AccessRuleMutation builder. Using this method,
-// users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *AccessRuleMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.AccessRule, len(ps))
-	for i := range ps {
-		p[i] = ps[i]
-	}
-	m.Where(p...)
-}
-
-// Op returns the operation name.
-func (m *AccessRuleMutation) Op() Op {
-	return m.op
-}
-
-// SetOp allows setting the mutation operation.
-func (m *AccessRuleMutation) SetOp(op Op) {
-	m.op = op
-}
-
-// Type returns the node type of this mutation (AccessRule).
-func (m *AccessRuleMutation) Type() string {
-	return m.typ
-}
-
-// Fields returns all fields that were changed during this mutation. Note that in
-// order to get all numeric fields that were incremented/decremented, call
-// AddedFields().
-func (m *AccessRuleMutation) Fields() []string {
-	fields := make([]string, 0, 16)
-	if m.created_at != nil {
-		fields = append(fields, accessrule.FieldCreatedAt)
-	}
-	if m.updated_at != nil {
-		fields = append(fields, accessrule.FieldUpdatedAt)
-	}
-	if m.created_by != nil {
-		fields = append(fields, accessrule.FieldCreatedBy)
-	}
-	if m.updated_by != nil {
-		fields = append(fields, accessrule.FieldUpdatedBy)
-	}
-	if m.updated_by_impersonator != nil {
-		fields = append(fields, accessrule.FieldUpdatedByImpersonator)
-	}
-	if m.deleted_at != nil {
-		fields = append(fields, accessrule.FieldDeletedAt)
-	}
-	if m.deleted_by != nil {
-		fields = append(fields, accessrule.FieldDeletedBy)
-	}
-	if m.owner != nil {
-		fields = append(fields, accessrule.FieldOwnerID)
-	}
-	if m.name != nil {
-		fields = append(fields, accessrule.FieldName)
-	}
-	if m.trust_center != nil {
-		fields = append(fields, accessrule.FieldTrustCenterID)
-	}
-	if m.email_domains != nil {
-		fields = append(fields, accessrule.FieldEmailDomains)
-	}
-	if m.federal_domains != nil {
-		fields = append(fields, accessrule.FieldFederalDomains)
-	}
-	if m.approval_method != nil {
-		fields = append(fields, accessrule.FieldApprovalMethod)
-	}
-	if m.agreement_waived != nil {
-		fields = append(fields, accessrule.FieldAgreementWaived)
-	}
-	if m.scope != nil {
-		fields = append(fields, accessrule.FieldScope)
-	}
-	if m.enabled != nil {
-		fields = append(fields, accessrule.FieldEnabled)
-	}
-	return fields
-}
-
-// Field returns the value of a field with the given name. The second boolean
-// return value indicates that this field was not set, or was not defined in the
-// schema.
-func (m *AccessRuleMutation) Field(name string) (ent.Value, bool) {
-	switch name {
-	case accessrule.FieldCreatedAt:
-		return m.CreatedAt()
-	case accessrule.FieldUpdatedAt:
-		return m.UpdatedAt()
-	case accessrule.FieldCreatedBy:
-		return m.CreatedBy()
-	case accessrule.FieldUpdatedBy:
-		return m.UpdatedBy()
-	case accessrule.FieldUpdatedByImpersonator:
-		return m.UpdatedByImpersonator()
-	case accessrule.FieldDeletedAt:
-		return m.DeletedAt()
-	case accessrule.FieldDeletedBy:
-		return m.DeletedBy()
-	case accessrule.FieldOwnerID:
-		return m.OwnerID()
-	case accessrule.FieldName:
-		return m.Name()
-	case accessrule.FieldTrustCenterID:
-		return m.TrustCenterID()
-	case accessrule.FieldEmailDomains:
-		return m.EmailDomains()
-	case accessrule.FieldFederalDomains:
-		return m.FederalDomains()
-	case accessrule.FieldApprovalMethod:
-		return m.ApprovalMethod()
-	case accessrule.FieldAgreementWaived:
-		return m.AgreementWaived()
-	case accessrule.FieldScope:
-		return m.Scope()
-	case accessrule.FieldEnabled:
-		return m.Enabled()
-	}
-	return nil, false
-}
-
-// OldField returns the old value of the field from the database. An error is
-// returned if the mutation operation is not UpdateOne, or the query to the
-// database failed.
-func (m *AccessRuleMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
-	switch name {
-	case accessrule.FieldCreatedAt:
-		return m.OldCreatedAt(ctx)
-	case accessrule.FieldUpdatedAt:
-		return m.OldUpdatedAt(ctx)
-	case accessrule.FieldCreatedBy:
-		return m.OldCreatedBy(ctx)
-	case accessrule.FieldUpdatedBy:
-		return m.OldUpdatedBy(ctx)
-	case accessrule.FieldUpdatedByImpersonator:
-		return m.OldUpdatedByImpersonator(ctx)
-	case accessrule.FieldDeletedAt:
-		return m.OldDeletedAt(ctx)
-	case accessrule.FieldDeletedBy:
-		return m.OldDeletedBy(ctx)
-	case accessrule.FieldOwnerID:
-		return m.OldOwnerID(ctx)
-	case accessrule.FieldName:
-		return m.OldName(ctx)
-	case accessrule.FieldTrustCenterID:
-		return m.OldTrustCenterID(ctx)
-	case accessrule.FieldEmailDomains:
-		return m.OldEmailDomains(ctx)
-	case accessrule.FieldFederalDomains:
-		return m.OldFederalDomains(ctx)
-	case accessrule.FieldApprovalMethod:
-		return m.OldApprovalMethod(ctx)
-	case accessrule.FieldAgreementWaived:
-		return m.OldAgreementWaived(ctx)
-	case accessrule.FieldScope:
-		return m.OldScope(ctx)
-	case accessrule.FieldEnabled:
-		return m.OldEnabled(ctx)
-	}
-	return nil, fmt.Errorf("unknown AccessRule field %s", name)
-}
-
-// SetField sets the value of a field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AccessRuleMutation) SetField(name string, value ent.Value) error {
-	switch name {
-	case accessrule.FieldCreatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedAt(v)
-		return nil
-	case accessrule.FieldUpdatedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedAt(v)
-		return nil
-	case accessrule.FieldCreatedBy:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetCreatedBy(v)
-		return nil
-	case accessrule.FieldUpdatedBy:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedBy(v)
-		return nil
-	case accessrule.FieldUpdatedByImpersonator:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetUpdatedByImpersonator(v)
-		return nil
-	case accessrule.FieldDeletedAt:
-		v, ok := value.(time.Time)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedAt(v)
-		return nil
-	case accessrule.FieldDeletedBy:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetDeletedBy(v)
-		return nil
-	case accessrule.FieldOwnerID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetOwnerID(v)
-		return nil
-	case accessrule.FieldName:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetName(v)
-		return nil
-	case accessrule.FieldTrustCenterID:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetTrustCenterID(v)
-		return nil
-	case accessrule.FieldEmailDomains:
-		v, ok := value.([]string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEmailDomains(v)
-		return nil
-	case accessrule.FieldFederalDomains:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetFederalDomains(v)
-		return nil
-	case accessrule.FieldApprovalMethod:
-		v, ok := value.(enums.AccessGrantApprovalMethod)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetApprovalMethod(v)
-		return nil
-	case accessrule.FieldAgreementWaived:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAgreementWaived(v)
-		return nil
-	case accessrule.FieldScope:
-		v, ok := value.(enums.AccessGrantScope)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetScope(v)
-		return nil
-	case accessrule.FieldEnabled:
-		v, ok := value.(bool)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetEnabled(v)
-		return nil
-	}
-	return fmt.Errorf("unknown AccessRule field %s", name)
-}
-
-// AddedFields returns all numeric fields that were incremented/decremented during
-// this mutation.
-func (m *AccessRuleMutation) AddedFields() []string {
-	return nil
-}
-
-// AddedField returns the numeric value that was incremented/decremented on a field
-// with the given name. The second boolean return value indicates that this field
-// was not set, or was not defined in the schema.
-func (m *AccessRuleMutation) AddedField(name string) (ent.Value, bool) {
-	return nil, false
-}
-
-// AddField adds the value to the field with the given name. It returns an error if
-// the field is not defined in the schema, or if the type mismatched the field
-// type.
-func (m *AccessRuleMutation) AddField(name string, value ent.Value) error {
-	switch name {
-	}
-	return fmt.Errorf("unknown AccessRule numeric field %s", name)
-}
-
-// ClearedFields returns all nullable fields that were cleared during this
-// mutation.
-func (m *AccessRuleMutation) ClearedFields() []string {
-	var fields []string
-	if m.FieldCleared(accessrule.FieldCreatedAt) {
-		fields = append(fields, accessrule.FieldCreatedAt)
-	}
-	if m.FieldCleared(accessrule.FieldUpdatedAt) {
-		fields = append(fields, accessrule.FieldUpdatedAt)
-	}
-	if m.FieldCleared(accessrule.FieldCreatedBy) {
-		fields = append(fields, accessrule.FieldCreatedBy)
-	}
-	if m.FieldCleared(accessrule.FieldUpdatedBy) {
-		fields = append(fields, accessrule.FieldUpdatedBy)
-	}
-	if m.FieldCleared(accessrule.FieldUpdatedByImpersonator) {
-		fields = append(fields, accessrule.FieldUpdatedByImpersonator)
-	}
-	if m.FieldCleared(accessrule.FieldDeletedAt) {
-		fields = append(fields, accessrule.FieldDeletedAt)
-	}
-	if m.FieldCleared(accessrule.FieldDeletedBy) {
-		fields = append(fields, accessrule.FieldDeletedBy)
-	}
-	if m.FieldCleared(accessrule.FieldOwnerID) {
-		fields = append(fields, accessrule.FieldOwnerID)
-	}
-	if m.FieldCleared(accessrule.FieldTrustCenterID) {
-		fields = append(fields, accessrule.FieldTrustCenterID)
-	}
-	if m.FieldCleared(accessrule.FieldEmailDomains) {
-		fields = append(fields, accessrule.FieldEmailDomains)
-	}
-	return fields
-}
-
-// FieldCleared returns a boolean indicating if a field with the given name was
-// cleared in this mutation.
-func (m *AccessRuleMutation) FieldCleared(name string) bool {
-	_, ok := m.clearedFields[name]
-	return ok
-}
-
-// ClearField clears the value of the field with the given name. It returns an
-// error if the field is not defined in the schema.
-func (m *AccessRuleMutation) ClearField(name string) error {
-	switch name {
-	case accessrule.FieldCreatedAt:
-		m.ClearCreatedAt()
-		return nil
-	case accessrule.FieldUpdatedAt:
-		m.ClearUpdatedAt()
-		return nil
-	case accessrule.FieldCreatedBy:
-		m.ClearCreatedBy()
-		return nil
-	case accessrule.FieldUpdatedBy:
-		m.ClearUpdatedBy()
-		return nil
-	case accessrule.FieldUpdatedByImpersonator:
-		m.ClearUpdatedByImpersonator()
-		return nil
-	case accessrule.FieldDeletedAt:
-		m.ClearDeletedAt()
-		return nil
-	case accessrule.FieldDeletedBy:
-		m.ClearDeletedBy()
-		return nil
-	case accessrule.FieldOwnerID:
-		m.ClearOwnerID()
-		return nil
-	case accessrule.FieldTrustCenterID:
-		m.ClearTrustCenterID()
-		return nil
-	case accessrule.FieldEmailDomains:
-		m.ClearEmailDomains()
-		return nil
-	}
-	return fmt.Errorf("unknown AccessRule nullable field %s", name)
-}
-
-// ResetField resets all changes in the mutation for the field with the given name.
-// It returns an error if the field is not defined in the schema.
-func (m *AccessRuleMutation) ResetField(name string) error {
-	switch name {
-	case accessrule.FieldCreatedAt:
-		m.ResetCreatedAt()
-		return nil
-	case accessrule.FieldUpdatedAt:
-		m.ResetUpdatedAt()
-		return nil
-	case accessrule.FieldCreatedBy:
-		m.ResetCreatedBy()
-		return nil
-	case accessrule.FieldUpdatedBy:
-		m.ResetUpdatedBy()
-		return nil
-	case accessrule.FieldUpdatedByImpersonator:
-		m.ResetUpdatedByImpersonator()
-		return nil
-	case accessrule.FieldDeletedAt:
-		m.ResetDeletedAt()
-		return nil
-	case accessrule.FieldDeletedBy:
-		m.ResetDeletedBy()
-		return nil
-	case accessrule.FieldOwnerID:
-		m.ResetOwnerID()
-		return nil
-	case accessrule.FieldName:
-		m.ResetName()
-		return nil
-	case accessrule.FieldTrustCenterID:
-		m.ResetTrustCenterID()
-		return nil
-	case accessrule.FieldEmailDomains:
-		m.ResetEmailDomains()
-		return nil
-	case accessrule.FieldFederalDomains:
-		m.ResetFederalDomains()
-		return nil
-	case accessrule.FieldApprovalMethod:
-		m.ResetApprovalMethod()
-		return nil
-	case accessrule.FieldAgreementWaived:
-		m.ResetAgreementWaived()
-		return nil
-	case accessrule.FieldScope:
-		m.ResetScope()
-		return nil
-	case accessrule.FieldEnabled:
-		m.ResetEnabled()
-		return nil
-	}
-	return fmt.Errorf("unknown AccessRule field %s", name)
-}
-
-// AddedEdges returns all edge names that were set/added in this mutation.
-func (m *AccessRuleMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.owner != nil {
-		edges = append(edges, accessrule.EdgeOwner)
-	}
-	if m.trust_center != nil {
-		edges = append(edges, accessrule.EdgeTrustCenter)
-	}
-	if m.trust_center_docs != nil {
-		edges = append(edges, accessrule.EdgeTrustCenterDocs)
-	}
-	if m.access_grants != nil {
-		edges = append(edges, accessrule.EdgeAccessGrants)
-	}
-	if m.access_grant_documents != nil {
-		edges = append(edges, accessrule.EdgeAccessGrantDocuments)
-	}
-	return edges
-}
-
-// AddedIDs returns all IDs (to other nodes) that were added for the given edge
-// name in this mutation.
-func (m *AccessRuleMutation) AddedIDs(name string) []ent.Value {
-	switch name {
-	case accessrule.EdgeOwner:
-		if id := m.owner; id != nil {
-			return []ent.Value{*id}
-		}
-	case accessrule.EdgeTrustCenter:
-		if id := m.trust_center; id != nil {
-			return []ent.Value{*id}
-		}
-	case accessrule.EdgeTrustCenterDocs:
-		ids := make([]ent.Value, 0, len(m.trust_center_docs))
-		for id := range m.trust_center_docs {
-			ids = append(ids, id)
-		}
-		return ids
-	case accessrule.EdgeAccessGrants:
-		ids := make([]ent.Value, 0, len(m.access_grants))
-		for id := range m.access_grants {
-			ids = append(ids, id)
-		}
-		return ids
-	case accessrule.EdgeAccessGrantDocuments:
-		ids := make([]ent.Value, 0, len(m.access_grant_documents))
-		for id := range m.access_grant_documents {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// RemovedEdges returns all edge names that were removed in this mutation.
-func (m *AccessRuleMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.removedtrust_center_docs != nil {
-		edges = append(edges, accessrule.EdgeTrustCenterDocs)
-	}
-	if m.removedaccess_grants != nil {
-		edges = append(edges, accessrule.EdgeAccessGrants)
-	}
-	if m.removedaccess_grant_documents != nil {
-		edges = append(edges, accessrule.EdgeAccessGrantDocuments)
-	}
-	return edges
-}
-
-// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
-// the given name in this mutation.
-func (m *AccessRuleMutation) RemovedIDs(name string) []ent.Value {
-	switch name {
-	case accessrule.EdgeTrustCenterDocs:
-		ids := make([]ent.Value, 0, len(m.removedtrust_center_docs))
-		for id := range m.removedtrust_center_docs {
-			ids = append(ids, id)
-		}
-		return ids
-	case accessrule.EdgeAccessGrants:
-		ids := make([]ent.Value, 0, len(m.removedaccess_grants))
-		for id := range m.removedaccess_grants {
-			ids = append(ids, id)
-		}
-		return ids
-	case accessrule.EdgeAccessGrantDocuments:
-		ids := make([]ent.Value, 0, len(m.removedaccess_grant_documents))
-		for id := range m.removedaccess_grant_documents {
-			ids = append(ids, id)
-		}
-		return ids
-	}
-	return nil
-}
-
-// ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *AccessRuleMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
-	if m.clearedowner {
-		edges = append(edges, accessrule.EdgeOwner)
-	}
-	if m.clearedtrust_center {
-		edges = append(edges, accessrule.EdgeTrustCenter)
-	}
-	if m.clearedtrust_center_docs {
-		edges = append(edges, accessrule.EdgeTrustCenterDocs)
-	}
-	if m.clearedaccess_grants {
-		edges = append(edges, accessrule.EdgeAccessGrants)
-	}
-	if m.clearedaccess_grant_documents {
-		edges = append(edges, accessrule.EdgeAccessGrantDocuments)
-	}
-	return edges
-}
-
-// EdgeCleared returns a boolean which indicates if the edge with the given name
-// was cleared in this mutation.
-func (m *AccessRuleMutation) EdgeCleared(name string) bool {
-	switch name {
-	case accessrule.EdgeOwner:
-		return m.clearedowner
-	case accessrule.EdgeTrustCenter:
-		return m.clearedtrust_center
-	case accessrule.EdgeTrustCenterDocs:
-		return m.clearedtrust_center_docs
-	case accessrule.EdgeAccessGrants:
-		return m.clearedaccess_grants
-	case accessrule.EdgeAccessGrantDocuments:
-		return m.clearedaccess_grant_documents
-	}
-	return false
-}
-
-// ClearEdge clears the value of the edge with the given name. It returns an error
-// if that edge is not defined in the schema.
-func (m *AccessRuleMutation) ClearEdge(name string) error {
-	switch name {
-	case accessrule.EdgeOwner:
-		m.ClearOwner()
-		return nil
-	case accessrule.EdgeTrustCenter:
-		m.ClearTrustCenter()
-		return nil
-	}
-	return fmt.Errorf("unknown AccessRule unique edge %s", name)
-}
-
-// ResetEdge resets all changes to the edge with the given name in this mutation.
-// It returns an error if the edge is not defined in the schema.
-func (m *AccessRuleMutation) ResetEdge(name string) error {
-	switch name {
-	case accessrule.EdgeOwner:
-		m.ResetOwner()
-		return nil
-	case accessrule.EdgeTrustCenter:
-		m.ResetTrustCenter()
-		return nil
-	case accessrule.EdgeTrustCenterDocs:
-		m.ResetTrustCenterDocs()
-		return nil
-	case accessrule.EdgeAccessGrants:
-		m.ResetAccessGrants()
-		return nil
-	case accessrule.EdgeAccessGrantDocuments:
-		m.ResetAccessGrantDocuments()
-		return nil
-	}
-	return fmt.Errorf("unknown AccessRule edge %s", name)
 }
 
 // ActionPlanMutation represents an operation that mutates the ActionPlan nodes in the graph.
@@ -188501,9 +186558,6 @@ type OrganizationMutation struct {
 	access_events                                 map[string]struct{}
 	removedaccess_events                          map[string]struct{}
 	clearedaccess_events                          bool
-	access_rules                                  map[string]struct{}
-	removedaccess_rules                           map[string]struct{}
-	clearedaccess_rules                           bool
 	members                                       map[string]struct{}
 	removedmembers                                map[string]struct{}
 	clearedmembers                                bool
@@ -198826,60 +196880,6 @@ func (m *OrganizationMutation) ResetAccessEvents() {
 	m.removedaccess_events = nil
 }
 
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by ids.
-func (m *OrganizationMutation) AddAccessRuleIDs(ids ...string) {
-	if m.access_rules == nil {
-		m.access_rules = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.access_rules[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAccessRules clears the "access_rules" edge to the AccessRule entity.
-func (m *OrganizationMutation) ClearAccessRules() {
-	m.clearedaccess_rules = true
-}
-
-// AccessRulesCleared reports if the "access_rules" edge to the AccessRule entity was cleared.
-func (m *OrganizationMutation) AccessRulesCleared() bool {
-	return m.clearedaccess_rules
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to the AccessRule entity by IDs.
-func (m *OrganizationMutation) RemoveAccessRuleIDs(ids ...string) {
-	if m.removedaccess_rules == nil {
-		m.removedaccess_rules = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.access_rules, ids[i])
-		m.removedaccess_rules[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAccessRules returns the removed IDs of the "access_rules" edge to the AccessRule entity.
-func (m *OrganizationMutation) RemovedAccessRulesIDs() (ids []string) {
-	for id := range m.removedaccess_rules {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AccessRulesIDs returns the "access_rules" edge IDs in the mutation.
-func (m *OrganizationMutation) AccessRulesIDs() (ids []string) {
-	for id := range m.access_rules {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAccessRules resets all changes to the "access_rules" edge.
-func (m *OrganizationMutation) ResetAccessRules() {
-	m.access_rules = nil
-	m.clearedaccess_rules = false
-	m.removedaccess_rules = nil
-}
-
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by ids.
 func (m *OrganizationMutation) AddMemberIDs(ids ...string) {
 	if m.members == nil {
@@ -199455,7 +197455,7 @@ func (m *OrganizationMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OrganizationMutation) AddedEdges() []string {
-	edges := make([]string, 0, 176)
+	edges := make([]string, 0, 175)
 	if m.access_grant_creators != nil {
 		edges = append(edges, organization.EdgeAccessGrantCreators)
 	}
@@ -199977,9 +197977,6 @@ func (m *OrganizationMutation) AddedEdges() []string {
 	}
 	if m.access_events != nil {
 		edges = append(edges, organization.EdgeAccessEvents)
-	}
-	if m.access_rules != nil {
-		edges = append(edges, organization.EdgeAccessRules)
 	}
 	if m.members != nil {
 		edges = append(edges, organization.EdgeMembers)
@@ -201027,12 +199024,6 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case organization.EdgeAccessRules:
-		ids := make([]ent.Value, 0, len(m.access_rules))
-		for id := range m.access_rules {
-			ids = append(ids, id)
-		}
-		return ids
 	case organization.EdgeMembers:
 		ids := make([]ent.Value, 0, len(m.members))
 		for id := range m.members {
@@ -201045,7 +199036,7 @@ func (m *OrganizationMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OrganizationMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 176)
+	edges := make([]string, 0, 175)
 	if m.removedaccess_grant_creators != nil {
 		edges = append(edges, organization.EdgeAccessGrantCreators)
 	}
@@ -201555,9 +199546,6 @@ func (m *OrganizationMutation) RemovedEdges() []string {
 	}
 	if m.removedaccess_events != nil {
 		edges = append(edges, organization.EdgeAccessEvents)
-	}
-	if m.removedaccess_rules != nil {
-		edges = append(edges, organization.EdgeAccessRules)
 	}
 	if m.removedmembers != nil {
 		edges = append(edges, organization.EdgeMembers)
@@ -202589,12 +200577,6 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case organization.EdgeAccessRules:
-		ids := make([]ent.Value, 0, len(m.removedaccess_rules))
-		for id := range m.removedaccess_rules {
-			ids = append(ids, id)
-		}
-		return ids
 	case organization.EdgeMembers:
 		ids := make([]ent.Value, 0, len(m.removedmembers))
 		for id := range m.removedmembers {
@@ -202607,7 +200589,7 @@ func (m *OrganizationMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OrganizationMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 176)
+	edges := make([]string, 0, 175)
 	if m.clearedaccess_grant_creators {
 		edges = append(edges, organization.EdgeAccessGrantCreators)
 	}
@@ -203130,9 +201112,6 @@ func (m *OrganizationMutation) ClearedEdges() []string {
 	if m.clearedaccess_events {
 		edges = append(edges, organization.EdgeAccessEvents)
 	}
-	if m.clearedaccess_rules {
-		edges = append(edges, organization.EdgeAccessRules)
-	}
 	if m.clearedmembers {
 		edges = append(edges, organization.EdgeMembers)
 	}
@@ -203491,8 +201470,6 @@ func (m *OrganizationMutation) EdgeCleared(name string) bool {
 		return m.clearedenrichments
 	case organization.EdgeAccessEvents:
 		return m.clearedaccess_events
-	case organization.EdgeAccessRules:
-		return m.clearedaccess_rules
 	case organization.EdgeMembers:
 		return m.clearedmembers
 	}
@@ -204044,9 +202021,6 @@ func (m *OrganizationMutation) ResetEdge(name string) error {
 		return nil
 	case organization.EdgeAccessEvents:
 		m.ResetAccessEvents()
-		return nil
-	case organization.EdgeAccessRules:
-		m.ResetAccessRules()
 		return nil
 	case organization.EdgeMembers:
 		m.ResetMembers()
@@ -292440,9 +290414,6 @@ type TrustCenterMutation struct {
 	campaigns                         map[string]struct{}
 	removedcampaigns                  map[string]struct{}
 	clearedcampaigns                  bool
-	access_rules                      map[string]struct{}
-	removedaccess_rules               map[string]struct{}
-	clearedaccess_rules               bool
 	access_events                     map[string]struct{}
 	removedaccess_events              map[string]struct{}
 	clearedaccess_events              bool
@@ -294358,60 +292329,6 @@ func (m *TrustCenterMutation) ResetCampaigns() {
 	m.removedcampaigns = nil
 }
 
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by ids.
-func (m *TrustCenterMutation) AddAccessRuleIDs(ids ...string) {
-	if m.access_rules == nil {
-		m.access_rules = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.access_rules[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAccessRules clears the "access_rules" edge to the AccessRule entity.
-func (m *TrustCenterMutation) ClearAccessRules() {
-	m.clearedaccess_rules = true
-}
-
-// AccessRulesCleared reports if the "access_rules" edge to the AccessRule entity was cleared.
-func (m *TrustCenterMutation) AccessRulesCleared() bool {
-	return m.clearedaccess_rules
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to the AccessRule entity by IDs.
-func (m *TrustCenterMutation) RemoveAccessRuleIDs(ids ...string) {
-	if m.removedaccess_rules == nil {
-		m.removedaccess_rules = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.access_rules, ids[i])
-		m.removedaccess_rules[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAccessRules returns the removed IDs of the "access_rules" edge to the AccessRule entity.
-func (m *TrustCenterMutation) RemovedAccessRulesIDs() (ids []string) {
-	for id := range m.removedaccess_rules {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AccessRulesIDs returns the "access_rules" edge IDs in the mutation.
-func (m *TrustCenterMutation) AccessRulesIDs() (ids []string) {
-	for id := range m.access_rules {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAccessRules resets all changes to the "access_rules" edge.
-func (m *TrustCenterMutation) ResetAccessRules() {
-	m.access_rules = nil
-	m.clearedaccess_rules = false
-	m.removedaccess_rules = nil
-}
-
 // AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by ids.
 func (m *TrustCenterMutation) AddAccessEventIDs(ids ...string) {
 	if m.access_events == nil {
@@ -294976,7 +292893,7 @@ func (m *TrustCenterMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *TrustCenterMutation) AddedEdges() []string {
-	edges := make([]string, 0, 22)
+	edges := make([]string, 0, 21)
 	if m.owner != nil {
 		edges = append(edges, trustcenter.EdgeOwner)
 	}
@@ -295036,9 +292953,6 @@ func (m *TrustCenterMutation) AddedEdges() []string {
 	}
 	if m.campaigns != nil {
 		edges = append(edges, trustcenter.EdgeCampaigns)
-	}
-	if m.access_rules != nil {
-		edges = append(edges, trustcenter.EdgeAccessRules)
 	}
 	if m.access_events != nil {
 		edges = append(edges, trustcenter.EdgeAccessEvents)
@@ -295158,12 +293072,6 @@ func (m *TrustCenterMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case trustcenter.EdgeAccessRules:
-		ids := make([]ent.Value, 0, len(m.access_rules))
-		for id := range m.access_rules {
-			ids = append(ids, id)
-		}
-		return ids
 	case trustcenter.EdgeAccessEvents:
 		ids := make([]ent.Value, 0, len(m.access_events))
 		for id := range m.access_events {
@@ -295176,7 +293084,7 @@ func (m *TrustCenterMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *TrustCenterMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 22)
+	edges := make([]string, 0, 21)
 	if m.removedblocked_groups != nil {
 		edges = append(edges, trustcenter.EdgeBlockedGroups)
 	}
@@ -295218,9 +293126,6 @@ func (m *TrustCenterMutation) RemovedEdges() []string {
 	}
 	if m.removedcampaigns != nil {
 		edges = append(edges, trustcenter.EdgeCampaigns)
-	}
-	if m.removedaccess_rules != nil {
-		edges = append(edges, trustcenter.EdgeAccessRules)
 	}
 	if m.removedaccess_events != nil {
 		edges = append(edges, trustcenter.EdgeAccessEvents)
@@ -295316,12 +293221,6 @@ func (m *TrustCenterMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case trustcenter.EdgeAccessRules:
-		ids := make([]ent.Value, 0, len(m.removedaccess_rules))
-		for id := range m.removedaccess_rules {
-			ids = append(ids, id)
-		}
-		return ids
 	case trustcenter.EdgeAccessEvents:
 		ids := make([]ent.Value, 0, len(m.removedaccess_events))
 		for id := range m.removedaccess_events {
@@ -295334,7 +293233,7 @@ func (m *TrustCenterMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *TrustCenterMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 22)
+	edges := make([]string, 0, 21)
 	if m.clearedowner {
 		edges = append(edges, trustcenter.EdgeOwner)
 	}
@@ -295395,9 +293294,6 @@ func (m *TrustCenterMutation) ClearedEdges() []string {
 	if m.clearedcampaigns {
 		edges = append(edges, trustcenter.EdgeCampaigns)
 	}
-	if m.clearedaccess_rules {
-		edges = append(edges, trustcenter.EdgeAccessRules)
-	}
 	if m.clearedaccess_events {
 		edges = append(edges, trustcenter.EdgeAccessEvents)
 	}
@@ -295448,8 +293344,6 @@ func (m *TrustCenterMutation) EdgeCleared(name string) bool {
 		return m.clearedemail_templates
 	case trustcenter.EdgeCampaigns:
 		return m.clearedcampaigns
-	case trustcenter.EdgeAccessRules:
-		return m.clearedaccess_rules
 	case trustcenter.EdgeAccessEvents:
 		return m.clearedaccess_events
 	}
@@ -295545,9 +293439,6 @@ func (m *TrustCenterMutation) ResetEdge(name string) error {
 		return nil
 	case trustcenter.EdgeCampaigns:
 		m.ResetCampaigns()
-		return nil
-	case trustcenter.EdgeAccessRules:
-		m.ResetAccessRules()
 		return nil
 	case trustcenter.EdgeAccessEvents:
 		m.ResetAccessEvents()
@@ -296875,9 +294766,6 @@ type TrustCenterDocMutation struct {
 	access_grants                    map[string]struct{}
 	removedaccess_grants             map[string]struct{}
 	clearedaccess_grants             bool
-	access_rules                     map[string]struct{}
-	removedaccess_rules              map[string]struct{}
-	clearedaccess_rules              bool
 	trust_center_nda_requests        map[string]struct{}
 	removedtrust_center_nda_requests map[string]struct{}
 	clearedtrust_center_nda_requests bool
@@ -298247,60 +296135,6 @@ func (m *TrustCenterDocMutation) ResetAccessGrants() {
 	m.removedaccess_grants = nil
 }
 
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by ids.
-func (m *TrustCenterDocMutation) AddAccessRuleIDs(ids ...string) {
-	if m.access_rules == nil {
-		m.access_rules = make(map[string]struct{})
-	}
-	for i := range ids {
-		m.access_rules[ids[i]] = struct{}{}
-	}
-}
-
-// ClearAccessRules clears the "access_rules" edge to the AccessRule entity.
-func (m *TrustCenterDocMutation) ClearAccessRules() {
-	m.clearedaccess_rules = true
-}
-
-// AccessRulesCleared reports if the "access_rules" edge to the AccessRule entity was cleared.
-func (m *TrustCenterDocMutation) AccessRulesCleared() bool {
-	return m.clearedaccess_rules
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to the AccessRule entity by IDs.
-func (m *TrustCenterDocMutation) RemoveAccessRuleIDs(ids ...string) {
-	if m.removedaccess_rules == nil {
-		m.removedaccess_rules = make(map[string]struct{})
-	}
-	for i := range ids {
-		delete(m.access_rules, ids[i])
-		m.removedaccess_rules[ids[i]] = struct{}{}
-	}
-}
-
-// RemovedAccessRules returns the removed IDs of the "access_rules" edge to the AccessRule entity.
-func (m *TrustCenterDocMutation) RemovedAccessRulesIDs() (ids []string) {
-	for id := range m.removedaccess_rules {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// AccessRulesIDs returns the "access_rules" edge IDs in the mutation.
-func (m *TrustCenterDocMutation) AccessRulesIDs() (ids []string) {
-	for id := range m.access_rules {
-		ids = append(ids, id)
-	}
-	return
-}
-
-// ResetAccessRules resets all changes to the "access_rules" edge.
-func (m *TrustCenterDocMutation) ResetAccessRules() {
-	m.access_rules = nil
-	m.clearedaccess_rules = false
-	m.removedaccess_rules = nil
-}
-
 // AddTrustCenterNdaRequestIDs adds the "trust_center_nda_requests" edge to the TrustCenterNDARequest entity by ids.
 func (m *TrustCenterDocMutation) AddTrustCenterNdaRequestIDs(ids ...string) {
 	if m.trust_center_nda_requests == nil {
@@ -298970,7 +296804,7 @@ func (m *TrustCenterDocMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *TrustCenterDocMutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 10)
 	if m.trust_center_doc_kind != nil {
 		edges = append(edges, trustcenterdoc.EdgeTrustCenterDocKind)
 	}
@@ -298994,9 +296828,6 @@ func (m *TrustCenterDocMutation) AddedEdges() []string {
 	}
 	if m.access_grants != nil {
 		edges = append(edges, trustcenterdoc.EdgeAccessGrants)
-	}
-	if m.access_rules != nil {
-		edges = append(edges, trustcenterdoc.EdgeAccessRules)
 	}
 	if m.trust_center_nda_requests != nil {
 		edges = append(edges, trustcenterdoc.EdgeTrustCenterNdaRequests)
@@ -299049,12 +296880,6 @@ func (m *TrustCenterDocMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case trustcenterdoc.EdgeAccessRules:
-		ids := make([]ent.Value, 0, len(m.access_rules))
-		for id := range m.access_rules {
-			ids = append(ids, id)
-		}
-		return ids
 	case trustcenterdoc.EdgeTrustCenterNdaRequests:
 		ids := make([]ent.Value, 0, len(m.trust_center_nda_requests))
 		for id := range m.trust_center_nda_requests {
@@ -299073,7 +296898,7 @@ func (m *TrustCenterDocMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *TrustCenterDocMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 10)
 	if m.removedblocked_groups != nil {
 		edges = append(edges, trustcenterdoc.EdgeBlockedGroups)
 	}
@@ -299082,9 +296907,6 @@ func (m *TrustCenterDocMutation) RemovedEdges() []string {
 	}
 	if m.removedaccess_grants != nil {
 		edges = append(edges, trustcenterdoc.EdgeAccessGrants)
-	}
-	if m.removedaccess_rules != nil {
-		edges = append(edges, trustcenterdoc.EdgeAccessRules)
 	}
 	if m.removedtrust_center_nda_requests != nil {
 		edges = append(edges, trustcenterdoc.EdgeTrustCenterNdaRequests)
@@ -299117,12 +296939,6 @@ func (m *TrustCenterDocMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case trustcenterdoc.EdgeAccessRules:
-		ids := make([]ent.Value, 0, len(m.removedaccess_rules))
-		for id := range m.removedaccess_rules {
-			ids = append(ids, id)
-		}
-		return ids
 	case trustcenterdoc.EdgeTrustCenterNdaRequests:
 		ids := make([]ent.Value, 0, len(m.removedtrust_center_nda_requests))
 		for id := range m.removedtrust_center_nda_requests {
@@ -299141,7 +296957,7 @@ func (m *TrustCenterDocMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *TrustCenterDocMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 10)
 	if m.clearedtrust_center_doc_kind {
 		edges = append(edges, trustcenterdoc.EdgeTrustCenterDocKind)
 	}
@@ -299165,9 +296981,6 @@ func (m *TrustCenterDocMutation) ClearedEdges() []string {
 	}
 	if m.clearedaccess_grants {
 		edges = append(edges, trustcenterdoc.EdgeAccessGrants)
-	}
-	if m.clearedaccess_rules {
-		edges = append(edges, trustcenterdoc.EdgeAccessRules)
 	}
 	if m.clearedtrust_center_nda_requests {
 		edges = append(edges, trustcenterdoc.EdgeTrustCenterNdaRequests)
@@ -299198,8 +297011,6 @@ func (m *TrustCenterDocMutation) EdgeCleared(name string) bool {
 		return m.clearedoriginal_file
 	case trustcenterdoc.EdgeAccessGrants:
 		return m.clearedaccess_grants
-	case trustcenterdoc.EdgeAccessRules:
-		return m.clearedaccess_rules
 	case trustcenterdoc.EdgeTrustCenterNdaRequests:
 		return m.clearedtrust_center_nda_requests
 	case trustcenterdoc.EdgeAccessGrantDocuments:
@@ -299258,9 +297069,6 @@ func (m *TrustCenterDocMutation) ResetEdge(name string) error {
 		return nil
 	case trustcenterdoc.EdgeAccessGrants:
 		m.ResetAccessGrants()
-		return nil
-	case trustcenterdoc.EdgeAccessRules:
-		m.ResetAccessRules()
 		return nil
 	case trustcenterdoc.EdgeTrustCenterNdaRequests:
 		m.ResetTrustCenterNdaRequests()

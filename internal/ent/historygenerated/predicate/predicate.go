@@ -14,9 +14,6 @@ type AccessGrantDocumentHistory func(*sql.Selector)
 // AccessGrantHistory is the predicate function for accessgranthistory builders.
 type AccessGrantHistory func(*sql.Selector)
 
-// AccessRuleHistory is the predicate function for accessrulehistory builders.
-type AccessRuleHistory func(*sql.Selector)
-
 // ActionPlanHistory is the predicate function for actionplanhistory builders.
 type ActionPlanHistory func(*sql.Selector)
 

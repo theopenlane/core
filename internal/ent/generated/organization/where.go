@@ -5262,29 +5262,6 @@ func HasAccessEventsWith(preds ...predicate.AccessEvent) predicate.Organization 
 	})
 }
 
-// HasAccessRules applies the HasEdge predicate on the "access_rules" edge.
-func HasAccessRules() predicate.Organization {
-	return predicate.Organization(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, AccessRulesTable, AccessRulesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasAccessRulesWith applies the HasEdge predicate on the "access_rules" edge with a given conditions (other predicates).
-func HasAccessRulesWith(preds ...predicate.AccessRule) predicate.Organization {
-	return predicate.Organization(func(s *sql.Selector) {
-		step := newAccessRulesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
 // HasMembers applies the HasEdge predicate on the "members" edge.
 func HasMembers() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {

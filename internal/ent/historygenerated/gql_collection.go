@@ -11,7 +11,6 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
-	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -180,11 +179,6 @@ func (_q *AccessGrantDocumentHistoryQuery) collectField(ctx context.Context, one
 			if _, ok := fieldSeen[accessgrantdocumenthistory.FieldGrantedByUserID]; !ok {
 				selectedFields = append(selectedFields, accessgrantdocumenthistory.FieldGrantedByUserID)
 				fieldSeen[accessgrantdocumenthistory.FieldGrantedByUserID] = struct{}{}
-			}
-		case "accessRuleID":
-			if _, ok := fieldSeen[accessgrantdocumenthistory.FieldAccessRuleID]; !ok {
-				selectedFields = append(selectedFields, accessgrantdocumenthistory.FieldAccessRuleID)
-				fieldSeen[accessgrantdocumenthistory.FieldAccessRuleID] = struct{}{}
 			}
 		case "grantedAt":
 			if _, ok := fieldSeen[accessgrantdocumenthistory.FieldGrantedAt]; !ok {
@@ -360,11 +354,6 @@ func (_q *AccessGrantHistoryQuery) collectField(ctx context.Context, oneNode boo
 				selectedFields = append(selectedFields, accessgranthistory.FieldSubAgency)
 				fieldSeen[accessgranthistory.FieldSubAgency] = struct{}{}
 			}
-		case "accessRuleID":
-			if _, ok := fieldSeen[accessgranthistory.FieldAccessRuleID]; !ok {
-				selectedFields = append(selectedFields, accessgranthistory.FieldAccessRuleID)
-				fieldSeen[accessgranthistory.FieldAccessRuleID] = struct{}{}
-			}
 		case "status":
 			if _, ok := fieldSeen[accessgranthistory.FieldStatus]; !ok {
 				selectedFields = append(selectedFields, accessgranthistory.FieldStatus)
@@ -474,175 +463,6 @@ func newAccessGrantHistoryPaginateArgs(rv map[string]any) *accessgranthistoryPag
 	}
 	if v, ok := rv[whereField].(*AccessGrantHistoryWhereInput); ok {
 		args.opts = append(args.opts, WithAccessGrantHistoryFilter(v.Filter))
-	}
-	return args
-}
-
-// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
-func (_q *AccessRuleHistoryQuery) CollectFields(ctx context.Context, satisfies ...string) (*AccessRuleHistoryQuery, error) {
-	fc := graphql.GetFieldContext(ctx)
-	if fc == nil {
-		return _q, nil
-	}
-	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
-		return nil, err
-	}
-	return _q, nil
-}
-
-func (_q *AccessRuleHistoryQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
-	path = append([]string(nil), path...)
-	var (
-		unknownSeen    bool
-		fieldSeen      = make(map[string]struct{}, len(accessrulehistory.Columns))
-		selectedFields = []string{accessrulehistory.FieldID}
-	)
-	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
-		switch field.Name {
-		case "historyTime":
-			if _, ok := fieldSeen[accessrulehistory.FieldHistoryTime]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldHistoryTime)
-				fieldSeen[accessrulehistory.FieldHistoryTime] = struct{}{}
-			}
-		case "ref":
-			if _, ok := fieldSeen[accessrulehistory.FieldRef]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldRef)
-				fieldSeen[accessrulehistory.FieldRef] = struct{}{}
-			}
-		case "operation":
-			if _, ok := fieldSeen[accessrulehistory.FieldOperation]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldOperation)
-				fieldSeen[accessrulehistory.FieldOperation] = struct{}{}
-			}
-		case "createdAt":
-			if _, ok := fieldSeen[accessrulehistory.FieldCreatedAt]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldCreatedAt)
-				fieldSeen[accessrulehistory.FieldCreatedAt] = struct{}{}
-			}
-		case "updatedAt":
-			if _, ok := fieldSeen[accessrulehistory.FieldUpdatedAt]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldUpdatedAt)
-				fieldSeen[accessrulehistory.FieldUpdatedAt] = struct{}{}
-			}
-		case "createdBy":
-			if _, ok := fieldSeen[accessrulehistory.FieldCreatedBy]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldCreatedBy)
-				fieldSeen[accessrulehistory.FieldCreatedBy] = struct{}{}
-			}
-		case "updatedBy":
-			if _, ok := fieldSeen[accessrulehistory.FieldUpdatedBy]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldUpdatedBy)
-				fieldSeen[accessrulehistory.FieldUpdatedBy] = struct{}{}
-			}
-		case "updatedByImpersonator":
-			if _, ok := fieldSeen[accessrulehistory.FieldUpdatedByImpersonator]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldUpdatedByImpersonator)
-				fieldSeen[accessrulehistory.FieldUpdatedByImpersonator] = struct{}{}
-			}
-		case "ownerID":
-			if _, ok := fieldSeen[accessrulehistory.FieldOwnerID]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldOwnerID)
-				fieldSeen[accessrulehistory.FieldOwnerID] = struct{}{}
-			}
-		case "name":
-			if _, ok := fieldSeen[accessrulehistory.FieldName]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldName)
-				fieldSeen[accessrulehistory.FieldName] = struct{}{}
-			}
-		case "trustCenterID":
-			if _, ok := fieldSeen[accessrulehistory.FieldTrustCenterID]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldTrustCenterID)
-				fieldSeen[accessrulehistory.FieldTrustCenterID] = struct{}{}
-			}
-		case "emailDomains":
-			if _, ok := fieldSeen[accessrulehistory.FieldEmailDomains]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldEmailDomains)
-				fieldSeen[accessrulehistory.FieldEmailDomains] = struct{}{}
-			}
-		case "federalDomains":
-			if _, ok := fieldSeen[accessrulehistory.FieldFederalDomains]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldFederalDomains)
-				fieldSeen[accessrulehistory.FieldFederalDomains] = struct{}{}
-			}
-		case "approvalMethod":
-			if _, ok := fieldSeen[accessrulehistory.FieldApprovalMethod]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldApprovalMethod)
-				fieldSeen[accessrulehistory.FieldApprovalMethod] = struct{}{}
-			}
-		case "agreementWaived":
-			if _, ok := fieldSeen[accessrulehistory.FieldAgreementWaived]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldAgreementWaived)
-				fieldSeen[accessrulehistory.FieldAgreementWaived] = struct{}{}
-			}
-		case "scope":
-			if _, ok := fieldSeen[accessrulehistory.FieldScope]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldScope)
-				fieldSeen[accessrulehistory.FieldScope] = struct{}{}
-			}
-		case "enabled":
-			if _, ok := fieldSeen[accessrulehistory.FieldEnabled]; !ok {
-				selectedFields = append(selectedFields, accessrulehistory.FieldEnabled)
-				fieldSeen[accessrulehistory.FieldEnabled] = struct{}{}
-			}
-		case "id":
-		case "__typename":
-		default:
-			unknownSeen = true
-		}
-	}
-	if !unknownSeen {
-		_q.Select(selectedFields...)
-	}
-	return nil
-}
-
-type accessrulehistoryPaginateArgs struct {
-	first, last   *int
-	after, before *Cursor
-	opts          []AccessRuleHistoryPaginateOption
-}
-
-func newAccessRuleHistoryPaginateArgs(rv map[string]any) *accessrulehistoryPaginateArgs {
-	args := &accessrulehistoryPaginateArgs{}
-	if rv == nil {
-		return args
-	}
-	if v := rv[firstField]; v != nil {
-		args.first = v.(*int)
-	}
-	if v := rv[lastField]; v != nil {
-		args.last = v.(*int)
-	}
-	if v := rv[afterField]; v != nil {
-		args.after = v.(*Cursor)
-	}
-	if v := rv[beforeField]; v != nil {
-		args.before = v.(*Cursor)
-	}
-	if v, ok := rv[orderByField]; ok {
-		switch v := v.(type) {
-		case map[string]any:
-			var (
-				err1, err2 error
-				order      = &AccessRuleHistoryOrder{Field: &AccessRuleHistoryOrderField{}, Direction: entgql.OrderDirectionAsc}
-			)
-			if d, ok := v[directionField]; ok {
-				err1 = order.Direction.UnmarshalGQL(d)
-			}
-			if f, ok := v[fieldField]; ok {
-				err2 = order.Field.UnmarshalGQL(f)
-			}
-			if err1 == nil && err2 == nil {
-				args.opts = append(args.opts, WithAccessRuleHistoryOrder(order))
-			}
-		case *AccessRuleHistoryOrder:
-			if v != nil {
-				args.opts = append(args.opts, WithAccessRuleHistoryOrder(v))
-			}
-		}
-	}
-	if v, ok := rv[whereField].(*AccessRuleHistoryWhereInput); ok {
-		args.opts = append(args.opts, WithAccessRuleHistoryFilter(v.Filter))
 	}
 	return args
 }

@@ -16,7 +16,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
-	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -150,7 +149,6 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			accessgrantdocumenthistory.Table:         accessgrantdocumenthistory.ValidColumn,
 			accessgranthistory.Table:                 accessgranthistory.ValidColumn,
-			accessrulehistory.Table:                  accessrulehistory.ValidColumn,
 			actionplanhistory.Table:                  actionplanhistory.ValidColumn,
 			assessmenthistory.Table:                  assessmenthistory.ValidColumn,
 			assessmentpolicyhistory.Table:            assessmentpolicyhistory.ValidColumn,

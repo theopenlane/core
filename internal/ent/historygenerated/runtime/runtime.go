@@ -11,7 +11,6 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
-	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -155,47 +154,6 @@ func init() {
 	accessgranthistoryDescID := accessgranthistoryFields[10].Descriptor()
 	// accessgranthistory.DefaultID holds the default value on creation for the id field.
 	accessgranthistory.DefaultID = accessgranthistoryDescID.Default.(func() string)
-	accessrulehistory.Policy = privacy.NewPolicies(historyschema.AccessRuleHistory{})
-	accessrulehistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
-		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-			if err := accessrulehistory.Policy.EvalMutation(ctx, m); err != nil {
-				return nil, err
-			}
-			return next.Mutate(ctx, m)
-		})
-	}
-	accessrulehistoryInters := historyschema.AccessRuleHistory{}.Interceptors()
-	accessrulehistory.Interceptors[0] = accessrulehistoryInters[0]
-	accessrulehistoryFields := historyschema.AccessRuleHistory{}.Fields()
-	_ = accessrulehistoryFields
-	// accessrulehistoryDescHistoryTime is the schema descriptor for history_time field.
-	accessrulehistoryDescHistoryTime := accessrulehistoryFields[0].Descriptor()
-	// accessrulehistory.DefaultHistoryTime holds the default value on creation for the history_time field.
-	accessrulehistory.DefaultHistoryTime = accessrulehistoryDescHistoryTime.Default.(func() time.Time)
-	// accessrulehistoryDescCreatedAt is the schema descriptor for created_at field.
-	accessrulehistoryDescCreatedAt := accessrulehistoryFields[3].Descriptor()
-	// accessrulehistory.DefaultCreatedAt holds the default value on creation for the created_at field.
-	accessrulehistory.DefaultCreatedAt = accessrulehistoryDescCreatedAt.Default.(func() time.Time)
-	// accessrulehistoryDescUpdatedAt is the schema descriptor for updated_at field.
-	accessrulehistoryDescUpdatedAt := accessrulehistoryFields[4].Descriptor()
-	// accessrulehistory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
-	accessrulehistory.DefaultUpdatedAt = accessrulehistoryDescUpdatedAt.Default.(func() time.Time)
-	// accessrulehistoryDescFederalDomains is the schema descriptor for federal_domains field.
-	accessrulehistoryDescFederalDomains := accessrulehistoryFields[15].Descriptor()
-	// accessrulehistory.DefaultFederalDomains holds the default value on creation for the federal_domains field.
-	accessrulehistory.DefaultFederalDomains = accessrulehistoryDescFederalDomains.Default.(bool)
-	// accessrulehistoryDescAgreementWaived is the schema descriptor for agreement_waived field.
-	accessrulehistoryDescAgreementWaived := accessrulehistoryFields[17].Descriptor()
-	// accessrulehistory.DefaultAgreementWaived holds the default value on creation for the agreement_waived field.
-	accessrulehistory.DefaultAgreementWaived = accessrulehistoryDescAgreementWaived.Default.(bool)
-	// accessrulehistoryDescEnabled is the schema descriptor for enabled field.
-	accessrulehistoryDescEnabled := accessrulehistoryFields[19].Descriptor()
-	// accessrulehistory.DefaultEnabled holds the default value on creation for the enabled field.
-	accessrulehistory.DefaultEnabled = accessrulehistoryDescEnabled.Default.(bool)
-	// accessrulehistoryDescID is the schema descriptor for id field.
-	accessrulehistoryDescID := accessrulehistoryFields[10].Descriptor()
-	// accessrulehistory.DefaultID holds the default value on creation for the id field.
-	accessrulehistory.DefaultID = accessrulehistoryDescID.Default.(func() string)
 	actionplanhistory.Policy = privacy.NewPolicies(historyschema.ActionPlanHistory{})
 	actionplanhistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
 		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {

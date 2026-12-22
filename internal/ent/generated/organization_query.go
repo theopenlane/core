@@ -15,7 +15,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -290,7 +289,6 @@ type OrganizationQuery struct {
 	withAccessGrants                            *AccessGrantQuery
 	withEnrichments                             *EnrichmentQuery
 	withAccessEvents                            *AccessEventQuery
-	withAccessRules                             *AccessRuleQuery
 	withMembers                                 *OrgMembershipQuery
 	loadTotal                                   []func(context.Context, []*Organization) error
 	modifiers                                   []func(*sql.Selector)
@@ -464,7 +462,6 @@ type OrganizationQuery struct {
 	withNamedAccessGrants                       map[string]*AccessGrantQuery
 	withNamedEnrichments                        map[string]*EnrichmentQuery
 	withNamedAccessEvents                       map[string]*AccessEventQuery
-	withNamedAccessRules                        map[string]*AccessRuleQuery
 	withNamedMembers                            map[string]*OrgMembershipQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -4330,28 +4327,6 @@ func (_q *OrganizationQuery) QueryAccessEvents() *AccessEventQuery {
 	return query
 }
 
-// QueryAccessRules chains the current query on the "access_rules" edge.
-func (_q *OrganizationQuery) QueryAccessRules() *AccessRuleQuery {
-	query := (&AccessRuleClient{config: _q.config}).Query()
-	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
-		if err := _q.prepareQuery(ctx); err != nil {
-			return nil, err
-		}
-		selector := _q.sqlQuery(ctx)
-		if err := selector.Err(); err != nil {
-			return nil, err
-		}
-		step := sqlgraph.NewStep(
-			sqlgraph.From(organization.Table, organization.FieldID, selector),
-			sqlgraph.To(accessrule.Table, accessrule.FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessRulesTable, organization.AccessRulesColumn),
-		)
-		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
-		return fromU, nil
-	}
-	return query
-}
-
 // QueryMembers chains the current query on the "members" edge.
 func (_q *OrganizationQuery) QueryMembers() *OrgMembershipQuery {
 	query := (&OrgMembershipClient{config: _q.config}).Query()
@@ -4740,7 +4715,6 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withAccessGrants:                       _q.withAccessGrants.Clone(),
 		withEnrichments:                        _q.withEnrichments.Clone(),
 		withAccessEvents:                       _q.withAccessEvents.Clone(),
-		withAccessRules:                        _q.withAccessRules.Clone(),
 		withMembers:                            _q.withMembers.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -6663,17 +6637,6 @@ func (_q *OrganizationQuery) WithAccessEvents(opts ...func(*AccessEventQuery)) *
 	return _q
 }
 
-// WithAccessRules tells the query-builder to eager-load the nodes that are connected to
-// the "access_rules" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithAccessRules(opts ...func(*AccessRuleQuery)) *OrganizationQuery {
-	query := (&AccessRuleClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	_q.withAccessRules = query
-	return _q
-}
-
 // WithMembers tells the query-builder to eager-load the nodes that are connected to
 // the "members" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithMembers(opts ...func(*OrgMembershipQuery)) *OrganizationQuery {
@@ -6769,7 +6732,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [176]bool{
+		loadedTypes = [175]bool{
 			_q.withAccessGrantCreators != nil,
 			_q.withActionPlanCreators != nil,
 			_q.withAPITokenCreators != nil,
@@ -6944,7 +6907,6 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withAccessGrants != nil,
 			_q.withEnrichments != nil,
 			_q.withAccessEvents != nil,
-			_q.withAccessRules != nil,
 			_q.withMembers != nil,
 		}
 	)
@@ -8303,13 +8265,6 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
-	if query := _q.withAccessRules; query != nil {
-		if err := _q.loadAccessRules(ctx, query, nodes,
-			func(n *Organization) { n.Edges.AccessRules = []*AccessRule{} },
-			func(n *Organization, e *AccessRule) { n.Edges.AccessRules = append(n.Edges.AccessRules, e) }); err != nil {
-			return nil, err
-		}
-	}
 	if query := _q.withMembers; query != nil {
 		if err := _q.loadMembers(ctx, query, nodes,
 			func(n *Organization) { n.Edges.Members = []*OrgMembership{} },
@@ -9506,13 +9461,6 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadAccessEvents(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedAccessEvents(name) },
 			func(n *Organization, e *AccessEvent) { n.appendNamedAccessEvents(name, e) }); err != nil {
-			return nil, err
-		}
-	}
-	for name, query := range _q.withNamedAccessRules {
-		if err := _q.loadAccessRules(ctx, query, nodes,
-			func(n *Organization) { n.appendNamedAccessRules(name) },
-			func(n *Organization, e *AccessRule) { n.appendNamedAccessRules(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -14983,36 +14931,6 @@ func (_q *OrganizationQuery) loadAccessEvents(ctx context.Context, query *Access
 	}
 	return nil
 }
-func (_q *OrganizationQuery) loadAccessRules(ctx context.Context, query *AccessRuleQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *AccessRule)) error {
-	fks := make([]driver.Value, 0, len(nodes))
-	nodeids := make(map[string]*Organization)
-	for i := range nodes {
-		fks = append(fks, nodes[i].ID)
-		nodeids[nodes[i].ID] = nodes[i]
-		if init != nil {
-			init(nodes[i])
-		}
-	}
-	if len(query.ctx.Fields) > 0 {
-		query.ctx.AppendFieldOnce(accessrule.FieldOwnerID)
-	}
-	query.Where(predicate.AccessRule(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(organization.AccessRulesColumn), fks...))
-	}))
-	neighbors, err := query.All(ctx)
-	if err != nil {
-		return err
-	}
-	for _, n := range neighbors {
-		fk := n.OwnerID
-		node, ok := nodeids[fk]
-		if !ok {
-			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
-		}
-		assign(node, n)
-	}
-	return nil
-}
 func (_q *OrganizationQuery) loadMembers(ctx context.Context, query *OrgMembershipQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrgMembership)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -17521,20 +17439,6 @@ func (_q *OrganizationQuery) WithNamedAccessEvents(name string, opts ...func(*Ac
 		_q.withNamedAccessEvents = make(map[string]*AccessEventQuery)
 	}
 	_q.withNamedAccessEvents[name] = query
-	return _q
-}
-
-// WithNamedAccessRules tells the query-builder to eager-load the nodes that are connected to the "access_rules"
-// edge with the given name. The optional arguments are used to configure the query builder of the edge.
-func (_q *OrganizationQuery) WithNamedAccessRules(name string, opts ...func(*AccessRuleQuery)) *OrganizationQuery {
-	query := (&AccessRuleClient{config: _q.config}).Query()
-	for _, opt := range opts {
-		opt(query)
-	}
-	if _q.withNamedAccessRules == nil {
-		_q.withNamedAccessRules = make(map[string]*AccessRuleQuery)
-	}
-	_q.withNamedAccessRules[name] = query
 	return _q
 }
 

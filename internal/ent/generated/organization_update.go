@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -2929,21 +2928,6 @@ func (_u *OrganizationUpdate) AddAccessEvents(v ...*AccessEvent) *OrganizationUp
 		ids[i] = v[i].ID
 	}
 	return _u.AddAccessEventIDs(ids...)
-}
-
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
-func (_u *OrganizationUpdate) AddAccessRuleIDs(ids ...string) *OrganizationUpdate {
-	_u.mutation.AddAccessRuleIDs(ids...)
-	return _u
-}
-
-// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
-func (_u *OrganizationUpdate) AddAccessRules(v ...*AccessRule) *OrganizationUpdate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAccessRuleIDs(ids...)
 }
 
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
@@ -6540,27 +6524,6 @@ func (_u *OrganizationUpdate) RemoveAccessEvents(v ...*AccessEvent) *Organizatio
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessEventIDs(ids...)
-}
-
-// ClearAccessRules clears all "access_rules" edges to the AccessRule entity.
-func (_u *OrganizationUpdate) ClearAccessRules() *OrganizationUpdate {
-	_u.mutation.ClearAccessRules()
-	return _u
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to AccessRule entities by IDs.
-func (_u *OrganizationUpdate) RemoveAccessRuleIDs(ids ...string) *OrganizationUpdate {
-	_u.mutation.RemoveAccessRuleIDs(ids...)
-	return _u
-}
-
-// RemoveAccessRules removes "access_rules" edges to AccessRule entities.
-func (_u *OrganizationUpdate) RemoveAccessRules(v ...*AccessRule) *OrganizationUpdate {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAccessRuleIDs(ids...)
 }
 
 // ClearMembers clears all "members" edges to the OrgMembership entity.
@@ -14447,51 +14410,6 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   organization.AccessRulesTable,
-			Columns: []string{organization.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAccessRulesIDs(); len(nodes) > 0 && !_u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   organization.AccessRulesTable,
-			Columns: []string{organization.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRulesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   organization.AccessRulesTable,
-			Columns: []string{organization.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.MembersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -17370,21 +17288,6 @@ func (_u *OrganizationUpdateOne) AddAccessEvents(v ...*AccessEvent) *Organizatio
 		ids[i] = v[i].ID
 	}
 	return _u.AddAccessEventIDs(ids...)
-}
-
-// AddAccessRuleIDs adds the "access_rules" edge to the AccessRule entity by IDs.
-func (_u *OrganizationUpdateOne) AddAccessRuleIDs(ids ...string) *OrganizationUpdateOne {
-	_u.mutation.AddAccessRuleIDs(ids...)
-	return _u
-}
-
-// AddAccessRules adds the "access_rules" edges to the AccessRule entity.
-func (_u *OrganizationUpdateOne) AddAccessRules(v ...*AccessRule) *OrganizationUpdateOne {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.AddAccessRuleIDs(ids...)
 }
 
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
@@ -20981,27 +20884,6 @@ func (_u *OrganizationUpdateOne) RemoveAccessEvents(v ...*AccessEvent) *Organiza
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessEventIDs(ids...)
-}
-
-// ClearAccessRules clears all "access_rules" edges to the AccessRule entity.
-func (_u *OrganizationUpdateOne) ClearAccessRules() *OrganizationUpdateOne {
-	_u.mutation.ClearAccessRules()
-	return _u
-}
-
-// RemoveAccessRuleIDs removes the "access_rules" edge to AccessRule entities by IDs.
-func (_u *OrganizationUpdateOne) RemoveAccessRuleIDs(ids ...string) *OrganizationUpdateOne {
-	_u.mutation.RemoveAccessRuleIDs(ids...)
-	return _u
-}
-
-// RemoveAccessRules removes "access_rules" edges to AccessRule entities.
-func (_u *OrganizationUpdateOne) RemoveAccessRules(v ...*AccessRule) *OrganizationUpdateOne {
-	ids := make([]string, len(v))
-	for i := range v {
-		ids[i] = v[i].ID
-	}
-	return _u.RemoveAccessRuleIDs(ids...)
 }
 
 // ClearMembers clears all "members" edges to the OrgMembership entity.
@@ -28911,51 +28793,6 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   organization.AccessRulesTable,
-			Columns: []string{organization.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.RemovedAccessRulesIDs(); len(nodes) > 0 && !_u.mutation.AccessRulesCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   organization.AccessRulesTable,
-			Columns: []string{organization.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRulesIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2M,
-			Inverse: false,
-			Table:   organization.AccessRulesTable,
-			Columns: []string{organization.AccessRulesColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

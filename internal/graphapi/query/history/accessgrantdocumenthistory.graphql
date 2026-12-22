@@ -10,7 +10,6 @@ query GetAccessGrantDocumentHistories ($first: Int, $last: Int, $after: Cursor, 
 		edges {
 			node {
 				accessGrantID
-				accessRuleID
 				approvalMethod
 				approvedAt
 				createdAt
@@ -45,7 +44,6 @@ query GetAllAccessGrantDocumentHistories ($first: Int, $last: Int, $after: Curso
 		edges {
 			node {
 				accessGrantID
-				accessRuleID
 				approvalMethod
 				approvedAt
 				createdAt

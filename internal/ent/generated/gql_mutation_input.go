@@ -257,134 +257,6 @@ func (c *AccessGrantUpdateOne) SetInput(i UpdateAccessGrantInput) *AccessGrantUp
 	return c
 }
 
-// CreateAccessRuleInput represents a mutation input for creating accessrules.
-type CreateAccessRuleInput struct {
-	Name              string                           `json:"name,omitempty"`
-	EmailDomains      []string                         `json:"email_domains,omitempty"`
-	FederalDomains    *bool                            `json:"federal_domains,omitempty"`
-	ApprovalMethod    *enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
-	AgreementWaived   *bool                            `json:"agreement_waived,omitempty"`
-	Scope             *enums.AccessGrantScope          `json:"scope,omitempty"`
-	Enabled           *bool                            `json:"enabled,omitempty"`
-	OwnerID           *string                          `json:"owner_id,omitempty"`
-	TrustCenterID     *string                          `json:"trust_center_id,omitempty"`
-	TrustCenterDocIDs []string                         `json:"trust_center_doc_ids,omitempty"`
-}
-
-// Mutate applies the CreateAccessRuleInput on the AccessRuleMutation builder.
-func (i *CreateAccessRuleInput) Mutate(m *AccessRuleMutation) {
-	m.SetName(i.Name)
-	if v := i.EmailDomains; v != nil {
-		m.SetEmailDomains(v)
-	}
-	if v := i.FederalDomains; v != nil {
-		m.SetFederalDomains(*v)
-	}
-	if v := i.ApprovalMethod; v != nil {
-		m.SetApprovalMethod(*v)
-	}
-	if v := i.AgreementWaived; v != nil {
-		m.SetAgreementWaived(*v)
-	}
-	if v := i.Scope; v != nil {
-		m.SetScope(*v)
-	}
-	if v := i.Enabled; v != nil {
-		m.SetEnabled(*v)
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
-	}
-	if v := i.TrustCenterID; v != nil {
-		m.SetTrustCenterID(*v)
-	}
-	if v := i.TrustCenterDocIDs; len(v) > 0 {
-		m.AddTrustCenterDocIDs(v...)
-	}
-}
-
-// SetInput applies the change-set in the CreateAccessRuleInput on the AccessRuleCreate builder.
-func (c *AccessRuleCreate) SetInput(i CreateAccessRuleInput) *AccessRuleCreate {
-	i.Mutate(c.Mutation())
-	return c
-}
-
-// UpdateAccessRuleInput represents a mutation input for updating accessrules.
-type UpdateAccessRuleInput struct {
-	Name                    *string `json:"name,omitempty"`
-	ClearEmailDomains       bool
-	EmailDomains            []string `json:"email_domains,omitempty"`
-	AppendEmailDomains      []string
-	FederalDomains          *bool                            `json:"federal_domains,omitempty"`
-	ApprovalMethod          *enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
-	AgreementWaived         *bool                            `json:"agreement_waived,omitempty"`
-	Scope                   *enums.AccessGrantScope          `json:"scope,omitempty"`
-	Enabled                 *bool                            `json:"enabled,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
-	ClearTrustCenterDocs    bool
-	AddTrustCenterDocIDs    []string `json:"add_trust_center_doc_ids,omitempty"`
-	RemoveTrustCenterDocIDs []string `json:"remove_trust_center_doc_ids,omitempty"`
-}
-
-// Mutate applies the UpdateAccessRuleInput on the AccessRuleMutation builder.
-func (i *UpdateAccessRuleInput) Mutate(m *AccessRuleMutation) {
-	if v := i.Name; v != nil {
-		m.SetName(*v)
-	}
-	if i.ClearEmailDomains {
-		m.ClearEmailDomains()
-	}
-	if v := i.EmailDomains; v != nil {
-		m.SetEmailDomains(v)
-	}
-	if i.AppendEmailDomains != nil {
-		m.AppendEmailDomains(i.EmailDomains)
-	}
-	if v := i.FederalDomains; v != nil {
-		m.SetFederalDomains(*v)
-	}
-	if v := i.ApprovalMethod; v != nil {
-		m.SetApprovalMethod(*v)
-	}
-	if v := i.AgreementWaived; v != nil {
-		m.SetAgreementWaived(*v)
-	}
-	if v := i.Scope; v != nil {
-		m.SetScope(*v)
-	}
-	if v := i.Enabled; v != nil {
-		m.SetEnabled(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
-	}
-	if i.ClearTrustCenterDocs {
-		m.ClearTrustCenterDocs()
-	}
-	if v := i.AddTrustCenterDocIDs; len(v) > 0 {
-		m.AddTrustCenterDocIDs(v...)
-	}
-	if v := i.RemoveTrustCenterDocIDs; len(v) > 0 {
-		m.RemoveTrustCenterDocIDs(v...)
-	}
-}
-
-// SetInput applies the change-set in the UpdateAccessRuleInput on the AccessRuleUpdate builder.
-func (c *AccessRuleUpdate) SetInput(i UpdateAccessRuleInput) *AccessRuleUpdate {
-	i.Mutate(c.Mutation())
-	return c
-}
-
-// SetInput applies the change-set in the UpdateAccessRuleInput on the AccessRuleUpdateOne builder.
-func (c *AccessRuleUpdateOne) SetInput(i UpdateAccessRuleInput) *AccessRuleUpdateOne {
-	i.Mutate(c.Mutation())
-	return c
-}
-
 // CreateActionPlanInput represents a mutation input for creating actionplans.
 type CreateActionPlanInput struct {
 	Tags                            []string                      `json:"tags,omitempty"`
@@ -28214,7 +28086,6 @@ type CreateTrustCenterInput struct {
 	SubscriberIDs              []string                        `json:"subscriber_ids,omitempty"`
 	EmailTemplateIDs           []string                        `json:"email_template_ids,omitempty"`
 	CampaignIDs                []string                        `json:"campaign_ids,omitempty"`
-	AccessRuleIDs              []string                        `json:"access_rule_ids,omitempty"`
 }
 
 // Mutate applies the CreateTrustCenterInput on the TrustCenterMutation builder.
@@ -28288,9 +28159,6 @@ func (i *CreateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	if v := i.CampaignIDs; len(v) > 0 {
 		m.AddCampaignIDs(v...)
 	}
-	if v := i.AccessRuleIDs; len(v) > 0 {
-		m.AddAccessRuleIDs(v...)
-	}
 }
 
 // SetInput applies the change-set in the CreateTrustCenterInput on the TrustCenterCreate builder.
@@ -28359,9 +28227,6 @@ type UpdateTrustCenterInput struct {
 	ClearCampaigns                   bool
 	AddCampaignIDs                   []string `json:"add_campaign_ids,omitempty"`
 	RemoveCampaignIDs                []string `json:"remove_campaign_ids,omitempty"`
-	ClearAccessRules                 bool
-	AddAccessRuleIDs                 []string `json:"add_access_rule_ids,omitempty"`
-	RemoveAccessRuleIDs              []string `json:"remove_access_rule_ids,omitempty"`
 }
 
 // Mutate applies the UpdateTrustCenterInput on the TrustCenterMutation builder.
@@ -28539,15 +28404,6 @@ func (i *UpdateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	}
 	if v := i.RemoveCampaignIDs; len(v) > 0 {
 		m.RemoveCampaignIDs(v...)
-	}
-	if i.ClearAccessRules {
-		m.ClearAccessRules()
-	}
-	if v := i.AddAccessRuleIDs; len(v) > 0 {
-		m.AddAccessRuleIDs(v...)
-	}
-	if v := i.RemoveAccessRuleIDs; len(v) > 0 {
-		m.RemoveAccessRuleIDs(v...)
 	}
 }
 

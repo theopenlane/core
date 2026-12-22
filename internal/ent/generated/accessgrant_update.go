@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
@@ -205,26 +204,6 @@ func (_u *AccessGrantUpdate) SetNillableSubAgency(v *string) *AccessGrantUpdate 
 // ClearSubAgency clears the value of the "sub_agency" field.
 func (_u *AccessGrantUpdate) ClearSubAgency() *AccessGrantUpdate {
 	_u.mutation.ClearSubAgency()
-	return _u
-}
-
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_u *AccessGrantUpdate) SetAccessRuleID(v string) *AccessGrantUpdate {
-	_u.mutation.SetAccessRuleID(v)
-	return _u
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_u *AccessGrantUpdate) SetNillableAccessRuleID(v *string) *AccessGrantUpdate {
-	if v != nil {
-		_u.SetAccessRuleID(*v)
-	}
-	return _u
-}
-
-// ClearAccessRuleID clears the value of the "access_rule_id" field.
-func (_u *AccessGrantUpdate) ClearAccessRuleID() *AccessGrantUpdate {
-	_u.mutation.ClearAccessRuleID()
 	return _u
 }
 
@@ -446,11 +425,6 @@ func (_u *AccessGrantUpdate) AddAccessEvents(v ...*AccessEvent) *AccessGrantUpda
 	return _u.AddAccessEventIDs(ids...)
 }
 
-// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantUpdate) SetAccessRule(v *AccessRule) *AccessGrantUpdate {
-	return _u.SetAccessRuleID(v.ID)
-}
-
 // AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
 func (_u *AccessGrantUpdate) AddOauthTokenIDs(ids ...string) *AccessGrantUpdate {
 	_u.mutation.AddOauthTokenIDs(ids...)
@@ -536,12 +510,6 @@ func (_u *AccessGrantUpdate) RemoveAccessEvents(v ...*AccessEvent) *AccessGrantU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessEventIDs(ids...)
-}
-
-// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantUpdate) ClearAccessRule() *AccessGrantUpdate {
-	_u.mutation.ClearAccessRule()
-	return _u
 }
 
 // ClearOauthTokens clears all "oauth_tokens" edges to the OauthToken entity.
@@ -891,35 +859,6 @@ func (_u *AccessGrantUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.AccessRuleCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrant.AccessRuleTable,
-			Columns: []string{accessgrant.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrant.AccessRuleTable,
-			Columns: []string{accessgrant.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.OauthTokensCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1262,26 +1201,6 @@ func (_u *AccessGrantUpdateOne) ClearSubAgency() *AccessGrantUpdateOne {
 	return _u
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_u *AccessGrantUpdateOne) SetAccessRuleID(v string) *AccessGrantUpdateOne {
-	_u.mutation.SetAccessRuleID(v)
-	return _u
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_u *AccessGrantUpdateOne) SetNillableAccessRuleID(v *string) *AccessGrantUpdateOne {
-	if v != nil {
-		_u.SetAccessRuleID(*v)
-	}
-	return _u
-}
-
-// ClearAccessRuleID clears the value of the "access_rule_id" field.
-func (_u *AccessGrantUpdateOne) ClearAccessRuleID() *AccessGrantUpdateOne {
-	_u.mutation.ClearAccessRuleID()
-	return _u
-}
-
 // SetStatus sets the "status" field.
 func (_u *AccessGrantUpdateOne) SetStatus(v enums.AccessGrantStatus) *AccessGrantUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -1500,11 +1419,6 @@ func (_u *AccessGrantUpdateOne) AddAccessEvents(v ...*AccessEvent) *AccessGrantU
 	return _u.AddAccessEventIDs(ids...)
 }
 
-// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantUpdateOne) SetAccessRule(v *AccessRule) *AccessGrantUpdateOne {
-	return _u.SetAccessRuleID(v.ID)
-}
-
 // AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
 func (_u *AccessGrantUpdateOne) AddOauthTokenIDs(ids ...string) *AccessGrantUpdateOne {
 	_u.mutation.AddOauthTokenIDs(ids...)
@@ -1590,12 +1504,6 @@ func (_u *AccessGrantUpdateOne) RemoveAccessEvents(v ...*AccessEvent) *AccessGra
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAccessEventIDs(ids...)
-}
-
-// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantUpdateOne) ClearAccessRule() *AccessGrantUpdateOne {
-	_u.mutation.ClearAccessRule()
-	return _u
 }
 
 // ClearOauthTokens clears all "oauth_tokens" edges to the OauthToken entity.
@@ -1968,35 +1876,6 @@ func (_u *AccessGrantUpdateOne) sqlSave(ctx context.Context) (_node *AccessGrant
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.AccessRuleCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrant.AccessRuleTable,
-			Columns: []string{accessgrant.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrant.AccessRuleTable,
-			Columns: []string{accessgrant.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

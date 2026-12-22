@@ -82,52 +82,6 @@ type AccessRequestConfirmPayload struct {
 	AccessGranted bool `json:"accessGranted"`
 }
 
-// Return response for createBulkAccessRule mutation
-type AccessRuleBulkCreatePayload struct {
-	// Created accessRules
-	AccessRules []*generated.AccessRule `json:"accessRules,omitempty"`
-}
-
-// Return response for deleteBulkAccessRule mutation
-type AccessRuleBulkDeletePayload struct {
-	// Deleted accessRule IDs
-	DeletedIDs []string `json:"deletedIDs"`
-	// Error returned when the bulk delete is only partially applied
-	Error *string `json:"error,omitempty"`
-	// IDs of accessRules that were not deleted
-	NotDeletedIDs []string `json:"notDeletedIDs,omitempty"`
-}
-
-// Return response for updateBulkAccessRule mutation
-type AccessRuleBulkUpdatePayload struct {
-	// Updated accessRules
-	AccessRules []*generated.AccessRule `json:"accessRules,omitempty"`
-	// IDs of the updated accessRules
-	UpdatedIDs []string `json:"updatedIDs,omitempty"`
-	// IDs that were not updated
-	NotUpdatedIDs []string `json:"notUpdatedIDs"`
-	// Error message when the bulk update did not apply to every requested ID
-	Error *string `json:"error,omitempty"`
-}
-
-// Return response for createAccessRule mutation
-type AccessRuleCreatePayload struct {
-	// Created accessRule
-	AccessRule *generated.AccessRule `json:"accessRule"`
-}
-
-// Return response for deleteAccessRule mutation
-type AccessRuleDeletePayload struct {
-	// Deleted accessRule ID
-	DeletedID string `json:"deletedID"`
-}
-
-// Return response for updateAccessRule mutation
-type AccessRuleUpdatePayload struct {
-	// Updated accessRule
-	AccessRule *generated.AccessRule `json:"accessRule"`
-}
-
 // Return response for markNotificationsAsRead mutation
 type ActionNotificationsReadPayload struct {
 	// Updated notification IDs

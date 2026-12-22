@@ -246,20 +246,6 @@ func (_c *AccessGrantHistoryCreate) SetNillableSubAgency(v *string) *AccessGrant
 	return _c
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_c *AccessGrantHistoryCreate) SetAccessRuleID(v string) *AccessGrantHistoryCreate {
-	_c.mutation.SetAccessRuleID(v)
-	return _c
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_c *AccessGrantHistoryCreate) SetNillableAccessRuleID(v *string) *AccessGrantHistoryCreate {
-	if v != nil {
-		_c.SetAccessRuleID(*v)
-	}
-	return _c
-}
-
 // SetStatus sets the "status" field.
 func (_c *AccessGrantHistoryCreate) SetStatus(v enums.AccessGrantStatus) *AccessGrantHistoryCreate {
 	_c.mutation.SetStatus(v)
@@ -629,10 +615,6 @@ func (_c *AccessGrantHistoryCreate) createSpec() (*AccessGrantHistory, *sqlgraph
 	if value, ok := _c.mutation.SubAgency(); ok {
 		_spec.SetField(accessgranthistory.FieldSubAgency, field.TypeString, value)
 		_node.SubAgency = value
-	}
-	if value, ok := _c.mutation.AccessRuleID(); ok {
-		_spec.SetField(accessgranthistory.FieldAccessRuleID, field.TypeString, value)
-		_node.AccessRuleID = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(accessgranthistory.FieldStatus, field.TypeEnum, value)

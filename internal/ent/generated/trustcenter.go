@@ -108,15 +108,13 @@ type TrustCenterEdges struct {
 	EmailTemplates []*EmailTemplate `json:"email_templates,omitempty"`
 	// Campaigns holds the value of the campaigns edge.
 	Campaigns []*Campaign `json:"campaigns,omitempty"`
-	// access rules
-	AccessRules []*AccessRule `json:"access_rules,omitempty"`
 	// access events
 	AccessEvents []*AccessEvent `json:"access_events,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [22]bool
+	loadedTypes [21]bool
 	// totalCount holds the count of the edges above.
-	totalCount [22]map[string]int
+	totalCount [21]map[string]int
 
 	namedBlockedGroups            map[string][]*Group
 	namedEditors                  map[string][]*Group
@@ -132,7 +130,6 @@ type TrustCenterEdges struct {
 	namedSubscribers              map[string][]*Subscriber
 	namedEmailTemplates           map[string][]*EmailTemplate
 	namedCampaigns                map[string][]*Campaign
-	namedAccessRules              map[string][]*AccessRule
 	namedAccessEvents             map[string][]*AccessEvent
 }
 
@@ -328,19 +325,10 @@ func (e TrustCenterEdges) CampaignsOrErr() ([]*Campaign, error) {
 	return nil, &NotLoadedError{edge: "campaigns"}
 }
 
-// AccessRulesOrErr returns the AccessRules value or an error if the edge
-// was not loaded in eager-loading.
-func (e TrustCenterEdges) AccessRulesOrErr() ([]*AccessRule, error) {
-	if e.loadedTypes[20] {
-		return e.AccessRules, nil
-	}
-	return nil, &NotLoadedError{edge: "access_rules"}
-}
-
 // AccessEventsOrErr returns the AccessEvents value or an error if the edge
 // was not loaded in eager-loading.
 func (e TrustCenterEdges) AccessEventsOrErr() ([]*AccessEvent, error) {
-	if e.loadedTypes[21] {
+	if e.loadedTypes[20] {
 		return e.AccessEvents, nil
 	}
 	return nil, &NotLoadedError{edge: "access_events"}
@@ -622,11 +610,6 @@ func (_m *TrustCenter) QueryEmailTemplates() *EmailTemplateQuery {
 // QueryCampaigns queries the "campaigns" edge of the TrustCenter entity.
 func (_m *TrustCenter) QueryCampaigns() *CampaignQuery {
 	return NewTrustCenterClient(_m.config).QueryCampaigns(_m)
-}
-
-// QueryAccessRules queries the "access_rules" edge of the TrustCenter entity.
-func (_m *TrustCenter) QueryAccessRules() *AccessRuleQuery {
-	return NewTrustCenterClient(_m.config).QueryAccessRules(_m)
 }
 
 // QueryAccessEvents queries the "access_events" edge of the TrustCenter entity.
@@ -1048,30 +1031,6 @@ func (_m *TrustCenter) appendNamedCampaigns(name string, edges ...*Campaign) {
 		_m.Edges.namedCampaigns[name] = []*Campaign{}
 	} else {
 		_m.Edges.namedCampaigns[name] = append(_m.Edges.namedCampaigns[name], edges...)
-	}
-}
-
-// NamedAccessRules returns the AccessRules named value or an error if the edge was not
-// loaded in eager-loading with this name.
-func (_m *TrustCenter) NamedAccessRules(name string) ([]*AccessRule, error) {
-	if _m.Edges.namedAccessRules == nil {
-		return nil, &NotLoadedError{edge: name}
-	}
-	nodes, ok := _m.Edges.namedAccessRules[name]
-	if !ok {
-		return nil, &NotLoadedError{edge: name}
-	}
-	return nodes, nil
-}
-
-func (_m *TrustCenter) appendNamedAccessRules(name string, edges ...*AccessRule) {
-	if _m.Edges.namedAccessRules == nil {
-		_m.Edges.namedAccessRules = make(map[string][]*AccessRule)
-	}
-	if len(edges) == 0 {
-		_m.Edges.namedAccessRules[name] = []*AccessRule{}
-	} else {
-		_m.Edges.namedAccessRules[name] = append(_m.Edges.namedAccessRules[name], edges...)
 	}
 }
 

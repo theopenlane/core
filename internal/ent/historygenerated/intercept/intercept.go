@@ -12,7 +12,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgrantdocumenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessgranthistory"
-	"github.com/theopenlane/core/v2/internal/ent/historygenerated/accessrulehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/actionplanhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/assessmentpolicyhistory"
@@ -195,33 +194,6 @@ func (f TraverseAccessGrantHistory) Traverse(ctx context.Context, q historygener
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *historygenerated.AccessGrantHistoryQuery", q)
-}
-
-// The AccessRuleHistoryFunc type is an adapter to allow the use of ordinary function as a Querier.
-type AccessRuleHistoryFunc func(context.Context, *historygenerated.AccessRuleHistoryQuery) (historygenerated.Value, error)
-
-// Query calls f(ctx, q).
-func (f AccessRuleHistoryFunc) Query(ctx context.Context, q historygenerated.Query) (historygenerated.Value, error) {
-	if q, ok := q.(*historygenerated.AccessRuleHistoryQuery); ok {
-		return f(ctx, q)
-	}
-	return nil, fmt.Errorf("unexpected query type %T. expect *historygenerated.AccessRuleHistoryQuery", q)
-}
-
-// The TraverseAccessRuleHistory type is an adapter to allow the use of ordinary function as Traverser.
-type TraverseAccessRuleHistory func(context.Context, *historygenerated.AccessRuleHistoryQuery) error
-
-// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
-func (f TraverseAccessRuleHistory) Intercept(next historygenerated.Querier) historygenerated.Querier {
-	return next
-}
-
-// Traverse calls f(ctx, q).
-func (f TraverseAccessRuleHistory) Traverse(ctx context.Context, q historygenerated.Query) error {
-	if q, ok := q.(*historygenerated.AccessRuleHistoryQuery); ok {
-		return f(ctx, q)
-	}
-	return fmt.Errorf("unexpected query type %T. expect *historygenerated.AccessRuleHistoryQuery", q)
 }
 
 // The ActionPlanHistoryFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -2148,8 +2120,6 @@ func NewQuery(q historygenerated.Query) (Query, error) {
 		return &query[*historygenerated.AccessGrantDocumentHistoryQuery, predicate.AccessGrantDocumentHistory, accessgrantdocumenthistory.OrderOption]{typ: historygenerated.TypeAccessGrantDocumentHistory, tq: q}, nil
 	case *historygenerated.AccessGrantHistoryQuery:
 		return &query[*historygenerated.AccessGrantHistoryQuery, predicate.AccessGrantHistory, accessgranthistory.OrderOption]{typ: historygenerated.TypeAccessGrantHistory, tq: q}, nil
-	case *historygenerated.AccessRuleHistoryQuery:
-		return &query[*historygenerated.AccessRuleHistoryQuery, predicate.AccessRuleHistory, accessrulehistory.OrderOption]{typ: historygenerated.TypeAccessRuleHistory, tq: q}, nil
 	case *historygenerated.ActionPlanHistoryQuery:
 		return &query[*historygenerated.ActionPlanHistoryQuery, predicate.ActionPlanHistory, actionplanhistory.OrderOption]{typ: historygenerated.TypeActionPlanHistory, tq: q}, nil
 	case *historygenerated.AssessmentHistoryQuery:

@@ -54,8 +54,6 @@ const (
 	FieldAgency = "agency"
 	// FieldSubAgency holds the string denoting the sub_agency field in the database.
 	FieldSubAgency = "sub_agency"
-	// FieldAccessRuleID holds the string denoting the access_rule_id field in the database.
-	FieldAccessRuleID = "access_rule_id"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldScope holds the string denoting the scope field in the database.
@@ -100,7 +98,6 @@ var Columns = []string{
 	FieldCompanyName,
 	FieldAgency,
 	FieldSubAgency,
-	FieldAccessRuleID,
 	FieldStatus,
 	FieldScope,
 	FieldApprovalMethod,
@@ -277,11 +274,6 @@ func ByAgency(opts ...sql.OrderTermOption) OrderOption {
 // BySubAgency orders the results by the sub_agency field.
 func BySubAgency(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSubAgency, opts...).ToFunc()
-}
-
-// ByAccessRuleID orders the results by the access_rule_id field.
-func ByAccessRuleID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAccessRuleID, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.

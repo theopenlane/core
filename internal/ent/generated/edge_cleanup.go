@@ -13,7 +13,6 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessment"
@@ -163,13 +162,6 @@ func AccessGrantEdgeCleanup(ctx context.Context, id string) error {
 }
 
 func AccessGrantDocumentEdgeCleanup(ctx context.Context, id string) error {
-	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
-	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
-
-	return nil
-}
-
-func AccessRuleEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
 
@@ -2625,29 +2617,6 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 		}
 	}
 
-	{
-		ids, err := FromContext(ctx).AccessRule.Query().Where(accessrule.HasOwnerWith(organization.ID(id))).IDs(ctx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("error querying accessrule ids for cleanup")
-			return err
-		}
-		for _, edgeID := range ids {
-			if err := AccessRuleEdgeCleanup(ctx, edgeID); err != nil {
-				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up accessrule edges")
-				return err
-			}
-		}
-	}
-	if exists, err := FromContext(ctx).AccessRule.Query().Where((accessrule.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
-		if err := PurgeAccessRuleHistory(ctx, accessrule.HasOwnerWith(organization.ID(id))); err != nil {
-			return err
-		}
-		if accessruleCount, err := FromContext(ctx).AccessRule.Delete().Where(accessrule.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
-			logx.FromContext(ctx).Error().Err(err).Int("count", accessruleCount).Msg("error deleting accessrule")
-			return err
-		}
-	}
-
 	if exists, err := FromContext(ctx).OrgMembership.Query().Where((orgmembership.HasOrganizationWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
 		if err := PurgeOrgMembershipHistory(ctx, orgmembership.HasOrganizationWith(organization.ID(id))); err != nil {
 			return err
@@ -3252,29 +3221,6 @@ func TrustCenterEdgeCleanup(ctx context.Context, id string) error {
 		}
 	}
 
-	{
-		ids, err := FromContext(ctx).AccessRule.Query().Where(accessrule.HasTrustCenterWith(trustcenter.ID(id))).IDs(ctx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("error querying accessrule ids for cleanup")
-			return err
-		}
-		for _, edgeID := range ids {
-			if err := AccessRuleEdgeCleanup(ctx, edgeID); err != nil {
-				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up accessrule edges")
-				return err
-			}
-		}
-	}
-	if exists, err := FromContext(ctx).AccessRule.Query().Where((accessrule.HasTrustCenterWith(trustcenter.ID(id)))).Exist(ctx); err == nil && exists {
-		if err := PurgeAccessRuleHistory(ctx, accessrule.HasTrustCenterWith(trustcenter.ID(id))); err != nil {
-			return err
-		}
-		if accessruleCount, err := FromContext(ctx).AccessRule.Delete().Where(accessrule.HasTrustCenterWith(trustcenter.ID(id))).Exec(ctx); err != nil {
-			logx.FromContext(ctx).Error().Err(err).Int("count", accessruleCount).Msg("error deleting accessrule")
-			return err
-		}
-	}
-
 	return nil
 }
 
@@ -3708,7 +3654,6 @@ func init() {
 	edgeCleanups["AccessEvent"] = AccessEventEdgeCleanup
 	edgeCleanups["AccessGrant"] = AccessGrantEdgeCleanup
 	edgeCleanups["AccessGrantDocument"] = AccessGrantDocumentEdgeCleanup
-	edgeCleanups["AccessRule"] = AccessRuleEdgeCleanup
 	edgeCleanups["ActionPlan"] = ActionPlanEdgeCleanup
 	edgeCleanups["Assessment"] = AssessmentEdgeCleanup
 	edgeCleanups["AssessmentPolicy"] = AssessmentPolicyEdgeCleanup

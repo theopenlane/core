@@ -7,7 +7,6 @@ var FeatureOfType = map[string][]models.OrgModule{
 	"AccessEvent":                 {models.CatalogAnyModule},
 	"AccessGrant":                 {models.CatalogAnyModule},
 	"AccessGrantDocument":         {models.CatalogAnyModule},
-	"AccessRule":                  {models.CatalogAnyModule},
 	"ActionPlan":                  {models.CatalogComplianceModule, models.CatalogPolicyManagementAddon, models.CatalogRiskManagementAddon, models.CatalogEntityManagementModule},
 	"APIToken":                    {models.CatalogAnyModule},
 	"Assessment":                  {models.CatalogComplianceModule},

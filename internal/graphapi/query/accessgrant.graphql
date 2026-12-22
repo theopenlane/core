@@ -1,7 +1,6 @@
 mutation CreateAccessGrant ($input: CreateAccessGrantInput!) {
 	createAccessGrant(input: $input) {
 		accessGrant {
-			accessRuleID
 			agency
 			agreementSignedAt
 			approvalMethod
@@ -35,7 +34,6 @@ mutation DeleteAccessGrant ($deleteAccessGrantId: ID!) {
 }
 query GetAccessGrantByID ($accessGrantId: ID!) {
 	accessGrant(id: $accessGrantId) {
-		accessRuleID
 		agency
 		agreementSignedAt
 		approvalMethod
@@ -72,7 +70,6 @@ query GetAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Cursor,
 		}
 		edges {
 			node {
-				accessRuleID
 				agency
 				agreementSignedAt
 				approvalMethod
@@ -111,7 +108,6 @@ query GetAllAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Curs
 		}
 		edges {
 			node {
-				accessRuleID
 				agency
 				agreementSignedAt
 				approvalMethod
@@ -142,7 +138,6 @@ query GetAllAccessGrants ($first: Int, $last: Int, $after: Cursor, $before: Curs
 mutation UpdateAccessGrant ($updateAccessGrantId: ID!, $input: UpdateAccessGrantInput!) {
 	updateAccessGrant(id: $updateAccessGrantId, input: $input) {
 		accessGrant {
-			accessRuleID
 			agency
 			agreementSignedAt
 			approvalMethod

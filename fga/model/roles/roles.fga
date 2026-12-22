@@ -45,7 +45,7 @@ extend type organization
     # @role: Group Manager | Manage organization groups
     define group_manager: [service, user, group#member]
 
-    # @crud: trust_center, trust_center_doc, trust_center_faq, trust_center_subprocessor, trust_center_compliance, trust_center_entity, trust_center_nda_request, trust_center_faq, trust_center_watermark_config, access_rule
+    # @crud: trust_center, trust_center_doc, trust_center_faq, trust_center_subprocessor, trust_center_compliance, trust_center_entity, trust_center_nda_request, trust_center_faq, trust_center_watermark_config
     # @view: access_event
     define can_manage_trust_center: trust_center_manager or full_access
     # @role: Trust Center Manager | Manage trust center content, documents, entities, and requests

@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
-	"github.com/theopenlane/core/v2/internal/ent/generated/accessrule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
@@ -158,26 +157,6 @@ func (_u *AccessGrantDocumentUpdate) ClearGrantedByUserID() *AccessGrantDocument
 	return _u
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_u *AccessGrantDocumentUpdate) SetAccessRuleID(v string) *AccessGrantDocumentUpdate {
-	_u.mutation.SetAccessRuleID(v)
-	return _u
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_u *AccessGrantDocumentUpdate) SetNillableAccessRuleID(v *string) *AccessGrantDocumentUpdate {
-	if v != nil {
-		_u.SetAccessRuleID(*v)
-	}
-	return _u
-}
-
-// ClearAccessRuleID clears the value of the "access_rule_id" field.
-func (_u *AccessGrantDocumentUpdate) ClearAccessRuleID() *AccessGrantDocumentUpdate {
-	_u.mutation.ClearAccessRuleID()
-	return _u
-}
-
 // SetGrantedAt sets the "granted_at" field.
 func (_u *AccessGrantDocumentUpdate) SetGrantedAt(v time.Time) *AccessGrantDocumentUpdate {
 	_u.mutation.SetGrantedAt(v)
@@ -238,11 +217,6 @@ func (_u *AccessGrantDocumentUpdate) ClearRevokedByUserID() *AccessGrantDocument
 	return _u
 }
 
-// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantDocumentUpdate) SetAccessRule(v *AccessRule) *AccessGrantDocumentUpdate {
-	return _u.SetAccessRuleID(v.ID)
-}
-
 // SetGrantedByUser sets the "granted_by_user" edge to the User entity.
 func (_u *AccessGrantDocumentUpdate) SetGrantedByUser(v *User) *AccessGrantDocumentUpdate {
 	return _u.SetGrantedByUserID(v.ID)
@@ -256,12 +230,6 @@ func (_u *AccessGrantDocumentUpdate) SetRevokedByUser(v *User) *AccessGrantDocum
 // Mutation returns the AccessGrantDocumentMutation object of the builder.
 func (_u *AccessGrantDocumentUpdate) Mutation() *AccessGrantDocumentMutation {
 	return _u.mutation
-}
-
-// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantDocumentUpdate) ClearAccessRule() *AccessGrantDocumentUpdate {
-	_u.mutation.ClearAccessRule()
-	return _u
 }
 
 // ClearGrantedByUser clears the "granted_by_user" edge to the User entity.
@@ -407,35 +375,6 @@ func (_u *AccessGrantDocumentUpdate) sqlSave(ctx context.Context) (_node int, er
 	}
 	if _u.mutation.RevokedAtCleared() {
 		_spec.ClearField(accessgrantdocument.FieldRevokedAt, field.TypeTime)
-	}
-	if _u.mutation.AccessRuleCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrantdocument.AccessRuleTable,
-			Columns: []string{accessgrantdocument.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrantdocument.AccessRuleTable,
-			Columns: []string{accessgrantdocument.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.GrantedByUserCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -643,26 +582,6 @@ func (_u *AccessGrantDocumentUpdateOne) ClearGrantedByUserID() *AccessGrantDocum
 	return _u
 }
 
-// SetAccessRuleID sets the "access_rule_id" field.
-func (_u *AccessGrantDocumentUpdateOne) SetAccessRuleID(v string) *AccessGrantDocumentUpdateOne {
-	_u.mutation.SetAccessRuleID(v)
-	return _u
-}
-
-// SetNillableAccessRuleID sets the "access_rule_id" field if the given value is not nil.
-func (_u *AccessGrantDocumentUpdateOne) SetNillableAccessRuleID(v *string) *AccessGrantDocumentUpdateOne {
-	if v != nil {
-		_u.SetAccessRuleID(*v)
-	}
-	return _u
-}
-
-// ClearAccessRuleID clears the value of the "access_rule_id" field.
-func (_u *AccessGrantDocumentUpdateOne) ClearAccessRuleID() *AccessGrantDocumentUpdateOne {
-	_u.mutation.ClearAccessRuleID()
-	return _u
-}
-
 // SetGrantedAt sets the "granted_at" field.
 func (_u *AccessGrantDocumentUpdateOne) SetGrantedAt(v time.Time) *AccessGrantDocumentUpdateOne {
 	_u.mutation.SetGrantedAt(v)
@@ -723,11 +642,6 @@ func (_u *AccessGrantDocumentUpdateOne) ClearRevokedByUserID() *AccessGrantDocum
 	return _u
 }
 
-// SetAccessRule sets the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantDocumentUpdateOne) SetAccessRule(v *AccessRule) *AccessGrantDocumentUpdateOne {
-	return _u.SetAccessRuleID(v.ID)
-}
-
 // SetGrantedByUser sets the "granted_by_user" edge to the User entity.
 func (_u *AccessGrantDocumentUpdateOne) SetGrantedByUser(v *User) *AccessGrantDocumentUpdateOne {
 	return _u.SetGrantedByUserID(v.ID)
@@ -741,12 +655,6 @@ func (_u *AccessGrantDocumentUpdateOne) SetRevokedByUser(v *User) *AccessGrantDo
 // Mutation returns the AccessGrantDocumentMutation object of the builder.
 func (_u *AccessGrantDocumentUpdateOne) Mutation() *AccessGrantDocumentMutation {
 	return _u.mutation
-}
-
-// ClearAccessRule clears the "access_rule" edge to the AccessRule entity.
-func (_u *AccessGrantDocumentUpdateOne) ClearAccessRule() *AccessGrantDocumentUpdateOne {
-	_u.mutation.ClearAccessRule()
-	return _u
 }
 
 // ClearGrantedByUser clears the "granted_by_user" edge to the User entity.
@@ -922,35 +830,6 @@ func (_u *AccessGrantDocumentUpdateOne) sqlSave(ctx context.Context) (_node *Acc
 	}
 	if _u.mutation.RevokedAtCleared() {
 		_spec.ClearField(accessgrantdocument.FieldRevokedAt, field.TypeTime)
-	}
-	if _u.mutation.AccessRuleCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrantdocument.AccessRuleTable,
-			Columns: []string{accessgrantdocument.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.AccessRuleIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessgrantdocument.AccessRuleTable,
-			Columns: []string{accessgrantdocument.AccessRuleColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(accessrule.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.GrantedByUserCleared() {
 		edge := &sqlgraph.EdgeSpec{

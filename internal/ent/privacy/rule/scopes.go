@@ -33,10 +33,6 @@ const (
 	CanViewShareLinkAccessEventRelation = fgax.CanView + "_share_link_access_event"
 	// CanViewAccessEventRelation is the relation required to read access events
 	CanViewAccessEventRelation = fgax.CanView + "_access_event"
-	// CanViewAccessRuleRelation is the organization relation required to read access rules
-	CanViewAccessRuleRelation = fgax.CanView + "_access_rule"
-	// CanEditAccessRuleRelation is the organization relation required to manage access rules
-	CanEditAccessRuleRelation = fgax.CanEdit + "_access_rule"
 )
 
 // scopedRelation returns the scoped relation based on the object type, relation, and operation. A operation is checked for for create, update, delete. If instead a specific relation should be checked, that should be passed instead of the operation

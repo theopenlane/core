@@ -98,14 +98,6 @@ func (_m *AccessGrant) AccessEvents(
 	return _m.QueryAccessEvents().Paginate(ctx, after, first, before, last, opts...)
 }
 
-func (_m *AccessGrant) AccessRule(ctx context.Context) (*AccessRule, error) {
-	result, err := _m.Edges.AccessRuleOrErr()
-	if IsNotLoaded(err) {
-		result, err = _m.QueryAccessRule().Only(ctx)
-	}
-	return result, MaskNotFound(err)
-}
-
 func (_m *AccessGrant) GrantedByUser(ctx context.Context) (*User, error) {
 	result, err := _m.Edges.GrantedByUserOrErr()
 	if IsNotLoaded(err) {
@@ -130,7 +122,7 @@ func (_m *AccessGrant) AccessGrantDocuments(
 		WithAccessGrantDocumentFilter(where.Filter),
 	}
 	alias := graphql.GetFieldContext(ctx).Field.Alias
-	totalCount, hasTotalCount := _m.Edges.totalCount[7][alias]
+	totalCount, hasTotalCount := _m.Edges.totalCount[6][alias]
 	if nodes, err := _m.NamedAccessGrantDocuments(alias); err == nil || hasTotalCount {
 		pager, err := newAccessGrantDocumentPager(opts, last != nil)
 		if err != nil {
@@ -159,14 +151,6 @@ func (_m *AccessGrantDocument) TrustCenterDoc(ctx context.Context) (*TrustCenter
 	return result, err
 }
 
-func (_m *AccessGrantDocument) AccessRule(ctx context.Context) (*AccessRule, error) {
-	result, err := _m.Edges.AccessRuleOrErr()
-	if IsNotLoaded(err) {
-		result, err = _m.QueryAccessRule().Only(ctx)
-	}
-	return result, MaskNotFound(err)
-}
-
 func (_m *AccessGrantDocument) GrantedByUser(ctx context.Context) (*User, error) {
 	result, err := _m.Edges.GrantedByUserOrErr()
 	if IsNotLoaded(err) {
@@ -181,64 +165,6 @@ func (_m *AccessGrantDocument) RevokedByUser(ctx context.Context) (*User, error)
 		result, err = _m.QueryRevokedByUser().Only(ctx)
 	}
 	return result, MaskNotFound(err)
-}
-
-func (_m *AccessRule) Owner(ctx context.Context) (*Organization, error) {
-	result, err := _m.Edges.OwnerOrErr()
-	if IsNotLoaded(err) {
-		result, err = _m.QueryOwner().Only(ctx)
-	}
-	return result, MaskNotFound(err)
-}
-
-func (_m *AccessRule) TrustCenter(ctx context.Context) (*TrustCenter, error) {
-	result, err := _m.Edges.TrustCenterOrErr()
-	if IsNotLoaded(err) {
-		result, err = _m.QueryTrustCenter().Only(ctx)
-	}
-	return result, MaskNotFound(err)
-}
-
-func (_m *AccessRule) TrustCenterDocs(
-	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy []*TrustCenterDocOrder, where *TrustCenterDocWhereInput,
-) (*TrustCenterDocConnection, error) {
-	opts := []TrustCenterDocPaginateOption{
-		WithTrustCenterDocOrder(orderBy),
-		WithTrustCenterDocFilter(where.Filter),
-	}
-	alias := graphql.GetFieldContext(ctx).Field.Alias
-	totalCount, hasTotalCount := _m.Edges.totalCount[2][alias]
-	if nodes, err := _m.NamedTrustCenterDocs(alias); err == nil || hasTotalCount {
-		pager, err := newTrustCenterDocPager(opts, last != nil)
-		if err != nil {
-			return nil, err
-		}
-		conn := &TrustCenterDocConnection{Edges: []*TrustCenterDocEdge{}, TotalCount: totalCount}
-		conn.build(nodes, pager, after, first, before, last)
-		return conn, nil
-	}
-	return _m.QueryTrustCenterDocs().Paginate(ctx, after, first, before, last, opts...)
-}
-
-func (_m *AccessRule) AccessGrants(
-	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy []*AccessGrantOrder, where *AccessGrantWhereInput,
-) (*AccessGrantConnection, error) {
-	opts := []AccessGrantPaginateOption{
-		WithAccessGrantOrder(orderBy),
-		WithAccessGrantFilter(where.Filter),
-	}
-	alias := graphql.GetFieldContext(ctx).Field.Alias
-	totalCount, hasTotalCount := _m.Edges.totalCount[3][alias]
-	if nodes, err := _m.NamedAccessGrants(alias); err == nil || hasTotalCount {
-		pager, err := newAccessGrantPager(opts, last != nil)
-		if err != nil {
-			return nil, err
-		}
-		conn := &AccessGrantConnection{Edges: []*AccessGrantEdge{}, TotalCount: totalCount}
-		conn.build(nodes, pager, after, first, before, last)
-		return conn, nil
-	}
-	return _m.QueryAccessGrants().Paginate(ctx, after, first, before, last, opts...)
 }
 
 func (_m *ActionPlan) IntegrationRuns(
@@ -18299,27 +18225,6 @@ func (_m *TrustCenter) Campaigns(
 	return _m.QueryCampaigns().Paginate(ctx, after, first, before, last, opts...)
 }
 
-func (_m *TrustCenter) AccessRules(
-	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy []*AccessRuleOrder, where *AccessRuleWhereInput,
-) (*AccessRuleConnection, error) {
-	opts := []AccessRulePaginateOption{
-		WithAccessRuleOrder(orderBy),
-		WithAccessRuleFilter(where.Filter),
-	}
-	alias := graphql.GetFieldContext(ctx).Field.Alias
-	totalCount, hasTotalCount := _m.Edges.totalCount[20][alias]
-	if nodes, err := _m.NamedAccessRules(alias); err == nil || hasTotalCount {
-		pager, err := newAccessRulePager(opts, last != nil)
-		if err != nil {
-			return nil, err
-		}
-		conn := &AccessRuleConnection{Edges: []*AccessRuleEdge{}, TotalCount: totalCount}
-		conn.build(nodes, pager, after, first, before, last)
-		return conn, nil
-	}
-	return _m.QueryAccessRules().Paginate(ctx, after, first, before, last, opts...)
-}
-
 func (_m *TrustCenter) AccessEvents(
 	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy []*AccessEventOrder, where *AccessEventWhereInput,
 ) (*AccessEventConnection, error) {
@@ -18328,7 +18233,7 @@ func (_m *TrustCenter) AccessEvents(
 		WithAccessEventFilter(where.Filter),
 	}
 	alias := graphql.GetFieldContext(ctx).Field.Alias
-	totalCount, hasTotalCount := _m.Edges.totalCount[21][alias]
+	totalCount, hasTotalCount := _m.Edges.totalCount[20][alias]
 	if nodes, err := _m.NamedAccessEvents(alias); err == nil || hasTotalCount {
 		pager, err := newAccessEventPager(opts, last != nil)
 		if err != nil {
