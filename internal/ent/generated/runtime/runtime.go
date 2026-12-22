@@ -301,10 +301,13 @@ func init() {
 	}
 	accessgrantdocumentMixinHooks0 := accessgrantdocumentMixin[0].Hooks()
 	accessgrantdocumentMixinHooks1 := accessgrantdocumentMixin[1].Hooks()
+	accessgrantdocumentHooks := schema.AccessGrantDocument{}.Hooks()
 
 	accessgrantdocument.Hooks[1] = accessgrantdocumentMixinHooks0[0]
 
 	accessgrantdocument.Hooks[2] = accessgrantdocumentMixinHooks1[0]
+
+	accessgrantdocument.Hooks[3] = accessgrantdocumentHooks[0]
 	accessgrantdocumentMixinFields0 := accessgrantdocumentMixin[0].Fields()
 	_ = accessgrantdocumentMixinFields0
 	accessgrantdocumentMixinFields3 := accessgrantdocumentMixin[3].Fields()

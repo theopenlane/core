@@ -18,3 +18,21 @@ extend type Mutation{
         id: ID!
     ): AccessGrantUpdatePayload!
 }
+
+extend input CreateAccessGrantInput {
+    """
+    IDs of the trust center documents the accessGrant gives access to
+    """
+    trustCenterDocIDs: [ID!]
+}
+
+extend input UpdateAccessGrantInput {
+    """
+    IDs of the trust center documents to add to the accessGrant
+    """
+    addTrustCenterDocIDs: [ID!]
+    """
+    IDs of the trust center documents to remove from the accessGrant
+    """
+    removeTrustCenterDocIDs: [ID!]
+}

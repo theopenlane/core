@@ -3,11 +3,13 @@ package graphapi_test
 import (
 	"context"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
+	"github.com/99designs/gqlgen/graphql"
 	"github.com/brianvoe/gofakeit/v7"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
@@ -17,6 +19,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
@@ -570,6 +573,90 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 			TrustCenterID: &trustCenter.ID,
 		})
 		assert.Assert(t, err != nil)
+	})
+
+	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+func TestMutationBulkTrustcenterNDARequest(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+
+	trustCenter := tcOrg.TrustCenter
+
+	createApprovedRequestFn := func(t *testing.T, email string) string {
+		t.Helper()
+
+		resp, err := suite.Client.API.CreateTrustCenterNDARequest(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:     gofakeit.FirstName(),
+			LastName:      gofakeit.LastName(),
+			Email:         email,
+			TrustCenterID: &trustCenter.ID,
+		})
+		assert.NilError(t, err)
+
+		id := resp.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
+		_, err = suite.Client.API.UpdateTrustCenterNDARequest(tcOrg.Owner.UserCtx, id, testclient.UpdateTrustCenterNDARequestInput{
+			Status: new(enums.TrustCenterNDARequestStatusApproved),
+		})
+		assert.NilError(t, err)
+
+		return id
+	}
+
+	t.Run("CSV marks an already approved request as signed and creates the next signer", func(t *testing.T) {
+		email := gofakeit.Email()
+
+		id := createApprovedRequestFn(t, email)
+		newEmail := gofakeit.Email()
+
+		data := fmt.Sprintf("FirstName,LastName,Email,TrustCenterID,Status\nJane,Doe,%s,%s,SIGNED\nJohn,Doe,%s,%s,SIGNED\n",
+			email, trustCenter.ID, newEmail, trustCenter.ID)
+
+		resp, err := suite.Client.API.CreateBulkCSVTrustCenterNDARequest(tcOrg.Owner.UserCtx, graphql.Upload{
+			File:        strings.NewReader(data),
+			Filename:    "signed.csv",
+			Size:        int64(len(data)),
+			ContentType: "text/csv",
+		})
+		assert.NilError(t, err)
+
+		requests := resp.CreateBulkCSVTrustCenterNDARequest.TrustCenterNDARequests
+		assert.Assert(t, is.Len(requests, 2))
+		assert.Check(t, is.Equal(id, requests[0].ID))
+		assert.Check(t, is.Equal(newEmail, requests[1].Email))
+
+		for _, request := range requests {
+			result, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, request.ID)
+			assert.NilError(t, err)
+
+			assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusSigned, *result.TrustCenterNDARequest.Status))
+			assert.Check(t, result.TrustCenterNDARequest.SignedAt != nil)
+			assert.Check(t, result.TrustCenterNDARequest.AccessGrantID != nil)
+		}
+	})
+
+	t.Run("bulk create with an existing approved request", func(t *testing.T) {
+		email := gofakeit.Email()
+		id := createApprovedRequestFn(t, email)
+
+		resp, err := suite.Client.API.CreateBulkTrustCenterNDARequest(tcOrg.Owner.UserCtx, []*testclient.CreateTrustCenterNDARequestInput{
+			{
+				FirstName:     gofakeit.FirstName(),
+				LastName:      gofakeit.LastName(),
+				Email:         email,
+				TrustCenterID: &trustCenter.ID,
+				Status:        new(enums.TrustCenterNDARequestStatusSigned),
+			},
+		})
+		assert.NilError(t, err)
+
+		requests := resp.CreateBulkTrustCenterNDARequest.TrustCenterNDARequests
+		assert.Assert(t, is.Len(requests, 1))
+		assert.Check(t, is.Equal(id, requests[0].ID))
+		assert.Assert(t, requests[0].Status != nil)
+		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusSigned, *requests[0].Status))
 	})
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)

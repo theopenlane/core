@@ -13,6 +13,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
@@ -398,34 +399,46 @@ func recordNDAAccessGrant(ctx context.Context, client *generated.Client, request
 	// approved_at has whole second precision
 	approvedSinceRevoke := request.ApprovedAt != nil && grant.RevokedAt != nil && time.Time(*request.ApprovedAt).After(*grant.RevokedAt)
 
+	// the documents are written as rows before the grant is saved, one row for each document
 	switch {
 	// an active grant is widened, never narrowed
 	case grant.Status == enums.AccessGrantStatusActive:
-		held, err := grant.QueryTrustCenterDocs().IDs(grantCtx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant documents")
-
-			return nil, err
-		}
-
 		if scope == enums.AccessGrantScopeAll {
 			update.SetScope(scope)
 		}
 
-		update.AddTrustCenterDocIDs(lo.Without(docIDs, held...)...)
+		if err := AddAccessGrantDocuments(grantCtx, client, grant.ID, docIDs); err != nil {
+			return nil, err
+		}
 	// a revoked grant stays revoked unless the request was approved since
 	case grant.Status == enums.AccessGrantStatusRevoked && !approvedSinceRevoke:
 	// otherwise the grant becomes what the request covers
 	default:
 		update.SetScope(scope).
-			ClearTrustCenterDocs().
-			AddTrustCenterDocIDs(docIDs...).
 			SetStatus(enums.AccessGrantStatusActive).
 			SetApprovalMethod(method).
 			SetNillableGrantedByUserID(request.ApprovedByUserID)
 
 		if request.ApprovedAt != nil {
 			update.SetGrantedAt(time.Time(*request.ApprovedAt))
+		}
+
+		held, err := client.AccessGrantDocument.Query().
+			Where(accessgrantdocument.AccessGrantID(grant.ID)).
+			Select(accessgrantdocument.FieldTrustCenterDocID).
+			Strings(grantCtx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant documents")
+
+			return nil, err
+		}
+
+		if err := RemoveAccessGrantDocuments(grantCtx, client, grant.ID, held); err != nil {
+			return nil, err
+		}
+
+		if err := AddAccessGrantDocuments(grantCtx, client, grant.ID, docIDs); err != nil {
+			return nil, err
 		}
 	}
 
@@ -500,8 +513,7 @@ func createNDAAccessGrant(ctx context.Context, client *generated.Client, request
 		SetAgreementSignedAt(signedAt).
 		SetStatus(enums.AccessGrantStatusActive).
 		SetApprovalMethod(method).
-		SetNillableGrantedByUserID(request.ApprovedByUserID).
-		AddTrustCenterDocIDs(docIDs...)
+		SetNillableGrantedByUserID(request.ApprovedByUserID)
 
 	if request.ApprovedAt != nil {
 		create.SetGrantedAt(time.Time(*request.ApprovedAt))
@@ -511,6 +523,11 @@ func createNDAAccessGrant(ctx context.Context, client *generated.Client, request
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to create access grant from nda request")
 
+		return nil, err
+	}
+
+	// the documents are written as rows once the grant exists, one row for each document
+	if err := AddAccessGrantDocuments(ctx, client, grant.ID, docIDs); err != nil {
 		return nil, err
 	}
 
