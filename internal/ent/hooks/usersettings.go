@@ -17,12 +17,14 @@ import (
 	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
@@ -162,6 +164,11 @@ func autoJoinOrganizationsForUser(ctx context.Context, dbClient *generated.Clien
 	orgs, err := dbClient.Organization.Query().
 		Where(organization.And(
 			organization.PersonalOrg(false),
+			organization.HasOrgModulesWith(
+				orgmodule.Active(true),
+				orgmodule.DeletedAtIsNil(),
+				orgmodule.ModuleNEQ(models.CatalogBaseModule),
+			),
 			organization.HasSettingWith(
 				organizationsetting.And(
 					organizationsetting.AllowMatchingDomainsAutojoin(true),
