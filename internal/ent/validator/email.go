@@ -49,6 +49,8 @@ type EmailVerifier struct {
 	Client *emailverifier.Verifier
 	// AllowedEmailTypes defines the allowed email types for verification
 	AllowedEmailTypes AllowedEmailTypes
+
+	blockedDomains []string
 }
 
 // AllowedEmailTypes defines the allowed email types for verification
@@ -104,6 +106,7 @@ func (c *EmailVerificationConfig) NewVerifier() *EmailVerifier {
 	return &EmailVerifier{
 		Client:            v,
 		AllowedEmailTypes: c.AllowedEmailTypes,
+		blockedDomains:    c.BlockedDomains,
 	}
 }
 
@@ -129,6 +132,7 @@ func (c *EmailVerifier) VerifyEmailAddress(email string) (bool, *emailverifier.R
 		return false, nil, nil
 	}
 
+	ret.Disposable = ret.Disposable || c.isBlockedSubdomain(ret.Syntax.Domain)
 	if ret.Disposable && !c.AllowedEmailTypes.Disposable {
 		log.Warn().Str("email", email).Msg("email address is disposable and disposable emails are not allowed")
 		metrics.RecordEmailValidation(false, ResultDisposable)
@@ -153,6 +157,17 @@ func (c *EmailVerifier) VerifyEmailAddress(email string) (bool, *emailverifier.R
 	metrics.RecordEmailValidation(true, ResultValid)
 
 	return true, ret, nil
+}
+
+// isBlockedSubdomain checks if it contains a subdomain of an explicitly blocked domain
+func (c *EmailVerifier) isBlockedSubdomain(domain string) bool {
+	return slices.ContainsFunc(c.blockedDomains, func(blocked string) bool {
+
+		blocked = strings.ToLower(blocked)
+		// only check subdomain here as AddDisposableDomains in the verifier library
+		// already matches by domain alone
+		return strings.HasSuffix(domain, "."+blocked)
+	})
 }
 
 // IsFreeDomain checks if the domain of the given email is a free email domain
