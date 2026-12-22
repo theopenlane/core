@@ -64,10 +64,6 @@ func HookAccessGrant() ent.Hook {
 			}
 
 			if !isDeleteOp(ctx, m) {
-				if err := checkAccessGrantDocuments(ctx, m, before); err != nil {
-					return nil, err
-				}
-
 				if err := applyAccessGrantStatus(ctx, m); err != nil {
 					return nil, err
 				}
@@ -181,28 +177,6 @@ func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to activate access grant documents")
 
 		return err
-	}
-
-	return nil
-}
-
-// checkAccessGrantDocuments rejects documents added to a grant that it may not name
-func checkAccessGrantDocuments(ctx context.Context, m *generated.AccessGrantMutation, before []*generated.AccessGrant) error {
-	docIDs := m.TrustCenterDocsIDs()
-	if len(docIDs) == 0 {
-		return nil
-	}
-
-	if m.Op().Is(ent.OpCreate) {
-		trustCenterID, _ := m.TrustCenterID()
-
-		return checkGrantableDocuments(ctx, m.Client(), trustCenterID, docIDs)
-	}
-
-	for _, grant := range before {
-		if err := checkGrantableDocuments(ctx, m.Client(), grant.TrustCenterID, docIDs); err != nil {
-			return err
-		}
 	}
 
 	return nil

@@ -3419,6 +3419,11 @@ func (r *Resolver) WorkflowProposal() gqlgenerated.WorkflowProposalResolver {
 	return &workflowProposalResolver{r}
 }
 
+// CreateAccessGrantInput returns gqlgenerated.CreateAccessGrantInputResolver implementation.
+func (r *Resolver) CreateAccessGrantInput() gqlgenerated.CreateAccessGrantInputResolver {
+	return &createAccessGrantInputResolver{r}
+}
+
 // CreateDiscussionInput returns gqlgenerated.CreateDiscussionInputResolver implementation.
 func (r *Resolver) CreateDiscussionInput() gqlgenerated.CreateDiscussionInputResolver {
 	return &createDiscussionInputResolver{r}
@@ -3452,6 +3457,11 @@ func (r *Resolver) CreateOrganizationInput() gqlgenerated.CreateOrganizationInpu
 // CreateTrustCenterFAQInput returns gqlgenerated.CreateTrustCenterFAQInputResolver implementation.
 func (r *Resolver) CreateTrustCenterFAQInput() gqlgenerated.CreateTrustCenterFAQInputResolver {
 	return &createTrustCenterFAQInputResolver{r}
+}
+
+// UpdateAccessGrantInput returns gqlgenerated.UpdateAccessGrantInputResolver implementation.
+func (r *Resolver) UpdateAccessGrantInput() gqlgenerated.UpdateAccessGrantInputResolver {
+	return &updateAccessGrantInputResolver{r}
 }
 
 // UpdateActionPlanInput returns gqlgenerated.UpdateActionPlanInputResolver implementation.
@@ -3588,6 +3598,7 @@ type (
 	vulnerabilityResolver                    struct{ *Resolver }
 	workflowInstanceResolver                 struct{ *Resolver }
 	workflowProposalResolver                 struct{ *Resolver }
+	createAccessGrantInputResolver           struct{ *Resolver }
 	createDiscussionInputResolver            struct{ *Resolver }
 	createEntityInputResolver                struct{ *Resolver }
 	createGroupInputResolver                 struct{ *Resolver }
@@ -3595,6 +3606,7 @@ type (
 	createNotificationInputResolver          struct{ *Resolver }
 	createOrganizationInputResolver          struct{ *Resolver }
 	createTrustCenterFAQInputResolver        struct{ *Resolver }
+	updateAccessGrantInputResolver           struct{ *Resolver }
 	updateActionPlanInputResolver            struct{ *Resolver }
 	updateControlImplementationInputResolver struct{ *Resolver }
 	updateControlInputResolver               struct{ *Resolver }

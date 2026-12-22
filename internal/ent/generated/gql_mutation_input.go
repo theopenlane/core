@@ -179,14 +179,13 @@ func (c *APITokenUpdateOne) SetInput(i UpdateAPITokenInput) *APITokenUpdateOne {
 
 // CreateAccessGrantInput represents a mutation input for creating accessgrants.
 type CreateAccessGrantInput struct {
-	Email             string                  `json:"email,omitempty"`
-	Name              *string                 `json:"name,omitempty"`
-	CompanyName       *string                 `json:"company_name,omitempty"`
-	Scope             *enums.AccessGrantScope `json:"scope,omitempty"`
-	ExpiresAt         *time.Time              `json:"expires_at,omitempty"`
-	OwnerID           *string                 `json:"owner_id,omitempty"`
-	TrustCenterID     *string                 `json:"trust_center_id,omitempty"`
-	TrustCenterDocIDs []string                `json:"trust_center_doc_ids,omitempty"`
+	Email         string                  `json:"email,omitempty"`
+	Name          *string                 `json:"name,omitempty"`
+	CompanyName   *string                 `json:"company_name,omitempty"`
+	Scope         *enums.AccessGrantScope `json:"scope,omitempty"`
+	ExpiresAt     *time.Time              `json:"expires_at,omitempty"`
+	OwnerID       *string                 `json:"owner_id,omitempty"`
+	TrustCenterID *string                 `json:"trust_center_id,omitempty"`
 }
 
 // Mutate applies the CreateAccessGrantInput on the AccessGrantMutation builder.
@@ -210,9 +209,6 @@ func (i *CreateAccessGrantInput) Mutate(m *AccessGrantMutation) {
 	if v := i.TrustCenterID; v != nil {
 		m.SetTrustCenterID(*v)
 	}
-	if v := i.TrustCenterDocIDs; len(v) > 0 {
-		m.AddTrustCenterDocIDs(v...)
-	}
 }
 
 // SetInput applies the change-set in the CreateAccessGrantInput on the AccessGrantCreate builder.
@@ -223,16 +219,13 @@ func (c *AccessGrantCreate) SetInput(i CreateAccessGrantInput) *AccessGrantCreat
 
 // UpdateAccessGrantInput represents a mutation input for updating accessgrants.
 type UpdateAccessGrantInput struct {
-	ClearName               bool
-	Name                    *string `json:"name,omitempty"`
-	ClearCompanyName        bool
-	CompanyName             *string                 `json:"company_name,omitempty"`
-	Scope                   *enums.AccessGrantScope `json:"scope,omitempty"`
-	ClearExpiresAt          bool
-	ExpiresAt               *time.Time `json:"expires_at,omitempty"`
-	ClearTrustCenterDocs    bool
-	AddTrustCenterDocIDs    []string `json:"add_trust_center_doc_ids,omitempty"`
-	RemoveTrustCenterDocIDs []string `json:"remove_trust_center_doc_ids,omitempty"`
+	ClearName        bool
+	Name             *string `json:"name,omitempty"`
+	ClearCompanyName bool
+	CompanyName      *string                 `json:"company_name,omitempty"`
+	Scope            *enums.AccessGrantScope `json:"scope,omitempty"`
+	ClearExpiresAt   bool
+	ExpiresAt        *time.Time `json:"expires_at,omitempty"`
 }
 
 // Mutate applies the UpdateAccessGrantInput on the AccessGrantMutation builder.
@@ -257,15 +250,6 @@ func (i *UpdateAccessGrantInput) Mutate(m *AccessGrantMutation) {
 	}
 	if v := i.ExpiresAt; v != nil {
 		m.SetExpiresAt(*v)
-	}
-	if i.ClearTrustCenterDocs {
-		m.ClearTrustCenterDocs()
-	}
-	if v := i.AddTrustCenterDocIDs; len(v) > 0 {
-		m.AddTrustCenterDocIDs(v...)
-	}
-	if v := i.RemoveTrustCenterDocIDs; len(v) > 0 {
-		m.RemoveTrustCenterDocIDs(v...)
 	}
 }
 

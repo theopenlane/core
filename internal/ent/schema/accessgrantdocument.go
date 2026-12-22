@@ -14,6 +14,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
@@ -130,10 +131,17 @@ func (AccessGrantDocument) Mixin() []ent.Mixin {
 	return mixinConfig{excludeTags: true, excludeSoftDelete: true}.getMixins(AccessGrantDocument{})
 }
 
+// Hooks of the AccessGrantDocument
+func (AccessGrantDocument) Hooks() []ent.Hook {
+	return []ent.Hook{
+		hooks.HookAccessGrantDocument(),
+	}
+}
+
 // Annotations of the AccessGrantDocument
 func (AccessGrantDocument) Annotations() []schema.Annotation {
 	return []schema.Annotation{
-		// rows are written by adding and removing documents on the access grant, never on their own
+		// rows are written with the documents given on the access grant inputs, they have no inputs of their own
 		entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
 		entx.SchemaGenSkip(true),
 		entx.QueryGenSkip(true),

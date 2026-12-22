@@ -2,16 +2,19 @@ package graphapi_test
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
@@ -345,6 +348,52 @@ func TestAccessGrantFromSignedRequest(t *testing.T) {
 		assert.Check(t, row.GrantedByUserID == nil)
 	})
 
+	t.Run("a signed request for several documents records each of them", func(t *testing.T) {
+		email := strings.ToLower(gofakeit.Email())
+		docB := newDoc()
+
+		resp, err := suite.Client.API.CreateTrustCenterNDARequest(ownerCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:         gofakeit.FirstName(),
+			LastName:          gofakeit.LastName(),
+			Email:             email,
+			TrustCenterID:     &trustCenter.ID,
+			AccessLevel:       new(enums.TrustCenterNDARequestAccessLevelLimited),
+			TrustCenterDocIDs: []string{docA, docB},
+			Status:            new(enums.TrustCenterNDARequestStatusSigned),
+		})
+		assert.NilError(t, err)
+
+		grantID := linkedGrant(t, resp.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
+
+		grant, docIDs := loadGrant(t, grantID)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
+		assert.Check(t, is.Equal(enums.AccessGrantScopeSelected, grant.Scope))
+
+		slices.Sort(docIDs)
+		assert.Check(t, is.DeepEqual(slices.Sorted(slices.Values([]string{docA, docB})), docIDs))
+
+		rows, err := suite.Client.DB.AccessGrantDocument.Query().
+			Where(accessgrantdocument.AccessGrantID(grantID)).
+			All(dbCtx)
+		assert.NilError(t, err)
+		assert.Assert(t, is.Len(rows, 2))
+
+		for _, row := range rows {
+			assert.Check(t, is.Equal(enums.AccessGrantStatusActive, row.Status))
+			assert.Assert(t, row.ApprovalMethod != nil)
+			assert.Check(t, is.Equal(enums.AccessGrantApprovalMethodAutomatic, *row.ApprovalMethod))
+			assert.Check(t, row.GrantedByUserID == nil)
+		}
+
+		grantCtx := th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, grantID)
+
+		for _, docID := range []string{docA, docB} {
+			docResp, err := suite.Client.API.GetTrustCenterDocByID(grantCtx, docID)
+			assert.NilError(t, err)
+			assert.Check(t, docResp.TrustCenterDoc.OriginalFile != nil)
+		}
+	})
+
 	t.Run("a revoked grant stays revoked when the new request was not approved", func(t *testing.T) {
 		email := strings.ToLower(gofakeit.Email())
 		grantID := newGrant(t, email, docA)
@@ -390,5 +439,256 @@ func TestAccessGrantFromSignedRequest(t *testing.T) {
 		assert.Check(t, grant.GrantedByUserID != nil)
 	})
 
+	th.CleanupOrganizationDataWithContext(ownerCtx, t)
+}
+
+func TestAccessGrantMultipleDocuments(t *testing.T) {
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+	trustCenter := tcOrg.TrustCenter
+	ownerCtx := tcOrg.Owner.UserCtx
+	dbCtx := th.SetInternalContext(ownerCtx, suite.Client.DB)
+
+	newDoc := func(visibility enums.TrustCenterDocumentVisibility) string {
+		return (&th.TrustCenterDocBuilder{
+			Client:        suite.Client,
+			TrustCenterID: trustCenter.ID,
+			Visibility:    visibility,
+		}).MustNew(ownerCtx, t).ID
+	}
+
+	docA := newDoc(enums.TrustCenterDocumentVisibilityProtected)
+	docB := newDoc(enums.TrustCenterDocumentVisibilityProtected)
+	docC := newDoc(enums.TrustCenterDocumentVisibilityProtected)
+	docD := newDoc(enums.TrustCenterDocumentVisibilityProtected)
+	docE := newDoc(enums.TrustCenterDocumentVisibilityProtected)
+	publicDoc := newDoc(enums.TrustCenterDocumentVisibilityPubliclyVisible)
+
+	otherOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+
+	otherDoc := (&th.TrustCenterDocBuilder{
+		Client:        suite.Client,
+		TrustCenterID: otherOrg.TrustCenter.ID,
+		Visibility:    enums.TrustCenterDocumentVisibilityProtected,
+	}).MustNew(otherOrg.Owner.UserCtx, t).ID
+
+	// notGrantable are the documents a grant of the trust center cannot name
+	notGrantable := []struct {
+		name  string
+		docID string
+	}{
+		{name: "a document that is not protected", docID: publicDoc},
+		{name: "a document of another trust center", docID: otherDoc},
+	}
+
+	canOpen := func(t *testing.T, grantID, docID string) bool {
+		t.Helper()
+
+		docResp, err := suite.Client.API.GetTrustCenterDocByID(th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, grantID), docID)
+		assert.NilError(t, err)
+
+		return docResp.TrustCenterDoc.OriginalFile != nil
+	}
+
+	// grantRows asserts the grant has one row for each of the documents and returns the rows
+	grantRows := func(t *testing.T, grantID string, docIDs ...string) []*ent.AccessGrantDocument {
+		t.Helper()
+
+		rows, err := suite.Client.DB.AccessGrantDocument.Query().
+			Where(accessgrantdocument.AccessGrantID(grantID)).
+			All(dbCtx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Len(rows, len(docIDs)))
+
+		rowIDs := lo.Map(rows, func(row *ent.AccessGrantDocument, _ int) string { return row.ID })
+		assert.Check(t, is.Len(lo.Uniq(rowIDs), len(rows)))
+
+		named := lo.Map(rows, func(row *ent.AccessGrantDocument, _ int) string { return row.TrustCenterDocID })
+		slices.Sort(named)
+		assert.Check(t, is.DeepEqual(slices.Sorted(slices.Values(docIDs)), named))
+
+		return rows
+	}
+
+	// checkApproved asserts the rows give access and record the owner as the one who approved them
+	checkApproved := func(t *testing.T, rows []*ent.AccessGrantDocument) {
+		t.Helper()
+
+		for _, row := range rows {
+			assert.Check(t, is.Equal(enums.AccessGrantStatusActive, row.Status))
+			assert.Assert(t, row.ApprovalMethod != nil && row.GrantedByUserID != nil)
+			assert.Check(t, is.Equal(enums.AccessGrantApprovalMethodManual, *row.ApprovalMethod))
+			assert.Check(t, is.Equal(tcOrg.Owner.ID, *row.GrantedByUserID))
+			assert.Check(t, row.ApprovedAt != nil && row.GrantedAt != nil)
+		}
+	}
+
+	createCases := []struct {
+		name   string
+		docIDs []string
+		named  []string
+	}{
+		{name: "two documents", docIDs: []string{docA, docB}, named: []string{docA, docB}},
+		{name: "three documents", docIDs: []string{docA, docB, docC}, named: []string{docA, docB, docC}},
+		{name: "a document given more than once", docIDs: []string{docA, docB, docA}, named: []string{docA, docB}},
+	}
+
+	for _, tc := range createCases {
+		t.Run("a grant is created for "+tc.name, func(t *testing.T) {
+			created, err := suite.Client.API.CreateAccessGrant(ownerCtx, testclient.CreateAccessGrantInput{
+				Email:             gofakeit.Email(),
+				TrustCenterID:     &trustCenter.ID,
+				Scope:             new(enums.AccessGrantScopeSelected),
+				TrustCenterDocIDs: tc.docIDs,
+			})
+			assert.NilError(t, err)
+
+			grantID := created.CreateAccessGrant.AccessGrant.ID
+
+			// the documents of a grant nobody approved are named but give no access
+			for _, row := range grantRows(t, grantID, tc.named...) {
+				assert.Check(t, is.Equal(enums.AccessGrantStatusPending, row.Status))
+				assert.Check(t, row.ApprovalMethod == nil)
+				assert.Check(t, row.GrantedByUserID == nil)
+				assert.Check(t, row.ApprovedAt == nil && row.GrantedAt == nil)
+			}
+
+			for _, docID := range tc.named {
+				assert.Check(t, !canOpen(t, grantID, docID))
+			}
+
+			_, err = suite.Client.API.ApproveAccessGrant(ownerCtx, grantID)
+			assert.NilError(t, err)
+
+			checkApproved(t, grantRows(t, grantID, tc.named...))
+
+			for _, docID := range tc.named {
+				assert.Check(t, canOpen(t, grantID, docID))
+			}
+
+			for _, docID := range lo.Without([]string{docA, docB, docC}, tc.named...) {
+				assert.Check(t, !canOpen(t, grantID, docID))
+			}
+		})
+	}
+
+	for _, tc := range notGrantable {
+		t.Run(tc.name+" among several rejects the whole grant", func(t *testing.T) {
+			email := strings.ToLower(gofakeit.Email())
+
+			named := accessgrantdocument.TrustCenterDocIDIn(docA, docB, tc.docID)
+
+			before, err := suite.Client.DB.AccessGrantDocument.Query().Where(named).Count(dbCtx)
+			assert.NilError(t, err)
+
+			_, err = suite.Client.API.CreateAccessGrant(ownerCtx, testclient.CreateAccessGrantInput{
+				Email:             email,
+				TrustCenterID:     &trustCenter.ID,
+				Scope:             new(enums.AccessGrantScopeSelected),
+				TrustCenterDocIDs: []string{docA, docB, tc.docID},
+			})
+			assert.ErrorContains(t, err, "cannot be granted individually")
+
+			grants, err := suite.Client.DB.AccessGrant.Query().
+				Where(accessgrant.TrustCenterID(trustCenter.ID), accessgrant.Email(email)).
+				Count(dbCtx)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(0, grants))
+
+			after, err := suite.Client.DB.AccessGrantDocument.Query().Where(named).Count(dbCtx)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(before, after))
+		})
+	}
+
+	created, err := suite.Client.API.CreateAccessGrant(ownerCtx, testclient.CreateAccessGrantInput{
+		Email:             gofakeit.Email(),
+		TrustCenterID:     &trustCenter.ID,
+		Scope:             new(enums.AccessGrantScopeSelected),
+		TrustCenterDocIDs: []string{docA},
+	})
+	assert.NilError(t, err)
+
+	grantID := created.CreateAccessGrant.AccessGrant.ID
+
+	_, err = suite.Client.API.ApproveAccessGrant(ownerCtx, grantID)
+	assert.NilError(t, err)
+
+	t.Run("several documents are added in one call", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateAccessGrant(ownerCtx, grantID, testclient.UpdateAccessGrantInput{
+			AddTrustCenterDocIDs: []string{docB, docC},
+		})
+		assert.NilError(t, err)
+
+		checkApproved(t, grantRows(t, grantID, docA, docB, docC))
+
+		for _, docID := range []string{docA, docB, docC} {
+			assert.Check(t, canOpen(t, grantID, docID))
+		}
+
+		assert.Check(t, !canOpen(t, grantID, docD))
+	})
+
+	t.Run("a document given more than once is added once", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateAccessGrant(ownerCtx, grantID, testclient.UpdateAccessGrantInput{
+			AddTrustCenterDocIDs: []string{docD, docD},
+		})
+		assert.NilError(t, err)
+
+		checkApproved(t, grantRows(t, grantID, docA, docB, docC, docD))
+		assert.Check(t, canOpen(t, grantID, docD))
+	})
+
+	t.Run("adding a document the grant already names changes nothing", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateAccessGrant(ownerCtx, grantID, testclient.UpdateAccessGrantInput{
+			AddTrustCenterDocIDs: []string{docA},
+		})
+		assert.NilError(t, err)
+
+		checkApproved(t, grantRows(t, grantID, docA, docB, docC, docD))
+		assert.Check(t, canOpen(t, grantID, docA))
+	})
+
+	for _, tc := range notGrantable {
+		t.Run(tc.name+" among several rejects the whole update", func(t *testing.T) {
+			_, err := suite.Client.API.UpdateAccessGrant(ownerCtx, grantID, testclient.UpdateAccessGrantInput{
+				AddTrustCenterDocIDs: []string{docE, tc.docID},
+			})
+			assert.ErrorContains(t, err, "cannot be granted individually")
+
+			grantRows(t, grantID, docA, docB, docC, docD)
+			assert.Check(t, !canOpen(t, grantID, docE))
+		})
+	}
+
+	t.Run("documents are added and removed in one call", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateAccessGrant(ownerCtx, grantID, testclient.UpdateAccessGrantInput{
+			AddTrustCenterDocIDs:    []string{docE, docA},
+			RemoveTrustCenterDocIDs: []string{docD},
+		})
+		assert.NilError(t, err)
+
+		checkApproved(t, grantRows(t, grantID, docA, docB, docC, docE))
+		assert.Check(t, canOpen(t, grantID, docE))
+		assert.Check(t, !canOpen(t, grantID, docD))
+	})
+
+	t.Run("several documents are removed in one call", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateAccessGrant(ownerCtx, grantID, testclient.UpdateAccessGrantInput{
+			RemoveTrustCenterDocIDs: []string{docA, docB},
+		})
+		assert.NilError(t, err)
+
+		grantRows(t, grantID, docC, docE)
+
+		for _, docID := range []string{docA, docB} {
+			assert.Check(t, !canOpen(t, grantID, docID))
+		}
+
+		for _, docID := range []string{docC, docE} {
+			assert.Check(t, canOpen(t, grantID, docID))
+		}
+	})
+
+	th.CleanupOrganizationDataWithContext(otherOrg.Owner.UserCtx, t)
 	th.CleanupOrganizationDataWithContext(ownerCtx, t)
 }

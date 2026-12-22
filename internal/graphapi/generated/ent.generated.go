@@ -406,6 +406,9 @@ type WorkflowProposalResolver interface {
 	Preview(ctx context.Context, obj *generated.WorkflowProposal) (*model.WorkflowProposalPreview, error)
 }
 
+type CreateAccessGrantInputResolver interface {
+	TrustCenterDocIDs(ctx context.Context, obj *generated.CreateAccessGrantInput, data []string) error
+}
 type CreateDiscussionInputResolver interface {
 	AddComment(ctx context.Context, obj *generated.CreateDiscussionInput, data *generated.CreateNoteInput) error
 }
@@ -429,6 +432,10 @@ type CreateOrganizationInputResolver interface {
 }
 type CreateTrustCenterFAQInputResolver interface {
 	CreateNote(ctx context.Context, obj *generated.CreateTrustCenterFAQInput, data *generated.CreateNoteInput) error
+}
+type UpdateAccessGrantInputResolver interface {
+	AddTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error
+	RemoveTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error
 }
 type UpdateActionPlanInputResolver interface {
 	RevisionBump(ctx context.Context, obj *generated.UpdateActionPlanInput, data *models.VersionBump) error
@@ -226207,7 +226214,9 @@ func (ec *executionContext) unmarshalInputCreateAccessGrantInput(ctx context.Con
 			if err != nil {
 				return it, err
 			}
-			it.TrustCenterDocIDs = data
+			if err = ec.Resolvers.CreateAccessGrantInput().TrustCenterDocIDs(ctx, &it, data); err != nil {
+				return it, err
+			}
 		}
 	}
 	return it, nil
@@ -373706,7 +373715,7 @@ func (ec *executionContext) unmarshalInputUpdateAccessGrantInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "clearName", "companyName", "clearCompanyName", "scope", "expiresAt", "clearExpiresAt", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs"}
+	fieldsInOrder := [...]string{"name", "clearName", "companyName", "clearCompanyName", "scope", "expiresAt", "clearExpiresAt", "addTrustCenterDocIDs", "removeTrustCenterDocIDs"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -373768,21 +373777,18 @@ func (ec *executionContext) unmarshalInputUpdateAccessGrantInput(ctx context.Con
 			if err != nil {
 				return it, err
 			}
-			it.AddTrustCenterDocIDs = data
+			if err = ec.Resolvers.UpdateAccessGrantInput().AddTrustCenterDocIDs(ctx, &it, data); err != nil {
+				return it, err
+			}
 		case "removeTrustCenterDocIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("removeTrustCenterDocIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
 			if err != nil {
 				return it, err
 			}
-			it.RemoveTrustCenterDocIDs = data
-		case "clearTrustCenterDocs":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearTrustCenterDocs"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
+			if err = ec.Resolvers.UpdateAccessGrantInput().RemoveTrustCenterDocIDs(ctx, &it, data); err != nil {
 				return it, err
 			}
-			it.ClearTrustCenterDocs = data
 		}
 	}
 	return it, nil
