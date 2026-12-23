@@ -47,9 +47,19 @@ func HookUser() ent.Hook {
 				m.SetPassword(hash)
 			}
 
+			var isEmailChanged bool
 			if email, ok := m.Email(); ok {
 				// lowercase the email for uniqueness
 				m.SetEmail(strings.ToLower(email))
+
+				if m.Op().Is(ent.OpUpdateOne) {
+					oldEmail, err := m.OldEmail(ctx)
+					if err != nil {
+						return nil, err
+					}
+
+					isEmailChanged = !strings.EqualFold(oldEmail, email)
+				}
 
 				// use the email without the domain as the display name, if not provided on creation
 				if m.Op().Is(ent.OpCreate) {
@@ -153,6 +163,12 @@ func HookUser() ent.Hook {
 
 				// update the personal org setting with the user's email
 				if err := updatePersonalOrgSetting(ctx, m.Client(), userCreated, org); err != nil {
+					return nil, err
+				}
+			}
+
+			if isEmailChanged {
+				if err := sendVerificationEmail(ctx, userCreated); err != nil {
 					return nil, err
 				}
 			}

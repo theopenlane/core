@@ -6,6 +6,7 @@ import (
 
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
+	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/usersettinghistory"
@@ -135,6 +136,7 @@ func TestQueryUserSettings(t *testing.T) {
 }
 
 func TestMutationUpdateUserSetting(t *testing.T) {
+	systemAdmin := suite.SystemAdminBuilder(context.Background(), t)
 	owner := suite.UserBuilder(context.Background(), t)
 	viewOnly := suite.UserBuilder(context.Background(), t)
 	suite.AddUserToOrganization(owner.UserCtx, t, &viewOnly, enums.RoleMember, owner.OrganizationID)
@@ -158,6 +160,39 @@ func TestMutationUpdateUserSetting(t *testing.T) {
 		expectedRes   testclient.UpdateUserSetting_UpdateUserSetting_UserSetting
 		errorMsg      string
 	}{
+		{
+			name:          "cannot confirm email via api",
+			userSettingID: owner.UserInfo.Edges.Setting.ID,
+			updateInput: testclient.UpdateUserSettingInput{
+				EmailConfirmed: new(true),
+			},
+			client:   suite.Client.API,
+			ctx:      owner.UserCtx,
+			errorMsg: "attempted to set read only field",
+		},
+		{
+			name:          "system admin cannot confirm another user's email via api",
+			userSettingID: owner.UserInfo.Edges.Setting.ID,
+			updateInput: testclient.UpdateUserSettingInput{
+				EmailConfirmed: new(true),
+			},
+			client:   suite.Client.API,
+			ctx:      systemAdmin.UserCtx,
+			errorMsg: "usersetting not found",
+		},
+		{
+			name:          "system admin can confirm their own email via api",
+			userSettingID: systemAdmin.UserInfo.Edges.Setting.ID,
+			updateInput: testclient.UpdateUserSettingInput{
+				EmailConfirmed: new(true),
+			},
+			client: suite.Client.API,
+			ctx:    systemAdmin.UserCtx,
+			expectedRes: testclient.UpdateUserSetting_UpdateUserSetting_UserSetting{
+				Status: enums.UserStatusActive,
+				Tags:   []string{},
+			},
+		},
 		{
 			name:          "update default org and tags",
 			userSettingID: owner.UserInfo.Edges.Setting.ID,
@@ -244,6 +279,8 @@ func TestMutationUpdateUserSetting(t *testing.T) {
 			// Make sure provided values match
 			assert.Check(t, is.Equal(tc.expectedRes.Status, resp.UpdateUserSetting.UserSetting.Status))
 			assert.DeepEqual(t, tc.expectedRes.Tags, resp.UpdateUserSetting.UserSetting.Tags)
+
+			assert.Check(t, is.Equal(lo.FromPtr(tc.updateInput.EmailConfirmed), resp.UpdateUserSetting.UserSetting.EmailConfirmed))
 
 			if tc.updateInput.DefaultOrgID != nil {
 				assert.Check(t, is.Equal(tc.expectedRes.DefaultOrg.ID, resp.UpdateUserSetting.UserSetting.DefaultOrg.ID))
