@@ -1102,10 +1102,8 @@ func TestMutationDeleteBulkOrgMembers(t *testing.T) {
 	assert.Check(t, suite.countOrgScopedGroupMemberships(t, crossOrgUserID, bulkOrg.Owner.OrganizationID) > 0)
 	assert.Check(t, suite.countOrgScopedGroupMemberships(t, otherMember.UserID, bulkOrg.Owner.OrganizationID) > 0)
 
-	crossOrgMembershipID := crossOrgMember.CreateOrgMembership.OrgMembership.ID
-
 	resp, err := suite.Client.API.RemoveBulkUsersFromOrg(bulkOrg.Owner.UserCtx, []string{
-		crossOrgMembershipID,
+		crossOrgMember.CreateOrgMembership.OrgMembership.ID,
 		otherMember.ID,
 		ownerMembershipID,
 	})
@@ -1113,7 +1111,7 @@ func TestMutationDeleteBulkOrgMembers(t *testing.T) {
 	assert.Assert(t, resp != nil)
 
 	// the two regular members are removed, the owner is protected
-	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.DeletedIDs, crossOrgMembershipID))
+	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.DeletedIDs, crossOrgMember.CreateOrgMembership.OrgMembership.ID))
 	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.DeletedIDs, otherMember.ID))
 	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.NotDeletedIDs, ownerMembershipID))
 	assert.Check(t, resp.DeleteBulkOrgMembership.Error != nil)
@@ -1400,6 +1398,39 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 		})
 		assert.NilError(t, err)
 		assert.Check(t, is.Len(otherResp.OrgMemberships.Edges, 0))
+	})
+
+	t.Run("multiple removals and invite acceptions keep only one user", func(t *testing.T) {
+		rejoiningMember, err := suite.Client.API.AddUserToOrgWithRole(localTestOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
+			OrganizationID: localTestOrg.Owner.OrganizationID,
+			UserID:         memberUser.ID,
+			Role:           &enums.RoleMember,
+		})
+		assert.NilError(t, err)
+
+		whereFilter := &testclient.OrgMembershipWhereInput{
+			UserID:         &memberUser.ID,
+			IncludeDeleted: new(true),
+		}
+
+		members, err := suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Member.UserCtx, whereFilter)
+		assert.NilError(t, err)
+		assert.Assert(t, is.Len(members.OrgMemberships.Edges, 1))
+
+		member := members.OrgMemberships.Edges[0].Node
+		assert.Check(t, is.Equal(member.ID, rejoiningMember.CreateOrgMembership.OrgMembership.ID))
+		assert.Check(t, !lo.FromPtr(member.IsDeleted))
+
+		_, err = suite.Client.API.RemoveUserFromOrg(localTestOrg.Owner.UserCtx, rejoiningMember.CreateOrgMembership.OrgMembership.ID)
+		assert.NilError(t, err)
+
+		members, err = suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Member.UserCtx, whereFilter)
+		assert.NilError(t, err)
+		assert.Assert(t, is.Len(members.OrgMemberships.Edges, 1))
+
+		member = members.OrgMemberships.Edges[0].Node
+		assert.Check(t, is.Equal(member.ID, rejoiningMember.CreateOrgMembership.OrgMembership.ID))
+		assert.Check(t, lo.FromPtr(member.IsDeleted))
 	})
 
 	t.Run("soft-deleted user are included still", func(t *testing.T) {

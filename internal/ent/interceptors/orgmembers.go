@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/common/fgascopes"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
@@ -296,15 +297,27 @@ func withOrgMembershipHistoryModifier(includeDeleted bool) func(*sql.Selector) {
 
 		sel := sql.Select(orgmembership.Columns...).
 			AppendSelectExprAs(sql.Raw("FALSE"), isDeletedProperty).
+			// the original org_memberships table does have the history timestamp
+			AppendSelectExprAs(sql.Raw("NULL"), orgmembershiphistory.FieldHistoryTime).
 			From(sql.Table(orgmembership.Table))
 
 		histSel := sql.Select(cols...).
 			AppendSelectExprAs(sql.Raw("TRUE"), isDeletedProperty).
+			AppendSelect(orgmembershiphistory.FieldHistoryTime).
 			From(sql.Table(orgmembershiphistory.Table)).
 			Where(sql.EQ(orgmembershiphistory.FieldOperation, history.OpTypeDelete))
 
-		s.From(sel.UnionAll(histSel).
-			As(orgmembership.Table))
+		latest := sql.SelectExpr(sql.Raw("DISTINCT ON (organization_id, user_id) *")).
+			From(sel.UnionAll(histSel).As("memberships")).
+			OrderBy(
+				orgmembership.FieldOrganizationID,
+				orgmembership.FieldUserID,
+				isDeletedProperty,
+				sql.Desc(orgmembershiphistory.FieldHistoryTime),
+				sql.Desc(orgmembership.FieldID),
+			)
+
+		s.From(latest.As(orgmembership.Table))
 
 		if includeDeleted {
 			s.AppendSelect(s.C(isDeletedProperty))
