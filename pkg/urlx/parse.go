@@ -3,6 +3,8 @@ package urlx
 import (
 	"net/url"
 	"strings"
+
+	"golang.org/x/net/publicsuffix"
 )
 
 const (
@@ -110,4 +112,58 @@ func WithoutQuery(rawURL string) string {
 // isHTTPScheme reports whether scheme is http or https
 func isHTTPScheme(scheme string) bool {
 	return scheme == schemeHTTP || scheme == schemeHTTPS
+}
+
+// ApexDomain returns the registrable (eTLD+1) domain for rawURL, e.g.
+// "www.mail.example.co.uk" -> "example.co.uk"
+func ApexDomain(rawURL string) (string, error) {
+	_, host, err := parseApex(rawURL)
+
+	return host, err
+}
+
+// parseApex parses rawURL and returns it alongside its registrable domain
+func parseApex(rawURL string) (*url.URL, string, error) {
+	parsed, err := Parse(rawURL)
+	if err != nil {
+		return nil, "", err
+	}
+
+	host, err := publicsuffix.EffectiveTLDPlusOne(parsed.Hostname())
+	if err != nil {
+		return nil, "", err
+	}
+
+	return parsed, host, nil
+}
+
+// SubdomainURL returns rawURL pointed at sub.<apex>, with any path, query and fragment
+// dropped, e.g. SubdomainURL("https://www.example.com/pricing", "status") ->
+// "https://status.example.com"
+func SubdomainURL(rawURL, sub string) (string, error) {
+	parsed, host, err := parseApex(rawURL)
+	if err != nil {
+		return "", err
+	}
+
+	parsed.Host = sub + "." + host
+	parsed.Path = ""
+	parsed.RawQuery = ""
+	parsed.Fragment = ""
+
+	return parsed.String(), nil
+}
+
+// SubpathURL returns the URL formed by pointing rawURL at path
+func SubpathURL(rawURL, path string) (string, error) {
+	parsed, err := Parse(rawURL)
+	if err != nil {
+		return "", err
+	}
+
+	parsed.Path = "/" + path
+	parsed.RawQuery = ""
+	parsed.Fragment = ""
+
+	return parsed.String(), nil
 }

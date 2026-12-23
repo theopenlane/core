@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/theopenlane/httpsling"
-	"golang.org/x/net/publicsuffix"
 	"golang.org/x/sync/errgroup"
 
 	"github.com/theopenlane/core/v2/pkg/urlx"
@@ -195,16 +194,7 @@ func wellKnownBaseURL(domain string) (string, error) {
 		return "", ErrInvalidDomain
 	}
 
-	if !strings.Contains(raw, "://") {
-		raw = "https://" + raw
-	}
-
-	parsed, err := urlx.Parse(raw)
-	if err != nil {
-		return "", err
-	}
-
-	host, err := publicsuffix.EffectiveTLDPlusOne(parsed.Hostname())
+	host, err := urlx.ApexDomain(raw)
 	if err != nil {
 		return "", err
 	}
