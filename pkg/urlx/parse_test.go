@@ -266,3 +266,96 @@ func TestWithoutQuery(t *testing.T) {
 		})
 	}
 }
+
+func TestApexDomain(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		rawURL  string
+		want    string
+		wantErr error
+	}{
+		{
+			name:   "subdomain collapses to registrable domain",
+			rawURL: "www.mail.example.co.uk",
+			want:   "example.co.uk",
+		},
+		{
+			name:   "bare domain is its own apex",
+			rawURL: "example.com",
+			want:   "example.com",
+		},
+		{
+			name:   "with scheme and path",
+			rawURL: "https://app.example.com/login",
+			want:   "example.com",
+		},
+		{
+			name:    "invalid url fails",
+			rawURL:  "https://",
+			wantErr: ErrMissingHost,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := ApexDomain(tc.rawURL)
+			if tc.wantErr != nil {
+				assert.ErrorIs(t, err, tc.wantErr)
+				return
+			}
+
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(tc.want, got))
+		})
+	}
+}
+
+func TestSubpathURL(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name    string
+		rawURL  string
+		path    string
+		want    string
+		wantErr error
+	}{
+		{
+			name:   "appends path to bare host",
+			rawURL: "example.com",
+			path:   "pricing",
+			want:   "https://example.com/pricing",
+		},
+		{
+			name:   "replaces existing path and drops query",
+			rawURL: "https://www.example.com/some/path?x=1",
+			path:   "security",
+			want:   "https://www.example.com/security",
+		},
+		{
+			name:    "invalid url fails",
+			rawURL:  "https://",
+			path:    "pricing",
+			wantErr: ErrMissingHost,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			got, err := SubpathURL(tc.rawURL, tc.path)
+			if tc.wantErr != nil {
+				assert.ErrorIs(t, err, tc.wantErr)
+				return
+			}
+
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(tc.want, got))
+		})
+	}
+}

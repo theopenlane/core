@@ -80080,7 +80080,7 @@ input CreateUserSettingInput {
   """
   whether the user has confirmed their email address
   """
-  emailConfirmed: Boolean
+  emailConfirmed: Boolean @readOnly
   """
   whether the user has two factor authentication enabled
   """
@@ -147756,7 +147756,7 @@ input UpdateUserSettingInput {
   """
   whether the user has confirmed their email address
   """
-  emailConfirmed: Boolean
+  emailConfirmed: Boolean @readOnly
   """
   whether the user has two factor authentication enabled
   """
@@ -149206,7 +149206,7 @@ type UserSetting implements Node @agentExcluded {
   """
   whether the user has confirmed their email address
   """
-  emailConfirmed: Boolean!
+  emailConfirmed: Boolean! @hidden(if: false)
   """
   specifies a user may complete authentication by verifying a WebAuthn capable device
   """

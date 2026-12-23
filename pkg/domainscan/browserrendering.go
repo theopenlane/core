@@ -218,8 +218,8 @@ func (c *Config) fetchCompliancePage(ctx context.Context, url string) (*Complian
 // fetchTrustCenterPages probes the trust center's root URL and a handful of
 // common subpaths and merges everything it can reach into a single TrustCenterPage
 func (c *Config) fetchTrustCenterPages(ctx context.Context, trustURL string) (*TrustCenterPage, error) {
-	if resolved := resolveRedirectTarget(ctx, trustURL); resolved != trustURL {
-		trustURL = resolved
+	if requester, err := scanRequester(); err == nil {
+		trustURL = urlx.ResolveRedirectTarget(ctx, requester, trustURL)
 	}
 
 	var pages []*TrustCenterPage
@@ -275,8 +275,8 @@ func (c *Config) fetchTrustCenterPage(ctx context.Context, url string) (*TrustCe
 // discoverSystemSubdomains probes systemSubdomainCandidates under url's apex domain for HTTP
 // reachability concurrently, returning whichever resolve as confirmed evidence of real systems
 func discoverSystemSubdomains(ctx context.Context, url string) []string {
-	apex, ok := apexDomain(url)
-	if !ok {
+	apex, err := urlx.ApexDomain(url)
+	if err != nil {
 		return nil
 	}
 
@@ -331,8 +331,8 @@ func (c *Config) GetCompanyData(ctx context.Context, url string) (*CompanyProfil
 
 	for i, sub := range companyProfileSubpaths {
 		g.Go(func() error {
-			pageURL, ok := subpathURL(url, sub)
-			if !ok {
+			pageURL, err := urlx.SubpathURL(url, sub)
+			if err != nil {
 				logx.FromContext(ctx).Debug().Str("subpath", sub).Msg("domainscan: subpath has no valid URL, skipping")
 				return nil
 			}
