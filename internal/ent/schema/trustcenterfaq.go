@@ -14,6 +14,7 @@ import (
 	"github.com/theopenlane/iam/entfga"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
@@ -119,7 +120,7 @@ func (TrustCenterFAQ) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				TrustCenter{}.Name(),
 			}),
-			entfga.CheckEditAccess[*generated.TrustCenterFAQMutation](),
+			rule.CheckParentAccess(entityops.SchemaTrustCenter),
 		),
 	)
 }

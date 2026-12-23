@@ -93,10 +93,6 @@ func ({{ $name }}) Annotations() []schema.Annotation {
 		// entx.SchemaGenSkip(true),
 		// entx.QueryGenSkip(true)
 
-		// the below annotation adds the entfga policy that will check access to the entity
-		// remove this annotation (or replace with another policy) if you want checks to be defined
-		// by another object
-		// uncomment after the first run
 		// entfga.SelfAccessChecks(),
 	}
 }
@@ -124,9 +120,7 @@ func ({{ $name }}) Policy() ent.Policy {
 		policy.WithMutationRules(
 			// add mutation rules here, the below is the recommended default
 			policy.CheckCreateAccess(),
-			// this needs to be commented out for the first run that had the entfga annotation
-			// the first run will generate the functions required based on the entfa annotation
-			// entfga.CheckEditAccess[*generated.{{ $name }}Mutation](),
+			// rule.CheckObjectAccess(),
 		),
 	)
 }

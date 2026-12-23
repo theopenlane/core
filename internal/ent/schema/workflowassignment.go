@@ -18,6 +18,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // WorkflowAssignment stores approval assignment records for workflow instances
@@ -181,7 +182,7 @@ func (WorkflowAssignment) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.CheckServiceCreateAccess(),
-			entfga.CheckEditAccess[*generated.WorkflowAssignmentMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

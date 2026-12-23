@@ -453,7 +453,7 @@ func (f Finding) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{Control{}.PluralName(), Review{}.PluralName()}),
 			policy.CheckCreateAccess(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.FindingMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

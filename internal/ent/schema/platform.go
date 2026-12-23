@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Platform holds the schema definition for the Platform entity
@@ -379,7 +380,7 @@ func (Platform) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.PlatformMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

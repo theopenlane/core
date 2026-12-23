@@ -293,7 +293,7 @@ func (a Asset) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				Platform{}.PluralName(),
 			}),
-			entfga.CheckEditAccess[*generated.AssetMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

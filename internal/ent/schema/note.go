@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Note holds the schema definition for the Note entity
@@ -254,7 +255,7 @@ func (n Note) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.AllowCreate(),
-			entfga.CheckEditAccess[*generated.NoteMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

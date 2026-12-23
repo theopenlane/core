@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
@@ -325,7 +326,7 @@ func (t TrustCenterSetting) Policy() ent.Policy {
 		),
 		policy.WithOnMutationRules(ent.OpUpdate|ent.OpUpdateOne|ent.OpDelete|ent.OpDeleteOne,
 			rule.AllowIfTrustCenterEditor(),
-			entfga.CheckEditAccess[*generated.TrustCenterSettingMutation](),
+			rule.CheckParentAccess(entityops.SchemaTrustCenter),
 		),
 	)
 }

@@ -135,7 +135,7 @@ func (t Subprocessor) Policy() ent.Policy {
 		),
 		policy.WithMutationRules(
 			policy.CheckOrgWriteAccess(),
-			entfga.CheckEditAccess[*generated.SubprocessorMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

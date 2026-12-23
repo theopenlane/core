@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // CampaignTarget holds the schema definition for the CampaignTarget entity
@@ -223,7 +224,7 @@ func (CampaignTarget) Policy() ent.Policy {
 				Campaign{}.PluralName(),
 			}),
 			policy.CanEditObjectUnderParents([]string{Campaign{}.Name()}, policy.ParentIDFromMutation),
-			entfga.CheckEditAccess[*generated.CampaignTargetMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

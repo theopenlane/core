@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Campaign holds the schema definition for the Campaign entity
@@ -377,7 +378,7 @@ func (Campaign) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.CampaignMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

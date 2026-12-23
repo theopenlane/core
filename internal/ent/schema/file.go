@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // File defines the file schema.
@@ -268,7 +269,7 @@ func (f File) Policy() ent.Policy {
 		policy.WithOnMutationRules(
 			// check permissions on delete and update operations, creation is handled by the parent object
 			ent.OpDelete|ent.OpDeleteOne|ent.OpUpdate|ent.OpUpdateOne,
-			entfga.CheckEditAccess[*generated.FileMutation](),
+			rule.CheckObjectAccess(),
 		),
 		policy.WithMutationRules(
 			policy.AllowCreate(),

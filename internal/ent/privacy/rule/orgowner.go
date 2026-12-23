@@ -47,8 +47,12 @@ func DenyIfNotInOrganization() privacy.MutationRule {
 			return checkOrgMembershipMutation(ctx, m, orgID)
 		case *generated.GroupMembershipMutation:
 			return checkGroupMembershipMutation(ctx, m, orgID)
+		case *generated.GroupSettingMutation:
+			return checkGroupSettingMutation(ctx, m, orgID)
 		case *generated.ProgramMembershipMutation:
 			return checkProgramMembershipMutation(ctx, m, orgID)
+		case *generated.ReportMembershipMutation:
+			return checkReportMembershipMutation(ctx, m, orgID)
 		}
 
 		// if it was not a special case, we can skip for any other create requests
@@ -192,10 +196,58 @@ func checkProgramMembershipMutation(ctx context.Context, m ent.Mutation, orgID s
 
 	member, err := mut.Client().ProgramMembership.Get(ctx, memberID)
 	if err != nil {
-		return privacy.Skipf("unable to get group membership: %v", err)
+		return privacy.Skipf("unable to get program membership: %v", err)
 	}
 
 	if err := EnsureObjectInOrganization(ctx, m, "program", member.ProgramID, orgID); access.Deny(err) {
+		return err
+	}
+
+	return privacy.Skip
+}
+
+// checkReportMembershipMutation ensures the membership object belongs to the organization
+// it will only ever return skip or deny; this is never intended to approve access
+func checkReportMembershipMutation(ctx context.Context, m ent.Mutation, orgID string) error {
+	mut := m.(*generated.ReportMembershipMutation)
+
+	memberID, ok := mut.ID()
+	if !ok || memberID == "" {
+		return privacy.Skip
+	}
+
+	member, err := mut.Client().ReportMembership.Get(ctx, memberID)
+	if err != nil {
+		return privacy.Skipf("unable to get report membership: %v", err)
+	}
+
+	if err := EnsureObjectInOrganization(ctx, m, "report", member.ReportID, orgID); access.Deny(err) {
+		return err
+	}
+
+	return privacy.Skip
+}
+
+// checkGroupSettingMutation ensures the group setting belongs to the organization
+// it will only ever return skip or deny; this is never intended to approve access
+func checkGroupSettingMutation(ctx context.Context, m ent.Mutation, orgID string) error {
+	mut := m.(*generated.GroupSettingMutation)
+
+	if mut.Op().Is(ent.OpCreate) {
+		return privacy.Skip
+	}
+
+	settingID, ok := mut.ID()
+	if !ok || settingID == "" {
+		return privacy.Skip
+	}
+
+	setting, err := mut.Client().GroupSetting.Get(auth.WithOrgInternalReadCaller(ctx, orgID), settingID)
+	if err != nil {
+		return privacy.Skipf("unable to get group setting: %v", err)
+	}
+
+	if err := EnsureObjectInOrganization(ctx, m, "group", setting.GroupID, orgID); access.Deny(err) {
 		return err
 	}
 

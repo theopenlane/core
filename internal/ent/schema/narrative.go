@@ -14,6 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Narrative defines the narrative schema
@@ -142,7 +143,7 @@ func (n Narrative) Policy() ent.Policy {
 				Program{}.PluralName(),
 			}),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.NarrativeMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

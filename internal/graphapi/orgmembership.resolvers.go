@@ -59,6 +59,17 @@ func (r *mutationResolver) CreateBulkOrgMembership(ctx context.Context, input []
 		return nil, rout.NewMissingRequiredFieldError("owner_id")
 	}
 
+	orgID, err := auth.GetOrganizationIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, item := range input {
+		if item != nil && item.OrganizationID == "" {
+			item.OrganizationID = orgID
+		}
+	}
+
 	return r.bulkCreateOrgMembership(ctx, input)
 }
 
@@ -90,6 +101,17 @@ func (r *mutationResolver) CreateBulkCSVOrgMembership(ctx context.Context, input
 
 	if err := resolveCSVReferencesForSchema(ctx, "OrgMembership", data); err != nil {
 		return nil, err
+	}
+
+	orgID, err := auth.GetOrganizationIDFromContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	for _, row := range data {
+		if row != nil && row.Input.OrganizationID == "" {
+			row.Input.OrganizationID = orgID
+		}
 	}
 
 	return r.bulkCreateCSVOrgMembership(ctx, data)

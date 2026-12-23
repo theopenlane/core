@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Remediation defines the remediation schema.
@@ -325,7 +326,7 @@ func (r Remediation) Policy() ent.Policy {
 		policy.WithMutationRules(
 			policy.CheckOrgWriteAccess(),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.RemediationMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

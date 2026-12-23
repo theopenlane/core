@@ -287,7 +287,7 @@ func createGroupParentTuple(orgID, groupID string, isPublic bool) ([]fgax.TupleK
 func defaultGroupSettings(ctx context.Context, m *generated.GroupMutation) (string, error) {
 	input := generated.CreateGroupSettingInput{}
 
-	groupSetting, err := m.Client().GroupSetting.Create().SetInput(input).Save(ctx)
+	groupSetting, err := m.Client().GroupSetting.Create().SetInput(input).Save(auth.WithInternalOperationContext(ctx))
 	if err != nil {
 		return "", err
 	}

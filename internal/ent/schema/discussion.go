@@ -9,6 +9,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/iam/entfga"
@@ -158,7 +159,8 @@ func (Discussion) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.AllowCreate(),
-			entfga.CheckEditAccess[*generated.DiscussionMutation](),
+			rule.CheckIfCommentOnly(),
+			rule.CheckObjectAccess(),
 		),
 	)
 }
