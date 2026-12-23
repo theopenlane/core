@@ -723,8 +723,8 @@ github.com/openfga/language/pkg/go v0.3.2 h1:QN/cBYzL50RzEh46e+7ILvFeBs0exge7Sia
 github.com/openfga/language/pkg/go v0.3.2/go.mod h1:Ia3Luc0WcZdLogjjnFFKbce8+427wwlDaUG3dREZVCY=
 github.com/openfga/openfga v1.23.1 h1:PbtemR2OGZYwerO4GDTKsnzY1dYKNkjO7b+wuTpbR24=
 github.com/openfga/openfga v1.23.1/go.mod h1:ScLeLaN5ba9Y1p4aHoN7nkW7E+R6MSBiDbxpxAQpd4E=
-github.com/oracle/oci-go-sdk/v65 v65.133.0 h1:Vs+QmDmHGTVA5TedU6q9DvitL1cbVYWqxAdWhGDN/SU=
-github.com/oracle/oci-go-sdk/v65 v65.133.0/go.mod h1:87yiCsoPSaOZkpt5KIEEThoSirgT8WolahE3I5/qz78=
+github.com/oracle/oci-go-sdk/v65 v65.134.0 h1:H3na4wnLi2IWkXwVGLnnfVa6PPj0WT/iQBsS1nDBVag=
+github.com/oracle/oci-go-sdk/v65 v65.134.0/go.mod h1:87yiCsoPSaOZkpt5KIEEThoSirgT8WolahE3I5/qz78=
 github.com/ory/dockertest/v3 v3.12.0 h1:3oV9d0sDzlSQfHtIaB5k6ghUCVMVLpAY8hwrqoCyRCw=
 github.com/ory/dockertest/v3 v3.12.0/go.mod h1:aKNDTva3cp8dwOWwb9cWuX84aH5akkxXRvO7KCwWVjE=
 github.com/pandatix/go-abnf v0.5.5 h1:EXex5KkRQx4Dm6GnpAcQnIMBs9KiK0uf8p/wq+4t9PM=
