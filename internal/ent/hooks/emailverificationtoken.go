@@ -70,9 +70,9 @@ func sendVerificationEmail(ctx context.Context, user *generated.User) error {
 	}
 
 	return sendSystemEmail(ctx, emaildef.VerifyEmailOp.Name(), emaildef.VerifyEmailRequest{
-		Email: user.Email,
+		Email:     user.Email,
 		FirstName: user.FirstName,
-		LastName: user.LastName,
-		Token: token,
+		LastName:  user.LastName,
+		Token:     token,
 	})
 }
