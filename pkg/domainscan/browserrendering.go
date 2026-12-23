@@ -14,7 +14,6 @@ import (
 	"github.com/theopenlane/httpsling"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/logx"
 )
 
@@ -412,12 +411,12 @@ func (c *Config) fetchCompanyProfilePage(ctx context.Context, url, promptSuffix 
 // promptSuffix, if non-empty, is appended to the base prompt for kind, letting callers hand the model
 // verified facts (e.g. confirmed-reachable subdomains) it can't discover from the rendered page alone
 func (c *Config) browserRendering(ctx context.Context, target string, kind PromptType, promptSuffix string) (*browser_rendering.JsonNewResponse, error) {
-	client := cloudflare.NewClient(c.clientOptions()...)
-
-	if parsed, err := urlx.Parse(target); err == nil {
-		target = parsed.String()
+	target, err := validateURL(ctx, target)
+	if err != nil {
+		return nil, err
 	}
 
+	client := cloudflare.NewClient(c.clientOptions()...)
 	params := c.getBrowserRenderingJSONParams(target, getPrompt(kind)+promptSuffix, kind)
 
 	var lastErr error

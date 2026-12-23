@@ -2,6 +2,7 @@ package domainscan
 
 import (
 	"context"
+	"net"
 	"net/http"
 	"net/url"
 	"sync"
@@ -40,6 +41,19 @@ func parseApex(rawURL string) (*url.URL, string, bool) {
 	}
 
 	return parsed, host, true
+}
+
+func validateURL(ctx context.Context, rawURL string) (string, error) {
+	parsed, err := urlx.Parse(rawURL)
+	if err != nil {
+		return "", err
+	}
+
+	if _, err := net.DefaultResolver.LookupHost(ctx, fqdn(parsed.Hostname())); err != nil {
+		return "", err
+	}
+
+	return parsed.String(), nil
 }
 
 // absoluteURL returns rawURL with a scheme, so a bare host such as "example.com" becomes
