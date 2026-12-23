@@ -417,7 +417,7 @@ coreConfiguration:
     recoverycodelength: 8  # @schema type:integer; default:8
     maxfailedattempts: 5  # @schema type:integer; default:5
     failurewindow: "15m0s"  # @schema type:integer; default:15m
-  # -- Ratelimit contains the configuration for the global rate limiter applied to all requests
+  # -- Ratelimit contains the configuration for the default rate limiter applied to routes that do not belong to a rate limit tier
   ratelimit:
     enabled: false  # @schema type:boolean; default:false
     # -- Options enables configuring multiple concurrent rate windows that must all pass.
@@ -481,6 +481,94 @@ coreConfiguration:
     sendretryafterheader: false  # @schema type:boolean; default:true
     # -- DryRun enables logging rate limit decisions without blocking requests.
     dryrun: true  # @schema type:boolean; default:true
+  # -- RatelimitTiers contains the rate limiter settings applied to each group of routes
+  ratelimittiers:
+    # -- Auth is the strict tier for credential endpoints that are common brute-force targets (login, register, TOTP)
+    auth:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 10  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
+    # -- Email is the tier for endpoints that trigger outbound email, limiting mailbox-flooding abuse
+    email:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 5  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
+    # -- AuthFlow is the tier for OAuth/SSO/WebAuthn and token-mint flows that legitimate clients hit only a few times, including
+    # the authenticated consent and approval steps of those flows
+    authflow:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 30  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
+    # -- PublicStatic is the generous tier for public, cheap, cacheable endpoints (static assets, well-known, discovery)
+    publicstatic:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 120  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
+    # -- Anonymous is the tier for unauthenticated endpoints that serve visitors holding a link or token rather than a login
+    # (share links, email subscriptions, trust center sessions)
+    anonymous:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 120  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
+    # -- Webhook is the tier for inbound provider webhooks, which arrive in bursts from a small set of provider addresses
+    webhook:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 600  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
+    # -- Graph is the tier for the GraphQL endpoints, applied ahead of authentication and resolver work
+    graph:
+      # -- Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter
+      enabled: true  # @schema type:boolean; default:true
+      # -- DryRun logs rate limit decisions for the group without blocking requests
+      dryrun: true  # @schema type:boolean; default:true
+      # -- Requests is the number of requests allowed within the window
+      requests: 1200  # @schema type:integer
+      # -- Window is the duration of the sliding window
+      window: "1m0s"  # @schema type:integer; default:1m
+      # -- SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request
+      sendretryafterheader: true  # @schema type:boolean; default:true
   # -- ObjectStorage contains the configuration for the object storage backend
   objectstorage:
     # -- Enabled indicates if object storage is enabled
@@ -972,13 +1060,17 @@ coreConfiguration:
       macrocalltracking: false  # @schema type:boolean; default:false
       evaloptimize: true  # @schema type:boolean; default:true
       trackstate: false  # @schema type:boolean; default:false
-    gala:
-      enabled: false  # @schema type:boolean; default:false
-      workercount: 10  # @schema type:integer; default:10
-      maxretries: 5  # @schema type:integer; default:5
-      failonenqueueerror: false  # @schema type:boolean; default:false
-      queuename: "events"  # @schema type:string; default:events
     webhookallowprivateaddresses: false  # @schema type:boolean; default:false
+  # -- Gala contains the configuration for the durable event runtime
+  gala:
+    # -- Enabled starts the gala runtime and its queue workers
+    enabled: false  # @schema type:boolean; default:false
+    # -- WorkerCount sets the queue worker concurrency
+    workercount: 10  # @schema type:integer; default:10
+    # -- MaxRetries sets the max attempts for a gala dispatch job
+    maxretries: 5  # @schema type:integer; default:5
+    # -- QueueName is the queue used for durable gala dispatch jobs
+    queuename: "events"  # @schema type:string; default:events
   # -- Cloudflare contains configuration for Cloudflare integration
   cloudflare:
     # -- Enabled toggles the Cloudflare snapshot handler
@@ -1150,6 +1242,62 @@ externalSecrets:
       secretKey: "CORE_RATELIMITUNMATCHED_FORWARDERSECRET"  # @schema type:string
       # -- Remote key in GCP Secret Manager
       remoteKey: "core-ratelimitunmatched-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-auth-forwardersecret secret configuration
+    core-ratelimittiers-auth-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.auth.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_AUTH_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-auth-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-email-forwardersecret secret configuration
+    core-ratelimittiers-email-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.email.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_EMAIL_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-email-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-authflow-forwardersecret secret configuration
+    core-ratelimittiers-authflow-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.authflow.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_AUTHFLOW_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-authflow-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-publicstatic-forwardersecret secret configuration
+    core-ratelimittiers-publicstatic-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.publicstatic.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_PUBLICSTATIC_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-publicstatic-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-anonymous-forwardersecret secret configuration
+    core-ratelimittiers-anonymous-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.anonymous.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_ANONYMOUS_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-anonymous-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-webhook-forwardersecret secret configuration
+    core-ratelimittiers-webhook-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.webhook.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_WEBHOOK_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-webhook-forwardersecret"  # @schema type:string
+    # -- core-ratelimittiers-graph-forwardersecret secret configuration
+    core-ratelimittiers-graph-forwardersecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for ratelimittiers.graph.forwardersecret
+      secretKey: "CORE_RATELIMITTIERS_GRAPH_FORWARDERSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-ratelimittiers-graph-forwardersecret"  # @schema type:string
     # -- core-objectstorage-providers-s3-credentials-accesskeyid secret configuration
     core-objectstorage-providers-s3-credentials-accesskeyid:
       # -- Enable this external secret

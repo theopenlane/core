@@ -148,6 +148,35 @@ func TestEmailVerificationConfig_VerifyEmailAddress(t *testing.T) {
 	}
 }
 
+func TestEmailVerifier_IsBlockedSubdomain(t *testing.T) {
+
+	cfg := EmailVerificationConfig{
+		Enabled: true,
+		BlockedDomains: []string{
+			"icloud.com",
+		},
+	}
+
+	verifier := cfg.NewVerifier()
+
+	tests := []struct {
+		domain string
+	}{
+		{
+			domain: "mail.icloud.com",
+		},
+		{
+			domain: "private.icloud.com",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.domain, func(t *testing.T) {
+			assert.Check(t, is.Equal(true, verifier.isBlockedSubdomain(tt.domain)))
+		})
+	}
+}
+
 func TestValidateNormalizedEmail(t *testing.T) {
 	tests := []struct {
 		name    string

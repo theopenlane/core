@@ -25,6 +25,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Program holds the schema definition for the Program entity
@@ -341,7 +342,7 @@ func (p Program) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.ProgramMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

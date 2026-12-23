@@ -111,6 +111,62 @@ func TestOrganizationsPendingDeletionTemplateRender(t *testing.T) {
 	}
 }
 
+func TestFileOrphanSweepTemplateRender(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name     string
+		input    FileOrphanSweepMessage
+		expected string
+	}{
+		{
+			name: "without dry run",
+			input: FileOrphanSweepMessage{
+				Deleted: []FileBucketCount{
+					{Provider: "r2", Bucket: "ol-trust-center", Count: 25},
+					{Provider: "s3", Bucket: "opln", Count: 94},
+				},
+				Active: []FileBucketCount{
+					{Provider: "r2", Bucket: "ol-trust-center", Count: 75},
+					{Provider: "r2", Bucket: "opln", Count: 7329},
+				},
+			},
+			expected: `File orphan sweep summary
+Deletion summary:
+- provider: r2 bucket: ol-trust-center count: 25
+- provider: s3 bucket: opln count: 94
+Active files:
+- provider: r2 bucket: ol-trust-center count: 75
+- provider: r2 bucket: opln count: 7329
+`,
+		},
+		{
+			name: "with dry run",
+			input: FileOrphanSweepMessage{
+				Deleted: []FileBucketCount{{Provider: "s3", Bucket: "opln", Count: 3}},
+				Active:  []FileBucketCount{{Provider: "s3", Bucket: "opln", Count: 12}},
+				DryRun:  true,
+			},
+			expected: `[Dry run] File orphan sweep summary
+Deletion summary:
+- provider: s3 bucket: opln count: 3
+Active files:
+- provider: s3 bucket: opln count: 12
+`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+
+			var buf bytes.Buffer
+			assert.NilError(t, fileOrphanSweepTemplate.Execute(&buf, tt.input))
+			assert.Equal(t, buf.String(), tt.expected)
+		})
+	}
+}
+
 func TestSlackClientSendTextEmpty(t *testing.T) {
 	t.Parallel()
 

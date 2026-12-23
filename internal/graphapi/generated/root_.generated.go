@@ -60,6 +60,7 @@ type ResolverRoot interface {
 	VulnerabilityGroupByBucket() VulnerabilityGroupByBucketResolver
 	WorkflowInstance() WorkflowInstanceResolver
 	WorkflowProposal() WorkflowProposalResolver
+	CreateAccessGrantInput() CreateAccessGrantInputResolver
 	CreateDiscussionInput() CreateDiscussionInputResolver
 	CreateEntityInput() CreateEntityInputResolver
 	CreateGroupInput() CreateGroupInputResolver
@@ -67,6 +68,7 @@ type ResolverRoot interface {
 	CreateNotificationInput() CreateNotificationInputResolver
 	CreateOrganizationInput() CreateOrganizationInputResolver
 	CreateTrustCenterFAQInput() CreateTrustCenterFAQInputResolver
+	UpdateAccessGrantInput() UpdateAccessGrantInputResolver
 	UpdateActionPlanInput() UpdateActionPlanInputResolver
 	UpdateControlImplementationInput() UpdateControlImplementationInputResolver
 	UpdateControlInput() UpdateControlInputResolver
@@ -56319,6 +56321,24 @@ type AccessGrantDeletePayload {
         id: ID!
     ): AccessGrantUpdatePayload!
 }
+
+extend input CreateAccessGrantInput {
+    """
+    IDs of the trust center documents the accessGrant gives access to
+    """
+    trustCenterDocIDs: [ID!]
+}
+
+extend input UpdateAccessGrantInput {
+    """
+    IDs of the trust center documents to add to the accessGrant
+    """
+    addTrustCenterDocIDs: [ID!]
+    """
+    IDs of the trust center documents to remove from the accessGrant
+    """
+    removeTrustCenterDocIDs: [ID!]
+}
 `, BuiltIn: false},
 	{Name: "../schema/actionplan.graphql", Input: `extend type ActionPlan {
     """
@@ -74206,7 +74226,6 @@ input CreateAccessGrantInput {
   expiresAt: Time
   ownerID: ID
   trustCenterID: ID
-  trustCenterDocIDs: [ID!]
 }
 """
 CreateActionPlanInput is used for create ActionPlan object.
@@ -139463,9 +139482,6 @@ input UpdateAccessGrantInput {
   """
   expiresAt: Time
   clearExpiresAt: Boolean
-  addTrustCenterDocIDs: [ID!]
-  removeTrustCenterDocIDs: [ID!]
-  clearTrustCenterDocs: Boolean
 }
 """
 UpdateActionPlanInput is used for update ActionPlan object.

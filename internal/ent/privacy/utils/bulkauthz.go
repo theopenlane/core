@@ -2,6 +2,7 @@ package utils
 
 import (
 	"context"
+	"strings"
 	"sync"
 
 	"entgo.io/ent"
@@ -122,4 +123,20 @@ func CheckAccess(ctx context.Context, client *fgax.Client, ac fgax.AccessCheck) 
 	batch.checks[key] = access
 
 	return access, nil
+}
+
+// NewOrganizationContextKey creates the email domain context for FGA access checks.
+func NewOrganizationContextKey(e string) *map[string]any {
+	domain := e
+	if strings.Contains(e, "@") {
+		domain = strings.Split(e, "@")[1]
+	}
+
+	if domain == "" {
+		return nil
+	}
+
+	return &map[string]any{
+		"email_domain": domain,
+	}
 }

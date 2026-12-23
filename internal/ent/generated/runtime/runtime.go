@@ -301,10 +301,13 @@ func init() {
 	}
 	accessgrantdocumentMixinHooks0 := accessgrantdocumentMixin[0].Hooks()
 	accessgrantdocumentMixinHooks1 := accessgrantdocumentMixin[1].Hooks()
+	accessgrantdocumentHooks := schema.AccessGrantDocument{}.Hooks()
 
 	accessgrantdocument.Hooks[1] = accessgrantdocumentMixinHooks0[0]
 
 	accessgrantdocument.Hooks[2] = accessgrantdocumentMixinHooks1[0]
+
+	accessgrantdocument.Hooks[3] = accessgrantdocumentHooks[0]
 	accessgrantdocumentMixinFields0 := accessgrantdocumentMixin[0].Fields()
 	_ = accessgrantdocumentMixinFields0
 	accessgrantdocumentMixinFields3 := accessgrantdocumentMixin[3].Fields()
@@ -7867,8 +7870,6 @@ func init() {
 	tagdefinition.Hooks[5] = tagdefinitionMixinHooks8[0]
 
 	tagdefinition.Hooks[6] = tagdefinitionHooks[0]
-
-	tagdefinition.Hooks[7] = tagdefinitionHooks[1]
 	tagdefinitionMixinInters3 := tagdefinitionMixin[3].Interceptors()
 	tagdefinitionMixinInters7 := tagdefinitionMixin[7].Interceptors()
 	tagdefinition.Interceptors[0] = tagdefinitionMixinInters3[0]
@@ -9959,10 +9960,6 @@ func init() {
 	workflowdefinitionDescApprovalEdges := workflowdefinitionFields[13].Descriptor()
 	// workflowdefinition.DefaultApprovalEdges holds the default value on creation for the approval_edges field.
 	workflowdefinition.DefaultApprovalEdges = workflowdefinitionDescApprovalEdges.Default.([]string)
-	// workflowdefinitionDescDefinitionJSON is the schema descriptor for definition_json field.
-	workflowdefinitionDescDefinitionJSON := workflowdefinitionFields[15].Descriptor()
-	// workflowdefinition.DefinitionJSONValidator is a validator for the "definition_json" field. It is called by the builders before save.
-	workflowdefinition.DefinitionJSONValidator = workflowdefinitionDescDefinitionJSON.Validators[0].(func(models.WorkflowDefinitionDocument) error)
 	// workflowdefinitionDescID is the schema descriptor for id field.
 	workflowdefinitionDescID := workflowdefinitionMixinFields4[0].Descriptor()
 	// workflowdefinition.DefaultID holds the default value on creation for the id field.

@@ -23,6 +23,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/mixin"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // Assessment stores information about an questionnaire filled out
@@ -136,7 +137,7 @@ func (Assessment) Policy() ent.Policy {
 			policy.CheckCreateAccess(),
 			policy.CheckOrgWriteAccess(),
 			policy.CanCreateObjectsUnderParents([]string{Campaign{}.PluralName()}),
-			entfga.CheckEditAccess[*generated.AssessmentMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

@@ -88,7 +88,7 @@ require (
 	github.com/olekukonko/tablewriter v1.1.5
 	github.com/openfga/go-sdk v0.8.4
 	github.com/openfga/language/pkg/go v0.3.2
-	github.com/oracle/oci-go-sdk/v65 v65.133.0
+	github.com/oracle/oci-go-sdk/v65 v65.134.0
 	github.com/ossf/osv-schema/bindings/go v0.0.0-20261216225711-40c23c7f09b7
 	github.com/pandatix/go-cvss v0.6.4
 	github.com/pdfcpu/pdfcpu v0.16.4
@@ -98,7 +98,7 @@ require (
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/prometheus/client_golang v1.25.0
 	github.com/redis/go-redis/v9 v9.24.1
-	github.com/resend/resend-go/v4 v4.16.1
+	github.com/resend/resend-go/v4 v4.17.0
 	github.com/riverqueue/river v0.51.2
 	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.2
 	github.com/riverqueue/river/rivertype v0.51.2
@@ -121,11 +121,11 @@ require (
 	github.com/theopenlane/echo-prometheus v0.1.0
 	github.com/theopenlane/echox v0.4.1
 	github.com/theopenlane/eddy v0.1.0
-	github.com/theopenlane/entx v0.39.2
+	github.com/theopenlane/entx v0.39.3
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/gqlgen-plugins v0.19.4
 	github.com/theopenlane/httpsling v0.3.0
-	github.com/theopenlane/iam v0.43.5
+	github.com/theopenlane/iam v0.43.6
 	github.com/theopenlane/logx v0.1.1
 	github.com/theopenlane/newman v0.7.0
 	github.com/theopenlane/riverboat v0.14.8
@@ -134,12 +134,12 @@ require (
 	github.com/urfave/cli/v3 v3.15.0
 	github.com/vektah/gqlparser/v2 v2.5.64
 	github.com/vmihailenco/msgpack/v5 v5.4.1
-	github.com/yuin/goldmark/v2 v2.1.17
+	github.com/yuin/goldmark/v2 v2.2.0
 	github.com/zitadel/oidc/v3 v3.55.1
 	github.com/zitadel/zitadel-go/v3 v3.30.1
 	goauthentik.io/api/v3 v3.2026110.0
 	gocloud.dev v0.50.0
-	golang.org/x/crypto v0.61.0
+	golang.org/x/crypto v0.62.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0
 	golang.org/x/oauth2 v0.38.0

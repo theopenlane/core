@@ -912,6 +912,135 @@ data:
       dryrun: {{ .Values.openlane.coreConfiguration.ratelimitunmatched.dryrun }}
       {{- end }}
     {{- end }}
+    {{- if .Values.openlane.coreConfiguration.ratelimittiers }}
+    ratelimittiers:
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.auth }}
+      auth:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.auth.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.auth.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.auth.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.auth.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.auth.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.auth.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.auth.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.auth.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.auth.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.auth.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.email }}
+      email:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.email.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.email.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.email.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.email.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.email.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.email.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.email.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.email.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.email.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.email.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.authflow }}
+      authflow:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.authflow.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.authflow.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.authflow.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.authflow.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.authflow.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.authflow.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.authflow.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.authflow.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.authflow.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.authflow.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.publicstatic }}
+      publicstatic:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.publicstatic.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.anonymous }}
+      anonymous:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.anonymous.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.anonymous.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.anonymous.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.anonymous.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.anonymous.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.anonymous.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.anonymous.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.anonymous.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.anonymous.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.anonymous.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.webhook }}
+      webhook:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.webhook.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.webhook.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.webhook.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.webhook.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.webhook.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.webhook.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.webhook.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.webhook.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.webhook.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.webhook.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.ratelimittiers.graph }}
+      graph:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.graph.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.ratelimittiers.graph.enabled }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.graph.dryrun) }}
+        dryrun: {{ .Values.openlane.coreConfiguration.ratelimittiers.graph.dryrun }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.graph.requests }}
+        requests: {{ .Values.openlane.coreConfiguration.ratelimittiers.graph.requests }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.ratelimittiers.graph.window }}
+        window: {{ .Values.openlane.coreConfiguration.ratelimittiers.graph.window | quote }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.ratelimittiers.graph.sendretryafterheader) }}
+        sendretryafterheader: {{ .Values.openlane.coreConfiguration.ratelimittiers.graph.sendretryafterheader }}
+        {{- end }}
+      {{- end }}
+    {{- end }}
     {{- if .Values.openlane.coreConfiguration.objectstorage }}
     objectstorage:
       {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.objectstorage.enabled) }}
@@ -1699,26 +1828,23 @@ data:
         trackstate: {{ .Values.openlane.coreConfiguration.workflows.cel.trackstate }}
         {{- end }}
       {{- end }}
-      {{- if .Values.openlane.coreConfiguration.workflows.gala }}
-      gala:
-        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.workflows.gala.enabled) }}
-        enabled: {{ .Values.openlane.coreConfiguration.workflows.gala.enabled }}
-        {{- end }}
-        {{- if .Values.openlane.coreConfiguration.workflows.gala.workercount }}
-        workercount: {{ .Values.openlane.coreConfiguration.workflows.gala.workercount }}
-        {{- end }}
-        {{- if .Values.openlane.coreConfiguration.workflows.gala.maxretries }}
-        maxretries: {{ .Values.openlane.coreConfiguration.workflows.gala.maxretries }}
-        {{- end }}
-        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.workflows.gala.failonenqueueerror) }}
-        failonenqueueerror: {{ .Values.openlane.coreConfiguration.workflows.gala.failonenqueueerror }}
-        {{- end }}
-        {{- if .Values.openlane.coreConfiguration.workflows.gala.queuename }}
-        queuename: {{ .Values.openlane.coreConfiguration.workflows.gala.queuename | quote }}
-        {{- end }}
-      {{- end }}
       {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.workflows.webhookallowprivateaddresses) }}
       webhookallowprivateaddresses: {{ .Values.openlane.coreConfiguration.workflows.webhookallowprivateaddresses }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.openlane.coreConfiguration.gala }}
+    gala:
+      {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.gala.enabled) }}
+      enabled: {{ .Values.openlane.coreConfiguration.gala.enabled }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.gala.workercount }}
+      workercount: {{ .Values.openlane.coreConfiguration.gala.workercount }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.gala.maxretries }}
+      maxretries: {{ .Values.openlane.coreConfiguration.gala.maxretries }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.gala.queuename }}
+      queuename: {{ .Values.openlane.coreConfiguration.gala.queuename | quote }}
       {{- end }}
     {{- end }}
     {{- if .Values.openlane.coreConfiguration.cloudflare }}

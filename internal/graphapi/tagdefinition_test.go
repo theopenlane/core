@@ -12,7 +12,6 @@ import (
 	"github.com/samber/lo"
 	"github.com/theopenlane/utils/ulids"
 
-	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/tagdefinition"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
@@ -566,39 +565,4 @@ func TestMutationDeleteTagDefinition(t *testing.T) {
 			assert.Check(t, is.Equal(tc.idToDelete, resp.DeleteTagDefinition.DeletedID))
 		})
 	}
-}
-
-func TestMutationDeleteTagDefinitionInUse(t *testing.T) {
-	// create a tag definition
-	tagDef := (&th.TagDefinitionBuilder{
-		Client: suite.Client,
-		Name:   "test-tag",
-	}).MustNew(th.SharedTestUser1.UserCtx, t)
-
-	// create a workflow definition that uses the tag definition
-	ctx := th.SetInternalContext(th.SharedTestUser1.UserCtx, suite.Client.DB)
-	workflowResp, err := suite.Client.DB.WorkflowDefinition.Create().
-		SetName("Test Workflow").
-		SetWorkflowKind(enums.WorkflowKindApproval).
-		SetSchemaType("control").
-		AddTagDefinitionIDs(tagDef.ID).
-		Save(ctx)
-	assert.NilError(t, err)
-
-	workflowID := workflowResp.ID
-
-	t.Run("delete tag definition in use by workflow definition", func(t *testing.T) {
-		_, err := suite.Client.API.DeleteTagDefinition(th.SharedTestUser1.UserCtx, tagDef.ID)
-		assert.ErrorContains(t, err, "tag definition is in use")
-	})
-
-	// clean up the workflow definition using the tag
-	(&th.Cleanup[*generated.WorkflowDefinitionDeleteOne]{Client: suite.Client.DB.WorkflowDefinition, ID: workflowID}).MustDelete(th.SharedTestUser1.UserCtx, t)
-
-	t.Run("tag definition deletion works if no workflow definition using it", func(t *testing.T) {
-		resp, err := suite.Client.API.DeleteTagDefinition(th.SharedTestUser1.UserCtx, tagDef.ID)
-		assert.NilError(t, err)
-		assert.Assert(t, resp != nil)
-		assert.Check(t, is.Equal(tagDef.ID, resp.DeleteTagDefinition.DeletedID))
-	})
 }

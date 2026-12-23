@@ -412,7 +412,7 @@ func (Task) Policy() ent.Policy {
 			// all users should be allowed to create a task
 			policy.AllowCreate(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.TaskMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

@@ -17,6 +17,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
 	"github.com/theopenlane/gqlgen-plugins/graphutils"
+	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
@@ -330,7 +331,12 @@ func (r *createGroupInputResolver) CreateGroupSettings(ctx context.Context, obj 
 		return rout.ErrPermissionDenied
 	}
 
-	groupSettings, err := withTransactionalMutation(ctx).GroupSetting.Create().SetInput(*data).Save(ctx)
+	saveCtx := ctx
+	if data.GroupID == nil || *data.GroupID == "" {
+		saveCtx = auth.WithInternalOperationContext(ctx)
+	}
+
+	groupSettings, err := withTransactionalMutation(ctx).GroupSetting.Create().SetInput(*data).Save(saveCtx)
 	if err != nil {
 		return parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "group"})
 	}

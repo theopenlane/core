@@ -464,7 +464,7 @@ func (e Entity) Policy() ent.Policy {
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.EntityMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

@@ -252,6 +252,11 @@ func decodeDispatchEnvelope(payload []byte) (Envelope, error) {
 
 // Work processes one River dispatch job and invokes Gala dispatch
 func (w *riverDispatchWorker) Work(ctx context.Context, job *river.Job[EnvelopeArgs]) error {
+	jobQueueWait.WithLabelValues(job.Queue).Observe(time.Since(job.ScheduledAt).Seconds())
+	jobsInFlight.WithLabelValues(job.Queue).Inc()
+
+	defer jobsInFlight.WithLabelValues(job.Queue).Dec()
+
 	envelope, err := decodeDispatchEnvelope(job.Args.EnvelopePayload())
 	if err != nil {
 		return err

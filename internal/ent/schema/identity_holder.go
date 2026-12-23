@@ -22,6 +22,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 )
 
@@ -336,7 +337,7 @@ func (IdentityHolder) Policy() ent.Policy {
 				Platform{}.PluralName(),
 			}),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.IdentityHolderMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

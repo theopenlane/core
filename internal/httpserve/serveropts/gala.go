@@ -16,7 +16,7 @@ import (
 // NewGalaRuntimes creates the main and notification gala runtimes from configuration.
 // It does not wire the runtimes to the database client; call ConfigureGala for that.
 func NewGalaRuntimes(ctx context.Context, so *ServerOptions) (*gala.Gala, *gala.Gala, error) {
-	galaCfg := so.Config.Settings.Workflows.Gala
+	galaCfg := so.Config.Settings.Gala
 	if !galaCfg.Enabled {
 		if so.Config.Settings.Backfill.Enabled {
 			return nil, nil, ErrBackfillRequiresGala

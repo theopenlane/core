@@ -14,7 +14,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
-	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
@@ -237,7 +237,7 @@ func (OrganizationSetting) Policy() ent.Policy {
 		),
 		policy.WithMutationRules(
 			rule.AllowMutationIfSystemAdmin(),
-			entfga.CheckEditAccess[*generated.OrganizationSettingMutation](),
+			rule.CheckParentAccess(entityops.SchemaOrganization),
 			policy.CheckOrgWriteAccess(), // access based on auth context
 		),
 	)

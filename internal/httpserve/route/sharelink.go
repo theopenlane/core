@@ -18,7 +18,7 @@ func registerShareLinkResolveHandler(router *Router) error {
 		OperationID: "ShareLinkResolve",
 		Security:    handlers.PublicSecurity,
 		Middlewares: *unauthenticatedEndpoint,
-		RateLimit:   publicStaticRateLimit,
+		RateLimit:   anonymousRateLimit,
 		Handler:     router.Handler.ShareLinkResolveHandler,
 	}
 
@@ -75,7 +75,7 @@ func registerShareLinkConsumeHandler(router *Router) error {
 		OperationID: "ShareLinkConsume",
 		Security:    handlers.PublicSecurity,
 		Middlewares: *unauthenticatedEndpoint,
-		RateLimit:   publicStaticRateLimit,
+		RateLimit:   anonymousRateLimit,
 		Handler:     router.Handler.ShareLinkConsumeHandler,
 	}
 

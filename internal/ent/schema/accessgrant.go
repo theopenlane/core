@@ -166,7 +166,10 @@ func (a AccessGrant) Edges() []ent.Edge {
 		}),
 		edge.To("trust_center_docs", TrustCenterDoc.Type).
 			Comment("the documents the grant covers when its scope is selected").
+			// Skip the mutation input for the trust_center_docs edge
+			// the documents are written as access grant document rows, one for each
 			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 				entgql.RelayConnection(),
 				accessmap.EdgeViewCheck(TrustCenterDoc{}.Name()),
 			).
@@ -206,7 +209,7 @@ func (AccessGrant) Policy() ent.Policy {
 		policy.WithMutationRules(
 			rule.AllowIfTrustCenterEditor(),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAndDeleteAccess[*generated.AccessGrantMutation](),
+			rule.CheckObjectEditAndDeleteAccess(),
 		),
 	)
 }

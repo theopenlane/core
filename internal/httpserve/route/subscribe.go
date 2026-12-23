@@ -18,7 +18,7 @@ func registerVerifySubscribeHandler(router *Router) error {
 		IncludeInOAS: true,
 		Security:     handlers.PublicSecurity,
 		Middlewares:  *unauthenticatedEndpoint,
-		RateLimit:    authFlowRateLimit,
+		RateLimit:    anonymousRateLimit,
 		Handler:      router.Handler.VerifySubscriptionHandler,
 		PublicCORS:   true,
 	}
@@ -38,7 +38,7 @@ func registerUnsubscribeHandler(router *Router) error {
 		IncludeInOAS: true,
 		Security:     handlers.PublicSecurity,
 		Middlewares:  *unauthenticatedEndpoint,
-		RateLimit:    authFlowRateLimit,
+		RateLimit:    anonymousRateLimit,
 		Handler:      router.Handler.UnsubscribeHandler,
 		PublicCORS:   true,
 	}

@@ -231,7 +231,7 @@ func (i InternalPolicy) Policy() ent.Policy {
 			}),
 			policy.CheckCreateAccess(),
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.InternalPolicyMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

@@ -314,7 +314,7 @@ func (Evidence) Policy() ent.Policy {
 			policy.CheckCreateAccess(), // generic create access on the organization level
 			// users without org level can_create_evidence should be able
 			rule.CheckIfCommentOnly(),
-			entfga.CheckEditAccess[*generated.EvidenceMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

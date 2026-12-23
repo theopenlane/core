@@ -304,6 +304,29 @@
       "type": "object",
       "description": "Backfill configures one-time startup data backfill routines that populate fields introduced by recent\nmigrations for organizations and memberships that pre-date them"
     },
+    "config.Gala": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled starts the gala runtime and its queue workers"
+        },
+        "workercount": {
+          "type": "integer",
+          "description": "WorkerCount sets the queue worker concurrency"
+        },
+        "maxretries": {
+          "type": "integer",
+          "description": "MaxRetries sets the max attempts for a gala dispatch job"
+        },
+        "queuename": {
+          "type": "string",
+          "description": "QueueName is the queue used for durable gala dispatch jobs"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Gala configures the durable event runtime that carries mutation events and integration operations"
+    },
     "config.KeyWatcher": {
       "properties": {
         "enabled": {
@@ -329,6 +352,41 @@
       "additionalProperties": false,
       "type": "object",
       "description": "PoolConfig contains the settings for the goroutine pool"
+    },
+    "config.RatelimitTiers": {
+      "properties": {
+        "auth": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "Auth is the strict tier for credential endpoints that are common brute-force targets (login, register, TOTP)"
+        },
+        "email": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "Email is the tier for endpoints that trigger outbound email, limiting mailbox-flooding abuse"
+        },
+        "authflow": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "AuthFlow is the tier for OAuth/SSO/WebAuthn and token-mint flows that legitimate clients hit only a few times, including\nthe authenticated consent and approval steps of those flows"
+        },
+        "publicstatic": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "PublicStatic is the generous tier for public, cheap, cacheable endpoints (static assets, well-known, discovery)"
+        },
+        "anonymous": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "Anonymous is the tier for unauthenticated endpoints that serve visitors holding a link or token rather than a login\n(share links, email subscriptions, trust center sessions)"
+        },
+        "webhook": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "Webhook is the tier for inbound provider webhooks, which arrive in bursts from a small set of provider addresses"
+        },
+        "graph": {
+          "$ref": "#/$defs/ratelimit.Tier",
+          "description": "Graph is the tier for the GraphQL endpoints, applied ahead of authentication and resolver work"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "RatelimitTiers contains the rate limiter settings for each group of routes; every group is toggled and sized independently"
     },
     "config.Server": {
       "properties": {
@@ -1650,6 +1708,37 @@
       "type": "object",
       "description": "RateOption defines a distinct rate limiting window and request allowance."
     },
+    "ratelimit.Tier": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled activates the limiter for the group; a group with both Enabled and DryRun set to false installs no limiter"
+        },
+        "dryrun": {
+          "type": "boolean",
+          "description": "DryRun logs rate limit decisions for the group without blocking requests"
+        },
+        "requests": {
+          "type": "integer",
+          "description": "Requests is the number of requests allowed within the window"
+        },
+        "window": {
+          "type": "integer",
+          "description": "Window is the duration of the sliding window"
+        },
+        "forwardersecret": {
+          "type": "string",
+          "description": "ForwarderSecret is the shared secret a trusted forwarding proxy presents in X-Openlane-Forwarder-Secret for the group"
+        },
+        "sendretryafterheader": {
+          "type": "boolean",
+          "description": "SendRetryAfterHeader toggles whether the Retry-After header is added when the group denies a request"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "Tier defines a single-window rate limiter applied to a named group of routes"
+    },
     "river.Config": {
       "properties": {
         "AdvisoryLockPrefix": {
@@ -2775,32 +2864,8 @@
         "cel": {
           "$ref": "#/$defs/workflows.CELConfig"
         },
-        "gala": {
-          "$ref": "#/$defs/workflows.GalaConfig"
-        },
         "webhookallowprivateaddresses": {
           "type": "boolean"
-        }
-      },
-      "additionalProperties": false,
-      "type": "object"
-    },
-    "workflows.GalaConfig": {
-      "properties": {
-        "enabled": {
-          "type": "boolean"
-        },
-        "workercount": {
-          "type": "integer"
-        },
-        "maxretries": {
-          "type": "integer"
-        },
-        "failonenqueueerror": {
-          "type": "boolean"
-        },
-        "queuename": {
-          "type": "string"
         }
       },
       "additionalProperties": false,
@@ -2854,11 +2919,15 @@
     },
     "ratelimit": {
       "$ref": "#/$defs/ratelimit.Config",
-      "description": "Ratelimit contains the configuration for the global rate limiter applied to all requests"
+      "description": "Ratelimit contains the configuration for the default rate limiter applied to routes that do not belong to a rate limit tier"
     },
     "ratelimitunmatched": {
       "$ref": "#/$defs/ratelimit.Config",
       "description": "RatelimitUnmatched contains the rate limiter configuration applied only to requests that do not match a registered route"
+    },
+    "ratelimittiers": {
+      "$ref": "#/$defs/config.RatelimitTiers",
+      "description": "RatelimitTiers contains the rate limiter settings applied to each group of routes"
     },
     "objectstorage": {
       "$ref": "#/$defs/storage.ProviderConfig",
@@ -2879,6 +2948,10 @@
     "workflows": {
       "$ref": "#/$defs/workflows.Config",
       "description": "Workflows contains the configuration for the workflows engine"
+    },
+    "gala": {
+      "$ref": "#/$defs/config.Gala",
+      "description": "Gala contains the configuration for the durable event runtime"
     },
     "cloudflare": {
       "$ref": "#/$defs/handlers.CloudflareConfig",

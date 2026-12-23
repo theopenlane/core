@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // WorkflowInstance tracks execution of a workflow definition for a specific object
@@ -344,7 +345,7 @@ func (WorkflowInstance) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithMutationRules(
 			policy.CheckServiceCreateAccess(),
-			entfga.CheckEditAccess[*generated.WorkflowInstanceMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

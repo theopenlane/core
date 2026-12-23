@@ -11,7 +11,7 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/stoewer/go-strcase v1.4.0
 	github.com/theopenlane/echox v0.4.1
-	github.com/theopenlane/entx v0.39.2
+	github.com/theopenlane/entx v0.39.3
 	github.com/theopenlane/utils v0.7.6
 	github.com/zitadel/oidc/v3 v3.55.1
 	golang.org/x/oauth2 v0.38.0
@@ -78,7 +78,7 @@ require (
 	go.opentelemetry.io/otel/sdk v1.47.0 // indirect
 	go.opentelemetry.io/otel/sdk/metric v1.47.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
-	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/crypto v0.62.0 // indirect
 	golang.org/x/exp v0.0.0-20261124000051-d6646c509b6d // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect

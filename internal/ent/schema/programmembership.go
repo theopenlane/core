@@ -15,10 +15,11 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
-	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // ProgramMembership holds the schema definition for the ProgramMembership entity
@@ -133,7 +134,7 @@ func (ProgramMembership) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
-			entfga.CheckEditAccess[*generated.ProgramMembershipMutation](),
+			rule.CheckParentAccess(entityops.SchemaProgram),
 		),
 	)
 }

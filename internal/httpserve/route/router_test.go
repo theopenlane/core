@@ -32,20 +32,28 @@ func TestRateLimitedMiddlewares(t *testing.T) {
 		Options: []ratelimit.RateOption{{Requests: 1, Window: time.Minute}},
 	}
 
+	defaultLimit := []echo.MiddlewareFunc{ratelimit.RateLimiterWithConfig(enabled)}
+
 	cases := []struct {
-		name     string
-		limit    *ratelimit.Config
-		expected int
+		name         string
+		defaultLimit []echo.MiddlewareFunc
+		limit        *ratelimit.Config
+		expected     int
 	}{
-		{name: "nil leaves middleware untouched", limit: nil, expected: len(base)},
-		{name: "inactive leaves middleware untouched", limit: inactive, expected: len(base)},
-		{name: "enabled prepends a limiter", limit: enabled, expected: len(base) + 1},
-		{name: "dry-run prepends a limiter", limit: dryRun, expected: len(base) + 1},
+		{name: "no tier and no default leaves middleware untouched", limit: nil, expected: len(base)},
+		{name: "no tier falls back to the default limiter", defaultLimit: defaultLimit, limit: nil, expected: len(base) + 1},
+		{name: "inactive tier installs no limiter", limit: inactive, expected: len(base)},
+		{name: "inactive tier does not fall back to the default limiter", defaultLimit: defaultLimit, limit: inactive, expected: len(base)},
+		{name: "enabled tier prepends a limiter", limit: enabled, expected: len(base) + 1},
+		{name: "dry-run tier prepends a limiter", limit: dryRun, expected: len(base) + 1},
+		{name: "tier replaces the default limiter", defaultLimit: defaultLimit, limit: enabled, expected: len(base) + 1},
 	}
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			got := rateLimitedMiddlewares(Config{Middlewares: base, RateLimit: tc.limit})
+			router := &Router{DefaultRateLimit: tc.defaultLimit}
+
+			got := router.rateLimitedMiddlewares(Config{Middlewares: base, RateLimit: tc.limit})
 			if len(got) != tc.expected {
 				t.Fatalf("expected %d middleware, got %d", tc.expected, len(got))
 			}

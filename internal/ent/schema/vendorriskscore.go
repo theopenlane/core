@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 // VendorRiskScore holds the schema definition for a per-vendor per-question risk assessment
@@ -184,7 +185,7 @@ func (VendorRiskScore) Policy() ent.Policy {
 			}),
 			policy.CheckCreateAccess(),
 			policy.CheckOrgWriteAccess(),
-			entfga.CheckEditAccess[*generated.VendorRiskScoreMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

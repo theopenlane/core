@@ -204,7 +204,7 @@ func (s Scan) Policy() ent.Policy {
 			rule.AllowMutationIfSystemAdmin(),
 			policy.CheckOrgWriteAccess(),
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.ScanMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }

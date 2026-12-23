@@ -14,10 +14,11 @@ import (
 	"github.com/theopenlane/entx/accessmap"
 	"github.com/theopenlane/iam/entfga"
 
-	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 )
 
 type ReportMembership struct {
@@ -118,7 +119,7 @@ func (ReportMembership) Policy() ent.Policy {
 	return policy.NewPolicy(
 		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
-			entfga.CheckEditAccess[*generated.ReportMembershipMutation](),
+			rule.CheckParentAccess(entityops.SchemaReport),
 		),
 	)
 }

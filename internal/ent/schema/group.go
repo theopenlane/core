@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/entx/accessmap"
 )
@@ -286,7 +287,7 @@ func (g Group) Policy() ent.Policy {
 		policy.WithDenyAppMutations(),
 		policy.WithMutationRules(
 			policy.CheckCreateAccess(),
-			entfga.CheckEditAccess[*generated.GroupMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }
