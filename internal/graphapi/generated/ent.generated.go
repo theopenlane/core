@@ -181606,7 +181606,25 @@ func (ec *executionContext) _UserSetting_emailConfirmed(ctx context.Context, fie
 		func(ctx context.Context) (any, error) {
 			return obj.EmailConfirmed, nil
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				ifArg, err := ec.unmarshalOBoolean2ᚖbool(ctx, false)
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.Directives.Hidden == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive hidden is not implemented")
+				}
+				return ec.Directives.Hidden(ctx, obj, directive0, ifArg)
+			}
+
+			next = directive1
+			return next
+		},
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
 			return ec.marshalNBoolean2bool(ctx, selections, v)
 		},
@@ -245685,11 +245703,28 @@ func (ec *executionContext) unmarshalInputCreateUserSettingInput(ctx context.Con
 			it.Status = data
 		case "emailConfirmed":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("emailConfirmed"))
-			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
-			if err != nil {
-				return it, err
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOBoolean2ᚖbool(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				if ec.Directives.ReadOnly == nil {
+					var zeroVal *bool
+					return zeroVal, errors.New("directive readOnly is not implemented")
+				}
+				return ec.Directives.ReadOnly(ctx, obj, directive0)
 			}
-			it.EmailConfirmed = data
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*bool); ok {
+				it.EmailConfirmed = data
+			} else if tmp == nil {
+				it.EmailConfirmed = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *bool`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
 		case "isTfaEnabled":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isTfaEnabled"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -412944,11 +412979,28 @@ func (ec *executionContext) unmarshalInputUpdateUserSettingInput(ctx context.Con
 			it.Status = data
 		case "emailConfirmed":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("emailConfirmed"))
-			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
-			if err != nil {
-				return it, err
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOBoolean2ᚖbool(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				if ec.Directives.ReadOnly == nil {
+					var zeroVal *bool
+					return zeroVal, errors.New("directive readOnly is not implemented")
+				}
+				return ec.Directives.ReadOnly(ctx, obj, directive0)
 			}
-			it.EmailConfirmed = data
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*bool); ok {
+				it.EmailConfirmed = data
+			} else if tmp == nil {
+				it.EmailConfirmed = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *bool`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
 		case "isTfaEnabled":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isTfaEnabled"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)

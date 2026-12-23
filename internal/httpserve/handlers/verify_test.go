@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,6 +18,7 @@ import (
 	coremodels "github.com/theopenlane/core/common/models"
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
@@ -175,6 +177,109 @@ func TestVerifyHandler(t *testing.T) {
 			} else {
 				assert.Check(t, is.Contains(out.Error, tc.expectedMessage))
 			}
+		})
+	}
+}
+
+func TestVerifyHandler_EmailChange(t *testing.T) {
+	suite := suite.setupTest(t)
+
+	suite.registerTestHandler("GET", "verify", suite.h.VerifyEmail)
+
+	ec := echocontext.NewTestEchoContext().Request().Context()
+	ctx := auth.WithInternalOperationContext(ec)
+
+	user := suite.userBuilderWithInput(ctx, &userInput{
+		password:      validPassword,
+		confirmedUser: true,
+	})
+
+	suite.ClearTestData()
+
+	userCtx := auth.NewTestContextWithOrgID(user.ID, user.OrganizationID)
+	userCtx = ent.NewContext(userCtx, suite.db)
+
+	err := suite.db.User.UpdateOneID(user.ID).
+		SetEmail(strings.ToUpper(user.UserInfo.Email)).
+		Exec(userCtx)
+	assert.NilError(t, err)
+
+	assert.Check(t, user.UserInfo.QuerySetting().OnlyX(ctx).EmailConfirmed)
+	assert.Check(t, is.Equal(0, user.UserInfo.QueryEmailVerificationTokens().CountX(ctx)))
+
+	previous := handlers.User{Email: user.UserInfo.Email}
+	assert.NilError(t, previous.CreateVerificationToken())
+
+	ttl, err := previous.GetVerificationExpires()
+	assert.NilError(t, err)
+
+	oldToken := suite.db.EmailVerificationToken.Create().
+		SetOwner(user.UserInfo).
+		SetEmail(user.UserInfo.Email).
+		SetToken(previous.GetVerificationToken()).
+		SetSecret(previous.EmailVerificationSecret).
+		SetTTL(ttl).
+		SaveX(ctx)
+
+	newEmail := strings.ToLower(ulids.New().String()) + "@theopenlane.io"
+
+	err = suite.db.User.UpdateOneID(user.ID).
+		SetEmail(strings.ToUpper(newEmail)).
+		Exec(userCtx)
+	assert.NilError(t, err)
+
+	assert.Check(t, !user.UserInfo.QuerySetting().OnlyX(ctx).EmailConfirmed)
+	assert.Check(t, suite.db.EmailVerificationToken.GetX(ctx, oldToken.ID).TTL.Before(time.Now()))
+
+	token, err := user.UserInfo.QueryEmailVerificationTokens().
+		Where(emailverificationtoken.Email(newEmail)).
+		Only(ctx)
+	assert.NilError(t, err)
+
+	suite.WaitForEvents()
+
+	msgs := suite.mockEmailSender().Messages()
+	assert.Assert(t, is.Len(msgs, 1))
+	assert.Check(t, is.Contains(msgs[0].Subject, "verify your email"))
+	assert.Check(t, is.DeepEqual([]string{newEmail}, msgs[0].To))
+	assert.Check(t, is.Contains(msgs[0].Text+msgs[0].HTML, token.Token))
+
+	testCases := []struct {
+		name           string
+		token          string
+		expectedStatus int
+		confirmed      bool
+	}{
+		{
+			name:           "previous email token is rejected",
+			token:          oldToken.Token,
+			expectedStatus: http.StatusBadRequest,
+		},
+		{
+			name:           "new email token confirms the address",
+			token:          token.Token,
+			expectedStatus: http.StatusOK,
+			confirmed:      true,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			target := fmt.Sprintf("/verify?token=%s", tc.token)
+			req := httptest.NewRequest(http.MethodGet, target, nil)
+			recorder := httptest.NewRecorder()
+
+			suite.e.ServeHTTP(recorder, req)
+
+			res := recorder.Result()
+			defer res.Body.Close()
+
+			assert.Assert(t, is.Equal(tc.expectedStatus, recorder.Code))
+
+			var out models.VerifyResponse
+			assert.NilError(t, json.NewDecoder(res.Body).Decode(&out))
+			assert.Check(t, is.Equal(tc.confirmed, out.Success))
+			assert.Check(t, is.Equal(tc.confirmed, user.UserInfo.QuerySetting().OnlyX(ctx).EmailConfirmed))
 		})
 	}
 }

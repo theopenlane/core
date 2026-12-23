@@ -136,7 +136,7 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 func (u *User) setUserTokens(user *generated.User, reqToken string) error {
 	tokens := user.Edges.EmailVerificationTokens
 	for _, t := range tokens {
-		if t.Token == reqToken {
+		if t.Token == reqToken && t.Email == user.Email {
 			u.EmailVerificationToken = sql.NullString{String: t.Token, Valid: true}
 			u.EmailVerificationSecret = *t.Secret
 			u.EmailVerificationExpires = sql.NullString{String: t.TTL.Format(time.RFC3339Nano), Valid: true}
