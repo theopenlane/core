@@ -50,6 +50,7 @@ func TestOauthRegisterClearsUnconfirmedPassword(t *testing.T) {
 	email := "antman@theopenlane.io"
 
 	ctx := auth.WithInternalOperationContext(echocontext.NewTestEchoContext().Request().Context())
+	ctx = generated.NewContext(ctx, suite.db)
 
 	// the mocked github account is shared with other tests, so its holder is renamed and unlinked before and after
 	releaseEmail := func() {
