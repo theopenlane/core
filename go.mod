@@ -120,7 +120,7 @@ require (
 	github.com/theopenlane/echox v0.4.1
 	github.com/theopenlane/eddy v0.1.0
 	github.com/theopenlane/entx v0.39.3
-	github.com/theopenlane/go-client v0.17.5
+	github.com/theopenlane/go-client v0.18.3
 	github.com/theopenlane/gqlgen-plugins v0.19.4
 	github.com/theopenlane/httpsling v0.3.0
 	github.com/theopenlane/iam v0.43.6
