@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
 // maxLinkScanBodyBytes caps the homepage read. A footer is in the served markup of any page
@@ -22,17 +24,17 @@ const linkFallbackPath = "legal"
 // GatherComplianceLinks finds a site's published legal documents by reading the links on its
 // homepage, usually linked in the footer. domain may be a bare host or a URL
 func GatherComplianceLinks(ctx context.Context, domain string) []ComplianceLink {
-	homepage, ok := absoluteURL(domain)
-	if !ok {
+	homepage, err := urlx.Parse(domain)
+	if err != nil {
 		return nil
 	}
 
-	if links := complianceLinksAt(ctx, homepage); len(links) > 0 {
+	if links := complianceLinksAt(ctx, homepage.String()); len(links) > 0 {
 		return links
 	}
 
-	fallback, ok := subpathURL(homepage, linkFallbackPath)
-	if !ok {
+	fallback, err := urlx.SubpathURL(homepage.String(), linkFallbackPath)
+	if err != nil {
 		return nil
 	}
 
@@ -138,18 +140,18 @@ var statusPageHosts = []string{
 // linking it anywhere. Scanning the homepage's links is the fallback, for the company on a
 // hosted provider such as statuspage.io or one using a different label
 func GatherStatusPage(ctx context.Context, domain string) string {
-	homepage, ok := absoluteURL(domain)
-	if !ok {
+	homepage, err := urlx.Parse(domain)
+	if err != nil {
 		return ""
 	}
 
-	if candidate, ok := statusPageURL(homepage); ok {
+	if candidate, ok := statusPageURL(homepage.String()); ok {
 		if resolved, reachable := urlReachable(ctx, candidate); reachable {
 			return resolved
 		}
 	}
 
-	body, finalURL, ok := fetchBody(ctx, homepage, maxLinkScanBodyBytes, nil)
+	body, finalURL, ok := fetchBody(ctx, homepage.String(), maxLinkScanBodyBytes, nil)
 	if !ok {
 		return ""
 	}
