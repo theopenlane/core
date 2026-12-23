@@ -25,10 +25,12 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
+	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/logx"
 )
 
@@ -161,26 +163,31 @@ func autoJoinOrganizationsForUser(ctx context.Context, dbClient *generated.Clien
 	userDomain := strings.Split(user.Email, "@")[1]
 
 	// find all organizations with allow_matching_domains_autojoin enabled
+	predicates := []predicate.Organization{
+		organization.PersonalOrg(false),
+		organization.HasSettingWith(
+			organizationsetting.And(
+				organizationsetting.AllowMatchingDomainsAutojoin(true),
+				// allowed email domains only govern auto-join when SSO is not enforced; enforced
+				// organizations provision members via the identity provider instead
+				organizationsetting.IdentityProviderLoginEnforced(false),
+				func(s *sql.Selector) {
+					s.Where(sqljson.ValueContains(organizationsetting.FieldAllowedEmailDomains, userDomain))
+				},
+			),
+		),
+	}
+
+	if utils.ModulesEnabled(dbClient) {
+		predicates = append(predicates, organization.HasOrgModulesWith(
+			orgmodule.Active(true),
+			orgmodule.DeletedAtIsNil(),
+			orgmodule.ModuleNEQ(models.CatalogBaseModule),
+		))
+	}
+
 	orgs, err := dbClient.Organization.Query().
-		Where(organization.And(
-			organization.PersonalOrg(false),
-			organization.HasOrgModulesWith(
-				orgmodule.Active(true),
-				orgmodule.DeletedAtIsNil(),
-				orgmodule.ModuleNEQ(models.CatalogBaseModule),
-			),
-			organization.HasSettingWith(
-				organizationsetting.And(
-					organizationsetting.AllowMatchingDomainsAutojoin(true),
-					// allowed email domains only govern auto-join when SSO is not enforced; enforced
-					// organizations provision members via the identity provider instead
-					organizationsetting.IdentityProviderLoginEnforced(false),
-					func(s *sql.Selector) {
-						s.Where(sqljson.ValueContains(organizationsetting.FieldAllowedEmailDomains, userDomain))
-					},
-				),
-			),
-		)).
+		Where(predicates...).
 		WithSetting().All(auth.WithInternalReadContext(ctx))
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("unable to query organizations for auto-join")
