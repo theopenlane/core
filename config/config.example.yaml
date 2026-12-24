@@ -358,6 +358,9 @@ integrations:
         botToken: ""
         defaultChannel: ""
         webhookURL: ""
+    vulnintel:
+        maxlookups: 500
+        mirrorenabled: false
 jobqueue:
     connectionuri: postgres://postgres:password@0.0.0.0:5432/jobs?sslmode=disable
     metrics:

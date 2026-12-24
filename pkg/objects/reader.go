@@ -82,6 +82,11 @@ func (br *BufferedReader) Seek(offset int64, whence int) (int64, error) {
 	return br.reader.Seek(offset, whence)
 }
 
+// ReadAt implements io.ReaderAt
+func (br *BufferedReader) ReadAt(p []byte, off int64) (int, error) {
+	return br.reader.ReadAt(p, off)
+}
+
 // Close implements io.Closer (no-op for memory buffer)
 func (br *BufferedReader) Close() error {
 	return nil

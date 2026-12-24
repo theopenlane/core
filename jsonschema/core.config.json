@@ -233,6 +233,9 @@
         },
         "fileorphan": {
           "$ref": "#/$defs/system.FileOrphanConfig"
+        },
+        "vulnintel": {
+          "$ref": "#/$defs/vulnintel.Config"
         }
       },
       "additionalProperties": false,
@@ -2756,6 +2759,22 @@
       "additionalProperties": false,
       "type": "object",
       "description": "EmailVerificationConfig is the configuration for email verification"
+    },
+    "vulnintel.Config": {
+      "properties": {
+        "maxlookups": {
+          "type": "integer",
+          "description": "Maximum OSV advisory lookups per enrichment run",
+          "default": 500
+        },
+        "mirrorenabled": {
+          "type": "boolean",
+          "description": "Seed and sync the OSV mirror in the objectstore runtime bucket",
+          "default": false
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
     },
     "webauthn.ProviderConfig": {
       "properties": {

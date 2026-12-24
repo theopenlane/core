@@ -821,6 +821,63 @@ func TestReaderToSeeker(t *testing.T) {
 	})
 }
 
+func TestReaderToReaderAt(t *testing.T) {
+	t.Run("small reader stays in memory with its size", func(t *testing.T) {
+		data := []byte("small test data")
+
+		result, size, err := ReaderToReaderAt(io.NopCloser(bytes.NewReader(data)))
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(int64(len(data)), size))
+
+		_, ok := result.(*BufferedReader)
+		assert.Check(t, ok)
+
+		buf := make([]byte, 4)
+		_, err = result.ReadAt(buf, 6)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual([]byte("test"), buf))
+	})
+
+	t.Run("large reader spools to a file and is rewound", func(t *testing.T) {
+		result, size, err := ReaderToReaderAt(io.NopCloser(patternReader(MaxInMemorySize + 1)))
+		assert.NilError(t, err)
+
+		t.Cleanup(func() { ReleaseSeeker(result) })
+
+		_, ok := result.(*spoolFile)
+		assert.Check(t, ok)
+		assert.Check(t, is.Equal(int64(MaxInMemorySize+1), size))
+
+		buf := make([]byte, 3)
+		_, err = result.ReadAt(buf, MaxInMemorySize-2)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(patternBytes(MaxInMemorySize + 1)[MaxInMemorySize-2:MaxInMemorySize+1], buf))
+
+		pos, err := result.Seek(0, io.SeekCurrent)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(int64(0), pos))
+	})
+
+	t.Run("seeker without random access is rejected", func(t *testing.T) {
+		_, _, err := ReaderToReaderAt(readSeekerOnly{bytes.NewReader([]byte("data"))})
+		assert.Check(t, is.ErrorIs(err, ErrReaderNotRandomAccess))
+	})
+
+	t.Run("nil reader is rejected", func(t *testing.T) {
+		_, _, err := ReaderToReaderAt(nil)
+		assert.Check(t, is.ErrorIs(err, ErrReaderNotRandomAccess))
+	})
+
+	t.Run("failing reader reports the read error", func(t *testing.T) {
+		_, _, err := ReaderToReaderAt(io.NopCloser(iotest.ErrReader(errors.New("boom"))))
+		assert.Check(t, is.ErrorIs(err, ErrFailedToReadData))
+	})
+}
+
+type readSeekerOnly struct {
+	io.ReadSeeker
+}
+
 // patternReader yields n bytes counting 0 to 250 over and over, so a lost or reordered chunk changes the content, not just its length
 func patternReader(n int) io.Reader {
 	return bytes.NewReader(patternBytes(n))

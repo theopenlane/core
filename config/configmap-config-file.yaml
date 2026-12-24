@@ -1771,6 +1771,15 @@ data:
         maxperrun: {{ .Values.openlane.coreConfiguration.integrations.fileorphan.maxperrun }}
         {{- end }}
       {{- end }}
+      {{- if .Values.openlane.coreConfiguration.integrations.vulnintel }}
+      vulnintel:
+        {{- if .Values.openlane.coreConfiguration.integrations.vulnintel.maxlookups }}
+        maxlookups: {{ .Values.openlane.coreConfiguration.integrations.vulnintel.maxlookups }}
+        {{- end }}
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.integrations.vulnintel.mirrorenabled) }}
+        mirrorenabled: {{ .Values.openlane.coreConfiguration.integrations.vulnintel.mirrorenabled }}
+        {{- end }}
+      {{- end }}
     {{- end }}
     {{- if .Values.openlane.coreConfiguration.workflows }}
     workflows:
