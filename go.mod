@@ -38,7 +38,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.118.0
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.89.0
 	github.com/aws/aws-sdk-go-v2/service/sts v1.56.0
-	github.com/brianvoe/gofakeit/v7 v7.18.12
+	github.com/brianvoe/gofakeit/v7 v7.19.0
 	github.com/cenkalti/backoff/v7 v7.0.3
 	github.com/cloudflare/cloudflare-go/v7 v7.16.0
 	github.com/coder/websocket v1.8.16
