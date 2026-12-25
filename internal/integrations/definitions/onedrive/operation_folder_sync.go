@@ -86,11 +86,9 @@ func runFolderSync(ctx context.Context, _ types.OperationRequest, c *DriveClient
 	}, nil
 }
 
-const meDrivePathChildrenURL = "https://graph.microsoft.com/v1.0/me/drive/root:/%s:/children"
-
-// folderChildrenURL returns the Graph API URL for listing children of the given folder
-func folderChildrenURL(folderPath string) string {
-	return fmt.Sprintf(meDrivePathChildrenURL, folderPath)
+// folderChildrenURL returns the Graph API URL for listing children of the given folder in the configured drive
+func (c DriveClient) folderChildrenURL(folderPath string) string {
+	return fmt.Sprintf("%s/root:/%s:/children", c.driveURL(), folderPath)
 }
 
 // listFolderDocs pages through all document files in the specified OneDrive folder
@@ -102,12 +100,12 @@ func listFolderDocs(ctx context.Context, c *DriveClient, folderPath string) ([]m
 		},
 	}
 
-	builder := c.Graph.Drives().ByDriveId("me").Items().ByDriveItemId("root").Children().WithUrl(folderChildrenURL(folderPath))
+	builder := c.Graph.Drives().ByDriveId("me").Items().ByDriveItemId("root").Children().WithUrl(c.folderChildrenURL(folderPath))
 
 	page, err := builder.Get(ctx, reqCfg)
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Str("folder_path", folderPath).Msg("onedrive: failed to list folder children")
-		return nil, ErrFolderListFailed
+		logx.FromContext(ctx).Error().Err(err).Str("folder_path", folderPath).Str("drive_id", c.DriveID).Msg("onedrive: failed to list folder children")
+		return nil, graphError(ErrFolderListFailed, err)
 	}
 
 	var items []models.DriveItemable
@@ -126,7 +124,7 @@ func listFolderDocs(ctx context.Context, c *DriveClient, folderPath string) ([]m
 		page, err = builder.WithUrl(*page.GetOdataNextLink()).Get(ctx, nil)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("onedrive: failed to list folder children page")
-			return nil, ErrFolderListFailed
+			return nil, graphError(ErrFolderListFailed, err)
 		}
 
 		for _, item := range page.GetValue() {

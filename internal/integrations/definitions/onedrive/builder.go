@@ -73,6 +73,8 @@ func oneDriveConnection(ref types.ConnectionRef[oneDriveCred], cfg Config, app m
 				RedirectURL:  app.RedirectURL,
 				Scopes: []string{
 					"https://graph.microsoft.com/Files.Read",
+					"https://graph.microsoft.com/Files.Read.All",
+					"https://graph.microsoft.com/Sites.Read.All",
 					"https://graph.microsoft.com/User.Read",
 					"offline_access",
 				},
