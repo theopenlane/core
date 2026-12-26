@@ -129,7 +129,7 @@ require (
 	github.com/theopenlane/riverboat v0.14.8
 	github.com/theopenlane/utils v0.7.6
 	github.com/tmc/langchaingo v0.1.16
-	github.com/urfave/cli/v3 v3.15.0
+	github.com/urfave/cli/v3 v3.16.0
 	github.com/vektah/gqlparser/v2 v2.5.64
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 	github.com/yuin/goldmark/v2 v2.2.0
