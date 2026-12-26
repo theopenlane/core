@@ -19,10 +19,10 @@ require (
 	github.com/samber/lo v1.53.0
 	github.com/spf13/cobra v1.10.2
 	github.com/theopenlane/core/common v1.2.7
-	github.com/theopenlane/core/v2 v2.23.0
+	github.com/theopenlane/core/v2 v2.23.4
 	github.com/theopenlane/go-client v0.17.5
 	github.com/theopenlane/httpsling v0.3.0
-	github.com/theopenlane/iam v0.43.6
+	github.com/theopenlane/iam v0.43.7
 	github.com/theopenlane/utils v0.7.6
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/term v0.49.0
