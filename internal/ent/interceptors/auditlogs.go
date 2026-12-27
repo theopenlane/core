@@ -14,19 +14,9 @@ import (
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/ent/generated/group"
-	"github.com/theopenlane/core/v2/internal/ent/generated/program"
-	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/logx"
 )
-
-// historyObjectOwnerTables maps a history object owner to the parent table whose owner scopes it to an organization
-var historyObjectOwnerTables = map[string]string{
-	entityops.SchemaGroup.Snake:       group.Table,
-	entityops.SchemaProgram.Snake:     program.Table,
-	entityops.SchemaTrustCenter.Snake: trustcenter.Table,
-}
 
 // HistoryAccess is a traversal interceptor that checks if the user has the required role for the organization
 // TODO (sfunk): update generated schemas to drop old orgOwned param
@@ -112,16 +102,7 @@ func addFilter(ctx context.Context, q Query, userOwed bool, objectOwner string, 
 		)
 	case objectOwner != "":
 		// fga can grant audit log access beyond the caller's orgs (e.g. public trust centers), so also limit to parents the caller's orgs own
-		parentTable, ok := historyObjectOwnerTables[objectOwner]
-		parentSchema, found := entityops.LookupSchema(objectOwner)
-
-		if !ok || !found || parentSchema.OwnerField == "" {
-			logx.FromContext(ctx).Error().Str("history_type", q.Type()).Str("object_owner", objectOwner).Msg("history object owner has no organization scoping")
-
-			return ErrRetrievingObjects
-		}
-
-		q.WhereP(parentOwnedByOrgsP(parentTable, parentSchema.OwnerField, objectOwner+"_id", allowedOrgs))
+		return addObjectOwnerFilter(ctx, q, objectOwner, allowedOrgs)
 	default:
 		// history of schemas with no organization owner, such as system managed mappable domains, is only for system admins
 		// fallback here, its better to not return data than expose

@@ -38,7 +38,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/service/s3 v1.118.0
 	github.com/aws/aws-sdk-go-v2/service/securityhub v1.89.0
 	github.com/aws/aws-sdk-go-v2/service/sts v1.56.0
-	github.com/brianvoe/gofakeit/v7 v7.18.12
+	github.com/brianvoe/gofakeit/v7 v7.19.0
 	github.com/cenkalti/backoff/v7 v7.0.3
 	github.com/cloudflare/cloudflare-go/v7 v7.16.0
 	github.com/coder/websocket v1.8.16
@@ -81,7 +81,7 @@ require (
 	github.com/mcuadros/go-defaults v1.2.0
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/microsoft/kiota-authentication-azure-go v1.3.1
-	github.com/microsoftgraph/msgraph-sdk-go v1.108.0
+	github.com/microsoftgraph/msgraph-sdk-go v1.109.0
 	github.com/nyaruka/phonenumbers/v2 v2.1.1
 	github.com/oklog/ulid/v2 v2.1.2
 	github.com/okta/okta-sdk-golang/v9 v9.0.0
@@ -96,7 +96,7 @@ require (
 	github.com/pressly/goose/v3 v3.30.2
 	github.com/prometheus/client_golang v1.25.0
 	github.com/redis/go-redis/v9 v9.24.1
-	github.com/resend/resend-go/v4 v4.17.0
+	github.com/resend/resend-go/v4 v4.19.0
 	github.com/riverqueue/river v0.51.2
 	github.com/riverqueue/river/riverdriver/riverpgxv5 v0.51.2
 	github.com/riverqueue/river/rivertype v0.51.2
@@ -129,14 +129,14 @@ require (
 	github.com/theopenlane/riverboat v0.14.8
 	github.com/theopenlane/utils v0.7.6
 	github.com/tmc/langchaingo v0.1.16
-	github.com/urfave/cli/v3 v3.15.0
+	github.com/urfave/cli/v3 v3.16.0
 	github.com/vektah/gqlparser/v2 v2.5.64
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 	github.com/yuin/goldmark/v2 v2.2.0
 	github.com/zitadel/oidc/v3 v3.55.1
 	github.com/zitadel/zitadel-go/v3 v3.30.1
 	goauthentik.io/api/v3 v3.2026110.0
-	gocloud.dev v0.50.0
+	gocloud.dev v0.51.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/mod v0.44.0
 	golang.org/x/net v0.65.0

@@ -12,8 +12,11 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/filehistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
 )
 
@@ -253,6 +256,78 @@ func TestQueryFile(t *testing.T) {
 	(&th.Cleanup[*generated.FileDeleteOne]{Client: suite.Client.DB.File, IDs: []string{evidenceFile.ID, userFileID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	(&th.Cleanup[*generated.EvidenceDeleteOne]{Client: suite.Client.DB.Evidence, ID: evidence.CreateEvidence.Evidence.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	(&th.Cleanup[*generated.ControlDeleteOne]{Client: suite.Client.DB.Control, ID: control.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+}
+
+func TestQueryPublicFileHistory(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+	})
+
+	doc := (&th.TrustCenterDocBuilder{
+		Client:        suite.Client,
+		TrustCenterID: tcOrg.TrustCenter.ID,
+		Visibility:    enums.TrustCenterDocumentVisibilityPubliclyVisible,
+	}).MustNew(tcOrg.Owner.UserCtx, t)
+	assert.Assert(t, doc.OriginalFileID != nil)
+
+	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
+		return suite.Client.DB.HistoryClient.FileHistory.Query().Where(filehistory.Ref(*doc.OriginalFileID)).Exist(ctx)
+	})
+}
+
+func TestQueryUserFileHistory(t *testing.T) {
+	t.Parallel()
+
+	owner := suite.UserBuilder(context.Background(), t)
+	file := (&th.FileBuilder{Client: suite.Client}).MustNew(owner.UserCtx, t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(owner.UserCtx, t)
+	})
+
+	tuple := fgax.GetTupleKey(fgax.TupleRequest{
+		SubjectID:   owner.ID,
+		SubjectType: auth.UserSubjectType,
+		ObjectID:    file.ID,
+		ObjectType:  "file",
+		Relation:    fgax.CanView,
+	})
+	_, err := suite.Client.DB.Authz.WriteTupleKeys(owner.UserCtx, []fgax.TupleKey{tuple}, nil)
+	assert.NilError(t, err)
+
+	testCases := []struct {
+		name     string
+		ctx      context.Context
+		expected bool
+	}{
+		{
+			name:     "user sees history of their file",
+			ctx:      owner.UserCtx,
+			expected: true,
+		},
+		{
+			name: "another user does not see history",
+			ctx:  th.SharedTestUser2.UserCtx,
+		},
+		{
+			name: "support session does not see history",
+			ctx:  th.NewSupportCtx(owner.UserCtx, owner.OrganizationID),
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			exists, err := suite.Client.DB.HistoryClient.FileHistory.Query().
+				Where(filehistory.Ref(file.ID)).
+				Exist(history.WithContext(tc.ctx))
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(tc.expected, exists))
+		})
+	}
 }
 
 func TestQueryFiles(t *testing.T) {

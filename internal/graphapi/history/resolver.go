@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/graphapi/gqlerrors"
 	gqlhistorygenerated "github.com/theopenlane/core/v2/internal/graphapi/historygenerated"
 	"github.com/theopenlane/core/v2/pkg/gala"
+	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 )
 
 // Resolver provides a graph response resolver
@@ -178,15 +179,18 @@ func (h *Handler) Handler() http.HandlerFunc {
 func (h *Handler) Routes(e *echo.Group) {
 	e.Use(h.middleware...)
 
+	// history is never available to anonymous callers, including trust center visitors
+	blockAnonymous := authmw.BlockAnonymous()
+
 	// Create the default POST graph endpoint
 	e.POST("/history/"+common.GraphPath, func(c echo.Context) error {
 		h.graphqlHandler.ServeHTTP(c.Response(), c.Request())
 		return nil
-	})
+	}, blockAnonymous)
 
 	// Create a GET query endpoint in order to create short queries with a query string
 	e.GET("/history/"+common.GraphPath, func(c echo.Context) error {
 		h.graphqlHandler.ServeHTTP(c.Response(), c.Request())
 		return nil
-	})
+	}, blockAnonymous)
 }

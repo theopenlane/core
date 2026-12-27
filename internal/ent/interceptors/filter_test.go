@@ -2,10 +2,13 @@ package interceptors
 
 import (
 	"context"
+	"strings"
 	"testing"
 
+	"entgo.io/ent/dialect"
 	"entgo.io/ent/dialect/sql"
 	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
@@ -127,6 +130,96 @@ func TestSkipFilter(t *testing.T) {
 			}
 
 			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestAddHistoryOrgFilter(t *testing.T) {
+	const orgID = "01KY55W68HBPEA5X1E5Y0DGEFD"
+
+	user := &auth.Caller{SubjectID: "user", OrganizationIDs: []string{orgID}}
+	support := auth.NewOrgSupportCaller(orgID, auth.SupportSubjectID, "Openlane Support", "support@theopenlane.io")
+
+	tests := []struct {
+		name        string
+		queryType   string
+		caller      *auth.Caller
+		contains    []string
+		notContains string
+		wantErr     error
+	}{
+		{
+			name:      "org owned schema includes system owned records",
+			queryType: "ControlHistory",
+			caller:    user,
+			contains:  []string{`"owner_id" IN ($1)`, `"owner_id" IS NULL`, `"owner_id" = $2`},
+		},
+		{
+			name:      "schema owned by a parent uses the parent organization",
+			queryType: "TrustCenterNDARequestHistory",
+			caller:    user,
+			contains:  []string{`"trust_center_id" IN (SELECT`, `"trust_centers"`},
+		},
+		{
+			name:      "organization uses its own id",
+			queryType: "OrganizationHistory",
+			caller:    user,
+			contains:  []string{`"ref" IN ($1)`},
+		},
+		{
+			name:      "file includes files with no organization",
+			queryType: "FileHistory",
+			caller:    user,
+			contains:  []string{`"organization_files"`, "NOT IN"},
+		},
+		{
+			name:        "file excludes files with no organization for support",
+			queryType:   "FileHistory",
+			caller:      support,
+			contains:    []string{`"organization_files"`},
+			notContains: "NOT IN",
+		},
+		{
+			name:      "schema with no organization scoping is refused",
+			queryType: "TrustCenterFAQHistory",
+			caller:    user,
+			wantErr:   ErrRetrievingObjects,
+		},
+		{
+			name:      "unknown schema is refused",
+			queryType: "UnknownHistory",
+			caller:    user,
+			wantErr:   ErrRetrievingObjects,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			q := &mockQuery{typ: tt.queryType}
+
+			err := addHistoryOrgFilter(context.Background(), q, tt.caller)
+			if tt.wantErr != nil {
+				assert.ErrorIs(t, err, tt.wantErr)
+				return
+			}
+
+			assert.NilError(t, err)
+
+			selector := sql.Dialect(dialect.Postgres).Select("*").From(sql.Table("history"))
+			for _, predicate := range q.predicates {
+				predicate(selector)
+			}
+
+			query, args := selector.Query()
+			for _, want := range tt.contains {
+				assert.Check(t, is.Contains(query, want))
+			}
+
+			if tt.notContains != "" {
+				assert.Check(t, !strings.Contains(query, tt.notContains))
+			}
+
+			assert.Check(t, is.Contains(args, orgID))
 		})
 	}
 }

@@ -401,3 +401,83 @@ func TestVerifyHandler_AutoJoinSkipsInactiveOrgs(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifyHandler_AutoJoinWithModulesDisabled(t *testing.T) {
+	suite := suite.setupTest(t)
+
+	originalModules := suite.db.EntConfig.Modules
+
+	t.Cleanup(func() {
+		suite.db.EntConfig.Modules = originalModules
+	})
+
+	suite.registerTestHandler("GET", "verify", suite.h.VerifyEmail)
+
+	ec := echocontext.NewTestEchoContext().Request().Context()
+	ctx := auth.WithInternalOperationContext(ec)
+
+	const allowedDomain = "modules-disabled-autojoin.com"
+
+	owner := suite.userBuilder(ctx)
+
+	_, err := suite.db.OrgModule.Delete().
+		Where(orgmodule.OwnerID(owner.OrganizationID)).
+		Exec(owner.UserCtx)
+	assert.NilError(t, err)
+
+	suite.db.EntConfig.Modules.Enabled = false
+
+	updated, err := suite.db.OrganizationSetting.Update().
+		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
+		SetAllowedEmailDomains([]string{allowedDomain}).
+		SetAllowMatchingDomainsAutojoin(true).
+		Save(owner.UserCtx)
+	assert.NilError(t, err)
+	assert.Equal(t, updated, 1)
+
+	member := suite.userBuilderWithInput(ctx, &userInput{
+		email:    ulids.New().String() + "@" + allowedDomain,
+		password: validPassword,
+	})
+
+	user := handlers.User{
+		FirstName: member.UserInfo.FirstName,
+		LastName:  member.UserInfo.LastName,
+		Email:     member.UserInfo.Email,
+		ID:        member.ID,
+	}
+	assert.NilError(t, user.CreateVerificationToken())
+
+	ttl, err := time.Parse(time.RFC3339Nano, user.EmailVerificationExpires.String)
+	assert.NilError(t, err)
+
+	et := suite.db.EmailVerificationToken.Create().
+		SetOwner(member.UserInfo).
+		SetToken(user.EmailVerificationToken.String).
+		SetEmail(user.Email).
+		SetSecret(user.EmailVerificationSecret).
+		SetTTL(ttl).
+		SaveX(member.UserCtx)
+
+	target := fmt.Sprintf("/verify?token=%s", et.Token)
+	req := httptest.NewRequest(http.MethodGet, target, nil)
+	recorder := httptest.NewRecorder()
+
+	suite.e.ServeHTTP(recorder, req)
+
+	assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
+
+	var out models.VerifyResponse
+	assert.NilError(t, json.NewDecoder(recorder.Body).Decode(&out))
+	claims := accessTokenClaims(t, out.AccessToken)
+	assert.Check(t, is.Equal(owner.OrganizationID, claims["org"]))
+
+	exists, err := suite.db.OrgMembership.Query().
+		Where(
+			orgmembership.UserID(user.ID),
+			orgmembership.OrganizationID(owner.OrganizationID),
+		).
+		Exist(owner.UserCtx)
+	assert.NilError(t, err)
+	assert.Check(t, exists)
+}
