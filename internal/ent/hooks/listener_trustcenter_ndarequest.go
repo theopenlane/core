@@ -389,7 +389,7 @@ func validateDomainFromNDARequest(ctx context.Context, client *generated.Client,
 			trustcenterndarequest.TrustCenterID(req.TrustCenterID),
 			trustcenterndarequest.IDNEQ(req.ID),
 			trustcenterndarequest.StatusIn(enums.TrustCenterNDARequestStatusApproved, enums.TrustCenterNDARequestStatusSigned),
-			sql.FieldHasSuffixFold(trustcenterndarequest.FieldEmail, domain),
+			sql.FieldHasSuffixFold(trustcenterndarequest.FieldEmail, "@"+domain),
 		).
 		Exist(ctx)
 }
@@ -402,7 +402,7 @@ func validateContactDomain(ctx context.Context, client *generated.Client, domain
 	return client.Contact.Query().
 		Where(
 			contact.StatusEQ(enums.UserStatusActive),
-			sql.FieldHasSuffixFold(contact.FieldEmail, domain),
+			sql.FieldHasSuffixFold(contact.FieldEmail, "@"+domain),
 		).
 		Exist(ctx)
 }
