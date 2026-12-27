@@ -277,6 +277,9 @@ func serve(ctx context.Context) error {
 	// backfills run after the integrations runtime so they can use it
 	so.AddServerOptions(serveropts.WithBackfill(ctx, galaApp))
 
+	// reconcile the cloudflare route inventory rule before the listener starts, after the integrations runtime so failures can notify slack
+	so.AddServerOptions(serveropts.WithRouteInventory(ctx))
+
 	// start workers only after all injector provisioning above so a dequeued job never
 	// resolves a missing dependency; earlier emissions wait in River
 	if err := serveropts.StartGalaWorkers(ctx, galaApp); err != nil {

@@ -140,6 +140,20 @@ type CloudflareConfig struct {
 	ClientID string `json:"clientid" koanf:"clientid" default:"" sensitive:"true"`
 	// ClientSecret is the Cloudflare Access client secret for shortlink API requests
 	ClientSecret string `json:"clientsecret" koanf:"clientsecret" default:"" sensitive:"true"`
+	// RouteInventory configures the startup reconciliation of the Cloudflare route inventory rule
+	RouteInventory RouteInventoryConfig `json:"routeinventory" koanf:"routeinventory"`
+}
+
+// RouteInventoryConfig contains configuration for the Cloudflare route inventory rule
+type RouteInventoryConfig struct {
+	// Enabled toggles reconciling the route inventory rule at server startup
+	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
+	// ZoneID is the Cloudflare zone holding the route inventory rule
+	ZoneID string `json:"zoneid" koanf:"zoneid" default:"" sensitive:"true"`
+	// RuleName is the name of the Cloudflare rule holding the route inventory expression
+	RuleName string `json:"rulename" koanf:"rulename" default:"core route inventory"`
+	// Host is the api hostname the route inventory rule applies to
+	Host string `json:"host" koanf:"host" default:"api.theopenlane.io"`
 }
 
 // setAuthenticatedContext is a wrapper that will set the minimal context for an authenticated user

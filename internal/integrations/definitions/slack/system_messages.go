@@ -82,6 +82,17 @@ type FileOrphanSweepMessage struct {
 	DryRun bool `json:"dryRun,omitempty" jsonschema:"description=Whether this was a dry-run sweep"`
 }
 
+// RouteInventorySyncFailedMessage is the input for the route inventory sync failure Slack notification
+type RouteInventorySyncFailedMessage struct {
+	// Host is the api hostname the route inventory rule applies to
+	Host string `json:"host" jsonschema:"required,description=API hostname the route inventory rule applies to"`
+	// Error is the sync failure
+	Error string `json:"error" jsonschema:"required,description=Sync failure"`
+}
+
+// RouteInventorySyncFailedOp is the operation ref for the route inventory sync failure Slack notification
+var RouteInventorySyncFailedOp = types.OperationPayloadOf[RouteInventorySyncFailedMessage]()
+
 var (
 	NewUserOp                      = types.OperationPayloadOf[NewUserMessage]()
 	IntegrationInstalledOp         = types.OperationPayloadOf[IntegrationInstalledMessage]()
@@ -132,15 +143,15 @@ Organizations marked for deletion: {{ .Count }}
 
 	fileOrphanSweepTemplate = newSystemTemplate("file_orphan_sweep",
 		`{{ if .DryRun }}[Dry run] {{ end }}File orphan sweep summary
-Deletion summary:
 {{ range .Deleted }}- provider: {{ .Provider }} bucket: {{ .Bucket }} count: {{ .Count }}
 {{ end -}}
 Active files:
 {{ range .Active }}- provider: {{ .Provider }} bucket: {{ .Bucket }} count: {{ .Count }}
 {{ end -}}`)
+	routeInventorySyncFailedTemplate = newSystemTemplate("route_inventory_sync_failed",
+		`Cloudflare route inventory rule sync failed for {{ .Host }}`)
 )
 
-// systemMessageRegistration builds an OperationRegistration for a system message
 func systemMessageRegistration[T any](op types.OperationRef[T], description string, tmpl *template.Template) types.OperationRegistration {
 	return op.Handles(func(ctx context.Context, _ types.OperationRequest, c *Client, cfg T) (json.RawMessage, error) {
 		return nil, renderAndSendSystemMessage(ctx, c, tmpl, cfg)
@@ -169,5 +180,6 @@ func AllSlackSystemMessages() []types.OperationRegistration {
 		systemMessageRegistration(DemoRequestOp, "Notify the platform Slack workspace of an inbound demo request", demoRequestTemplate),
 		systemMessageRegistration(OrganizationsPendingDeletionOp, "Notify the platform Slack workspace of organizations that have been marked for deletion", orgDeletionReminderTemplate),
 		systemMessageRegistration(FileOrphanSweepOp, "Notify the platform Slack workspace of the orphaned files deleted per provider and bucket and the remaining active files", fileOrphanSweepTemplate),
+		systemMessageRegistration(RouteInventorySyncFailedOp, "Notify the platform Slack workspace that the Cloudflare route inventory rule sync failed", routeInventorySyncFailedTemplate),
 	}
 }

@@ -65,7 +65,11 @@ func run() error {
 		return fmt.Errorf("build OpenAPI spec: %w", err)
 	}
 
-	return writeSpec(outputDir, spec)
+	if err := writeSpec(outputDir, spec); err != nil {
+		return err
+	}
+
+	return writeInventory(outputDir, spec.Servers[0].URL)
 }
 
 // rerun builds and runs the generator again so the spec reflects over the new instances file
