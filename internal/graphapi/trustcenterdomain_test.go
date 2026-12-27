@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/common/jobspec"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/mappabledomain"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/testutils"
 )
@@ -32,6 +33,8 @@ func TestMutationCreatePreviewDomain(t *testing.T) {
 		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
 		th.CleanupOrganizationDataWithContext(secondOrg.Owner.UserCtx, t)
 	}()
+
+	trustCenterMappableDomain(t, org)
 
 	tt := []struct {
 		name          string
@@ -92,6 +95,23 @@ func TestMutationCreatePreviewDomain(t *testing.T) {
 	}
 }
 
+// trustCenterMappableDomain returns the mappable domain of the trust center cname target, creating it when
+// no earlier test has
+func trustCenterMappableDomain(t *testing.T, org *th.TrustCenterOrg) *generated.MappableDomain {
+	t.Helper()
+
+	dbCtx := th.SetInternalContext(org.Owner.UserCtx, suite.Client.DB)
+
+	existing, err := suite.Client.DB.MappableDomain.Query().Where(mappabledomain.Name(testutils.TrustCenterCnameTarget)).First(dbCtx)
+	if generated.IsNotFound(err) {
+		return (&th.MappableDomainBuilder{Client: suite.Client, Name: testutils.TrustCenterCnameTarget}).MustNew(org.Owner.UserCtx, t)
+	}
+
+	assert.NilError(t, err)
+
+	return existing
+}
+
 // requirePreviewDomain asserts the trust center has a ready preview hostname under the preview domain
 // that enqueued no custom hostname job
 func requirePreviewDomain(t *testing.T, org *th.TrustCenterOrg) {
@@ -128,6 +148,8 @@ func TestMutationSetupTrustCenterDomains(t *testing.T) {
 	org := th.CreateFreshOrgWithTrustCenter(t)
 
 	defer th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+
+	trustCenterMappableDomain(t, org)
 
 	tt := []struct {
 		name          string
@@ -175,7 +197,7 @@ func TestMutationCreateTrustCenterDomain(t *testing.T) {
 	t.Parallel()
 
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
-	mappableDomain := (&th.MappableDomainBuilder{Client: suite.Client, Name: testutils.TrustCenterCnameTarget}).MustNew(tcOrg.Admin.UserCtx, t)
+	mappableDomain := trustCenterMappableDomain(t, tcOrg)
 
 	t.Run("happy path, do not require TrustCenterID", func(t *testing.T) {
 		domain := gofakeit.DomainName()
