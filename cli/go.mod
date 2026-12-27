@@ -5,7 +5,7 @@ go 1.27.5
 require (
 	github.com/99designs/gqlgen v0.17.98
 	github.com/TylerBrock/colorjson v0.0.0-20200706003622-8a50f05110d2
-	github.com/go-viper/mapstructure/v2 v2.5.0
+	github.com/go-viper/mapstructure/v2 v2.6.0
 	github.com/goccy/go-yaml v1.19.2
 	github.com/gqlgo/gqlgenc v0.50.0
 	github.com/knadh/koanf/parsers/yaml v1.1.1
