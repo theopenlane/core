@@ -11,7 +11,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
-	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 )
 
@@ -29,9 +28,7 @@ func HookEmailVerificationToken() ent.Hook {
 	}, ent.OpCreate)
 }
 
-func sendVerificationEmail(ctx context.Context, user *generated.User) error {
-	client := utils.EntClientFromContext(ctx)
-
+func sendVerificationEmail(ctx context.Context, client *generated.Client, user *generated.User) error {
 	err := client.UserSetting.Update().
 		Where(usersetting.UserID(user.ID)).
 		SetEmailConfirmed(false).

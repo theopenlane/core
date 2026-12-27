@@ -168,7 +168,7 @@ func HookUser() ent.Hook {
 			}
 
 			if isEmailChanged {
-				if err := sendVerificationEmail(ctx, userCreated); err != nil {
+				if err := sendVerificationEmail(ctx, m.Client(), userCreated); err != nil {
 					return nil, err
 				}
 			}
