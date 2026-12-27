@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcenterndarequesthistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
@@ -146,6 +147,28 @@ func TestQueryTrustCenterNDARequests(t *testing.T) {
 	}
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+func TestQueryTrustCenterNDARequestHistory(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+	})
+
+	ndaRequest, err := suite.Client.API.CreateTrustCenterNDARequest(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterNDARequestInput{
+		FirstName:     gofakeit.FirstName(),
+		LastName:      gofakeit.LastName(),
+		Email:         gofakeit.Email(),
+		TrustCenterID: &tcOrg.TrustCenter.ID,
+	})
+	assert.NilError(t, err)
+
+	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
+		return suite.Client.DB.HistoryClient.TrustCenterNDARequestHistory.Query().Where(trustcenterndarequesthistory.Ref(ndaRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)).Exist(ctx)
+	})
 }
 
 func TestMutationCreateTrustCenterNDARequestDuplicateEmail(t *testing.T) {

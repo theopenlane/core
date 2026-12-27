@@ -266,6 +266,41 @@ func TestMutationUpdateProgramMembers(t *testing.T) {
 	(&th.Cleanup[*generated.OrgMembershipDeleteOne]{Client: suite.Client.DB.OrgMembership, IDs: []string{pm.Edges.OrgMembership.ID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
 }
 
+func TestQueryProgramMemberships(t *testing.T) {
+	program := (&th.ProgramBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.ProgramDeleteOne]{Client: suite.Client.DB.Program, ID: program.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
+	})
+
+	testCases := []struct {
+		name          string
+		ctx           context.Context
+		expectedCount int
+	}{
+		{
+			name:          "org owner sees memberships in their organization",
+			ctx:           th.SharedTestUser1.UserCtx,
+			expectedCount: 1,
+		},
+		{
+			name:          "owner of another organization sees no memberships",
+			ctx:           th.SharedTestUser2.UserCtx,
+			expectedCount: 0,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, err := suite.Client.API.GetProgramMemberships(tc.ctx, &testclient.ProgramMembershipWhereInput{
+				ProgramID: &program.ID,
+			})
+			assert.NilError(t, err)
+			assert.Check(t, is.Len(resp.ProgramMemberships.Edges, tc.expectedCount))
+		})
+	}
+}
+
 func TestMutationRemove_ProgramMember(t *testing.T) {
 	t.Parallel()
 
