@@ -11,6 +11,7 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
@@ -20,6 +21,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcenterndarequesthistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
@@ -146,6 +148,51 @@ func TestQueryTrustCenterNDARequests(t *testing.T) {
 	}
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+func TestQueryTrustCenterNDARequestHistory(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+	})
+
+	ndaRequest, err := suite.Client.API.CreateTrustCenterNDARequest(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterNDARequestInput{
+		FirstName:     gofakeit.FirstName(),
+		LastName:      gofakeit.LastName(),
+		Email:         gofakeit.Email(),
+		TrustCenterID: &tcOrg.TrustCenter.ID,
+	})
+	assert.NilError(t, err)
+
+	testCases := []struct {
+		name     string
+		ctx      context.Context
+		expected bool
+	}{
+		{
+			name:     "org owner sees history",
+			ctx:      tcOrg.Owner.UserCtx,
+			expected: true,
+		},
+		{
+			name:     "owner of another organization does not see history",
+			ctx:      th.SharedTestUser2.UserCtx,
+			expected: false,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			exists, err := suite.Client.DB.HistoryClient.TrustCenterNDARequestHistory.Query().
+				Where(trustcenterndarequesthistory.Ref(ndaRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)).
+				Exist(history.WithContext(tc.ctx))
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(tc.expected, exists))
+		})
+	}
 }
 
 func TestMutationCreateTrustCenterNDARequestDuplicateEmail(t *testing.T) {

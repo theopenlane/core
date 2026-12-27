@@ -2463,24 +2463,82 @@ tests:
           can_view: true
           can_edit: true
           can_delete: true
+          audit_log_viewer: true
       - user: user:tc-org-admin-tc-2
         object: trust_center:tc-2
         assertions:
           can_view: true
           can_edit: true
           can_delete: false
+          audit_log_viewer: true
       - user: user:tc-viewer-tc-2
         object: trust_center:tc-2
         assertions:
           can_view: true
           can_edit: false
           can_delete: false
+          audit_log_viewer: false
       - user: user:tc-manager-tc-2
         object: trust_center:tc-2
         assertions:
           can_view: true
           can_edit: true
           can_delete: false
+          audit_log_viewer: true
+      - user: user:tc-auditor-tc-2
+        object: trust_center:tc-2
+        assertions:
+          can_view: true
+          can_edit: false
+          can_delete: false
+          audit_log_viewer: true
+      - user: user:ulid-of-owner # owner of another organization
+        object: trust_center:tc-2
+        assertions:
+          can_view: true
+          can_edit: false
+          can_delete: false
+          audit_log_viewer: false
+      - user: user:anon_tc-visitor
+        object: trust_center:tc-2
+        assertions:
+          can_view: true
+          can_edit: false
+          can_delete: false
+          audit_log_viewer: false
+      - user: user:tc-owner-tc-2
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          can_view: true
+          audit_log_viewer: true
+      - user: user:tc-auditor-tc-2
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          can_view: true
+          audit_log_viewer: true
+      - user: user:tc-org-admin-tc-2
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          can_view: true
+          audit_log_viewer: true
+      - user: user:tc-manager-tc-2
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          can_view: true
+          audit_log_viewer: true
+      - user: user:tc-viewer-tc-2
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          can_view: true
+          audit_log_viewer: false
+      - user: user:ulid-of-owner # owner of another organization
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          audit_log_viewer: false
+      - user: user:anon_tc-visitor
+        object: trust_center_nda_request:tcnda-2
+        assertions:
+          audit_log_viewer: false
   - name: "trust_center_docs"
     description: "test trust center documents and their relationships"
     tuple_file: tests/tuples/trust_center_doc.yaml

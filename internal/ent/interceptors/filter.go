@@ -13,6 +13,7 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	access "github.com/theopenlane/core/v2/internal/ent/privacy"
@@ -57,6 +58,18 @@ func AddIDPredicate(ctx context.Context, q Query) error {
 
 	objectType := rule.GetFGAObjectType(q)
 
+	// memberships have no owner_id, so limit them to parents owned by the caller's organizations before the scope check can skip the filter
+	if isMembership && !auth.HasCrossOrgCapabilities(ctx) {
+		caller, ok := auth.CallerFromContext(ctx)
+		if !ok {
+			return auth.ErrNoAuthUser
+		}
+
+		if err := addObjectOwnerFilter(ctx, q, strcase.SnakeCase(objectType), caller.OrgIDs()); err != nil {
+			return err
+		}
+	}
+
 	// Never skip the filter for organization queries, as we need to ensure the user has access to the organization itself
 	isOrganizationQuery := strings.EqualFold(objectType, "organization")
 
@@ -99,6 +112,20 @@ func AddIDPredicate(ctx context.Context, q Query) error {
 			sql.FieldIn("id", objectIDs...),
 		)
 	}
+
+	return nil
+}
+
+// addObjectOwnerFilter limits the query to rows whose parent object is owned by one of the given organizations
+func addObjectOwnerFilter(ctx context.Context, q Query, objectOwner string, orgIDs []string) error {
+	parentSchema, ok := entityops.LookupSchema(objectOwner)
+	if !ok || parentSchema.OwnerField == "" {
+		logx.FromContext(ctx).Error().Str("query_type", q.Type()).Str("object_owner", objectOwner).Msg("object owner has no organization scoping")
+
+		return ErrRetrievingObjects
+	}
+
+	q.WhereP(parentOwnedByOrgsP(parentSchema.Plural, parentSchema.OwnerField, objectOwner+"_id", orgIDs))
 
 	return nil
 }
