@@ -119,7 +119,7 @@ require (
 	github.com/theopenlane/echox v0.4.1 // indirect
 	github.com/theopenlane/logx v0.1.1 // indirect
 	github.com/tinylib/msgp v1.6.5 // indirect
-	github.com/urfave/cli/v3 v3.15.0 // indirect
+	github.com/urfave/cli/v3 v3.16.0 // indirect
 	github.com/valyala/bytebufferpool v1.0.0 // indirect
 	github.com/valyala/fasttemplate v1.2.2 // indirect
 	github.com/vektah/gqlparser/v2 v2.5.64 // indirect
