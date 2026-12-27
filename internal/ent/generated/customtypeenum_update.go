@@ -16,7 +16,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/platform"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
@@ -272,26 +271,6 @@ func (_u *CustomTypeEnumUpdate) ClearExternalID() *CustomTypeEnumUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *CustomTypeEnumUpdate) SetOwnerID(v string) *CustomTypeEnumUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *CustomTypeEnumUpdate) SetNillableOwnerID(v *string) *CustomTypeEnumUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *CustomTypeEnumUpdate) ClearOwnerID() *CustomTypeEnumUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *CustomTypeEnumUpdate) SetInternalNotes(v string) *CustomTypeEnumUpdate {
 	_u.mutation.SetInternalNotes(v)
@@ -405,11 +384,6 @@ func (_u *CustomTypeEnumUpdate) AddIntegrationRuns(v ...*IntegrationRun) *Custom
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *CustomTypeEnumUpdate) SetOwner(v *Organization) *CustomTypeEnumUpdate {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddTaskIDs adds the "tasks" edge to the Task entity by IDs.
@@ -586,12 +560,6 @@ func (_u *CustomTypeEnumUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *Cus
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *CustomTypeEnumUpdate) ClearOwner() *CustomTypeEnumUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearTasks clears all "tasks" edges to the Task entity.
@@ -1023,35 +991,6 @@ func (_u *CustomTypeEnumUpdate) sqlSave(ctx context.Context) (_node int, err err
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customtypeenum.OwnerTable,
-			Columns: []string{customtypeenum.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customtypeenum.OwnerTable,
-			Columns: []string{customtypeenum.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1763,26 +1702,6 @@ func (_u *CustomTypeEnumUpdateOne) ClearExternalID() *CustomTypeEnumUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *CustomTypeEnumUpdateOne) SetOwnerID(v string) *CustomTypeEnumUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *CustomTypeEnumUpdateOne) SetNillableOwnerID(v *string) *CustomTypeEnumUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *CustomTypeEnumUpdateOne) ClearOwnerID() *CustomTypeEnumUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *CustomTypeEnumUpdateOne) SetInternalNotes(v string) *CustomTypeEnumUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -1896,11 +1815,6 @@ func (_u *CustomTypeEnumUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *Cus
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *CustomTypeEnumUpdateOne) SetOwner(v *Organization) *CustomTypeEnumUpdateOne {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddTaskIDs adds the "tasks" edge to the Task entity by IDs.
@@ -2077,12 +1991,6 @@ func (_u *CustomTypeEnumUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *CustomTypeEnumUpdateOne) ClearOwner() *CustomTypeEnumUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearTasks clears all "tasks" edges to the Task entity.
@@ -2544,35 +2452,6 @@ func (_u *CustomTypeEnumUpdateOne) sqlSave(ctx context.Context) (_node *CustomTy
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customtypeenum.OwnerTable,
-			Columns: []string{customtypeenum.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   customtypeenum.OwnerTable,
-			Columns: []string{customtypeenum.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

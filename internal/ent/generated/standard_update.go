@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/platform"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
@@ -164,26 +163,6 @@ func (_u *StandardUpdate) SetNillableRevision(v *string) *StandardUpdate {
 // ClearRevision clears the value of the "revision" field.
 func (_u *StandardUpdate) ClearRevision() *StandardUpdate {
 	_u.mutation.ClearRevision()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *StandardUpdate) SetOwnerID(v string) *StandardUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *StandardUpdate) SetNillableOwnerID(v *string) *StandardUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *StandardUpdate) ClearOwnerID() *StandardUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -499,11 +478,6 @@ func (_u *StandardUpdate) ClearLogoFileID() *StandardUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *StandardUpdate) SetOwner(v *Organization) *StandardUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddControlIDs adds the "controls" edge to the Control entity by IDs.
 func (_u *StandardUpdate) AddControlIDs(ids ...string) *StandardUpdate {
 	_u.mutation.AddControlIDs(ids...)
@@ -572,12 +546,6 @@ func (_u *StandardUpdate) SetLogoFile(v *File) *StandardUpdate {
 // Mutation returns the StandardMutation object of the builder.
 func (_u *StandardUpdate) Mutation() *StandardMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *StandardUpdate) ClearOwner() *StandardUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearControls clears all "controls" edges to the Control entity.
@@ -907,35 +875,6 @@ func (_u *StandardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.VersionCleared() {
 		_spec.ClearField(standard.FieldVersion, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   standard.OwnerTable,
-			Columns: []string{standard.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   standard.OwnerTable,
-			Columns: []string{standard.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ControlsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1298,26 +1237,6 @@ func (_u *StandardUpdateOne) ClearRevision() *StandardUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *StandardUpdateOne) SetOwnerID(v string) *StandardUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *StandardUpdateOne) SetNillableOwnerID(v *string) *StandardUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *StandardUpdateOne) ClearOwnerID() *StandardUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *StandardUpdateOne) SetInternalNotes(v string) *StandardUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -1630,11 +1549,6 @@ func (_u *StandardUpdateOne) ClearLogoFileID() *StandardUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *StandardUpdateOne) SetOwner(v *Organization) *StandardUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddControlIDs adds the "controls" edge to the Control entity by IDs.
 func (_u *StandardUpdateOne) AddControlIDs(ids ...string) *StandardUpdateOne {
 	_u.mutation.AddControlIDs(ids...)
@@ -1703,12 +1617,6 @@ func (_u *StandardUpdateOne) SetLogoFile(v *File) *StandardUpdateOne {
 // Mutation returns the StandardMutation object of the builder.
 func (_u *StandardUpdateOne) Mutation() *StandardMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *StandardUpdateOne) ClearOwner() *StandardUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearControls clears all "controls" edges to the Control entity.
@@ -2068,35 +1976,6 @@ func (_u *StandardUpdateOne) sqlSave(ctx context.Context) (_node *Standard, err 
 	}
 	if _u.mutation.VersionCleared() {
 		_spec.ClearField(standard.FieldVersion, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   standard.OwnerTable,
-			Columns: []string{standard.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   standard.OwnerTable,
-			Columns: []string{standard.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ControlsCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -11,7 +11,6 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sharelink"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sharelinkaccessevent"
@@ -120,26 +119,6 @@ func (_u *ShareLinkUpdate) SetNillableDeletedBy(v *string) *ShareLinkUpdate {
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *ShareLinkUpdate) ClearDeletedBy() *ShareLinkUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *ShareLinkUpdate) SetOwnerID(v string) *ShareLinkUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ShareLinkUpdate) SetNillableOwnerID(v *string) *ShareLinkUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ShareLinkUpdate) ClearOwnerID() *ShareLinkUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -304,11 +283,6 @@ func (_u *ShareLinkUpdate) ClearRevokedAt() *ShareLinkUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ShareLinkUpdate) SetOwner(v *Organization) *ShareLinkUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddShareLinkAccessEventIDs adds the "share_link_access_events" edge to the ShareLinkAccessEvent entity by IDs.
 func (_u *ShareLinkUpdate) AddShareLinkAccessEventIDs(ids ...string) *ShareLinkUpdate {
 	_u.mutation.AddShareLinkAccessEventIDs(ids...)
@@ -327,12 +301,6 @@ func (_u *ShareLinkUpdate) AddShareLinkAccessEvents(v ...*ShareLinkAccessEvent) 
 // Mutation returns the ShareLinkMutation object of the builder.
 func (_u *ShareLinkUpdate) Mutation() *ShareLinkMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ShareLinkUpdate) ClearOwner() *ShareLinkUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearShareLinkAccessEvents clears all "share_link_access_events" edges to the ShareLinkAccessEvent entity.
@@ -400,11 +368,6 @@ func (_u *ShareLinkUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ShareLinkUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := sharelink.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "ShareLink.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Message(); ok {
 		if err := sharelink.MessageValidator(v); err != nil {
 			return &ValidationError{Name: "message", err: fmt.Errorf(`generated: validator failed for field "ShareLink.message": %w`, err)}
@@ -537,35 +500,6 @@ func (_u *ShareLinkUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SecretCleared() {
 		_spec.ClearField(sharelink.FieldSecret, field.TypeBytes)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sharelink.OwnerTable,
-			Columns: []string{sharelink.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sharelink.OwnerTable,
-			Columns: []string{sharelink.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ShareLinkAccessEventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -723,26 +657,6 @@ func (_u *ShareLinkUpdateOne) SetNillableDeletedBy(v *string) *ShareLinkUpdateOn
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *ShareLinkUpdateOne) ClearDeletedBy() *ShareLinkUpdateOne {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *ShareLinkUpdateOne) SetOwnerID(v string) *ShareLinkUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ShareLinkUpdateOne) SetNillableOwnerID(v *string) *ShareLinkUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ShareLinkUpdateOne) ClearOwnerID() *ShareLinkUpdateOne {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -907,11 +821,6 @@ func (_u *ShareLinkUpdateOne) ClearRevokedAt() *ShareLinkUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ShareLinkUpdateOne) SetOwner(v *Organization) *ShareLinkUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddShareLinkAccessEventIDs adds the "share_link_access_events" edge to the ShareLinkAccessEvent entity by IDs.
 func (_u *ShareLinkUpdateOne) AddShareLinkAccessEventIDs(ids ...string) *ShareLinkUpdateOne {
 	_u.mutation.AddShareLinkAccessEventIDs(ids...)
@@ -930,12 +839,6 @@ func (_u *ShareLinkUpdateOne) AddShareLinkAccessEvents(v ...*ShareLinkAccessEven
 // Mutation returns the ShareLinkMutation object of the builder.
 func (_u *ShareLinkUpdateOne) Mutation() *ShareLinkMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ShareLinkUpdateOne) ClearOwner() *ShareLinkUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearShareLinkAccessEvents clears all "share_link_access_events" edges to the ShareLinkAccessEvent entity.
@@ -1016,11 +919,6 @@ func (_u *ShareLinkUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ShareLinkUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := sharelink.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "ShareLink.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Message(); ok {
 		if err := sharelink.MessageValidator(v); err != nil {
 			return &ValidationError{Name: "message", err: fmt.Errorf(`generated: validator failed for field "ShareLink.message": %w`, err)}
@@ -1170,35 +1068,6 @@ func (_u *ShareLinkUpdateOne) sqlSave(ctx context.Context) (_node *ShareLink, er
 	}
 	if _u.mutation.SecretCleared() {
 		_spec.ClearField(sharelink.FieldSecret, field.TypeBytes)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sharelink.OwnerTable,
-			Columns: []string{sharelink.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sharelink.OwnerTable,
-			Columns: []string{sharelink.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.ShareLinkAccessEventsCleared() {
 		edge := &sqlgraph.EdgeSpec{

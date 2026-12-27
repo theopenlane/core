@@ -31,7 +31,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/platform"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
@@ -309,26 +308,6 @@ func (_u *GroupUpdate) ClearExternalID() *GroupUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *GroupUpdate) SetOwnerID(v string) *GroupUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *GroupUpdate) SetNillableOwnerID(v *string) *GroupUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *GroupUpdate) ClearOwnerID() *GroupUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *GroupUpdate) SetName(v string) *GroupUpdate {
 	_u.mutation.SetName(v)
@@ -588,11 +567,6 @@ func (_u *GroupUpdate) AddIntegrationRuns(v ...*IntegrationRun) *GroupUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *GroupUpdate) SetOwner(v *Organization) *GroupUpdate {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddProgramEditorIDs adds the "program_editors" edge to the Program entity by IDs.
@@ -1467,12 +1441,6 @@ func (_u *GroupUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *GroupUpdate 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *GroupUpdate) ClearOwner() *GroupUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearProgramEditors clears all "program_editors" edges to the Program entity.
@@ -2665,11 +2633,6 @@ func (_u *GroupUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *GroupUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := group.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Group.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := group.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Group.name": %w`, err)}
@@ -2912,35 +2875,6 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   group.OwnerTable,
-			Columns: []string{group.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   group.OwnerTable,
-			Columns: []string{group.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -5729,26 +5663,6 @@ func (_u *GroupUpdateOne) ClearExternalID() *GroupUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *GroupUpdateOne) SetOwnerID(v string) *GroupUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *GroupUpdateOne) SetNillableOwnerID(v *string) *GroupUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *GroupUpdateOne) ClearOwnerID() *GroupUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *GroupUpdateOne) SetName(v string) *GroupUpdateOne {
 	_u.mutation.SetName(v)
@@ -6008,11 +5922,6 @@ func (_u *GroupUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *GroupUpdateO
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *GroupUpdateOne) SetOwner(v *Organization) *GroupUpdateOne {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddProgramEditorIDs adds the "program_editors" edge to the Program entity by IDs.
@@ -6887,12 +6796,6 @@ func (_u *GroupUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *GroupUpda
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *GroupUpdateOne) ClearOwner() *GroupUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearProgramEditors clears all "program_editors" edges to the Program entity.
@@ -8098,11 +8001,6 @@ func (_u *GroupUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *GroupUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := group.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Group.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := group.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Group.name": %w`, err)}
@@ -8362,35 +8260,6 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   group.OwnerTable,
-			Columns: []string{group.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   group.OwnerTable,
-			Columns: []string{group.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

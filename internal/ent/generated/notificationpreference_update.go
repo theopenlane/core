@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationpreference"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -122,26 +121,6 @@ func (_u *NotificationPreferenceUpdate) SetNillableDeletedBy(v *string) *Notific
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *NotificationPreferenceUpdate) ClearDeletedBy() *NotificationPreferenceUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *NotificationPreferenceUpdate) SetOwnerID(v string) *NotificationPreferenceUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *NotificationPreferenceUpdate) SetNillableOwnerID(v *string) *NotificationPreferenceUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *NotificationPreferenceUpdate) ClearOwnerID() *NotificationPreferenceUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -489,11 +468,6 @@ func (_u *NotificationPreferenceUpdate) ClearMetadata() *NotificationPreferenceU
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *NotificationPreferenceUpdate) SetOwner(v *Organization) *NotificationPreferenceUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetNotificationTemplateID sets the "notification_template" edge to the NotificationTemplate entity by ID.
 func (_u *NotificationPreferenceUpdate) SetNotificationTemplateID(id string) *NotificationPreferenceUpdate {
 	_u.mutation.SetNotificationTemplateID(id)
@@ -516,12 +490,6 @@ func (_u *NotificationPreferenceUpdate) SetNotificationTemplate(v *NotificationT
 // Mutation returns the NotificationPreferenceMutation object of the builder.
 func (_u *NotificationPreferenceUpdate) Mutation() *NotificationPreferenceMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *NotificationPreferenceUpdate) ClearOwner() *NotificationPreferenceUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearNotificationTemplate clears the "notification_template" edge to the NotificationTemplate entity.
@@ -574,11 +542,6 @@ func (_u *NotificationPreferenceUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *NotificationPreferenceUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := notificationpreference.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "NotificationPreference.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Channel(); ok {
 		if err := notificationpreference.ChannelValidator(v); err != nil {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`generated: validator failed for field "NotificationPreference.channel": %w`, err)}
@@ -768,35 +731,6 @@ func (_u *NotificationPreferenceUpdate) sqlSave(ctx context.Context) (_node int,
 	if _u.mutation.MetadataCleared() {
 		_spec.ClearField(notificationpreference.FieldMetadata, field.TypeJSON)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   notificationpreference.OwnerTable,
-			Columns: []string{notificationpreference.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   notificationpreference.OwnerTable,
-			Columns: []string{notificationpreference.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.NotificationTemplateCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -937,26 +871,6 @@ func (_u *NotificationPreferenceUpdateOne) SetNillableDeletedBy(v *string) *Noti
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *NotificationPreferenceUpdateOne) ClearDeletedBy() *NotificationPreferenceUpdateOne {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *NotificationPreferenceUpdateOne) SetOwnerID(v string) *NotificationPreferenceUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *NotificationPreferenceUpdateOne) SetNillableOwnerID(v *string) *NotificationPreferenceUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *NotificationPreferenceUpdateOne) ClearOwnerID() *NotificationPreferenceUpdateOne {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -1304,11 +1218,6 @@ func (_u *NotificationPreferenceUpdateOne) ClearMetadata() *NotificationPreferen
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *NotificationPreferenceUpdateOne) SetOwner(v *Organization) *NotificationPreferenceUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetNotificationTemplateID sets the "notification_template" edge to the NotificationTemplate entity by ID.
 func (_u *NotificationPreferenceUpdateOne) SetNotificationTemplateID(id string) *NotificationPreferenceUpdateOne {
 	_u.mutation.SetNotificationTemplateID(id)
@@ -1331,12 +1240,6 @@ func (_u *NotificationPreferenceUpdateOne) SetNotificationTemplate(v *Notificati
 // Mutation returns the NotificationPreferenceMutation object of the builder.
 func (_u *NotificationPreferenceUpdateOne) Mutation() *NotificationPreferenceMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *NotificationPreferenceUpdateOne) ClearOwner() *NotificationPreferenceUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearNotificationTemplate clears the "notification_template" edge to the NotificationTemplate entity.
@@ -1402,11 +1305,6 @@ func (_u *NotificationPreferenceUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *NotificationPreferenceUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := notificationpreference.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "NotificationPreference.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Channel(); ok {
 		if err := notificationpreference.ChannelValidator(v); err != nil {
 			return &ValidationError{Name: "channel", err: fmt.Errorf(`generated: validator failed for field "NotificationPreference.channel": %w`, err)}
@@ -1612,35 +1510,6 @@ func (_u *NotificationPreferenceUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if _u.mutation.MetadataCleared() {
 		_spec.ClearField(notificationpreference.FieldMetadata, field.TypeJSON)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   notificationpreference.OwnerTable,
-			Columns: []string{notificationpreference.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   notificationpreference.OwnerTable,
-			Columns: []string{notificationpreference.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.NotificationTemplateCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -34,7 +34,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationwebhook"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/remediation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/review"
@@ -163,26 +162,6 @@ func (_u *IntegrationUpdate) AppendTags(v []string) *IntegrationUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *IntegrationUpdate) ClearTags() *IntegrationUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *IntegrationUpdate) SetOwnerID(v string) *IntegrationUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *IntegrationUpdate) SetNillableOwnerID(v *string) *IntegrationUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *IntegrationUpdate) ClearOwnerID() *IntegrationUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -686,11 +665,6 @@ func (_u *IntegrationUpdate) SetNillableCampaignEmail(v *bool) *IntegrationUpdat
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *IntegrationUpdate) SetOwner(v *Organization) *IntegrationUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
 func (_u *IntegrationUpdate) SetEnvironment(v *CustomTypeEnum) *IntegrationUpdate {
 	return _u.SetEnvironmentID(v.ID)
@@ -1019,12 +993,6 @@ func (_u *IntegrationUpdate) AddEntities(v ...*Entity) *IntegrationUpdate {
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdate) Mutation() *IntegrationMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *IntegrationUpdate) ClearOwner() *IntegrationUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -1742,35 +1710,6 @@ func (_u *IntegrationUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if value, ok := _u.mutation.CampaignEmail(); ok {
 		_spec.SetField(integration.FieldCampaignEmail, field.TypeBool, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.OwnerTable,
-			Columns: []string{integration.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.OwnerTable,
-			Columns: []string{integration.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EnvironmentCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2907,26 +2846,6 @@ func (_u *IntegrationUpdateOne) ClearTags() *IntegrationUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *IntegrationUpdateOne) SetOwnerID(v string) *IntegrationUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *IntegrationUpdateOne) SetNillableOwnerID(v *string) *IntegrationUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *IntegrationUpdateOne) ClearOwnerID() *IntegrationUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *IntegrationUpdateOne) SetInternalNotes(v string) *IntegrationUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -3427,11 +3346,6 @@ func (_u *IntegrationUpdateOne) SetNillableCampaignEmail(v *bool) *IntegrationUp
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *IntegrationUpdateOne) SetOwner(v *Organization) *IntegrationUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
 func (_u *IntegrationUpdateOne) SetEnvironment(v *CustomTypeEnum) *IntegrationUpdateOne {
 	return _u.SetEnvironmentID(v.ID)
@@ -3760,12 +3674,6 @@ func (_u *IntegrationUpdateOne) AddEntities(v ...*Entity) *IntegrationUpdateOne 
 // Mutation returns the IntegrationMutation object of the builder.
 func (_u *IntegrationUpdateOne) Mutation() *IntegrationMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *IntegrationUpdateOne) ClearOwner() *IntegrationUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -4513,35 +4421,6 @@ func (_u *IntegrationUpdateOne) sqlSave(ctx context.Context) (_node *Integration
 	}
 	if value, ok := _u.mutation.CampaignEmail(); ok {
 		_spec.SetField(integration.FieldCampaignEmail, field.TypeBool, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.OwnerTable,
-			Columns: []string{integration.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   integration.OwnerTable,
-			Columns: []string{integration.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EnvironmentCleared() {
 		edge := &sqlgraph.EdgeSpec{

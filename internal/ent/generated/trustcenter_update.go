@@ -19,7 +19,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/note"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subscriber"
 	"github.com/theopenlane/core/v2/internal/ent/generated/template"
@@ -155,26 +154,6 @@ func (_u *TrustCenterUpdate) AppendTags(v []string) *TrustCenterUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *TrustCenterUpdate) ClearTags() *TrustCenterUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *TrustCenterUpdate) SetOwnerID(v string) *TrustCenterUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *TrustCenterUpdate) SetNillableOwnerID(v *string) *TrustCenterUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *TrustCenterUpdate) ClearOwnerID() *TrustCenterUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -336,11 +315,6 @@ func (_u *TrustCenterUpdate) SetNillableSubprocessorURL(v *string) *TrustCenterU
 func (_u *TrustCenterUpdate) ClearSubprocessorURL() *TrustCenterUpdate {
 	_u.mutation.ClearSubprocessorURL()
 	return _u
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *TrustCenterUpdate) SetOwner(v *Organization) *TrustCenterUpdate {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
@@ -623,12 +597,6 @@ func (_u *TrustCenterUpdate) AddCampaigns(v ...*Campaign) *TrustCenterUpdate {
 // Mutation returns the TrustCenterMutation object of the builder.
 func (_u *TrustCenterUpdate) Mutation() *TrustCenterMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *TrustCenterUpdate) ClearOwner() *TrustCenterUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -1122,35 +1090,6 @@ func (_u *TrustCenterUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	}
 	if _u.mutation.SubprocessorURLCleared() {
 		_spec.ClearField(trustcenter.FieldSubprocessorURL, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trustcenter.OwnerTable,
-			Columns: []string{trustcenter.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trustcenter.OwnerTable,
-			Columns: []string{trustcenter.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2059,26 +1998,6 @@ func (_u *TrustCenterUpdateOne) ClearTags() *TrustCenterUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *TrustCenterUpdateOne) SetOwnerID(v string) *TrustCenterUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *TrustCenterUpdateOne) SetNillableOwnerID(v *string) *TrustCenterUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *TrustCenterUpdateOne) ClearOwnerID() *TrustCenterUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetSlug sets the "slug" field.
 func (_u *TrustCenterUpdateOne) SetSlug(v string) *TrustCenterUpdateOne {
 	_u.mutation.SetSlug(v)
@@ -2237,11 +2156,6 @@ func (_u *TrustCenterUpdateOne) SetNillableSubprocessorURL(v *string) *TrustCent
 func (_u *TrustCenterUpdateOne) ClearSubprocessorURL() *TrustCenterUpdateOne {
 	_u.mutation.ClearSubprocessorURL()
 	return _u
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *TrustCenterUpdateOne) SetOwner(v *Organization) *TrustCenterUpdateOne {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
@@ -2524,12 +2438,6 @@ func (_u *TrustCenterUpdateOne) AddCampaigns(v ...*Campaign) *TrustCenterUpdateO
 // Mutation returns the TrustCenterMutation object of the builder.
 func (_u *TrustCenterUpdateOne) Mutation() *TrustCenterMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *TrustCenterUpdateOne) ClearOwner() *TrustCenterUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -3053,35 +2961,6 @@ func (_u *TrustCenterUpdateOne) sqlSave(ctx context.Context) (_node *TrustCenter
 	}
 	if _u.mutation.SubprocessorURLCleared() {
 		_spec.ClearField(trustcenter.FieldSubprocessorURL, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trustcenter.OwnerTable,
-			Columns: []string{trustcenter.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   trustcenter.OwnerTable,
-			Columns: []string{trustcenter.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

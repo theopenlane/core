@@ -17,7 +17,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/personalaccesstoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
 
 // PersonalAccessTokenUpdate is the builder for updating PersonalAccessToken entities.
@@ -141,20 +140,6 @@ func (_u *PersonalAccessTokenUpdate) AppendTags(v []string) *PersonalAccessToken
 // ClearTags clears the value of the "tags" field.
 func (_u *PersonalAccessTokenUpdate) ClearTags() *PersonalAccessTokenUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *PersonalAccessTokenUpdate) SetOwnerID(v string) *PersonalAccessTokenUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *PersonalAccessTokenUpdate) SetNillableOwnerID(v *string) *PersonalAccessTokenUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
 	return _u
 }
 
@@ -342,11 +327,6 @@ func (_u *PersonalAccessTokenUpdate) ClearRevokedAt() *PersonalAccessTokenUpdate
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *PersonalAccessTokenUpdate) SetOwner(v *User) *PersonalAccessTokenUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddOrganizationIDs adds the "organizations" edge to the Organization entity by IDs.
 func (_u *PersonalAccessTokenUpdate) AddOrganizationIDs(ids ...string) *PersonalAccessTokenUpdate {
 	_u.mutation.AddOrganizationIDs(ids...)
@@ -380,12 +360,6 @@ func (_u *PersonalAccessTokenUpdate) AddEvents(v ...*Event) *PersonalAccessToken
 // Mutation returns the PersonalAccessTokenMutation object of the builder.
 func (_u *PersonalAccessTokenUpdate) Mutation() *PersonalAccessTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *PersonalAccessTokenUpdate) ClearOwner() *PersonalAccessTokenUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearOrganizations clears all "organizations" edges to the Organization entity.
@@ -612,35 +586,6 @@ func (_u *PersonalAccessTokenUpdate) sqlSave(ctx context.Context) (_node int, er
 	if _u.mutation.RevokedAtCleared() {
 		_spec.ClearField(personalaccesstoken.FieldRevokedAt, field.TypeTime)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   personalaccesstoken.OwnerTable,
-			Columns: []string{personalaccesstoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   personalaccesstoken.OwnerTable,
-			Columns: []string{personalaccesstoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.OrganizationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -863,20 +808,6 @@ func (_u *PersonalAccessTokenUpdateOne) ClearTags() *PersonalAccessTokenUpdateOn
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *PersonalAccessTokenUpdateOne) SetOwnerID(v string) *PersonalAccessTokenUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *PersonalAccessTokenUpdateOne) SetNillableOwnerID(v *string) *PersonalAccessTokenUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *PersonalAccessTokenUpdateOne) SetName(v string) *PersonalAccessTokenUpdateOne {
 	_u.mutation.SetName(v)
@@ -1061,11 +992,6 @@ func (_u *PersonalAccessTokenUpdateOne) ClearRevokedAt() *PersonalAccessTokenUpd
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *PersonalAccessTokenUpdateOne) SetOwner(v *User) *PersonalAccessTokenUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddOrganizationIDs adds the "organizations" edge to the Organization entity by IDs.
 func (_u *PersonalAccessTokenUpdateOne) AddOrganizationIDs(ids ...string) *PersonalAccessTokenUpdateOne {
 	_u.mutation.AddOrganizationIDs(ids...)
@@ -1099,12 +1025,6 @@ func (_u *PersonalAccessTokenUpdateOne) AddEvents(v ...*Event) *PersonalAccessTo
 // Mutation returns the PersonalAccessTokenMutation object of the builder.
 func (_u *PersonalAccessTokenUpdateOne) Mutation() *PersonalAccessTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *PersonalAccessTokenUpdateOne) ClearOwner() *PersonalAccessTokenUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearOrganizations clears all "organizations" edges to the Organization entity.
@@ -1360,35 +1280,6 @@ func (_u *PersonalAccessTokenUpdateOne) sqlSave(ctx context.Context) (_node *Per
 	}
 	if _u.mutation.RevokedAtCleared() {
 		_spec.ClearField(personalaccesstoken.FieldRevokedAt, field.TypeTime)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   personalaccesstoken.OwnerTable,
-			Columns: []string{personalaccesstoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   personalaccesstoken.OwnerTable,
-			Columns: []string{personalaccesstoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.OrganizationsCleared() {
 		edge := &sqlgraph.EdgeSpec{

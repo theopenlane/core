@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/report"
 	"github.com/theopenlane/core/v2/internal/ent/generated/reportmembership"
@@ -143,26 +142,6 @@ func (_u *ReportUpdate) AppendTags(v []string) *ReportUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *ReportUpdate) ClearTags() *ReportUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *ReportUpdate) SetOwnerID(v string) *ReportUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ReportUpdate) SetNillableOwnerID(v *string) *ReportUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ReportUpdate) ClearOwnerID() *ReportUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -300,11 +279,6 @@ func (_u *ReportUpdate) ClearReportOwnerID() *ReportUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ReportUpdate) SetOwner(v *Organization) *ReportUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *ReportUpdate) AddBlockedGroupIDs(ids ...string) *ReportUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -393,12 +367,6 @@ func (_u *ReportUpdate) AddMembers(v ...*ReportMembership) *ReportUpdate {
 // Mutation returns the ReportMutation object of the builder.
 func (_u *ReportUpdate) Mutation() *ReportMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ReportUpdate) ClearOwner() *ReportUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -562,11 +530,6 @@ func (_u *ReportUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ReportUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := report.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Report.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := report.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Report.name": %w`, err)}
@@ -684,35 +647,6 @@ func (_u *ReportUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.VisibilityCleared() {
 		_spec.ClearField(report.FieldVisibility, field.TypeEnum)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   report.OwnerTable,
-			Columns: []string{report.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   report.OwnerTable,
-			Columns: []string{report.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1150,26 +1084,6 @@ func (_u *ReportUpdateOne) ClearTags() *ReportUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ReportUpdateOne) SetOwnerID(v string) *ReportUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ReportUpdateOne) SetNillableOwnerID(v *string) *ReportUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ReportUpdateOne) ClearOwnerID() *ReportUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetReportKindName sets the "report_kind_name" field.
 func (_u *ReportUpdateOne) SetReportKindName(v string) *ReportUpdateOne {
 	_u.mutation.SetReportKindName(v)
@@ -1304,11 +1218,6 @@ func (_u *ReportUpdateOne) ClearReportOwnerID() *ReportUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ReportUpdateOne) SetOwner(v *Organization) *ReportUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *ReportUpdateOne) AddBlockedGroupIDs(ids ...string) *ReportUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -1397,12 +1306,6 @@ func (_u *ReportUpdateOne) AddMembers(v ...*ReportMembership) *ReportUpdateOne {
 // Mutation returns the ReportMutation object of the builder.
 func (_u *ReportUpdateOne) Mutation() *ReportMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ReportUpdateOne) ClearOwner() *ReportUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -1579,11 +1482,6 @@ func (_u *ReportUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ReportUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := report.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Report.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := report.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Report.name": %w`, err)}
@@ -1718,35 +1616,6 @@ func (_u *ReportUpdateOne) sqlSave(ctx context.Context) (_node *Report, err erro
 	}
 	if _u.mutation.VisibilityCleared() {
 		_spec.ClearField(report.FieldVisibility, field.TypeEnum)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   report.OwnerTable,
-			Columns: []string{report.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   report.OwnerTable,
-			Columns: []string{report.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

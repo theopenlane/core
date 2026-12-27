@@ -17,7 +17,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 )
@@ -205,26 +204,6 @@ func (_u *DirectoryMembershipUpdate) SetNillableSourceKey(v *string) *DirectoryM
 // ClearSourceKey clears the value of the "source_key" field.
 func (_u *DirectoryMembershipUpdate) ClearSourceKey() *DirectoryMembershipUpdate {
 	_u.mutation.ClearSourceKey()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *DirectoryMembershipUpdate) SetOwnerID(v string) *DirectoryMembershipUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *DirectoryMembershipUpdate) SetNillableOwnerID(v *string) *DirectoryMembershipUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *DirectoryMembershipUpdate) ClearOwnerID() *DirectoryMembershipUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -449,11 +428,6 @@ func (_u *DirectoryMembershipUpdate) AddIntegrationRuns(v ...*IntegrationRun) *D
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *DirectoryMembershipUpdate) SetOwner(v *Organization) *DirectoryMembershipUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
 func (_u *DirectoryMembershipUpdate) SetEnvironment(v *CustomTypeEnum) *DirectoryMembershipUpdate {
 	return _u.SetEnvironmentID(v.ID)
@@ -523,12 +497,6 @@ func (_u *DirectoryMembershipUpdate) RemoveIntegrationRuns(v ...*IntegrationRun)
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *DirectoryMembershipUpdate) ClearOwner() *DirectoryMembershipUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -635,11 +603,6 @@ func (_u *DirectoryMembershipUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *DirectoryMembershipUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := directorymembership.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryMembership.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.IntegrationID(); ok {
 		if err := directorymembership.IntegrationIDValidator(v); err != nil {
 			return &ValidationError{Name: "integration_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryMembership.integration_id": %w`, err)}
@@ -826,35 +789,6 @@ func (_u *DirectoryMembershipUpdate) sqlSave(ctx context.Context) (_node int, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorymembership.OwnerTable,
-			Columns: []string{directorymembership.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorymembership.OwnerTable,
-			Columns: []string{directorymembership.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1233,26 +1167,6 @@ func (_u *DirectoryMembershipUpdateOne) ClearSourceKey() *DirectoryMembershipUpd
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *DirectoryMembershipUpdateOne) SetOwnerID(v string) *DirectoryMembershipUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *DirectoryMembershipUpdateOne) SetNillableOwnerID(v *string) *DirectoryMembershipUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *DirectoryMembershipUpdateOne) ClearOwnerID() *DirectoryMembershipUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetEnvironmentName sets the "environment_name" field.
 func (_u *DirectoryMembershipUpdateOne) SetEnvironmentName(v string) *DirectoryMembershipUpdateOne {
 	_u.mutation.SetEnvironmentName(v)
@@ -1474,11 +1388,6 @@ func (_u *DirectoryMembershipUpdateOne) AddIntegrationRuns(v ...*IntegrationRun)
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *DirectoryMembershipUpdateOne) SetOwner(v *Organization) *DirectoryMembershipUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
 func (_u *DirectoryMembershipUpdateOne) SetEnvironment(v *CustomTypeEnum) *DirectoryMembershipUpdateOne {
 	return _u.SetEnvironmentID(v.ID)
@@ -1548,12 +1457,6 @@ func (_u *DirectoryMembershipUpdateOne) RemoveIntegrationRuns(v ...*IntegrationR
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *DirectoryMembershipUpdateOne) ClearOwner() *DirectoryMembershipUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -1673,11 +1576,6 @@ func (_u *DirectoryMembershipUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *DirectoryMembershipUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := directorymembership.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryMembership.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.IntegrationID(); ok {
 		if err := directorymembership.IntegrationIDValidator(v); err != nil {
 			return &ValidationError{Name: "integration_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryMembership.integration_id": %w`, err)}
@@ -1881,35 +1779,6 @@ func (_u *DirectoryMembershipUpdateOne) sqlSave(ctx context.Context) (_node *Dir
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorymembership.OwnerTable,
-			Columns: []string{directorymembership.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorymembership.OwnerTable,
-			Columns: []string{directorymembership.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

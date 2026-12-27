@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/tfasetting"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
 
 // TFASettingUpdate is the builder for updating TFASetting entities.
@@ -120,26 +119,6 @@ func (_u *TFASettingUpdate) SetNillableDeletedBy(v *string) *TFASettingUpdate {
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *TFASettingUpdate) ClearDeletedBy() *TFASettingUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *TFASettingUpdate) SetOwnerID(v string) *TFASettingUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *TFASettingUpdate) SetNillableOwnerID(v *string) *TFASettingUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *TFASettingUpdate) ClearOwnerID() *TFASettingUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -255,20 +234,9 @@ func (_u *TFASettingUpdate) ClearTotpAllowed() *TFASettingUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *TFASettingUpdate) SetOwner(v *User) *TFASettingUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the TFASettingMutation object of the builder.
 func (_u *TFASettingUpdate) Mutation() *TFASettingMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *TFASettingUpdate) ClearOwner() *TFASettingUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -402,35 +370,6 @@ func (_u *TFASettingUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.TotpAllowedCleared() {
 		_spec.ClearField(tfasetting.FieldTotpAllowed, field.TypeBool)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tfasetting.OwnerTable,
-			Columns: []string{tfasetting.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tfasetting.OwnerTable,
-			Columns: []string{tfasetting.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -542,26 +481,6 @@ func (_u *TFASettingUpdateOne) SetNillableDeletedBy(v *string) *TFASettingUpdate
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *TFASettingUpdateOne) ClearDeletedBy() *TFASettingUpdateOne {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *TFASettingUpdateOne) SetOwnerID(v string) *TFASettingUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *TFASettingUpdateOne) SetNillableOwnerID(v *string) *TFASettingUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *TFASettingUpdateOne) ClearOwnerID() *TFASettingUpdateOne {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -677,20 +596,9 @@ func (_u *TFASettingUpdateOne) ClearTotpAllowed() *TFASettingUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *TFASettingUpdateOne) SetOwner(v *User) *TFASettingUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the TFASettingMutation object of the builder.
 func (_u *TFASettingUpdateOne) Mutation() *TFASettingMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *TFASettingUpdateOne) ClearOwner() *TFASettingUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the TFASettingUpdate builder.
@@ -853,35 +761,6 @@ func (_u *TFASettingUpdateOne) sqlSave(ctx context.Context) (_node *TFASetting, 
 	}
 	if _u.mutation.TotpAllowedCleared() {
 		_spec.ClearField(tfasetting.FieldTotpAllowed, field.TypeBool)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tfasetting.OwnerTable,
-			Columns: []string{tfasetting.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tfasetting.OwnerTable,
-			Columns: []string{tfasetting.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &TFASetting{config: _u.config}

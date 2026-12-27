@@ -88,8 +88,6 @@ type UpdateAPITokenInput struct {
 	RevokedBy          *string `json:"revoked_by,omitempty"`
 	ClearRevokedAt     bool
 	RevokedAt          *time.Time `json:"revoked_at,omitempty"`
-	ClearOwner         bool
-	OwnerID            *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateAPITokenInput on the APITokenMutation builder.
@@ -156,12 +154,6 @@ func (i *UpdateAPITokenInput) Mutate(m *APITokenMutation) {
 	}
 	if v := i.RevokedAt; v != nil {
 		m.SetRevokedAt(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -1420,8 +1412,6 @@ type UpdateAssessmentPolicyInput struct {
 	ClearIntegrationRuns    bool
 	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateAssessmentPolicyInput on the AssessmentPolicyMutation builder.
@@ -1440,12 +1430,6 @@ func (i *UpdateAssessmentPolicyInput) Mutate(m *AssessmentPolicyMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -3550,8 +3534,6 @@ type UpdateContactInput struct {
 	ClearIntegrationRuns    bool
 	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 	ClearEntities           bool
 	AddEntityIDs            []string `json:"add_entity_ids,omitempty"`
 	RemoveEntityIDs         []string `json:"remove_entity_ids,omitempty"`
@@ -3645,12 +3627,6 @@ func (i *UpdateContactInput) Mutate(m *ContactMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEntities {
 		m.ClearEntities()
@@ -5670,8 +5646,6 @@ type UpdateCustomDomainInput struct {
 	SystemInternalID      *string `json:"system_internal_id,omitempty"`
 	ClearTrustCenterID    bool
 	TrustCenterID         *string `json:"trust_center_id,omitempty"`
-	ClearOwner            bool
-	OwnerID               *string `json:"owner_id,omitempty"`
 	ClearDNSVerification  bool
 	DNSVerificationID     *string `json:"dns_verification_id,omitempty"`
 }
@@ -5704,12 +5678,6 @@ func (i *UpdateCustomDomainInput) Mutate(m *CustomDomainMutation) {
 	}
 	if v := i.TrustCenterID; v != nil {
 		m.SetTrustCenterID(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearDNSVerification {
 		m.ClearDNSVerification()
@@ -5842,8 +5810,6 @@ type UpdateCustomTypeEnumInput struct {
 	ClearIntegrationRuns    bool
 	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 	ClearTasks              bool
 	AddTaskIDs              []string `json:"add_task_ids,omitempty"`
 	RemoveTaskIDs           []string `json:"remove_task_ids,omitempty"`
@@ -5922,12 +5888,6 @@ func (i *UpdateCustomTypeEnumInput) Mutate(m *CustomTypeEnumMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearTasks {
 		m.ClearTasks()
@@ -6102,8 +6062,6 @@ type UpdateDNSVerificationInput struct {
 	AcmeChallengeStatus              *enums.SSLVerificationStatus `json:"acme_challenge_status,omitempty"`
 	ClearAcmeChallengeStatusReason   bool
 	AcmeChallengeStatusReason        *string `json:"acme_challenge_status_reason,omitempty"`
-	ClearOwner                       bool
-	OwnerID                          *string `json:"owner_id,omitempty"`
 	ClearCustomDomains               bool
 	AddCustomDomainIDs               []string `json:"add_custom_domain_ids,omitempty"`
 	RemoveCustomDomainIDs            []string `json:"remove_custom_domain_ids,omitempty"`
@@ -6155,12 +6113,6 @@ func (i *UpdateDNSVerificationInput) Mutate(m *DNSVerificationMutation) {
 	}
 	if v := i.AcmeChallengeStatusReason; v != nil {
 		m.SetAcmeChallengeStatusReason(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearCustomDomains {
 		m.ClearCustomDomains()
@@ -6795,8 +6747,6 @@ type UpdateDirectoryGroupInput struct {
 	ClearIntegrationRuns        bool
 	AddIntegrationRunIDs        []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs     []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner                  bool
-	OwnerID                     *string `json:"owner_id,omitempty"`
 	ClearEnvironment            bool
 	EnvironmentID               *string `json:"environment_id,omitempty"`
 	ClearScope                  bool
@@ -6910,12 +6860,6 @@ func (i *UpdateDirectoryGroupInput) Mutate(m *DirectoryGroupMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEnvironment {
 		m.ClearEnvironment()
@@ -7060,8 +7004,6 @@ type UpdateDirectoryMembershipInput struct {
 	ClearIntegrationRuns       bool
 	AddIntegrationRunIDs       []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs    []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner                 bool
-	OwnerID                    *string `json:"owner_id,omitempty"`
 	ClearEnvironment           bool
 	EnvironmentID              *string `json:"environment_id,omitempty"`
 	ClearScope                 bool
@@ -7133,12 +7075,6 @@ func (i *UpdateDirectoryMembershipInput) Mutate(m *DirectoryMembershipMutation) 
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEnvironment {
 		m.ClearEnvironment()
@@ -9229,8 +9165,6 @@ type UpdateEntityTypeInput struct {
 	ClearSystemInternalID bool
 	SystemInternalID      *string `json:"system_internal_id,omitempty"`
 	Name                  *string `json:"name,omitempty"`
-	ClearOwner            bool
-	OwnerID               *string `json:"owner_id,omitempty"`
 	ClearEntities         bool
 	AddEntityIDs          []string `json:"add_entity_ids,omitempty"`
 	RemoveEntityIDs       []string `json:"remove_entity_ids,omitempty"`
@@ -9261,12 +9195,6 @@ func (i *UpdateEntityTypeInput) Mutate(m *EntityTypeMutation) {
 	}
 	if v := i.Name; v != nil {
 		m.SetName(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEntities {
 		m.ClearEntities()
@@ -10066,8 +9994,6 @@ type UpdateExportInput struct {
 	ErrorMessage        *string `json:"error_message,omitempty"`
 	ClearExportMetadata bool
 	ExportMetadata      *models.ExportMetadata `json:"export_metadata,omitempty"`
-	ClearOwner          bool
-	OwnerID             *string `json:"owner_id,omitempty"`
 	ClearEvents         bool
 	AddEventIDs         []string `json:"add_event_ids,omitempty"`
 	RemoveEventIDs      []string `json:"remove_event_ids,omitempty"`
@@ -10092,12 +10018,6 @@ func (i *UpdateExportInput) Mutate(m *ExportMutation) {
 	}
 	if v := i.ExportMetadata; v != nil {
 		m.SetExportMetadata(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEvents {
 		m.ClearEvents()
@@ -11889,8 +11809,6 @@ type UpdateFindingControlInput struct {
 	Metadata                     map[string]interface{} `json:"metadata,omitempty"`
 	ClearDiscoveredAt            bool
 	DiscoveredAt                 *models.DateTime `json:"discovered_at,omitempty"`
-	ClearOwner                   bool
-	OwnerID                      *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateFindingControlInput on the FindingControlMutation builder.
@@ -11930,12 +11848,6 @@ func (i *UpdateFindingControlInput) Mutate(m *FindingControlMutation) {
 	}
 	if v := i.DiscoveredAt; v != nil {
 		m.SetDiscoveredAt(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -12266,8 +12178,6 @@ type UpdateGroupInput struct {
 	ClearIntegrationRuns                       bool
 	AddIntegrationRunIDs                       []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs                    []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner                                 bool
-	OwnerID                                    *string `json:"owner_id,omitempty"`
 	ClearProgramEditors                        bool
 	AddProgramEditorIDs                        []string `json:"add_program_editor_ids,omitempty"`
 	RemoveProgramEditorIDs                     []string `json:"remove_program_editor_ids,omitempty"`
@@ -12515,12 +12425,6 @@ func (i *UpdateGroupInput) Mutate(m *GroupMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearProgramEditors {
 		m.ClearProgramEditors()
@@ -13240,8 +13144,6 @@ type UpdateHushInput struct {
 	LastUsedAt            *time.Time `json:"last_used_at,omitempty"`
 	ClearExpiresAt        bool
 	ExpiresAt             *time.Time `json:"expires_at,omitempty"`
-	ClearOwner            bool
-	OwnerID               *string `json:"owner_id,omitempty"`
 	ClearIntegrations     bool
 	AddIntegrationIDs     []string `json:"add_integration_ids,omitempty"`
 	RemoveIntegrationIDs  []string `json:"remove_integration_ids,omitempty"`
@@ -13299,12 +13201,6 @@ func (i *UpdateHushInput) Mutate(m *HushMutation) {
 	}
 	if v := i.ExpiresAt; v != nil {
 		m.SetExpiresAt(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearIntegrations {
 		m.ClearIntegrations()
@@ -14343,8 +14239,6 @@ type UpdateInternalPolicyInput struct {
 	ClearIntegrationRuns                  bool
 	AddIntegrationRunIDs                  []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs               []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner                            bool
-	OwnerID                               *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups                    bool
 	AddBlockedGroupIDs                    []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs                 []string `json:"remove_blocked_group_ids,omitempty"`
@@ -14609,12 +14503,6 @@ func (i *UpdateInternalPolicyInput) Mutate(m *InternalPolicyMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -14900,8 +14788,6 @@ type UpdateInviteInput struct {
 	OwnershipTransfer      *bool `json:"ownership_transfer,omitempty"`
 	ClearSSOExempt         bool
 	SSOExempt              *bool `json:"sso_exempt,omitempty"`
-	ClearOwner             bool
-	OwnerID                *string `json:"owner_id,omitempty"`
 	ClearEvents            bool
 	AddEventIDs            []string `json:"add_event_ids,omitempty"`
 	RemoveEventIDs         []string `json:"remove_event_ids,omitempty"`
@@ -14938,12 +14824,6 @@ func (i *UpdateInviteInput) Mutate(m *InviteMutation) {
 	}
 	if v := i.SSOExempt; v != nil {
 		m.SetSSOExempt(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEvents {
 		m.ClearEvents()
@@ -15146,8 +15026,6 @@ type UpdateMappedControlInput struct {
 	ClearIntegrationRuns    bool
 	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups      bool
 	AddBlockedGroupIDs      []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs   []string `json:"remove_blocked_group_ids,omitempty"`
@@ -15226,12 +15104,6 @@ func (i *UpdateMappedControlInput) Mutate(m *MappedControlMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -15886,8 +15758,6 @@ type UpdateNotificationInput struct {
 	AppendTags  []string
 	ClearReadAt bool
 	ReadAt      *models.DateTime `json:"read_at,omitempty"`
-	ClearOwner  bool
-	OwnerID     *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateNotificationInput on the NotificationMutation builder.
@@ -15906,12 +15776,6 @@ func (i *UpdateNotificationInput) Mutate(m *NotificationMutation) {
 	}
 	if v := i.ReadAt; v != nil {
 		m.SetReadAt(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -16061,8 +15925,6 @@ type UpdateNotificationPreferenceInput struct {
 	LastError                 *string `json:"last_error,omitempty"`
 	ClearMetadata             bool
 	Metadata                  map[string]interface{} `json:"metadata,omitempty"`
-	ClearOwner                bool
-	OwnerID                   *string `json:"owner_id,omitempty"`
 	ClearNotificationTemplate bool
 	NotificationTemplateID    *string `json:"notification_template_id,omitempty"`
 }
@@ -16170,12 +16032,6 @@ func (i *UpdateNotificationPreferenceInput) Mutate(m *NotificationPreferenceMuta
 	}
 	if v := i.Metadata; v != nil {
 		m.SetMetadata(v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearNotificationTemplate {
 		m.ClearNotificationTemplate()
@@ -16559,8 +16415,6 @@ type UpdateOauthGrantInput struct {
 	IsActive           *bool `json:"is_active,omitempty"`
 	ClearRevokedReason bool
 	RevokedReason      *string `json:"revoked_reason,omitempty"`
-	ClearOwner         bool
-	OwnerID            *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateOauthGrantInput on the OauthGrantMutation builder.
@@ -16582,12 +16436,6 @@ func (i *UpdateOauthGrantInput) Mutate(m *OauthGrantMutation) {
 	}
 	if v := i.RevokedReason; v != nil {
 		m.SetRevokedReason(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -20401,8 +20249,6 @@ type UpdateProcedureInput struct {
 	ClearIntegrationRuns                  bool
 	AddIntegrationRunIDs                  []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs               []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner                            bool
-	OwnerID                               *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups                    bool
 	AddBlockedGroupIDs                    []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs                 []string `json:"remove_blocked_group_ids,omitempty"`
@@ -20640,12 +20486,6 @@ func (i *UpdateProcedureInput) Mutate(m *ProcedureMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -21034,8 +20874,6 @@ type UpdateProgramInput struct {
 	ClearIntegrationRuns            bool
 	AddIntegrationRunIDs            []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs         []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner                      bool
-	OwnerID                         *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups              bool
 	AddBlockedGroupIDs              []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs           []string `json:"remove_blocked_group_ids,omitempty"`
@@ -21220,12 +21058,6 @@ func (i *UpdateProgramInput) Mutate(m *ProgramMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -22237,8 +22069,6 @@ type UpdateReportInput struct {
 	Status                *enums.ReportStatus    `json:"status,omitempty"`
 	ClearVisibility       bool
 	Visibility            *enums.ReportVisibility `json:"visibility,omitempty"`
-	ClearOwner            bool
-	OwnerID               *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups    bool
 	AddBlockedGroupIDs    []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs []string `json:"remove_blocked_group_ids,omitempty"`
@@ -22291,12 +22121,6 @@ func (i *UpdateReportInput) Mutate(m *ReportMutation) {
 	}
 	if v := i.Visibility; v != nil {
 		m.SetVisibility(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -24175,8 +23999,6 @@ type UpdateSLADefinitionInput struct {
 	Tags                  []string `json:"tags,omitempty"`
 	AppendTags            []string
 	SLADays               *int `json:"sla_days,omitempty"`
-	ClearOwner            bool
-	OwnerID               *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups    bool
 	AddBlockedGroupIDs    []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs []string `json:"remove_blocked_group_ids,omitempty"`
@@ -24198,12 +24020,6 @@ func (i *UpdateSLADefinitionInput) Mutate(m *SLADefinitionMutation) {
 	}
 	if v := i.SLADays; v != nil {
 		m.SetSLADays(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -24907,8 +24723,6 @@ type UpdateShareLinkInput struct {
 	MaxUses        *int `json:"max_uses,omitempty"`
 	ClearRevokedAt bool
 	RevokedAt      *time.Time `json:"revoked_at,omitempty"`
-	ClearOwner     bool
-	OwnerID        *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateShareLinkInput on the ShareLinkMutation builder.
@@ -24936,12 +24750,6 @@ func (i *UpdateShareLinkInput) Mutate(m *ShareLinkMutation) {
 	}
 	if v := i.RevokedAt; v != nil {
 		m.SetRevokedAt(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -25098,8 +24906,6 @@ type UpdateStandardInput struct {
 	StandardType                   *string `json:"standard_type,omitempty"`
 	ClearVersion                   bool
 	Version                        *string `json:"version,omitempty"`
-	ClearOwner                     bool
-	OwnerID                        *string `json:"owner_id,omitempty"`
 	ClearControls                  bool
 	AddControlIDs                  []string `json:"add_control_ids,omitempty"`
 	RemoveControlIDs               []string `json:"remove_control_ids,omitempty"`
@@ -25222,12 +25028,6 @@ func (i *UpdateStandardInput) Mutate(m *StandardMutation) {
 	}
 	if v := i.Version; v != nil {
 		m.SetVersion(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearControls {
 		m.ClearControls()
@@ -26384,8 +26184,6 @@ type UpdateSubscriberInput struct {
 	ClearPhoneNumber        bool
 	PhoneNumber             *string `json:"phone_number,omitempty"`
 	Unsubscribed            *bool   `json:"unsubscribed,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 	ClearEvents             bool
 	AddEventIDs             []string `json:"add_event_ids,omitempty"`
 	RemoveEventIDs          []string `json:"remove_event_ids,omitempty"`
@@ -26420,12 +26218,6 @@ func (i *UpdateSubscriberInput) Mutate(m *SubscriberMutation) {
 	}
 	if v := i.Unsubscribed; v != nil {
 		m.SetUnsubscribed(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearEvents {
 		m.ClearEvents()
@@ -26859,8 +26651,6 @@ type UpdateTagDefinitionInput struct {
 	ClearIntegrationRuns    bool
 	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateTagDefinitionInput on the TagDefinitionMutation builder.
@@ -26912,12 +26702,6 @@ func (i *UpdateTagDefinitionInput) Mutate(m *TagDefinitionMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -28026,8 +27810,6 @@ type UpdateTrustCenterInput struct {
 	PreviewStatus                    *enums.TrustCenterPreviewStatus `json:"preview_status,omitempty"`
 	ClearSubprocessorURL             bool
 	SubprocessorURL                  *string `json:"subprocessor_url,omitempty"`
-	ClearOwner                       bool
-	OwnerID                          *string `json:"owner_id,omitempty"`
 	ClearBlockedGroups               bool
 	AddBlockedGroupIDs               []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs            []string `json:"remove_blocked_group_ids,omitempty"`
@@ -28115,12 +27897,6 @@ func (i *UpdateTrustCenterInput) Mutate(m *TrustCenterMutation) {
 	}
 	if v := i.SubprocessorURL; v != nil {
 		m.SetSubprocessorURL(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -30733,8 +30509,6 @@ type UpdateVendorScoringConfigInput struct {
 	Questions                *models.VendorScoringQuestionsConfig `json:"questions,omitempty"`
 	ScoringMode              *enums.VendorScoringMode             `json:"scoring_mode,omitempty"`
 	RiskThresholds           *models.RiskThresholdsConfig         `json:"risk_thresholds,omitempty"`
-	ClearOwner               bool
-	OwnerID                  *string `json:"owner_id,omitempty"`
 	ClearVendorRiskScores    bool
 	AddVendorRiskScoreIDs    []string `json:"add_vendor_risk_score_ids,omitempty"`
 	RemoveVendorRiskScoreIDs []string `json:"remove_vendor_risk_score_ids,omitempty"`
@@ -30759,12 +30533,6 @@ func (i *UpdateVendorScoringConfigInput) Mutate(m *VendorScoringConfigMutation) 
 	}
 	if v := i.RiskThresholds; v != nil {
 		m.SetRiskThresholds(*v)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearVendorRiskScores {
 		m.ClearVendorRiskScores()

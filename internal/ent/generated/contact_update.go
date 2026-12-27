@@ -20,7 +20,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subscriber"
 )
@@ -289,26 +288,6 @@ func (_u *ContactUpdate) ClearExternalID() *ContactUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ContactUpdate) SetOwnerID(v string) *ContactUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ContactUpdate) SetNillableOwnerID(v *string) *ContactUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ContactUpdate) ClearOwnerID() *ContactUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetFullName sets the "full_name" field.
 func (_u *ContactUpdate) SetFullName(v string) *ContactUpdate {
 	_u.mutation.SetFullName(v)
@@ -498,11 +477,6 @@ func (_u *ContactUpdate) AddIntegrationRuns(v ...*IntegrationRun) *ContactUpdate
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ContactUpdate) SetOwner(v *Organization) *ContactUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEntityIDs adds the "entities" edge to the Entity entity by IDs.
 func (_u *ContactUpdate) AddEntityIDs(ids ...string) *ContactUpdate {
 	_u.mutation.AddEntityIDs(ids...)
@@ -602,12 +576,6 @@ func (_u *ContactUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *ContactUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ContactUpdate) ClearOwner() *ContactUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEntities clears all "entities" edges to the Entity entity.
@@ -759,11 +727,6 @@ func (_u *ContactUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ContactUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := contact.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Contact.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.FullName(); ok {
 		if err := contact.FullNameValidator(v); err != nil {
 			return &ValidationError{Name: "full_name", err: fmt.Errorf(`generated: validator failed for field "Contact.full_name": %w`, err)}
@@ -983,35 +946,6 @@ func (_u *ContactUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.OwnerTable,
-			Columns: []string{contact.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.OwnerTable,
-			Columns: []string{contact.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1516,26 +1450,6 @@ func (_u *ContactUpdateOne) ClearExternalID() *ContactUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ContactUpdateOne) SetOwnerID(v string) *ContactUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ContactUpdateOne) SetNillableOwnerID(v *string) *ContactUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ContactUpdateOne) ClearOwnerID() *ContactUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetFullName sets the "full_name" field.
 func (_u *ContactUpdateOne) SetFullName(v string) *ContactUpdateOne {
 	_u.mutation.SetFullName(v)
@@ -1725,11 +1639,6 @@ func (_u *ContactUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *ContactUpd
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ContactUpdateOne) SetOwner(v *Organization) *ContactUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEntityIDs adds the "entities" edge to the Entity entity by IDs.
 func (_u *ContactUpdateOne) AddEntityIDs(ids ...string) *ContactUpdateOne {
 	_u.mutation.AddEntityIDs(ids...)
@@ -1829,12 +1738,6 @@ func (_u *ContactUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *Contact
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ContactUpdateOne) ClearOwner() *ContactUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEntities clears all "entities" edges to the Entity entity.
@@ -1999,11 +1902,6 @@ func (_u *ContactUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ContactUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := contact.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Contact.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.FullName(); ok {
 		if err := contact.FullNameValidator(v); err != nil {
 			return &ValidationError{Name: "full_name", err: fmt.Errorf(`generated: validator failed for field "Contact.full_name": %w`, err)}
@@ -2240,35 +2138,6 @@ func (_u *ContactUpdateOne) sqlSave(ctx context.Context) (_node *Contact, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.OwnerTable,
-			Columns: []string{contact.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   contact.OwnerTable,
-			Columns: []string{contact.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

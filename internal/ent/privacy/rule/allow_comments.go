@@ -29,7 +29,7 @@ func CheckIfCommentOnly() privacy.MutationRuleFunc {
 		fields := m.Fields()
 		addedFields := m.AddedFields() // get numeric fields
 
-		ignoreFields := []string{"updated_at", "updated_by", "owner_id"}
+		ignoreFields := []string{"updated_at", "updated_by"}
 		allowedEdges := []string{"comments", "notes"}
 
 		// remove ignored fields from the list of fields being set in the mutation

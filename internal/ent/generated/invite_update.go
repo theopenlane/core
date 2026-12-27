@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -122,26 +121,6 @@ func (_u *InviteUpdate) SetNillableDeletedBy(v *string) *InviteUpdate {
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *InviteUpdate) ClearDeletedBy() *InviteUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *InviteUpdate) SetOwnerID(v string) *InviteUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *InviteUpdate) SetNillableOwnerID(v *string) *InviteUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *InviteUpdate) ClearOwnerID() *InviteUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -274,11 +253,6 @@ func (_u *InviteUpdate) ClearSSOExempt() *InviteUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *InviteUpdate) SetOwner(v *Organization) *InviteUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *InviteUpdate) AddEventIDs(ids ...string) *InviteUpdate {
 	_u.mutation.AddEventIDs(ids...)
@@ -312,12 +286,6 @@ func (_u *InviteUpdate) AddGroups(v ...*Group) *InviteUpdate {
 // Mutation returns the InviteMutation object of the builder.
 func (_u *InviteUpdate) Mutation() *InviteMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *InviteUpdate) ClearOwner() *InviteUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -406,11 +374,6 @@ func (_u *InviteUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *InviteUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := invite.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Invite.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Token(); ok {
 		if err := invite.TokenValidator(v); err != nil {
 			return &ValidationError{Name: "token", err: fmt.Errorf(`generated: validator failed for field "Invite.token": %w`, err)}
@@ -526,35 +489,6 @@ func (_u *InviteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SSOExemptCleared() {
 		_spec.ClearField(invite.FieldSSOExempt, field.TypeBool)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invite.OwnerTable,
-			Columns: []string{invite.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invite.OwnerTable,
-			Columns: []string{invite.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -760,26 +694,6 @@ func (_u *InviteUpdateOne) ClearDeletedBy() *InviteUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *InviteUpdateOne) SetOwnerID(v string) *InviteUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *InviteUpdateOne) SetNillableOwnerID(v *string) *InviteUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *InviteUpdateOne) ClearOwnerID() *InviteUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *InviteUpdateOne) SetToken(v string) *InviteUpdateOne {
 	_u.mutation.SetToken(v)
@@ -909,11 +823,6 @@ func (_u *InviteUpdateOne) ClearSSOExempt() *InviteUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *InviteUpdateOne) SetOwner(v *Organization) *InviteUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *InviteUpdateOne) AddEventIDs(ids ...string) *InviteUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -947,12 +856,6 @@ func (_u *InviteUpdateOne) AddGroups(v ...*Group) *InviteUpdateOne {
 // Mutation returns the InviteMutation object of the builder.
 func (_u *InviteUpdateOne) Mutation() *InviteMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *InviteUpdateOne) ClearOwner() *InviteUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -1054,11 +957,6 @@ func (_u *InviteUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *InviteUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := invite.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Invite.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Token(); ok {
 		if err := invite.TokenValidator(v); err != nil {
 			return &ValidationError{Name: "token", err: fmt.Errorf(`generated: validator failed for field "Invite.token": %w`, err)}
@@ -1191,35 +1089,6 @@ func (_u *InviteUpdateOne) sqlSave(ctx context.Context) (_node *Invite, err erro
 	}
 	if _u.mutation.SSOExemptCleared() {
 		_spec.ClearField(invite.FieldSSOExempt, field.TypeBool)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invite.OwnerTable,
-			Columns: []string{invite.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   invite.OwnerTable,
-			Columns: []string{invite.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
