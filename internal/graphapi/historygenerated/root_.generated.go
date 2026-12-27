@@ -42591,7 +42591,7 @@ type UserSettingHistory implements Node {
   """
   whether the user has confirmed their email address
   """
-  emailConfirmed: Boolean!
+  emailConfirmed: Boolean! @hidden(if: false)
   """
   specifies a user may complete authentication by verifying a WebAuthn capable device
   """
