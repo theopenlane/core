@@ -77,6 +77,14 @@ func Builder(runtime *RuntimeConfig) registry.Builder {
 				DomainScanBuildReportOp.Description("Build the onboarding domain scan report from a completed URL Scanner result and gathered enrichment").Registration(),
 				domainScanRequestOp.Description("Request a domain scan for a single domain").Registration(),
 				DomainScanImportOp.HandlesRequest(runDomainScanImport).Description("Import a reviewer-accepted domain scan report into real records").Registration(),
+				R2ObjectWriteOp.
+					Handles(runR2ObjectWrite).
+					Policy(types.ExecutionPolicy{SkipRunRecord: true}).
+					Permissions("Workers R2 Storage Write").
+					CustomerSelectable(false).
+					Internal().
+					Description("Write a JSON document into an R2 bucket under a key").
+					Registration(),
 			},
 			GalaListeners: []types.GalaListenerRegistration{
 				domainScanListeners(),

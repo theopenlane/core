@@ -22,8 +22,9 @@ func (r Resolver) WithDomainTargets(targets domains.Targets) *Resolver {
 	return &r
 }
 
-func (r Resolver) WithTrustCenterPreviewZoneID(zoneID string) *Resolver {
-	r.trustCenterPreviewZoneID = zoneID
+// WithTrustCenterPreviewDomain sets the domain trust center preview hostnames are created under
+func (r Resolver) WithTrustCenterPreviewDomain(domain string) *Resolver {
+	r.trustCenterPreviewDomain = domain
 
 	return &r
 }

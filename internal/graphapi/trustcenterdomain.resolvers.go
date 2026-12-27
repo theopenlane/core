@@ -11,7 +11,6 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/ent/generated/mappabledomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
@@ -25,19 +24,14 @@ import (
 
 // CreateTrustCenterDomain is the resolver for the createTrustCenterDomain field.
 func (r *mutationResolver) CreateTrustCenterDomain(ctx context.Context, input model.CreateTrustCenterDomainInput) (*model.TrustCenterDomainCreatePayload, error) {
-	cnameTarget := r.domainTargets[enums.DomainPurposeTrustcenter]
-	if cnameTarget == "" {
-		return nil, parseRequestError(ctx, common.ErrMissingDomainCnameTarget, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
+	// preview domains are system managed
+	if input.DomainType != nil && *input.DomainType == enums.CustomDomainTypePreview {
+		return nil, rout.InvalidField("domainType")
 	}
 
 	transactionCtx := withTransactionalMutation(ctx)
 
-	normalizedCnameTarget := cnameTarget
-	if normalized, err := urlx.NormalizeHostname(cnameTarget); err == nil {
-		normalizedCnameTarget = normalized
-	}
-
-	mappableDomainID, err := transactionCtx.MappableDomain.Query().Where(mappabledomain.Name(normalizedCnameTarget)).FirstID(ctx)
+	mappableDomainID, err := r.trustCenterMappableDomainID(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
 	}
@@ -61,11 +55,7 @@ func (r *mutationResolver) CreateTrustCenterDomain(ctx context.Context, input mo
 		domainType = *input.DomainType
 	}
 
-	if domainType == enums.CustomDomainTypePreview && trustCenter.PreviewDomainID != "" {
-		return nil, parseRequestError(ctx, common.ErrTrustCenterDomainAlreadyExists, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
-	}
-
-	if domainType == enums.CustomDomainTypeExternal && trustCenter.CustomDomainID != nil {
+	if trustCenter.CustomDomainID != nil {
 		return nil, parseRequestError(ctx, common.ErrTrustCenterDomainAlreadyExists, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
 	}
 
@@ -97,14 +87,7 @@ func (r *mutationResolver) CreateTrustCenterDomain(ctx context.Context, input mo
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionCreate, Object: "customdomain"})
 	}
 
-	updateInput := generated.UpdateTrustCenterInput{}
-	if domainType == enums.CustomDomainTypePreview {
-		updateInput.PreviewDomainID = &customDomain.ID
-	} else {
-		updateInput.CustomDomainID = &customDomain.ID
-	}
-
-	updateReq := trustCenter.Update().SetInput(updateInput)
+	updateReq := trustCenter.Update().SetInput(generated.UpdateTrustCenterInput{CustomDomainID: &customDomain.ID})
 
 	_, err = updateReq.Save(ctx)
 	if err != nil {
@@ -138,7 +121,7 @@ func (r *mutationResolver) CreateTrustCenterPreviewDomain(ctx context.Context, t
 		return nil, parseRequestError(ctx, common.ErrTrustCenterDomainAlreadyExists, common.Action{Action: common.ActionCreate, Object: "trustcenterdomain"})
 	}
 
-	if err := enqueueTrustCenterPreviewDomain(ctx, trustCenter.ID, r); err != nil {
+	if err := r.createTrustCenterPreviewDomain(ctx, trustCenter); err != nil {
 		return nil, err
 	}
 
@@ -175,7 +158,7 @@ func (r *mutationResolver) SetupTrustCenterDomains(ctx context.Context, trustCen
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "trustcentersetting"})
 	}
 
-	if err := enqueueTrustCenterPreviewDomain(ctx, trustCenterID, r); err != nil {
+	if err := r.createTrustCenterPreviewDomain(ctx, trustCenter); err != nil {
 		return nil, err
 	}
 

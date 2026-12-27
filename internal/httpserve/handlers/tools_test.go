@@ -251,8 +251,7 @@ func (suite *HandlerTestSuite) setupSuite() {
 	suite.galaDB = galaDB
 
 	hooks.SetTrustCenterConfig(hooks.TrustCenterConfig{
-		CnameTarget:   cnameTargetTest,
-		PreviewZoneID: previewMappableDomainZoneIDTest,
+		CnameTarget: cnameTargetTest,
 	})
 
 	previewDomainCtx := auth.WithInternalOperationContext(context.Background())

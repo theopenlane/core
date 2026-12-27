@@ -152,9 +152,9 @@ func serve(ctx context.Context) error {
 	// Set trust center config for hooks and email integration
 	hooks.SetTrustCenterConfig(hooks.TrustCenterConfig{
 		CnameTarget:              so.Config.Settings.Server.TrustCenterCnameTarget,
-		PreviewZoneID:            so.Config.Settings.Server.TrustCenterPreviewZoneID,
 		DefaultTrustCenterDomain: so.Config.Settings.Server.DefaultTrustCenterDomain,
 		CacheRefreshSecret:       so.Config.Settings.Server.TrustCenterCacheRefreshSecret,
+		AllowlistBucket:          so.Config.Settings.Server.TrustCenterAllowlistBucket,
 	})
 
 	email.SetDefaultTrustCenterDomain(so.Config.Settings.Server.DefaultTrustCenterDomain)

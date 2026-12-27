@@ -54,6 +54,8 @@ var (
 	// ErrResourceNotAccessibleWithToken is returned when a resource is not accessible with a personal access token or api token
 	ErrResourceNotAccessibleWithToken = errors.New("resource is not accessible with token authentication")
 
+	// ErrMissingTrustCenterPreviewDomain is returned when no domain is configured for trust center preview hostnames
+	ErrMissingTrustCenterPreviewDomain = errors.New("missing trust center preview domain")
 	// ErrMissingDomainCnameTarget is returned when no cname target is configured for the purpose of a custom domain
 	ErrMissingDomainCnameTarget = errors.New("missing cname target for the domain purpose")
 

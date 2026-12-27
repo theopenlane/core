@@ -1,6 +1,6 @@
 {
-  "hash": "e60ffc060fe3c4c3e067b985dc65c2eacc198caf90a1ff998e010cd27fcb1cdc",
-  "version": "01M49CHH2NPBMN1CMF8P5F7GH9",
+  "hash": "8caeb4fe8fa0fbb4d3c06d619901c2efb6e78b94770f5c0e4eec6a5caae9a134",
+  "version": "01MATSYBY1M3CEEPWPDPCZDCB4",
   "surface": {
     "id": "def_01K0CFLARE00000000000000001",
     "credentials": [
@@ -153,6 +153,9 @@
           }
         },
         "upgrade": true
+      },
+      {
+        "name": "R2ObjectWrite"
       }
     ]
   }

@@ -37,4 +37,6 @@ var (
 	ErrDomainScanMaxAttemptsReached = errors.New("cloudflare: domain scan max poll attempts reached")
 	// ErrInstallationRequired indicates the operation requires a resolved installation
 	ErrInstallationRequired = errors.New("cloudflare: installation required")
+	// ErrR2ObjectUploadFailed indicates the R2 object upload request failed
+	ErrR2ObjectUploadFailed = errors.New("cloudflare: r2 object upload failed")
 )
