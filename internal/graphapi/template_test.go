@@ -12,7 +12,9 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/templatehistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
 )
 
@@ -104,6 +106,23 @@ func TestQueryTemplate(t *testing.T) {
 
 	(&th.Cleanup[*generated.TemplateDeleteOne]{Client: suite.Client.DB.Template, ID: template.ID}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	(&th.Cleanup[*generated.TemplateDeleteOne]{Client: suite.Client.DB.Template, ID: templateRoot.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+}
+
+func TestQueryNDATemplateHistory(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t, th.WithNDATemplate())
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+	})
+
+	_, err := suite.Client.DB.Authz.WriteTupleKeys(tcOrg.Owner.UserCtx, fgax.CreateWildcardViewerTuple(*tcOrg.NDATemplateID, generated.TypeTemplate), nil)
+	assert.NilError(t, err)
+
+	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
+		return suite.Client.DB.HistoryClient.TemplateHistory.Query().Where(templatehistory.Ref(*tcOrg.NDATemplateID)).Exist(ctx)
+	})
 }
 
 func TestMutationCreateBulkTemplate(t *testing.T) {

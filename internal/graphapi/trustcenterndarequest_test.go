@@ -11,7 +11,6 @@ import (
 
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/brianvoe/gofakeit/v7"
-	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
@@ -167,32 +166,9 @@ func TestQueryTrustCenterNDARequestHistory(t *testing.T) {
 	})
 	assert.NilError(t, err)
 
-	testCases := []struct {
-		name     string
-		ctx      context.Context
-		expected bool
-	}{
-		{
-			name:     "org owner sees history",
-			ctx:      tcOrg.Owner.UserCtx,
-			expected: true,
-		},
-		{
-			name:     "owner of another organization does not see history",
-			ctx:      th.SharedTestUser2.UserCtx,
-			expected: false,
-		},
-	}
-
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			exists, err := suite.Client.DB.HistoryClient.TrustCenterNDARequestHistory.Query().
-				Where(trustcenterndarequesthistory.Ref(ndaRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)).
-				Exist(history.WithContext(tc.ctx))
-			assert.NilError(t, err)
-			assert.Check(t, is.Equal(tc.expected, exists))
-		})
-	}
+	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
+		return suite.Client.DB.HistoryClient.TrustCenterNDARequestHistory.Query().Where(trustcenterndarequesthistory.Ref(ndaRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)).Exist(ctx)
+	})
 }
 
 func TestMutationCreateTrustCenterNDARequestDuplicateEmail(t *testing.T) {

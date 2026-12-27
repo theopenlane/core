@@ -191,6 +191,11 @@ func withParents(schemas ...any) objectOwnedOption {
 
 			o.FieldNames = append(o.FieldNames, fmt.Sprintf("%s_id", sch.Name()))
 		}
+
+		// with more than one parent there is no single owner
+		if len(schemas) == 1 {
+			interceptors.SetOwnerParent(o.SchemaName, toSchemaFuncs(schemas[0]).Name())
+		}
 	}
 }
 

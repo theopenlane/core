@@ -27,6 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcenterhistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
@@ -97,6 +98,20 @@ func TestQueryTrustCenterByID(t *testing.T) {
 	}
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+func TestQueryTrustCenterHistory(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+	})
+
+	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
+		return suite.Client.DB.HistoryClient.TrustCenterHistory.Query().Where(trustcenterhistory.Ref(tcOrg.TrustCenter.ID)).Exist(ctx)
+	})
 }
 
 func TestQueryTrustCenters(t *testing.T) {

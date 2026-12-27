@@ -75,6 +75,26 @@ func InterceptorFile() ent.Interceptor {
 	})
 }
 
+// fileHistoryOwnedByOrgsP limits file history to system owned files and files linked to the given organizations,
+// includeUnlinked also allows files with no organization, such as user files
+func fileHistoryOwnedByOrgsP(orgIDs []string, includeUnlinked bool) func(*sql.Selector) {
+	return func(s *sql.Selector) {
+		t := sql.Table(file.OrganizationTable)
+		orgColumn, fileColumn := t.C(file.OrganizationPrimaryKey[0]), t.C(file.OrganizationPrimaryKey[1])
+
+		allowed := []*sql.Predicate{
+			sql.EQ(s.C(file.FieldSystemOwned), true),
+			sql.In(s.C("ref"), sql.Select(fileColumn).From(t).Where(sql.In(orgColumn, lo.ToAnySlice(orgIDs)...))),
+		}
+
+		if includeUnlinked {
+			allowed = append(allowed, sql.NotIn(s.C("ref"), sql.Select(fileColumn).From(t)))
+		}
+
+		s.Where(sql.Or(allowed...))
+	}
+}
+
 // AnonScopeFile limits anonymous trust center callers to the files displayed by rows they can see
 func AnonScopeFile(trustCenterID string) func(*sql.Selector) {
 	inTrustCenter := AnonScopeTrustCenterID(trustCenterID)

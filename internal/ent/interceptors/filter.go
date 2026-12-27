@@ -14,6 +14,7 @@ import (
 	"github.com/theopenlane/iam/fgax"
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
+	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	access "github.com/theopenlane/core/v2/internal/ent/privacy"
@@ -28,6 +29,14 @@ const (
 	// this allows auditors access to view the top level organization, without having full read access to everything only org owned
 	canViewOrg fgax.Relation = "can_view_org"
 )
+
+// ownerParents maps a schema with no organization owner to the parent that has one, set by the schema mixins at startup
+var ownerParents = map[string]string{}
+
+// SetOwnerParent records the parent that owns a schema
+func SetOwnerParent(schemaName, parent string) {
+	ownerParents[schemaName] = parent
+}
 
 // FilterListQuery filters any list query to only include the objects that the user has access to
 // This is automatically added to all schemas using the ObjectOwnedMixin, so should not be added
@@ -58,14 +67,18 @@ func AddIDPredicate(ctx context.Context, q Query) error {
 
 	objectType := rule.GetFGAObjectType(q)
 
-	// memberships have no owner_id, so limit them to parents owned by the caller's organizations before the scope check can skip the filter
-	if isMembership && !auth.HasCrossOrgCapabilities(ctx) {
+	// limit memberships and history to the caller's organizations before the scope check can skip the filter
+	if (isMembership || isHistory) && !auth.HasCrossOrgCapabilities(ctx) {
 		caller, ok := auth.CallerFromContext(ctx)
 		if !ok {
 			return auth.ErrNoAuthUser
 		}
 
-		if err := addObjectOwnerFilter(ctx, q, strcase.SnakeCase(objectType), caller.OrgIDs()); err != nil {
+		if isHistory {
+			if err := addHistoryOrgFilter(ctx, q, caller); err != nil {
+				return err
+			}
+		} else if err := addObjectOwnerFilter(ctx, q, strcase.SnakeCase(objectType), caller.OrgIDs()); err != nil {
 			return err
 		}
 	}
@@ -111,6 +124,34 @@ func AddIDPredicate(ctx context.Context, q Query) error {
 		q.WhereP(
 			sql.FieldIn("id", objectIDs...),
 		)
+	}
+
+	return nil
+}
+
+// addHistoryOrgFilter limits history to the caller's organizations, fga alone allows public records from any organization
+func addHistoryOrgFilter(ctx context.Context, q Query, caller *auth.Caller) error {
+	schema, ok := entityops.LookupSchema(strings.TrimSuffix(q.Type(), "History"))
+	if !ok {
+		logx.FromContext(ctx).Error().Str("query_type", q.Type()).Msg("history has no matching schema")
+
+		return ErrRetrievingObjects
+	}
+
+	orgIDs := caller.OrgIDs()
+
+	switch {
+	case schema.OwnerField != "":
+		// system owned records have no owner
+		q.WhereP(sql.OrPredicates(sql.FieldIn(schema.OwnerField, orgIDs...), sql.FieldIsNull(schema.OwnerField)))
+	case schema.Name == generated.TypeOrganization:
+		q.WhereP(sql.FieldIn("ref", orgIDs...))
+	case schema.Name == generated.TypeFile:
+		// support callers skip fga, so they cannot see files without an organization
+		q.WhereP(fileHistoryOwnedByOrgsP(orgIDs, !caller.Has(auth.CapOrgSupport)))
+	default:
+		// this returns an error when the schema has no owner parent
+		return addObjectOwnerFilter(ctx, q, ownerParents[schema.Snake], orgIDs)
 	}
 
 	return nil
