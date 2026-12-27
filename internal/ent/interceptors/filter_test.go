@@ -135,8 +135,6 @@ func TestSkipFilter(t *testing.T) {
 }
 
 func TestAddHistoryOrgFilter(t *testing.T) {
-	SetOwnerParent("trust_center_nda_request", "trust_center")
-
 	const orgID = "01KY55W68HBPEA5X1E5Y0DGEFD"
 
 	user := &auth.Caller{SubjectID: "user", OrganizationIDs: []string{orgID}}
@@ -154,7 +152,7 @@ func TestAddHistoryOrgFilter(t *testing.T) {
 			name:      "org owned schema includes system owned records",
 			queryType: "ControlHistory",
 			caller:    user,
-			contains:  []string{`"owner_id" IN ($1)`, `"owner_id" IS NULL`},
+			contains:  []string{`"owner_id" IN ($1)`, `"owner_id" IS NULL`, `"owner_id" = $2`},
 		},
 		{
 			name:      "schema owned by a parent uses the parent organization",
@@ -182,7 +180,7 @@ func TestAddHistoryOrgFilter(t *testing.T) {
 			notContains: "NOT IN",
 		},
 		{
-			name:      "schema with no owner or parent is refused",
+			name:      "schema with no organization scoping is refused",
 			queryType: "TrustCenterFAQHistory",
 			caller:    user,
 			wantErr:   ErrRetrievingObjects,

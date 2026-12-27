@@ -14,6 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/templatehistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
+	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/utils/ulids"
 )
@@ -123,6 +124,48 @@ func TestQueryNDATemplateHistory(t *testing.T) {
 	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
 		return suite.Client.DB.HistoryClient.TemplateHistory.Query().Where(templatehistory.Ref(*tcOrg.NDATemplateID)).Exist(ctx)
 	})
+}
+
+func TestQuerySystemOwnedTemplateHistory(t *testing.T) {
+	template := (&th.TemplateBuilder{Client: suite.Client, TemplateType: enums.RootTemplate}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.TemplateDeleteOne]{Client: suite.Client.DB.Template, ID: template.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	assert.Check(t, template.SystemOwned)
+	assert.Check(t, is.Equal("", template.OwnerID))
+
+	_, err := suite.Client.API.UpdateTemplate(th.SharedSystemAdminUser.UserCtx, template.ID, testclient.UpdateTemplateInput{
+		Description: new("Updated system owned template"),
+	}, nil)
+	assert.NilError(t, err)
+
+	testCases := []struct {
+		name string
+		ctx  context.Context
+	}{
+		{
+			name: "org user sees history",
+			ctx:  th.SharedTestUser1.UserCtx,
+		},
+		{
+			name: "support session sees history",
+			ctx:  th.NewSupportCtx(th.SharedTestUser1.UserCtx, th.SharedTestUser1.OrganizationID),
+		},
+	}
+
+	for _, tc := range testCases {
+		for _, operation := range []history.OpType{history.OpTypeInsert, history.OpTypeUpdate} {
+			t.Run(tc.name+" "+operation.String(), func(t *testing.T) {
+				exists, err := suite.Client.DB.HistoryClient.TemplateHistory.Query().
+					Where(templatehistory.Ref(template.ID), templatehistory.OperationEQ(operation)).
+					Exist(history.WithContext(tc.ctx))
+				assert.NilError(t, err)
+				assert.Check(t, exists)
+			})
+		}
+	}
 }
 
 func TestMutationCreateBulkTemplate(t *testing.T) {

@@ -30,14 +30,6 @@ const (
 	canViewOrg fgax.Relation = "can_view_org"
 )
 
-// ownerParents maps a schema with no organization owner to the parent that has one, set by the schema mixins at startup
-var ownerParents = map[string]string{}
-
-// SetOwnerParent records the parent that owns a schema
-func SetOwnerParent(schemaName, parent string) {
-	ownerParents[schemaName] = parent
-}
-
 // FilterListQuery filters any list query to only include the objects that the user has access to
 // This is automatically added to all schemas using the ObjectOwnedMixin, so should not be added
 // directly if that mixin is used
@@ -142,16 +134,20 @@ func addHistoryOrgFilter(ctx context.Context, q Query, caller *auth.Caller) erro
 
 	switch {
 	case schema.OwnerField != "":
-		// system owned records have no owner
-		q.WhereP(sql.OrPredicates(sql.FieldIn(schema.OwnerField, orgIDs...), sql.FieldIsNull(schema.OwnerField)))
+		// system owned records have no owner, which history stores as null on create and empty on update and delete
+		q.WhereP(sql.OrPredicates(sql.FieldIn(schema.OwnerField, orgIDs...), sql.FieldIsNull(schema.OwnerField), sql.FieldEQ(schema.OwnerField, "")))
 	case schema.Name == generated.TypeOrganization:
 		q.WhereP(sql.FieldIn("ref", orgIDs...))
 	case schema.Name == generated.TypeFile:
 		// support callers skip fga, so they cannot see files without an organization
 		q.WhereP(fileHistoryOwnedByOrgsP(orgIDs, !caller.Has(auth.CapOrgSupport)))
+	case schema.Name == generated.TypeTrustCenterNDARequest:
+		// nda requests have no owner, the trust center does
+		return addObjectOwnerFilter(ctx, q, entityops.SchemaTrustCenter.Snake, orgIDs)
 	default:
-		// this returns an error when the schema has no owner parent
-		return addObjectOwnerFilter(ctx, q, ownerParents[schema.Snake], orgIDs)
+		logx.FromContext(ctx).Error().Str("query_type", q.Type()).Msg("history has no organization scoping")
+
+		return ErrRetrievingObjects
 	}
 
 	return nil
