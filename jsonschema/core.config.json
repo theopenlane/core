@@ -487,13 +487,17 @@
           "type": "string",
           "description": "ShareLinkCnameTarget is the cname target for the share link domains"
         },
-        "trustcenterpreviewzoneid": {
+        "trustcenterpreviewdomain": {
           "type": "string",
-          "description": "TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records"
+          "description": "TrustCenterPreviewDomain is the domain trust center preview hostnames are created under"
         },
         "trustcentercacherefreshsecret": {
           "type": "string",
           "description": "TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center\ncache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty"
+        },
+        "trustcenterallowlistbucket": {
+          "type": "string",
+          "description": "TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty"
         },
         "notificationlookbackdays": {
           "type": "integer",

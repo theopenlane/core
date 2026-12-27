@@ -12,7 +12,6 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
-	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/entx/history"
@@ -115,13 +114,6 @@ func (DNSVerification) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("cloudflare_hostname_id").
 			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
-	}
-}
-
-// Hooks of the DNSVerification
-func (DNSVerification) Hooks() []ent.Hook {
-	return []ent.Hook{
-		hooks.HookDNSVerificationDelete(),
 	}
 }
 

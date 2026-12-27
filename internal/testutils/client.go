@@ -43,7 +43,7 @@ var (
 	AssessmentCnameTarget    = "assessment-cname.test.net"
 	ShareLinkCnameTarget     = "sharelink-cname.test.net"
 	TrustCenterDefaultDomain = "trust.test.net"
-	TrustCenterPreviewZoneID = "mappable-domain-zone-id"
+	TrustCenterPreviewDomain = "preview.test.net"
 	// MockStorageLinksBaseURL is the base URL the mock storage service mints download and share URLs under
 	MockStorageLinksBaseURL = "https://files.test.net/v1/storage"
 )
@@ -189,7 +189,7 @@ func testGraphServer(c *ent.Client, u *objects.Service) *handler.Server {
 			enums.DomainPurposeAssessment:  AssessmentCnameTarget,
 			enums.DomainPurposeSharelink:   ShareLinkCnameTarget,
 		}).
-		WithTrustCenterPreviewZoneID(TrustCenterPreviewZoneID).
+		WithTrustCenterPreviewDomain(TrustCenterPreviewDomain).
 		WithTrustCenterDefaultDomain(TrustCenterDefaultDomain).
 		WithSubscriptions(true, nil).
 		WithIntegrationsRuntime(runtime.Default())

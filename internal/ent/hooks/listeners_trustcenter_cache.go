@@ -419,12 +419,15 @@ func enqueueCacheRefresh(ctx context.Context, client *entgen.Client, trustCenter
 				continue
 			}
 
-			previewDomain, err := domains.VerifiedHostname(ctx, client, customdomain.ID(tc.PreviewDomainID))
+			previewDomain, err := client.CustomDomain.Query().
+				Where(customdomain.ID(tc.PreviewDomainID)).
+				Select(customdomain.FieldCnameRecord).
+				String(ctx)
+			if entgen.IsNotFound(err) {
+				continue
+			}
 			if err != nil {
 				return err
-			}
-			if previewDomain == "" {
-				continue
 			}
 
 			targetURL = buildTrustCenterURL(previewDomain, "")

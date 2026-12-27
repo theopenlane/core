@@ -175,11 +175,13 @@ type Server struct {
 	AssessmentCnameTarget string `json:"assessmentcnametarget" koanf:"assessmentcnametarget" default:""`
 	// ShareLinkCnameTarget is the cname target for the share link domains
 	ShareLinkCnameTarget string `json:"sharelinkcnametarget" koanf:"sharelinkcnametarget" default:"cname.openlane-dns.com"`
-	// TrustCenterPreviewZoneID is the cloudflare zone id that holds trust center preview domain records
-	TrustCenterPreviewZoneID string `json:"trustcenterpreviewzoneid" koanf:"trustcenterpreviewzoneid" default:"" sensitive:"true"`
+	// TrustCenterPreviewDomain is the domain trust center preview hostnames are created under
+	TrustCenterPreviewDomain string `json:"trustcenterpreviewdomain" koanf:"trustcenterpreviewdomain" default:""`
 	// TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center
 	// cache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty
 	TrustCenterCacheRefreshSecret string `json:"trustcentercacherefreshsecret" koanf:"trustcentercacherefreshsecret" default:"" sensitive:"true"`
+	// TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
+	TrustCenterAllowlistBucket string `json:"trustcenterallowlistbucket" koanf:"trustcenterallowlistbucket" default:""`
 	// NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
 	// Unread notifications are always pulled regardless of this setting
 	NotificationLookbackDays int `json:"notificationlookbackdays" koanf:"notificationlookbackdays" default:"30"`

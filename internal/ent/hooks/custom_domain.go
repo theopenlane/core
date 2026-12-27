@@ -27,12 +27,18 @@ func HookCreateCustomDomain() ent.Hook {
 			return hook.CustomDomainFunc(func(ctx context.Context, m *generated.CustomDomainMutation) (generated.Value, error) {
 				domainType, ok := m.DomainType()
 				if !ok || domainType == enums.CustomDomainTypeUnknown {
-					m.SetDomainType(enums.CustomDomainTypeExternal)
+					domainType = enums.CustomDomainTypeExternal
+					m.SetDomainType(domainType)
 				}
 
 				v, err := next.Mutate(ctx, m)
 				if err != nil {
 					return v, err
+				}
+
+				// preview hostnames are served by the wildcard record and route of the preview domain
+				if domainType == enums.CustomDomainTypePreview {
+					return v, nil
 				}
 
 				id, err := GetObjectIDFromEntValue(v)

@@ -129,6 +129,10 @@ coreConfiguration:
     assessmentcnametarget: ""  # @schema type:string
     # -- ShareLinkCnameTarget is the cname target for the share link domains
     sharelinkcnametarget: "cname.openlane-dns.com"  # @schema type:string; default:cname.openlane-dns.com
+    # -- TrustCenterPreviewDomain is the domain trust center preview hostnames are created under
+    trustcenterpreviewdomain: ""  # @schema type:string
+    # -- TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
+    trustcenterallowlistbucket: ""  # @schema type:string
     # -- NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
     # Unread notifications are always pulled regardless of this setting
     notificationlookbackdays: 30  # @schema type:integer; default:30
@@ -1101,14 +1105,6 @@ externalSecrets:
       secretKey: "CORE_SERVER_SECRETMANAGER"  # @schema type:string
       # -- Remote key in GCP Secret Manager
       remoteKey: "core-server-secretmanager"  # @schema type:string
-    # -- core-server-trustcenterpreviewzoneid secret configuration
-    core-server-trustcenterpreviewzoneid:
-      # -- Enable this external secret
-      enabled: true  # @schema type:boolean; default:true
-      # -- Environment variable key for server.trustcenterpreviewzoneid
-      secretKey: "CORE_SERVER_TRUSTCENTERPREVIEWZONEID"  # @schema type:string
-      # -- Remote key in GCP Secret Manager
-      remoteKey: "core-server-trustcenterpreviewzoneid"  # @schema type:string
     # -- core-server-trustcentercacherefreshsecret secret configuration
     core-server-trustcentercacherefreshsecret:
       # -- Enable this external secret

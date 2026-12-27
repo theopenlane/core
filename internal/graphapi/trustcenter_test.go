@@ -1859,12 +1859,9 @@ func TestMutationDeleteTrustCenterWithPreviewDomain(t *testing.T) {
 	assert.Assert(t, resp != nil)
 	assert.Check(t, is.Equal(trustCenter.ID, resp.DeleteTrustCenter.DeletedID))
 
-	// Verify a job was queued to delete the preview domain
-	// Note: We can't easily verify the exact job args without accessing the river queue,
-	// but we can verify the preview domain still exists (it will be deleted by the job worker)
 	exists, err := suite.Client.DB.CustomDomain.Query().Where(customdomain.ID(previewDomain.ID)).Exist(dbCtx)
 	assert.NilError(t, err)
-	assert.Check(t, exists, "preview domain should still exist (will be deleted by job)")
+	assert.Check(t, !exists, "preview domain should be deleted with the trust center")
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }

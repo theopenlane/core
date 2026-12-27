@@ -1781,7 +1781,6 @@ func init() {
 	dnsverificationMixinHooks3 := dnsverificationMixin[3].Hooks()
 	dnsverificationMixinHooks5 := dnsverificationMixin[5].Hooks()
 	dnsverificationMixinHooks7 := dnsverificationMixin[7].Hooks()
-	dnsverificationHooks := schema.DNSVerification{}.Hooks()
 
 	dnsverification.Hooks[1] = dnsverificationMixinHooks0[0]
 
@@ -1792,8 +1791,6 @@ func init() {
 	dnsverification.Hooks[4] = dnsverificationMixinHooks5[0]
 
 	dnsverification.Hooks[5] = dnsverificationMixinHooks7[0]
-
-	dnsverification.Hooks[6] = dnsverificationHooks[0]
 	dnsverificationMixinInters3 := dnsverificationMixin[3].Interceptors()
 	dnsverificationMixinInters7 := dnsverificationMixin[7].Interceptors()
 	dnsverification.Interceptors[0] = dnsverificationMixinInters3[0]

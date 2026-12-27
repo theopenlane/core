@@ -2,6 +2,7 @@ package graphapi_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/theopenlane/utils/ulids"
@@ -19,6 +20,7 @@ import (
 	"github.com/theopenlane/core/common/jobspec"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/mappabledomain"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/testutils"
 )
@@ -31,6 +33,8 @@ func TestMutationCreatePreviewDomain(t *testing.T) {
 		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
 		th.CleanupOrganizationDataWithContext(secondOrg.Owner.UserCtx, t)
 	}()
+
+	trustCenterMappableDomain(t, org)
 
 	tt := []struct {
 		name          string
@@ -76,29 +80,76 @@ func TestMutationCreatePreviewDomain(t *testing.T) {
 			_, err := suite.Client.API.CreateTrustCenterPreviewDomain(tc.ctx, tc.trustCenterID)
 			if tc.expectedErr != "" {
 				assert.ErrorContains(t, err, tc.expectedErr)
-				rivertest.RequireNotInserted(tc.ctx, t, riverpgxv5.New(suite.Client.DB.Job.GetPool()), &jobspec.CreatePreviewDomainArgs{}, nil)
 				return
 			}
 
 			assert.NilError(t, err)
 
-			rivertest.RequireManyInserted(tc.ctx, t, riverpgxv5.New(suite.Client.DB.Job.GetPool()), []rivertest.ExpectedJob{
-				{
-					Args: jobspec.CreatePreviewDomainArgs{
-						TrustCenterID:            tc.trustCenterID,
-						TrustCenterPreviewZoneID: testutils.TrustCenterPreviewZoneID,
-						TrustCenterCnameTarget:   testutils.TrustCenterCnameTarget,
-					},
-				},
-			})
+			requirePreviewDomain(t, org)
+
+			_, err = suite.Client.API.CreateTrustCenterPreviewDomain(tc.ctx, tc.trustCenterID)
+			assert.ErrorContains(t, err, "domain already exists for this trust center")
+
+			deletePreviewDomain(t, org)
 		})
 	}
+}
+
+// trustCenterMappableDomain returns the mappable domain of the trust center cname target, creating it when
+// no earlier test has
+func trustCenterMappableDomain(t *testing.T, org *th.TrustCenterOrg) *generated.MappableDomain {
+	t.Helper()
+
+	dbCtx := th.SetInternalContext(org.Owner.UserCtx, suite.Client.DB)
+
+	existing, err := suite.Client.DB.MappableDomain.Query().Where(mappabledomain.Name(testutils.TrustCenterCnameTarget)).First(dbCtx)
+	if generated.IsNotFound(err) {
+		return (&th.MappableDomainBuilder{Client: suite.Client, Name: testutils.TrustCenterCnameTarget}).MustNew(org.Owner.UserCtx, t)
+	}
+
+	assert.NilError(t, err)
+
+	return existing
+}
+
+// requirePreviewDomain asserts the trust center has a ready preview hostname under the preview domain
+// that enqueued no custom hostname job
+func requirePreviewDomain(t *testing.T, org *th.TrustCenterOrg) {
+	t.Helper()
+
+	dbCtx := th.SetInternalContext(org.Owner.UserCtx, suite.Client.DB)
+
+	trustCenter, err := suite.Client.DB.TrustCenter.Get(dbCtx, org.TrustCenter.ID)
+	assert.NilError(t, err)
+	assert.Assert(t, trustCenter.PreviewDomainID != "")
+	assert.Check(t, is.Equal(enums.TrustCenterPreviewStatusReady, trustCenter.PreviewStatus))
+
+	previewDomain, err := suite.Client.DB.CustomDomain.Get(dbCtx, trustCenter.PreviewDomainID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(enums.CustomDomainTypePreview, previewDomain.DomainType))
+	assert.Check(t, strings.HasPrefix(previewDomain.CnameRecord, trustCenter.Slug+"-"))
+	assert.Check(t, strings.HasSuffix(previewDomain.CnameRecord, "."+testutils.TrustCenterPreviewDomain))
+
+	rivertest.RequireNotInserted(dbCtx, t, riverpgxv5.New(suite.Client.DB.Job.GetPool()), &jobspec.CreateCustomDomainArgs{}, nil)
+}
+
+// deletePreviewDomain removes the preview hostname of the trust center
+func deletePreviewDomain(t *testing.T, org *th.TrustCenterOrg) {
+	t.Helper()
+
+	dbCtx := th.SetInternalContext(org.Owner.UserCtx, suite.Client.DB)
+
+	trustCenter, err := suite.Client.DB.TrustCenter.Get(dbCtx, org.TrustCenter.ID)
+	assert.NilError(t, err)
+	assert.NilError(t, suite.Client.DB.CustomDomain.DeleteOneID(trustCenter.PreviewDomainID).Exec(dbCtx))
 }
 
 func TestMutationSetupTrustCenterDomains(t *testing.T) {
 	org := th.CreateFreshOrgWithTrustCenter(t)
 
 	defer th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+
+	trustCenterMappableDomain(t, org)
 
 	tt := []struct {
 		name          string
@@ -126,7 +177,6 @@ func TestMutationSetupTrustCenterDomains(t *testing.T) {
 			resp, err := suite.Client.API.SetupTrustCenterDomains(tc.ctx, tc.trustCenterID)
 			if tc.expectedErr != "" {
 				assert.ErrorContains(t, err, tc.expectedErr)
-				rivertest.RequireNotInserted(tc.ctx, t, riverpgxv5.New(suite.Client.DB.Job.GetPool()), &jobspec.CreatePreviewDomainArgs{}, nil)
 				return
 			}
 
@@ -137,15 +187,8 @@ func TestMutationSetupTrustCenterDomains(t *testing.T) {
 			assert.NilError(t, err)
 			assert.Assert(t, setting.TrustCenterSetting.DisableDefaultDomain != nil)
 			assert.Check(t, !lo.FromPtr(setting.TrustCenterSetting.DisableDefaultDomain))
-			rivertest.RequireManyInserted(tc.ctx, t, riverpgxv5.New(suite.Client.DB.Job.GetPool()), []rivertest.ExpectedJob{
-				{
-					Args: jobspec.CreatePreviewDomainArgs{
-						TrustCenterID:            tc.trustCenterID,
-						TrustCenterPreviewZoneID: testutils.TrustCenterPreviewZoneID,
-						TrustCenterCnameTarget:   testutils.TrustCenterCnameTarget,
-					},
-				},
-			})
+
+			requirePreviewDomain(t, org)
 		})
 	}
 }
@@ -154,7 +197,7 @@ func TestMutationCreateTrustCenterDomain(t *testing.T) {
 	t.Parallel()
 
 	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
-	mappableDomain := (&th.MappableDomainBuilder{Client: suite.Client, Name: testutils.TrustCenterCnameTarget}).MustNew(tcOrg.Admin.UserCtx, t)
+	mappableDomain := trustCenterMappableDomain(t, tcOrg)
 
 	t.Run("happy path, do not require TrustCenterID", func(t *testing.T) {
 		domain := gofakeit.DomainName()
@@ -173,19 +216,17 @@ func TestMutationCreateTrustCenterDomain(t *testing.T) {
 
 	t.Run("normalizes cname record input", func(t *testing.T) {
 		inputDomain := "https://Trust.Example.com/path"
-		domainType := enums.CustomDomainTypePreview
 		resp, err := suite.Client.API.CreateTrustCenterDomain(tcOrg.Owner.UserCtx, testclient.CreateTrustCenterDomainInput{
 			CnameRecord: inputDomain,
-			DomainType:  &domainType,
 		})
 		assert.NilError(t, err)
 		assert.Assert(t, resp != nil)
 		assert.Check(t, is.Equal("trust.example.com", resp.CreateTrustCenterDomain.CustomDomain.CnameRecord))
-		previewMappableDomain, err := suite.Client.DB.MappableDomain.Get(th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB), resp.CreateTrustCenterDomain.CustomDomain.MappableDomainID)
+		domainMappableDomain, err := suite.Client.DB.MappableDomain.Get(th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB), resp.CreateTrustCenterDomain.CustomDomain.MappableDomainID)
 		assert.NilError(t, err)
-		assert.Check(t, is.Equal(testutils.TrustCenterCnameTarget, previewMappableDomain.Name))
-		assert.Check(t, is.Equal(mappableDomain.ID, previewMappableDomain.ID))
-		assert.Check(t, is.Equal(enums.CustomDomainTypePreview, resp.CreateTrustCenterDomain.CustomDomain.DomainType))
+		assert.Check(t, is.Equal(testutils.TrustCenterCnameTarget, domainMappableDomain.Name))
+		assert.Check(t, is.Equal(mappableDomain.ID, domainMappableDomain.ID))
+		assert.Check(t, is.Equal(enums.CustomDomainTypeExternal, resp.CreateTrustCenterDomain.CustomDomain.DomainType))
 		(&th.Cleanup[*generated.CustomDomainDeleteOne]{Client: suite.Client.DB.CustomDomain, ID: resp.CreateTrustCenterDomain.CustomDomain.ID}).MustDelete(tcOrg.Owner.UserCtx, t)
 	})
 
@@ -222,7 +263,7 @@ func TestMutationCreateTrustCenterDomain(t *testing.T) {
 		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
 	})
 
-	t.Run("only one domain type can be added per trustcenter", func(t *testing.T) {
+	t.Run("only one domain can be added per trustcenter and previews are rejected", func(t *testing.T) {
 		freshOrg := th.CreateFreshOrgWithTrustCenter(t)
 
 		resp, err := suite.Client.API.CreateTrustCenterDomain(freshOrg.Owner.UserCtx, testclient.CreateTrustCenterDomainInput{
@@ -232,15 +273,6 @@ func TestMutationCreateTrustCenterDomain(t *testing.T) {
 		assert.NilError(t, err)
 		assert.Check(t, is.Equal(enums.CustomDomainTypeExternal, resp.CreateTrustCenterDomain.CustomDomain.DomainType))
 
-		previewDomainType := enums.CustomDomainTypePreview
-		previewResp, err := suite.Client.API.CreateTrustCenterDomain(freshOrg.Owner.UserCtx, testclient.CreateTrustCenterDomainInput{
-			CnameRecord:   gofakeit.DomainName(),
-			DomainType:    &previewDomainType,
-			TrustCenterID: freshOrg.TrustCenter.ID,
-		})
-		assert.NilError(t, err)
-		assert.Check(t, is.Equal(enums.CustomDomainTypePreview, previewResp.CreateTrustCenterDomain.CustomDomain.DomainType))
-
 		_, err = suite.Client.API.CreateTrustCenterDomain(freshOrg.Owner.UserCtx, testclient.CreateTrustCenterDomainInput{
 			CnameRecord:   gofakeit.DomainName(),
 			TrustCenterID: freshOrg.TrustCenter.ID,
@@ -249,10 +281,10 @@ func TestMutationCreateTrustCenterDomain(t *testing.T) {
 
 		_, err = suite.Client.API.CreateTrustCenterDomain(freshOrg.Owner.UserCtx, testclient.CreateTrustCenterDomainInput{
 			CnameRecord:   gofakeit.DomainName(),
-			DomainType:    &previewDomainType,
+			DomainType:    new(enums.CustomDomainTypePreview),
 			TrustCenterID: freshOrg.TrustCenter.ID,
 		})
-		assert.ErrorContains(t, err, "domain already exists for this trust center")
+		assert.ErrorContains(t, err, "domainType")
 
 		th.CleanupOrganizationDataWithContext(freshOrg.Owner.UserCtx, t)
 	})

@@ -300,7 +300,7 @@ func WithGraphRoute(srv *server.Server, c *ent.Client) ServerOption {
 				enums.DomainPurposeAssessment:  s.Config.Settings.Server.AssessmentCnameTarget,
 				enums.DomainPurposeSharelink:   s.Config.Settings.Server.ShareLinkCnameTarget,
 			}).
-			WithTrustCenterPreviewZoneID(s.Config.Settings.Server.TrustCenterPreviewZoneID).
+			WithTrustCenterPreviewDomain(s.Config.Settings.Server.TrustCenterPreviewDomain).
 			WithTrustCenterDefaultDomain(s.Config.Settings.Server.DefaultTrustCenterDomain).
 			WithSubscriptions(s.Config.Settings.Server.EnableGraphSubscriptions, subscriptionRedisClient).
 			WithAllowedOrigins(s.Config.Settings.Server.CORS.AllowOrigins).
