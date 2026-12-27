@@ -102,8 +102,32 @@ type TrustCenterSetting struct {
 	EnableAutoApproval bool `json:"enable_auto_approval,omitempty"`
 	// rules for approving trust center NDA requests
 	AutoApprovalRules models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
-	// published certification package overview
-	PackageOverview models.CertificationPackageOverview `json:"package_overview,omitempty"`
+	// URL to the website of the product or service the trust center covers
+	ProductURL *string `json:"product_url,omitempty"`
+	// URL to the guidance for configuring the product or service securely
+	SecureConfigurationURL *string `json:"secure_configuration_url,omitempty"`
+	// URL to the programmatic access to the trust center
+	ProgrammaticAccessURL *string `json:"programmatic_access_url,omitempty"`
+	// points of contact shown on the trust center
+	Contacts []models.TrustCenterContact `json:"contacts,omitempty"`
+	// overview of the service offering the trust center represents
+	ServiceOverview models.TrustCenterServiceOverview `json:"service_overview,omitempty"`
+	// how the service offering is delivered
+	ServiceModel *enums.TrustCenterServiceModel `json:"service_model,omitempty"`
+	// where the service offering runs
+	DeploymentModel *enums.TrustCenterDeploymentModel `json:"deployment_model,omitempty"`
+	// business category the service offering falls in
+	BusinessCategory *enums.TrustCenterBusinessCategory `json:"business_category,omitempty"`
+	// variant of the FedRAMP program the service offering is certified under
+	CertificationType *enums.TrustCenterCertificationType `json:"certification_type,omitempty"`
+	// route the service offering takes through the FedRAMP program
+	CertificationPath *enums.TrustCenterCertificationPath `json:"certification_path,omitempty"`
+	// class of the FedRAMP certification of the service offering
+	CertificationClass *enums.TrustCenterCertificationClass `json:"certification_class,omitempty"`
+	// named services within the offering the trust center represents
+	Services []models.TrustCenterService `json:"services,omitempty"`
+	// whether holders of an access grant can create API tokens and read the trust center documents programmatically
+	APIAccessEnabled bool `json:"api_access_enabled,omitempty"`
 	// if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	DisableDefaultDomain bool `json:"disable_default_domain,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -216,11 +240,11 @@ func (*TrustCenterSetting) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case trustcentersetting.FieldAccessApprovalRules, trustcentersetting.FieldAutoApprovalRules, trustcentersetting.FieldPackageOverview:
+		case trustcentersetting.FieldAccessApprovalRules, trustcentersetting.FieldAutoApprovalRules, trustcentersetting.FieldContacts, trustcentersetting.FieldServiceOverview, trustcentersetting.FieldServices:
 			values[i] = new([]byte)
-		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldDisableDefaultDomain:
+		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldAPIAccessEnabled, trustcentersetting.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
-		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldAccessApproverGroupID, trustcentersetting.FieldStatusPageURL:
+		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldAccessApproverGroupID, trustcentersetting.FieldStatusPageURL, trustcentersetting.FieldProductURL, trustcentersetting.FieldSecureConfigurationURL, trustcentersetting.FieldProgrammaticAccessURL, trustcentersetting.FieldServiceModel, trustcentersetting.FieldDeploymentModel, trustcentersetting.FieldBusinessCategory, trustcentersetting.FieldCertificationType, trustcentersetting.FieldCertificationPath, trustcentersetting.FieldCertificationClass:
 			values[i] = new(sql.NullString)
 		case trustcentersetting.FieldCreatedAt, trustcentersetting.FieldUpdatedAt, trustcentersetting.FieldDeletedAt, trustcentersetting.FieldSubprocessorsNotifiedAt:
 			values[i] = new(sql.NullTime)
@@ -501,13 +525,98 @@ func (_m *TrustCenterSetting) assignValues(columns []string, values []any) error
 					return fmt.Errorf("unmarshal field auto_approval_rules: %w", err)
 				}
 			}
-		case trustcentersetting.FieldPackageOverview:
+		case trustcentersetting.FieldProductURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field product_url", values[i])
+			} else if value.Valid {
+				_m.ProductURL = new(string)
+				*_m.ProductURL = value.String
+			}
+		case trustcentersetting.FieldSecureConfigurationURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field secure_configuration_url", values[i])
+			} else if value.Valid {
+				_m.SecureConfigurationURL = new(string)
+				*_m.SecureConfigurationURL = value.String
+			}
+		case trustcentersetting.FieldProgrammaticAccessURL:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field programmatic_access_url", values[i])
+			} else if value.Valid {
+				_m.ProgrammaticAccessURL = new(string)
+				*_m.ProgrammaticAccessURL = value.String
+			}
+		case trustcentersetting.FieldContacts:
 			if value, ok := values[i].(*[]byte); !ok {
-				return fmt.Errorf("unexpected type %T for field package_overview", values[i])
+				return fmt.Errorf("unexpected type %T for field contacts", values[i])
 			} else if value != nil && len(*value) > 0 {
-				if err := json.Unmarshal(*value, &_m.PackageOverview); err != nil {
-					return fmt.Errorf("unmarshal field package_overview: %w", err)
+				if err := json.Unmarshal(*value, &_m.Contacts); err != nil {
+					return fmt.Errorf("unmarshal field contacts: %w", err)
 				}
+			}
+		case trustcentersetting.FieldServiceOverview:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field service_overview", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ServiceOverview); err != nil {
+					return fmt.Errorf("unmarshal field service_overview: %w", err)
+				}
+			}
+		case trustcentersetting.FieldServiceModel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field service_model", values[i])
+			} else if value.Valid {
+				_m.ServiceModel = new(enums.TrustCenterServiceModel)
+				*_m.ServiceModel = enums.TrustCenterServiceModel(value.String)
+			}
+		case trustcentersetting.FieldDeploymentModel:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field deployment_model", values[i])
+			} else if value.Valid {
+				_m.DeploymentModel = new(enums.TrustCenterDeploymentModel)
+				*_m.DeploymentModel = enums.TrustCenterDeploymentModel(value.String)
+			}
+		case trustcentersetting.FieldBusinessCategory:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field business_category", values[i])
+			} else if value.Valid {
+				_m.BusinessCategory = new(enums.TrustCenterBusinessCategory)
+				*_m.BusinessCategory = enums.TrustCenterBusinessCategory(value.String)
+			}
+		case trustcentersetting.FieldCertificationType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field certification_type", values[i])
+			} else if value.Valid {
+				_m.CertificationType = new(enums.TrustCenterCertificationType)
+				*_m.CertificationType = enums.TrustCenterCertificationType(value.String)
+			}
+		case trustcentersetting.FieldCertificationPath:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field certification_path", values[i])
+			} else if value.Valid {
+				_m.CertificationPath = new(enums.TrustCenterCertificationPath)
+				*_m.CertificationPath = enums.TrustCenterCertificationPath(value.String)
+			}
+		case trustcentersetting.FieldCertificationClass:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field certification_class", values[i])
+			} else if value.Valid {
+				_m.CertificationClass = new(enums.TrustCenterCertificationClass)
+				*_m.CertificationClass = enums.TrustCenterCertificationClass(value.String)
+			}
+		case trustcentersetting.FieldServices:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field services", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Services); err != nil {
+					return fmt.Errorf("unmarshal field services: %w", err)
+				}
+			}
+		case trustcentersetting.FieldAPIAccessEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field api_access_enabled", values[i])
+			} else if value.Valid {
+				_m.APIAccessEnabled = value.Bool
 			}
 		case trustcentersetting.FieldDisableDefaultDomain:
 			if value, ok := values[i].(*sql.NullBool); !ok {
@@ -730,8 +839,62 @@ func (_m *TrustCenterSetting) String() string {
 	builder.WriteString("auto_approval_rules=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AutoApprovalRules))
 	builder.WriteString(", ")
-	builder.WriteString("package_overview=")
-	builder.WriteString(fmt.Sprintf("%v", _m.PackageOverview))
+	if v := _m.ProductURL; v != nil {
+		builder.WriteString("product_url=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.SecureConfigurationURL; v != nil {
+		builder.WriteString("secure_configuration_url=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ProgrammaticAccessURL; v != nil {
+		builder.WriteString("programmatic_access_url=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	builder.WriteString("contacts=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Contacts))
+	builder.WriteString(", ")
+	builder.WriteString("service_overview=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ServiceOverview))
+	builder.WriteString(", ")
+	if v := _m.ServiceModel; v != nil {
+		builder.WriteString("service_model=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.DeploymentModel; v != nil {
+		builder.WriteString("deployment_model=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.BusinessCategory; v != nil {
+		builder.WriteString("business_category=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CertificationType; v != nil {
+		builder.WriteString("certification_type=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CertificationPath; v != nil {
+		builder.WriteString("certification_path=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CertificationClass; v != nil {
+		builder.WriteString("certification_class=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("services=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Services))
+	builder.WriteString(", ")
+	builder.WriteString("api_access_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.APIAccessEnabled))
 	builder.WriteString(", ")
 	builder.WriteString("disable_default_domain=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DisableDefaultDomain))

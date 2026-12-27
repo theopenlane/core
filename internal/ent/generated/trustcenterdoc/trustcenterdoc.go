@@ -58,6 +58,8 @@ const (
 	FieldApprovalMethod = "approval_method"
 	// FieldStandardID holds the string denoting the standard_id field in the database.
 	FieldStandardID = "standard_id"
+	// FieldLastUpdated holds the string denoting the last_updated field in the database.
+	FieldLastUpdated = "last_updated"
 	// EdgeTrustCenterDocKind holds the string denoting the trust_center_doc_kind edge name in mutations.
 	EdgeTrustCenterDocKind = "trust_center_doc_kind"
 	// EdgeBlockedGroups holds the string denoting the blocked_groups edge name in mutations.
@@ -171,6 +173,7 @@ var Columns = []string{
 	FieldAgreementRequired,
 	FieldApprovalMethod,
 	FieldStandardID,
+	FieldLastUpdated,
 }
 
 var (
@@ -356,6 +359,11 @@ func ByApprovalMethod(opts ...sql.OrderTermOption) OrderOption {
 // ByStandardID orders the results by the standard_id field.
 func ByStandardID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStandardID, opts...).ToFunc()
+}
+
+// ByLastUpdated orders the results by the last_updated field.
+func ByLastUpdated(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastUpdated, opts...).ToFunc()
 }
 
 // ByTrustCenterDocKindField orders the results by trust_center_doc_kind field.

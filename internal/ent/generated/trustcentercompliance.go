@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentercompliance"
@@ -40,6 +41,8 @@ type TrustCenterCompliance struct {
 	StandardID string `json:"standard_id,omitempty"`
 	// ID of the trust center
 	TrustCenterID string `json:"trust_center_id,omitempty"`
+	// date the compliance with the standard was attained
+	DateAttained *models.DateTime `json:"date_attained,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the TrustCenterComplianceQuery when eager-loading is set.
 	Edges        TrustCenterComplianceEdges `json:"edges"`
@@ -111,6 +114,8 @@ func (*TrustCenterCompliance) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case trustcentercompliance.FieldDateAttained:
+			values[i] = &sql.NullScanner{S: new(models.DateTime)}
 		case trustcentercompliance.FieldTags:
 			values[i] = new([]byte)
 		case trustcentercompliance.FieldID, trustcentercompliance.FieldCreatedBy, trustcentercompliance.FieldUpdatedBy, trustcentercompliance.FieldUpdatedByImpersonator, trustcentercompliance.FieldDeletedBy, trustcentercompliance.FieldStandardID, trustcentercompliance.FieldTrustCenterID:
@@ -201,6 +206,13 @@ func (_m *TrustCenterCompliance) assignValues(columns []string, values []any) er
 			} else if value.Valid {
 				_m.TrustCenterID = value.String
 			}
+		case trustcentercompliance.FieldDateAttained:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field date_attained", values[i])
+			} else if value.Valid {
+				_m.DateAttained = new(models.DateTime)
+				*_m.DateAttained = *value.S.(*models.DateTime)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -288,6 +300,11 @@ func (_m *TrustCenterCompliance) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("trust_center_id=")
 	builder.WriteString(_m.TrustCenterID)
+	builder.WriteString(", ")
+	if v := _m.DateAttained; v != nil {
+		builder.WriteString("date_attained=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

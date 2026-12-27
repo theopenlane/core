@@ -331,6 +331,96 @@ func (_q *AccessEventQuery) collectField(ctx context.Context, oneNode bool, opCt
 	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
 		switch field.Name {
 
+		case "integrationRuns":
+			var (
+				alias = field.Alias
+				path  = append(path, alias)
+				query = (&IntegrationRunClient{config: _q.config}).Query()
+			)
+			args := newIntegrationRunPaginateArgs(fieldArgs(ctx, new(IntegrationRunWhereInput), path...))
+			if err := validateFirstLast(args.first, args.last); err != nil {
+				return fmt.Errorf("validate first and last in path %q: %w", path, err)
+			}
+			pager, err := newIntegrationRunPager(args.opts, args.last != nil)
+			if err != nil {
+				return fmt.Errorf("create new pager in path %q: %w", path, err)
+			}
+			if query, err = pager.applyFilter(query); err != nil {
+				return err
+			}
+			ignoredEdges := !hasCollectedField(ctx, append(path, edgesField)...)
+			if hasCollectedField(ctx, append(path, totalCountField)...) || hasCollectedField(ctx, append(path, pageInfoField)...) {
+				hasPagination := args.after != nil || args.first != nil || args.before != nil || args.last != nil
+				if hasPagination || ignoredEdges {
+					query := query.Clone()
+					_q.loadTotal = append(_q.loadTotal, func(ctx context.Context, nodes []*AccessEvent) error {
+						query := query.Clone()
+						ids := make([]driver.Value, len(nodes))
+						for i := range nodes {
+							ids[i] = nodes[i].ID
+						}
+						var v []struct {
+							NodeID string `sql:"access_event_integration_runs"`
+							Count  int    `sql:"count"`
+						}
+						query.Where(func(s *sql.Selector) {
+							s.Where(sql.InValues(s.C(accessevent.IntegrationRunsColumn), ids...))
+						})
+						if err := query.GroupBy(accessevent.IntegrationRunsColumn).Aggregate(Count()).Scan(ctx, &v); err != nil {
+							return err
+						}
+						m := make(map[string]int, len(v))
+						for i := range v {
+							m[v[i].NodeID] = v[i].Count
+						}
+						for i := range nodes {
+							n := m[nodes[i].ID]
+							if nodes[i].Edges.totalCount[0] == nil {
+								nodes[i].Edges.totalCount[0] = make(map[string]int)
+							}
+							nodes[i].Edges.totalCount[0][alias] = n
+						}
+						return nil
+					})
+				} else {
+					_q.loadTotal = append(_q.loadTotal, func(_ context.Context, nodes []*AccessEvent) error {
+						for i := range nodes {
+							n := len(nodes[i].Edges.IntegrationRuns)
+							if nodes[i].Edges.totalCount[0] == nil {
+								nodes[i].Edges.totalCount[0] = make(map[string]int)
+							}
+							nodes[i].Edges.totalCount[0][alias] = n
+						}
+						return nil
+					})
+				}
+			}
+			if ignoredEdges || (args.first != nil && *args.first == 0) || (args.last != nil && *args.last == 0) {
+				continue
+			}
+			if query, err = pager.applyCursors(query, args.after, args.before); err != nil {
+				return err
+			}
+			path = append(path, edgesField, nodeField)
+			if field := collectedField(ctx, path...); field != nil {
+				if err := query.collectField(ctx, false, opCtx, *field, path, mayAddCondition(satisfies, integrationrunImplementors)...); err != nil {
+					return err
+				}
+			}
+			if limit := paginateLimit(args.first, args.last); limit > 0 {
+				if oneNode {
+					pager.applyOrder(query.Limit(limit))
+				} else {
+					modify := entgql.LimitPerRow(accessevent.IntegrationRunsColumn, limit, pager.orderExpr(query))
+					query.modifiers = append(query.modifiers, modify)
+				}
+			} else {
+				query = pager.applyOrder(query)
+			}
+			_q.WithNamedIntegrationRuns(alias, func(wq *IntegrationRunQuery) {
+				*wq = *query
+			})
+
 		case "owner":
 			var (
 				alias = field.Alias
@@ -399,6 +489,36 @@ func (_q *AccessEventQuery) collectField(ctx context.Context, oneNode bool, opCt
 			if _, ok := fieldSeen[accessevent.FieldUpdatedByImpersonator]; !ok {
 				selectedFields = append(selectedFields, accessevent.FieldUpdatedByImpersonator)
 				fieldSeen[accessevent.FieldUpdatedByImpersonator] = struct{}{}
+			}
+		case "sourceDefinitionID":
+			if _, ok := fieldSeen[accessevent.FieldSourceDefinitionID]; !ok {
+				selectedFields = append(selectedFields, accessevent.FieldSourceDefinitionID)
+				fieldSeen[accessevent.FieldSourceDefinitionID] = struct{}{}
+			}
+		case "sourceDefinitionVersion":
+			if _, ok := fieldSeen[accessevent.FieldSourceDefinitionVersion]; !ok {
+				selectedFields = append(selectedFields, accessevent.FieldSourceDefinitionVersion)
+				fieldSeen[accessevent.FieldSourceDefinitionVersion] = struct{}{}
+			}
+		case "sourceInstanceID":
+			if _, ok := fieldSeen[accessevent.FieldSourceInstanceID]; !ok {
+				selectedFields = append(selectedFields, accessevent.FieldSourceInstanceID)
+				fieldSeen[accessevent.FieldSourceInstanceID] = struct{}{}
+			}
+		case "managedBy":
+			if _, ok := fieldSeen[accessevent.FieldManagedBy]; !ok {
+				selectedFields = append(selectedFields, accessevent.FieldManagedBy)
+				fieldSeen[accessevent.FieldManagedBy] = struct{}{}
+			}
+		case "integrationRunID":
+			if _, ok := fieldSeen[accessevent.FieldIntegrationRunID]; !ok {
+				selectedFields = append(selectedFields, accessevent.FieldIntegrationRunID)
+				fieldSeen[accessevent.FieldIntegrationRunID] = struct{}{}
+			}
+		case "sourceKey":
+			if _, ok := fieldSeen[accessevent.FieldSourceKey]; !ok {
+				selectedFields = append(selectedFields, accessevent.FieldSourceKey)
+				fieldSeen[accessevent.FieldSourceKey] = struct{}{}
 			}
 		case "ownerID":
 			if _, ok := fieldSeen[accessevent.FieldOwnerID]; !ok {
@@ -51187,6 +51307,21 @@ func (_q *NoteQuery) collectField(ctx context.Context, oneNode bool, opCtx *grap
 				selectedFields = append(selectedFields, note.FieldNotifySubscribers)
 				fieldSeen[note.FieldNotifySubscribers] = struct{}{}
 			}
+		case "updateType":
+			if _, ok := fieldSeen[note.FieldUpdateType]; !ok {
+				selectedFields = append(selectedFields, note.FieldUpdateType)
+				fieldSeen[note.FieldUpdateType] = struct{}{}
+			}
+		case "displayDate":
+			if _, ok := fieldSeen[note.FieldDisplayDate]; !ok {
+				selectedFields = append(selectedFields, note.FieldDisplayDate)
+				fieldSeen[note.FieldDisplayDate] = struct{}{}
+			}
+		case "isPublic":
+			if _, ok := fieldSeen[note.FieldIsPublic]; !ok {
+				selectedFields = append(selectedFields, note.FieldIsPublic)
+				fieldSeen[note.FieldIsPublic] = struct{}{}
+			}
 		case "notifiedAt":
 			if _, ok := fieldSeen[note.FieldNotifiedAt]; !ok {
 				selectedFields = append(selectedFields, note.FieldNotifiedAt)
@@ -84691,6 +84826,11 @@ func (_q *SubscriberQuery) collectField(ctx context.Context, oneNode bool, opCtx
 				selectedFields = append(selectedFields, subscriber.FieldSendAttempts)
 				fieldSeen[subscriber.FieldSendAttempts] = struct{}{}
 			}
+		case "subscriptionTypes":
+			if _, ok := fieldSeen[subscriber.FieldSubscriptionTypes]; !ok {
+				selectedFields = append(selectedFields, subscriber.FieldSubscriptionTypes)
+				fieldSeen[subscriber.FieldSubscriptionTypes] = struct{}{}
+			}
 		case "contactID":
 			if _, ok := fieldSeen[subscriber.FieldContactID]; !ok {
 				selectedFields = append(selectedFields, subscriber.FieldContactID)
@@ -90973,6 +91113,11 @@ func (_q *TrustCenterComplianceQuery) collectField(ctx context.Context, oneNode 
 				selectedFields = append(selectedFields, trustcentercompliance.FieldTrustCenterID)
 				fieldSeen[trustcentercompliance.FieldTrustCenterID] = struct{}{}
 			}
+		case "dateAttained":
+			if _, ok := fieldSeen[trustcentercompliance.FieldDateAttained]; !ok {
+				selectedFields = append(selectedFields, trustcentercompliance.FieldDateAttained)
+				fieldSeen[trustcentercompliance.FieldDateAttained] = struct{}{}
+			}
 		case "id":
 		case "__typename":
 		default:
@@ -91407,6 +91552,11 @@ func (_q *TrustCenterDocQuery) collectField(ctx context.Context, oneNode bool, o
 			if _, ok := fieldSeen[trustcenterdoc.FieldStandardID]; !ok {
 				selectedFields = append(selectedFields, trustcenterdoc.FieldStandardID)
 				fieldSeen[trustcenterdoc.FieldStandardID] = struct{}{}
+			}
+		case "lastUpdated":
+			if _, ok := fieldSeen[trustcenterdoc.FieldLastUpdated]; !ok {
+				selectedFields = append(selectedFields, trustcenterdoc.FieldLastUpdated)
+				fieldSeen[trustcenterdoc.FieldLastUpdated] = struct{}{}
 			}
 		case "id":
 		case "__typename":
@@ -93222,10 +93372,70 @@ func (_q *TrustCenterSettingQuery) collectField(ctx context.Context, oneNode boo
 				selectedFields = append(selectedFields, trustcentersetting.FieldAutoApprovalRules)
 				fieldSeen[trustcentersetting.FieldAutoApprovalRules] = struct{}{}
 			}
-		case "packageOverview":
-			if _, ok := fieldSeen[trustcentersetting.FieldPackageOverview]; !ok {
-				selectedFields = append(selectedFields, trustcentersetting.FieldPackageOverview)
-				fieldSeen[trustcentersetting.FieldPackageOverview] = struct{}{}
+		case "productURL":
+			if _, ok := fieldSeen[trustcentersetting.FieldProductURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldProductURL)
+				fieldSeen[trustcentersetting.FieldProductURL] = struct{}{}
+			}
+		case "secureConfigurationURL":
+			if _, ok := fieldSeen[trustcentersetting.FieldSecureConfigurationURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldSecureConfigurationURL)
+				fieldSeen[trustcentersetting.FieldSecureConfigurationURL] = struct{}{}
+			}
+		case "programmaticAccessURL":
+			if _, ok := fieldSeen[trustcentersetting.FieldProgrammaticAccessURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldProgrammaticAccessURL)
+				fieldSeen[trustcentersetting.FieldProgrammaticAccessURL] = struct{}{}
+			}
+		case "contacts":
+			if _, ok := fieldSeen[trustcentersetting.FieldContacts]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldContacts)
+				fieldSeen[trustcentersetting.FieldContacts] = struct{}{}
+			}
+		case "serviceOverview":
+			if _, ok := fieldSeen[trustcentersetting.FieldServiceOverview]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldServiceOverview)
+				fieldSeen[trustcentersetting.FieldServiceOverview] = struct{}{}
+			}
+		case "serviceModel":
+			if _, ok := fieldSeen[trustcentersetting.FieldServiceModel]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldServiceModel)
+				fieldSeen[trustcentersetting.FieldServiceModel] = struct{}{}
+			}
+		case "deploymentModel":
+			if _, ok := fieldSeen[trustcentersetting.FieldDeploymentModel]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldDeploymentModel)
+				fieldSeen[trustcentersetting.FieldDeploymentModel] = struct{}{}
+			}
+		case "businessCategory":
+			if _, ok := fieldSeen[trustcentersetting.FieldBusinessCategory]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldBusinessCategory)
+				fieldSeen[trustcentersetting.FieldBusinessCategory] = struct{}{}
+			}
+		case "certificationType":
+			if _, ok := fieldSeen[trustcentersetting.FieldCertificationType]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldCertificationType)
+				fieldSeen[trustcentersetting.FieldCertificationType] = struct{}{}
+			}
+		case "certificationPath":
+			if _, ok := fieldSeen[trustcentersetting.FieldCertificationPath]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldCertificationPath)
+				fieldSeen[trustcentersetting.FieldCertificationPath] = struct{}{}
+			}
+		case "certificationClass":
+			if _, ok := fieldSeen[trustcentersetting.FieldCertificationClass]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldCertificationClass)
+				fieldSeen[trustcentersetting.FieldCertificationClass] = struct{}{}
+			}
+		case "services":
+			if _, ok := fieldSeen[trustcentersetting.FieldServices]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldServices)
+				fieldSeen[trustcentersetting.FieldServices] = struct{}{}
+			}
+		case "apiAccessEnabled":
+			if _, ok := fieldSeen[trustcentersetting.FieldAPIAccessEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldAPIAccessEnabled)
+				fieldSeen[trustcentersetting.FieldAPIAccessEnabled] = struct{}{}
 			}
 		case "disableDefaultDomain":
 			if _, ok := fieldSeen[trustcentersetting.FieldDisableDefaultDomain]; !ok {

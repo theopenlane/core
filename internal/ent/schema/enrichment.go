@@ -6,8 +6,11 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/field"
 	"github.com/gertd/go-pluralize"
+	"github.com/theopenlane/iam/entfga"
 
 	"github.com/theopenlane/core/common/models"
+	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 )
 
@@ -95,7 +98,7 @@ func (Enrichment) Fields() []ent.Field {
 func (e Enrichment) Mixin() []ent.Mixin {
 	return mixinConfig{
 		additionalMixins: []ent.Mixin{
-			newObjectOwnedMixin[Enrichment](e,
+			newObjectOwnedMixin[generated.Enrichment](e,
 				withParents(Entity{}),
 				withOrganizationOwner(),
 			),
@@ -116,23 +119,25 @@ func (e Enrichment) Edges() []ent.Edge {
 }
 
 // Policy of the Enrichment
-//func (Enrichment) Policy() ent.Policy {
-//	return policy.NewPolicy(
-//		policy.WithOnMutationRules(ent.OpCreate,
-//			policy.CheckCreateAccess(),
-//		),
-//		policy.WithMutationRules(
-//			policy.CanCreateObjectsUnderParents([]string{
-//				Entity{}.Name(),
-//			}),
-//			entfga.CheckEditAccess[*generated.EnrichmentMutation](),
-//		),
-//	)
-//}
+func (Enrichment) Policy() ent.Policy {
+	return policy.NewPolicy(
+		policy.WithOnMutationRules(ent.OpCreate,
+			policy.CheckCreateAccess(),
+		),
+		policy.WithMutationRules(
+			policy.CanCreateObjectsUnderParents([]string{
+				Entity{}.Name(),
+			}),
+			entfga.CheckEditAccess[*generated.EnrichmentMutation](),
+		),
+	)
+}
 
 // Annotations of the Enrichment
 func (Enrichment) Annotations() []schema.Annotation {
-	return []schema.Annotation{}
+	return []schema.Annotation{
+		entfga.SelfAccessChecks(),
+	}
 }
 
 // Modules of the Enrichment

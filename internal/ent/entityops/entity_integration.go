@@ -7,6 +7,59 @@ import "github.com/theopenlane/core/v2/pkg/gala"
 // IngestTopics is the namespace for every generated asynchronous schema-ingest topic.
 var IngestTopics = gala.IntegrationIngest.At("entityops")
 
+// AccessEventFields indexes the provider-mappable fields of AccessEvent
+var AccessEventFields = struct {
+	// AccessGrantID is the access_grant_id field
+	AccessGrantID FieldDescriptor
+	// Action is the action field
+	Action FieldDescriptor
+	// EventID is the event_id field
+	EventID FieldDescriptor
+	// FileID is the file_id field
+	FileID FieldDescriptor
+	// Host is the host field
+	Host FieldDescriptor
+	// IPAddress is the ip_address field
+	IPAddress FieldDescriptor
+	// OccurredAt is the occurred_at field
+	OccurredAt FieldDescriptor
+	// ResourceID is the resource_id field
+	ResourceID FieldDescriptor
+	// ResourcePath is the resource_path field
+	ResourcePath FieldDescriptor
+	// ResourceType is the resource_type field
+	ResourceType FieldDescriptor
+	// SubjectEmail is the subject_email field
+	SubjectEmail FieldDescriptor
+	// SubjectID is the subject_id field
+	SubjectID FieldDescriptor
+	// SubjectName is the subject_name field
+	SubjectName FieldDescriptor
+	// TokenID is the token_id field
+	TokenID FieldDescriptor
+	// TrustCenterID is the trust_center_id field
+	TrustCenterID FieldDescriptor
+	// UserAgent is the user_agent field
+	UserAgent FieldDescriptor
+}{
+	AccessGrantID: FieldDescriptor{Name: "access_grant_id", Label: "AccessGrantID", Type: "string", MatchKey: true, InputKey: "access_grant_id", Clearable: true},
+	Action:        FieldDescriptor{Name: "action", Label: "Action", Type: "enums.AccessEventAction", InputKey: "action"},
+	EventID:       FieldDescriptor{Name: "event_id", Label: "EventID", Type: "string", MatchKey: true, InputKey: "event_id", Clearable: true},
+	FileID:        FieldDescriptor{Name: "file_id", Label: "FileID", Type: "string", MatchKey: true, InputKey: "file_id", Clearable: true},
+	Host:          FieldDescriptor{Name: "host", Label: "Host", Type: "string", MatchKey: true, InputKey: "host", Clearable: true},
+	IPAddress:     FieldDescriptor{Name: "ip_address", Label: "IPAddress", Type: "string", MatchKey: true, InputKey: "ip_address", Clearable: true},
+	OccurredAt:    FieldDescriptor{Name: "occurred_at", Label: "OccurredAt", Type: "time.Time", InputKey: "occurred_at"},
+	ResourceID:    FieldDescriptor{Name: "resource_id", Label: "ResourceID", Type: "string", MatchKey: true, InputKey: "resource_id", Clearable: true},
+	ResourcePath:  FieldDescriptor{Name: "resource_path", Label: "ResourcePath", Type: "string", MatchKey: true, InputKey: "resource_path", Clearable: true},
+	ResourceType:  FieldDescriptor{Name: "resource_type", Label: "ResourceType", Type: "string", MatchKey: true, InputKey: "resource_type", Clearable: true},
+	SubjectEmail:  FieldDescriptor{Name: "subject_email", Label: "SubjectEmail", Type: "string", MatchKey: true, InputKey: "subject_email", Clearable: true},
+	SubjectID:     FieldDescriptor{Name: "subject_id", Label: "SubjectID", Type: "string", MatchKey: true, InputKey: "subject_id", Clearable: true},
+	SubjectName:   FieldDescriptor{Name: "subject_name", Label: "SubjectName", Type: "string", MatchKey: true, InputKey: "subject_name", Clearable: true},
+	TokenID:       FieldDescriptor{Name: "token_id", Label: "TokenID", Type: "string", MatchKey: true, InputKey: "token_id", Clearable: true},
+	TrustCenterID: FieldDescriptor{Name: "trust_center_id", Label: "TrustCenterID", Type: "string", MatchKey: true, InputKey: "trust_center_id", Clearable: true},
+	UserAgent:     FieldDescriptor{Name: "user_agent", Label: "UserAgent", Type: "string", MatchKey: true, InputKey: "user_agent", Clearable: true},
+}
+
 // ActionPlanFields indexes the provider-mappable fields of ActionPlan
 var ActionPlanFields = struct {
 	// ActionPlanKindID is the action_plan_kind_id field

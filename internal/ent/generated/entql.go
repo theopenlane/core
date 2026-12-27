@@ -170,28 +170,34 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		Type: "AccessEvent",
 		Fields: map[string]*sqlgraph.FieldSpec{
-			accessevent.FieldCreatedAt:             {Type: field.TypeTime, Column: accessevent.FieldCreatedAt},
-			accessevent.FieldUpdatedAt:             {Type: field.TypeTime, Column: accessevent.FieldUpdatedAt},
-			accessevent.FieldCreatedBy:             {Type: field.TypeString, Column: accessevent.FieldCreatedBy},
-			accessevent.FieldUpdatedBy:             {Type: field.TypeString, Column: accessevent.FieldUpdatedBy},
-			accessevent.FieldUpdatedByImpersonator: {Type: field.TypeString, Column: accessevent.FieldUpdatedByImpersonator},
-			accessevent.FieldOwnerID:               {Type: field.TypeString, Column: accessevent.FieldOwnerID},
-			accessevent.FieldEventID:               {Type: field.TypeString, Column: accessevent.FieldEventID},
-			accessevent.FieldOccurredAt:            {Type: field.TypeTime, Column: accessevent.FieldOccurredAt},
-			accessevent.FieldAction:                {Type: field.TypeEnum, Column: accessevent.FieldAction},
-			accessevent.FieldTrustCenterID:         {Type: field.TypeString, Column: accessevent.FieldTrustCenterID},
-			accessevent.FieldAccessGrantID:         {Type: field.TypeString, Column: accessevent.FieldAccessGrantID},
-			accessevent.FieldTokenID:               {Type: field.TypeString, Column: accessevent.FieldTokenID},
-			accessevent.FieldResourceType:          {Type: field.TypeString, Column: accessevent.FieldResourceType},
-			accessevent.FieldResourceID:            {Type: field.TypeString, Column: accessevent.FieldResourceID},
-			accessevent.FieldResourcePath:          {Type: field.TypeString, Column: accessevent.FieldResourcePath},
-			accessevent.FieldFileID:                {Type: field.TypeString, Column: accessevent.FieldFileID},
-			accessevent.FieldSubjectID:             {Type: field.TypeString, Column: accessevent.FieldSubjectID},
-			accessevent.FieldSubjectName:           {Type: field.TypeString, Column: accessevent.FieldSubjectName},
-			accessevent.FieldSubjectEmail:          {Type: field.TypeString, Column: accessevent.FieldSubjectEmail},
-			accessevent.FieldHost:                  {Type: field.TypeString, Column: accessevent.FieldHost},
-			accessevent.FieldIPAddress:             {Type: field.TypeString, Column: accessevent.FieldIPAddress},
-			accessevent.FieldUserAgent:             {Type: field.TypeString, Column: accessevent.FieldUserAgent},
+			accessevent.FieldCreatedAt:               {Type: field.TypeTime, Column: accessevent.FieldCreatedAt},
+			accessevent.FieldUpdatedAt:               {Type: field.TypeTime, Column: accessevent.FieldUpdatedAt},
+			accessevent.FieldCreatedBy:               {Type: field.TypeString, Column: accessevent.FieldCreatedBy},
+			accessevent.FieldUpdatedBy:               {Type: field.TypeString, Column: accessevent.FieldUpdatedBy},
+			accessevent.FieldUpdatedByImpersonator:   {Type: field.TypeString, Column: accessevent.FieldUpdatedByImpersonator},
+			accessevent.FieldSourceDefinitionID:      {Type: field.TypeString, Column: accessevent.FieldSourceDefinitionID},
+			accessevent.FieldSourceDefinitionVersion: {Type: field.TypeString, Column: accessevent.FieldSourceDefinitionVersion},
+			accessevent.FieldSourceInstanceID:        {Type: field.TypeString, Column: accessevent.FieldSourceInstanceID},
+			accessevent.FieldManagedBy:               {Type: field.TypeString, Column: accessevent.FieldManagedBy},
+			accessevent.FieldIntegrationRunID:        {Type: field.TypeString, Column: accessevent.FieldIntegrationRunID},
+			accessevent.FieldSourceKey:               {Type: field.TypeString, Column: accessevent.FieldSourceKey},
+			accessevent.FieldOwnerID:                 {Type: field.TypeString, Column: accessevent.FieldOwnerID},
+			accessevent.FieldEventID:                 {Type: field.TypeString, Column: accessevent.FieldEventID},
+			accessevent.FieldOccurredAt:              {Type: field.TypeTime, Column: accessevent.FieldOccurredAt},
+			accessevent.FieldAction:                  {Type: field.TypeEnum, Column: accessevent.FieldAction},
+			accessevent.FieldTrustCenterID:           {Type: field.TypeString, Column: accessevent.FieldTrustCenterID},
+			accessevent.FieldAccessGrantID:           {Type: field.TypeString, Column: accessevent.FieldAccessGrantID},
+			accessevent.FieldTokenID:                 {Type: field.TypeString, Column: accessevent.FieldTokenID},
+			accessevent.FieldResourceType:            {Type: field.TypeString, Column: accessevent.FieldResourceType},
+			accessevent.FieldResourceID:              {Type: field.TypeString, Column: accessevent.FieldResourceID},
+			accessevent.FieldResourcePath:            {Type: field.TypeString, Column: accessevent.FieldResourcePath},
+			accessevent.FieldFileID:                  {Type: field.TypeString, Column: accessevent.FieldFileID},
+			accessevent.FieldSubjectID:               {Type: field.TypeString, Column: accessevent.FieldSubjectID},
+			accessevent.FieldSubjectName:             {Type: field.TypeString, Column: accessevent.FieldSubjectName},
+			accessevent.FieldSubjectEmail:            {Type: field.TypeString, Column: accessevent.FieldSubjectEmail},
+			accessevent.FieldHost:                    {Type: field.TypeString, Column: accessevent.FieldHost},
+			accessevent.FieldIPAddress:               {Type: field.TypeString, Column: accessevent.FieldIPAddress},
+			accessevent.FieldUserAgent:               {Type: field.TypeString, Column: accessevent.FieldUserAgent},
 		},
 	}
 	graph.Nodes[2] = &sqlgraph.Node{
@@ -2223,6 +2229,9 @@ var schemaGraph = func() *sqlgraph.Schema {
 			note.FieldIsEdited:              {Type: field.TypeBool, Column: note.FieldIsEdited},
 			note.FieldTrustCenterID:         {Type: field.TypeString, Column: note.FieldTrustCenterID},
 			note.FieldNotifySubscribers:     {Type: field.TypeBool, Column: note.FieldNotifySubscribers},
+			note.FieldUpdateType:            {Type: field.TypeEnum, Column: note.FieldUpdateType},
+			note.FieldDisplayDate:           {Type: field.TypeTime, Column: note.FieldDisplayDate},
+			note.FieldIsPublic:              {Type: field.TypeBool, Column: note.FieldIsPublic},
 			note.FieldNotifiedAt:            {Type: field.TypeTime, Column: note.FieldNotifiedAt},
 		},
 	}
@@ -3531,6 +3540,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			subscriber.FieldSecret:                {Type: field.TypeBytes, Column: subscriber.FieldSecret},
 			subscriber.FieldUnsubscribed:          {Type: field.TypeBool, Column: subscriber.FieldUnsubscribed},
 			subscriber.FieldSendAttempts:          {Type: field.TypeInt, Column: subscriber.FieldSendAttempts},
+			subscriber.FieldSubscriptionTypes:     {Type: field.TypeJSON, Column: subscriber.FieldSubscriptionTypes},
 			subscriber.FieldContactID:             {Type: field.TypeString, Column: subscriber.FieldContactID},
 			subscriber.FieldUserID:                {Type: field.TypeString, Column: subscriber.FieldUserID},
 		},
@@ -3786,6 +3796,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentercompliance.FieldTags:                  {Type: field.TypeJSON, Column: trustcentercompliance.FieldTags},
 			trustcentercompliance.FieldStandardID:            {Type: field.TypeString, Column: trustcentercompliance.FieldStandardID},
 			trustcentercompliance.FieldTrustCenterID:         {Type: field.TypeString, Column: trustcentercompliance.FieldTrustCenterID},
+			trustcentercompliance.FieldDateAttained:          {Type: field.TypeTime, Column: trustcentercompliance.FieldDateAttained},
 		},
 	}
 	graph.Nodes[91] = &sqlgraph.Node{
@@ -3819,6 +3830,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcenterdoc.FieldAgreementRequired:      {Type: field.TypeBool, Column: trustcenterdoc.FieldAgreementRequired},
 			trustcenterdoc.FieldApprovalMethod:         {Type: field.TypeEnum, Column: trustcenterdoc.FieldApprovalMethod},
 			trustcenterdoc.FieldStandardID:             {Type: field.TypeString, Column: trustcenterdoc.FieldStandardID},
+			trustcenterdoc.FieldLastUpdated:            {Type: field.TypeTime, Column: trustcenterdoc.FieldLastUpdated},
 		},
 	}
 	graph.Nodes[92] = &sqlgraph.Node{
@@ -3959,7 +3971,19 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersetting.FieldNoindexDefaultDomain:                  {Type: field.TypeBool, Column: trustcentersetting.FieldNoindexDefaultDomain},
 			trustcentersetting.FieldEnableAutoApproval:                    {Type: field.TypeBool, Column: trustcentersetting.FieldEnableAutoApproval},
 			trustcentersetting.FieldAutoApprovalRules:                     {Type: field.TypeJSON, Column: trustcentersetting.FieldAutoApprovalRules},
-			trustcentersetting.FieldPackageOverview:                       {Type: field.TypeJSON, Column: trustcentersetting.FieldPackageOverview},
+			trustcentersetting.FieldProductURL:                            {Type: field.TypeString, Column: trustcentersetting.FieldProductURL},
+			trustcentersetting.FieldSecureConfigurationURL:                {Type: field.TypeString, Column: trustcentersetting.FieldSecureConfigurationURL},
+			trustcentersetting.FieldProgrammaticAccessURL:                 {Type: field.TypeString, Column: trustcentersetting.FieldProgrammaticAccessURL},
+			trustcentersetting.FieldContacts:                              {Type: field.TypeJSON, Column: trustcentersetting.FieldContacts},
+			trustcentersetting.FieldServiceOverview:                       {Type: field.TypeJSON, Column: trustcentersetting.FieldServiceOverview},
+			trustcentersetting.FieldServiceModel:                          {Type: field.TypeEnum, Column: trustcentersetting.FieldServiceModel},
+			trustcentersetting.FieldDeploymentModel:                       {Type: field.TypeEnum, Column: trustcentersetting.FieldDeploymentModel},
+			trustcentersetting.FieldBusinessCategory:                      {Type: field.TypeEnum, Column: trustcentersetting.FieldBusinessCategory},
+			trustcentersetting.FieldCertificationType:                     {Type: field.TypeEnum, Column: trustcentersetting.FieldCertificationType},
+			trustcentersetting.FieldCertificationPath:                     {Type: field.TypeEnum, Column: trustcentersetting.FieldCertificationPath},
+			trustcentersetting.FieldCertificationClass:                    {Type: field.TypeEnum, Column: trustcentersetting.FieldCertificationClass},
+			trustcentersetting.FieldServices:                              {Type: field.TypeJSON, Column: trustcentersetting.FieldServices},
+			trustcentersetting.FieldAPIAccessEnabled:                      {Type: field.TypeBool, Column: trustcentersetting.FieldAPIAccessEnabled},
 			trustcentersetting.FieldDisableDefaultDomain:                  {Type: field.TypeBool, Column: trustcentersetting.FieldDisableDefaultDomain},
 		},
 	}
@@ -4577,6 +4601,18 @@ var schemaGraph = func() *sqlgraph.Schema {
 		},
 		"APIToken",
 		"Organization",
+	)
+	graph.MustAddE(
+		"integration_runs",
+		&sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   accessevent.IntegrationRunsTable,
+			Columns: []string{accessevent.IntegrationRunsColumn},
+			Bidi:    false,
+		},
+		"AccessEvent",
+		"IntegrationRun",
 	)
 	graph.MustAddE(
 		"owner",
@@ -21726,6 +21762,36 @@ func (f *AccessEventFilter) WhereUpdatedByImpersonator(p entql.StringP) {
 	f.Where(p.Field(accessevent.FieldUpdatedByImpersonator))
 }
 
+// WhereSourceDefinitionID applies the entql string predicate on the source_definition_id field.
+func (f *AccessEventFilter) WhereSourceDefinitionID(p entql.StringP) {
+	f.Where(p.Field(accessevent.FieldSourceDefinitionID))
+}
+
+// WhereSourceDefinitionVersion applies the entql string predicate on the source_definition_version field.
+func (f *AccessEventFilter) WhereSourceDefinitionVersion(p entql.StringP) {
+	f.Where(p.Field(accessevent.FieldSourceDefinitionVersion))
+}
+
+// WhereSourceInstanceID applies the entql string predicate on the source_instance_id field.
+func (f *AccessEventFilter) WhereSourceInstanceID(p entql.StringP) {
+	f.Where(p.Field(accessevent.FieldSourceInstanceID))
+}
+
+// WhereManagedBy applies the entql string predicate on the managed_by field.
+func (f *AccessEventFilter) WhereManagedBy(p entql.StringP) {
+	f.Where(p.Field(accessevent.FieldManagedBy))
+}
+
+// WhereIntegrationRunID applies the entql string predicate on the integration_run_id field.
+func (f *AccessEventFilter) WhereIntegrationRunID(p entql.StringP) {
+	f.Where(p.Field(accessevent.FieldIntegrationRunID))
+}
+
+// WhereSourceKey applies the entql string predicate on the source_key field.
+func (f *AccessEventFilter) WhereSourceKey(p entql.StringP) {
+	f.Where(p.Field(accessevent.FieldSourceKey))
+}
+
 // WhereOwnerID applies the entql string predicate on the owner_id field.
 func (f *AccessEventFilter) WhereOwnerID(p entql.StringP) {
 	f.Where(p.Field(accessevent.FieldOwnerID))
@@ -21809,6 +21875,20 @@ func (f *AccessEventFilter) WhereIPAddress(p entql.StringP) {
 // WhereUserAgent applies the entql string predicate on the user_agent field.
 func (f *AccessEventFilter) WhereUserAgent(p entql.StringP) {
 	f.Where(p.Field(accessevent.FieldUserAgent))
+}
+
+// WhereHasIntegrationRuns applies a predicate to check if query has an edge integration_runs.
+func (f *AccessEventFilter) WhereHasIntegrationRuns() {
+	f.Where(entql.HasEdge("integration_runs"))
+}
+
+// WhereHasIntegrationRunsWith applies a predicate to check if query has an edge integration_runs with a given conditions (other predicates).
+func (f *AccessEventFilter) WhereHasIntegrationRunsWith(preds ...predicate.IntegrationRun) {
+	f.Where(entql.HasEdgeWith("integration_runs", sqlgraph.WrapFunc(func(s *sql.Selector) {
+		for _, p := range preds {
+			p(s)
+		}
+	})))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.
@@ -39547,6 +39627,21 @@ func (f *NoteFilter) WhereNotifySubscribers(p entql.BoolP) {
 	f.Where(p.Field(note.FieldNotifySubscribers))
 }
 
+// WhereUpdateType applies the entql string predicate on the update_type field.
+func (f *NoteFilter) WhereUpdateType(p entql.StringP) {
+	f.Where(p.Field(note.FieldUpdateType))
+}
+
+// WhereDisplayDate applies the entql time.Time predicate on the display_date field.
+func (f *NoteFilter) WhereDisplayDate(p entql.TimeP) {
+	f.Where(p.Field(note.FieldDisplayDate))
+}
+
+// WhereIsPublic applies the entql bool predicate on the is_public field.
+func (f *NoteFilter) WhereIsPublic(p entql.BoolP) {
+	f.Where(p.Field(note.FieldIsPublic))
+}
+
 // WhereNotifiedAt applies the entql time.Time predicate on the notified_at field.
 func (f *NoteFilter) WhereNotifiedAt(p entql.TimeP) {
 	f.Where(p.Field(note.FieldNotifiedAt))
@@ -52430,6 +52525,11 @@ func (f *SubscriberFilter) WhereSendAttempts(p entql.IntP) {
 	f.Where(p.Field(subscriber.FieldSendAttempts))
 }
 
+// WhereSubscriptionTypes applies the entql json.RawMessage predicate on the subscription_types field.
+func (f *SubscriberFilter) WhereSubscriptionTypes(p entql.BytesP) {
+	f.Where(p.Field(subscriber.FieldSubscriptionTypes))
+}
+
 // WhereContactID applies the entql string predicate on the contact_id field.
 func (f *SubscriberFilter) WhereContactID(p entql.StringP) {
 	f.Where(p.Field(subscriber.FieldContactID))
@@ -54580,6 +54680,11 @@ func (f *TrustCenterComplianceFilter) WhereTrustCenterID(p entql.StringP) {
 	f.Where(p.Field(trustcentercompliance.FieldTrustCenterID))
 }
 
+// WhereDateAttained applies the entql time.Time predicate on the date_attained field.
+func (f *TrustCenterComplianceFilter) WhereDateAttained(p entql.TimeP) {
+	f.Where(p.Field(trustcentercompliance.FieldDateAttained))
+}
+
 // WhereHasBlockedGroups applies a predicate to check if query has an edge blocked_groups.
 func (f *TrustCenterComplianceFilter) WhereHasBlockedGroups() {
 	f.Where(entql.HasEdge("blocked_groups"))
@@ -54774,6 +54879,11 @@ func (f *TrustCenterDocFilter) WhereApprovalMethod(p entql.StringP) {
 // WhereStandardID applies the entql string predicate on the standard_id field.
 func (f *TrustCenterDocFilter) WhereStandardID(p entql.StringP) {
 	f.Where(p.Field(trustcenterdoc.FieldStandardID))
+}
+
+// WhereLastUpdated applies the entql time.Time predicate on the last_updated field.
+func (f *TrustCenterDocFilter) WhereLastUpdated(p entql.TimeP) {
+	f.Where(p.Field(trustcenterdoc.FieldLastUpdated))
 }
 
 // WhereHasTrustCenterDocKind applies a predicate to check if query has an edge trust_center_doc_kind.
@@ -55768,9 +55878,69 @@ func (f *TrustCenterSettingFilter) WhereAutoApprovalRules(p entql.BytesP) {
 	f.Where(p.Field(trustcentersetting.FieldAutoApprovalRules))
 }
 
-// WherePackageOverview applies the entql json.RawMessage predicate on the package_overview field.
-func (f *TrustCenterSettingFilter) WherePackageOverview(p entql.BytesP) {
-	f.Where(p.Field(trustcentersetting.FieldPackageOverview))
+// WhereProductURL applies the entql string predicate on the product_url field.
+func (f *TrustCenterSettingFilter) WhereProductURL(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldProductURL))
+}
+
+// WhereSecureConfigurationURL applies the entql string predicate on the secure_configuration_url field.
+func (f *TrustCenterSettingFilter) WhereSecureConfigurationURL(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldSecureConfigurationURL))
+}
+
+// WhereProgrammaticAccessURL applies the entql string predicate on the programmatic_access_url field.
+func (f *TrustCenterSettingFilter) WhereProgrammaticAccessURL(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldProgrammaticAccessURL))
+}
+
+// WhereContacts applies the entql json.RawMessage predicate on the contacts field.
+func (f *TrustCenterSettingFilter) WhereContacts(p entql.BytesP) {
+	f.Where(p.Field(trustcentersetting.FieldContacts))
+}
+
+// WhereServiceOverview applies the entql json.RawMessage predicate on the service_overview field.
+func (f *TrustCenterSettingFilter) WhereServiceOverview(p entql.BytesP) {
+	f.Where(p.Field(trustcentersetting.FieldServiceOverview))
+}
+
+// WhereServiceModel applies the entql string predicate on the service_model field.
+func (f *TrustCenterSettingFilter) WhereServiceModel(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldServiceModel))
+}
+
+// WhereDeploymentModel applies the entql string predicate on the deployment_model field.
+func (f *TrustCenterSettingFilter) WhereDeploymentModel(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldDeploymentModel))
+}
+
+// WhereBusinessCategory applies the entql string predicate on the business_category field.
+func (f *TrustCenterSettingFilter) WhereBusinessCategory(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldBusinessCategory))
+}
+
+// WhereCertificationType applies the entql string predicate on the certification_type field.
+func (f *TrustCenterSettingFilter) WhereCertificationType(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldCertificationType))
+}
+
+// WhereCertificationPath applies the entql string predicate on the certification_path field.
+func (f *TrustCenterSettingFilter) WhereCertificationPath(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldCertificationPath))
+}
+
+// WhereCertificationClass applies the entql string predicate on the certification_class field.
+func (f *TrustCenterSettingFilter) WhereCertificationClass(p entql.StringP) {
+	f.Where(p.Field(trustcentersetting.FieldCertificationClass))
+}
+
+// WhereServices applies the entql json.RawMessage predicate on the services field.
+func (f *TrustCenterSettingFilter) WhereServices(p entql.BytesP) {
+	f.Where(p.Field(trustcentersetting.FieldServices))
+}
+
+// WhereAPIAccessEnabled applies the entql bool predicate on the api_access_enabled field.
+func (f *TrustCenterSettingFilter) WhereAPIAccessEnabled(p entql.BoolP) {
+	f.Where(p.Field(trustcentersetting.FieldAPIAccessEnabled))
 }
 
 // WhereDisableDefaultDomain applies the entql bool predicate on the disable_default_domain field.

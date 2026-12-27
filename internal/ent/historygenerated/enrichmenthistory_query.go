@@ -6,6 +6,7 @@ package historygenerated
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 
@@ -332,6 +333,12 @@ func (_q *EnrichmentHistoryQuery) prepareQuery(ctx context.Context) error {
 			return err
 		}
 		_q.sql = prev
+	}
+	if enrichmenthistory.Policy == nil {
+		return errors.New("historygenerated: uninitialized enrichmenthistory.Policy (forgotten import historygenerated/runtime?)")
+	}
+	if err := enrichmenthistory.Policy.EvalQuery(ctx, _q); err != nil {
+		return err
 	}
 	return nil
 }

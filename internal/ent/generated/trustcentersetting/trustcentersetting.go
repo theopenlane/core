@@ -99,8 +99,32 @@ const (
 	FieldEnableAutoApproval = "enable_auto_approval"
 	// FieldAutoApprovalRules holds the string denoting the auto_approval_rules field in the database.
 	FieldAutoApprovalRules = "auto_approval_rules"
-	// FieldPackageOverview holds the string denoting the package_overview field in the database.
-	FieldPackageOverview = "package_overview"
+	// FieldProductURL holds the string denoting the product_url field in the database.
+	FieldProductURL = "product_url"
+	// FieldSecureConfigurationURL holds the string denoting the secure_configuration_url field in the database.
+	FieldSecureConfigurationURL = "secure_configuration_url"
+	// FieldProgrammaticAccessURL holds the string denoting the programmatic_access_url field in the database.
+	FieldProgrammaticAccessURL = "programmatic_access_url"
+	// FieldContacts holds the string denoting the contacts field in the database.
+	FieldContacts = "contacts"
+	// FieldServiceOverview holds the string denoting the service_overview field in the database.
+	FieldServiceOverview = "service_overview"
+	// FieldServiceModel holds the string denoting the service_model field in the database.
+	FieldServiceModel = "service_model"
+	// FieldDeploymentModel holds the string denoting the deployment_model field in the database.
+	FieldDeploymentModel = "deployment_model"
+	// FieldBusinessCategory holds the string denoting the business_category field in the database.
+	FieldBusinessCategory = "business_category"
+	// FieldCertificationType holds the string denoting the certification_type field in the database.
+	FieldCertificationType = "certification_type"
+	// FieldCertificationPath holds the string denoting the certification_path field in the database.
+	FieldCertificationPath = "certification_path"
+	// FieldCertificationClass holds the string denoting the certification_class field in the database.
+	FieldCertificationClass = "certification_class"
+	// FieldServices holds the string denoting the services field in the database.
+	FieldServices = "services"
+	// FieldAPIAccessEnabled holds the string denoting the api_access_enabled field in the database.
+	FieldAPIAccessEnabled = "api_access_enabled"
 	// FieldDisableDefaultDomain holds the string denoting the disable_default_domain field in the database.
 	FieldDisableDefaultDomain = "disable_default_domain"
 	// EdgeBlockedGroups holds the string denoting the blocked_groups edge name in mutations.
@@ -213,7 +237,19 @@ var Columns = []string{
 	FieldNoindexDefaultDomain,
 	FieldEnableAutoApproval,
 	FieldAutoApprovalRules,
-	FieldPackageOverview,
+	FieldProductURL,
+	FieldSecureConfigurationURL,
+	FieldProgrammaticAccessURL,
+	FieldContacts,
+	FieldServiceOverview,
+	FieldServiceModel,
+	FieldDeploymentModel,
+	FieldBusinessCategory,
+	FieldCertificationType,
+	FieldCertificationPath,
+	FieldCertificationClass,
+	FieldServices,
+	FieldAPIAccessEnabled,
 	FieldDisableDefaultDomain,
 }
 
@@ -286,6 +322,14 @@ var (
 	DefaultNoindexDefaultDomain bool
 	// DefaultAutoApprovalRules holds the default value on creation for the "auto_approval_rules" field.
 	DefaultAutoApprovalRules models.TrustCenterNDARequestSetting
+	// ProductURLValidator is a validator for the "product_url" field. It is called by the builders before save.
+	ProductURLValidator func(string) error
+	// SecureConfigurationURLValidator is a validator for the "secure_configuration_url" field. It is called by the builders before save.
+	SecureConfigurationURLValidator func(string) error
+	// ProgrammaticAccessURLValidator is a validator for the "programmatic_access_url" field. It is called by the builders before save.
+	ProgrammaticAccessURLValidator func(string) error
+	// DefaultAPIAccessEnabled holds the default value on creation for the "api_access_enabled" field.
+	DefaultAPIAccessEnabled bool
 	// DefaultDisableDefaultDomain holds the default value on creation for the "disable_default_domain" field.
 	DefaultDisableDefaultDomain bool
 	// DefaultID holds the default value on creation for the "id" field.
@@ -313,6 +357,66 @@ func EnvironmentValidator(e enums.TrustCenterEnvironment) error {
 		return nil
 	default:
 		return fmt.Errorf("trustcentersetting: invalid enum value for environment field: %q", e)
+	}
+}
+
+// ServiceModelValidator is a validator for the "service_model" field enum values. It is called by the builders before save.
+func ServiceModelValidator(sm enums.TrustCenterServiceModel) error {
+	switch sm.String() {
+	case "SAAS", "PAAS", "IAAS":
+		return nil
+	default:
+		return fmt.Errorf("trustcentersetting: invalid enum value for service_model field: %q", sm)
+	}
+}
+
+// DeploymentModelValidator is a validator for the "deployment_model" field enum values. It is called by the builders before save.
+func DeploymentModelValidator(dm enums.TrustCenterDeploymentModel) error {
+	switch dm.String() {
+	case "PUBLIC_CLOUD", "GOVERNMENT_ONLY_CLOUD", "HYBRID_CLOUD", "COMMUNITY_CLOUD", "GOVERNMENT_COMMUNITY_CLOUD":
+		return nil
+	default:
+		return fmt.Errorf("trustcentersetting: invalid enum value for deployment_model field: %q", dm)
+	}
+}
+
+// BusinessCategoryValidator is a validator for the "business_category" field enum values. It is called by the builders before save.
+func BusinessCategoryValidator(bc enums.TrustCenterBusinessCategory) error {
+	switch bc.String() {
+	case "ACCOUNTING", "ANALYTICS", "ARTIFICIAL_INTELLIGENCE", "COLLABORATION", "COMMUNICATION", "CONSTRUCTION", "CONTACT_CENTER", "CONTENT_MANAGEMENT_SYSTEM", "CUSTOMER_RELATIONS_MANAGEMENT", "CUSTOMER_SERVICE", "CYBERSECURITY_AND_RISK_MANAGEMENT", "DATA_MANAGEMENT", "DESIGN_AND_MULTIMEDIA", "DEVELOPMENT_TOOLS", "EDUCATION_AND_TRAINING", "FINANCE", "FLEET_MANAGEMENT", "GOVERNANCE_RISK_AND_COMPLIANCE", "GRANT_MANAGEMENT", "HEALTH_AND_WELLNESS", "HUMAN_RESOURCES", "LAW_ENFORCEMENT", "LEARNING_MANAGEMENT", "LEGAL_AND_POLICY", "MARKETING_AND_SALES", "MEDIA", "MOBILE_DEVICE_MANAGEMENT", "NETWORK_MANAGEMENT", "OPERATIONS_MANAGEMENT", "RESEARCH", "STORAGE", "SYSTEM_ADMINISTRATION", "TALENT_DEVELOPMENT", "TALENT_MANAGEMENT", "TRAVEL_MANAGEMENT", "VIRTUAL_PRIVATE_NETWORK":
+		return nil
+	default:
+		return fmt.Errorf("trustcentersetting: invalid enum value for business_category field: %q", bc)
+	}
+}
+
+// CertificationTypeValidator is a validator for the "certification_type" field enum values. It is called by the builders before save.
+func CertificationTypeValidator(ct enums.TrustCenterCertificationType) error {
+	switch ct.String() {
+	case "TWENTY_X", "REV5":
+		return nil
+	default:
+		return fmt.Errorf("trustcentersetting: invalid enum value for certification_type field: %q", ct)
+	}
+}
+
+// CertificationPathValidator is a validator for the "certification_path" field enum values. It is called by the builders before save.
+func CertificationPathValidator(cp enums.TrustCenterCertificationPath) error {
+	switch cp.String() {
+	case "PROGRAM", "AGENCY":
+		return nil
+	default:
+		return fmt.Errorf("trustcentersetting: invalid enum value for certification_path field: %q", cp)
+	}
+}
+
+// CertificationClassValidator is a validator for the "certification_class" field enum values. It is called by the builders before save.
+func CertificationClassValidator(cc enums.TrustCenterCertificationClass) error {
+	switch cc.String() {
+	case "A", "B", "C", "D":
+		return nil
+	default:
+		return fmt.Errorf("trustcentersetting: invalid enum value for certification_class field: %q", cc)
 	}
 }
 
@@ -514,6 +618,56 @@ func ByEnableAutoApproval(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldEnableAutoApproval, opts...).ToFunc()
 }
 
+// ByProductURL orders the results by the product_url field.
+func ByProductURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProductURL, opts...).ToFunc()
+}
+
+// BySecureConfigurationURL orders the results by the secure_configuration_url field.
+func BySecureConfigurationURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSecureConfigurationURL, opts...).ToFunc()
+}
+
+// ByProgrammaticAccessURL orders the results by the programmatic_access_url field.
+func ByProgrammaticAccessURL(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldProgrammaticAccessURL, opts...).ToFunc()
+}
+
+// ByServiceModel orders the results by the service_model field.
+func ByServiceModel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldServiceModel, opts...).ToFunc()
+}
+
+// ByDeploymentModel orders the results by the deployment_model field.
+func ByDeploymentModel(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDeploymentModel, opts...).ToFunc()
+}
+
+// ByBusinessCategory orders the results by the business_category field.
+func ByBusinessCategory(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldBusinessCategory, opts...).ToFunc()
+}
+
+// ByCertificationType orders the results by the certification_type field.
+func ByCertificationType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCertificationType, opts...).ToFunc()
+}
+
+// ByCertificationPath orders the results by the certification_path field.
+func ByCertificationPath(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCertificationPath, opts...).ToFunc()
+}
+
+// ByCertificationClass orders the results by the certification_class field.
+func ByCertificationClass(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCertificationClass, opts...).ToFunc()
+}
+
+// ByAPIAccessEnabled orders the results by the api_access_enabled field.
+func ByAPIAccessEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAPIAccessEnabled, opts...).ToFunc()
+}
+
 // ByDisableDefaultDomain orders the results by the disable_default_domain field.
 func ByDisableDefaultDomain(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisableDefaultDomain, opts...).ToFunc()
@@ -643,4 +797,46 @@ var (
 	_ graphql.Marshaler = (*enums.TrustCenterEnvironment)(nil)
 	// enums.TrustCenterEnvironment must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.TrustCenterEnvironment)(nil)
+)
+
+var (
+	// enums.TrustCenterServiceModel must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterServiceModel)(nil)
+	// enums.TrustCenterServiceModel must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterServiceModel)(nil)
+)
+
+var (
+	// enums.TrustCenterDeploymentModel must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterDeploymentModel)(nil)
+	// enums.TrustCenterDeploymentModel must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterDeploymentModel)(nil)
+)
+
+var (
+	// enums.TrustCenterBusinessCategory must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterBusinessCategory)(nil)
+	// enums.TrustCenterBusinessCategory must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterBusinessCategory)(nil)
+)
+
+var (
+	// enums.TrustCenterCertificationType must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterCertificationType)(nil)
+	// enums.TrustCenterCertificationType must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterCertificationType)(nil)
+)
+
+var (
+	// enums.TrustCenterCertificationPath must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterCertificationPath)(nil)
+	// enums.TrustCenterCertificationPath must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterCertificationPath)(nil)
+)
+
+var (
+	// enums.TrustCenterCertificationClass must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterCertificationClass)(nil)
+	// enums.TrustCenterCertificationClass must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterCertificationClass)(nil)
 )

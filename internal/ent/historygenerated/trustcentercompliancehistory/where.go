@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"entgo.io/ent/dialect/sql"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/predicate"
 	"github.com/theopenlane/entx/history"
 )
@@ -120,6 +121,11 @@ func StandardID(v string) predicate.TrustCenterComplianceHistory {
 // TrustCenterID applies equality check predicate on the "trust_center_id" field. It's identical to TrustCenterIDEQ.
 func TrustCenterID(v string) predicate.TrustCenterComplianceHistory {
 	return predicate.TrustCenterComplianceHistory(sql.FieldEQ(FieldTrustCenterID, v))
+}
+
+// DateAttained applies equality check predicate on the "date_attained" field. It's identical to DateAttainedEQ.
+func DateAttained(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldEQ(FieldDateAttained, v))
 }
 
 // HistoryTimeEQ applies the EQ predicate on the "history_time" field.
@@ -855,6 +861,56 @@ func TrustCenterIDEqualFold(v string) predicate.TrustCenterComplianceHistory {
 // TrustCenterIDContainsFold applies the ContainsFold predicate on the "trust_center_id" field.
 func TrustCenterIDContainsFold(v string) predicate.TrustCenterComplianceHistory {
 	return predicate.TrustCenterComplianceHistory(sql.FieldContainsFold(FieldTrustCenterID, v))
+}
+
+// DateAttainedEQ applies the EQ predicate on the "date_attained" field.
+func DateAttainedEQ(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldEQ(FieldDateAttained, v))
+}
+
+// DateAttainedNEQ applies the NEQ predicate on the "date_attained" field.
+func DateAttainedNEQ(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldNEQ(FieldDateAttained, v))
+}
+
+// DateAttainedIn applies the In predicate on the "date_attained" field.
+func DateAttainedIn(vs ...models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldIn(FieldDateAttained, vs...))
+}
+
+// DateAttainedNotIn applies the NotIn predicate on the "date_attained" field.
+func DateAttainedNotIn(vs ...models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldNotIn(FieldDateAttained, vs...))
+}
+
+// DateAttainedGT applies the GT predicate on the "date_attained" field.
+func DateAttainedGT(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldGT(FieldDateAttained, v))
+}
+
+// DateAttainedGTE applies the GTE predicate on the "date_attained" field.
+func DateAttainedGTE(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldGTE(FieldDateAttained, v))
+}
+
+// DateAttainedLT applies the LT predicate on the "date_attained" field.
+func DateAttainedLT(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldLT(FieldDateAttained, v))
+}
+
+// DateAttainedLTE applies the LTE predicate on the "date_attained" field.
+func DateAttainedLTE(v models.DateTime) predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldLTE(FieldDateAttained, v))
+}
+
+// DateAttainedIsNil applies the IsNil predicate on the "date_attained" field.
+func DateAttainedIsNil() predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldIsNull(FieldDateAttained))
+}
+
+// DateAttainedNotNil applies the NotNil predicate on the "date_attained" field.
+func DateAttainedNotNil() predicate.TrustCenterComplianceHistory {
+	return predicate.TrustCenterComplianceHistory(sql.FieldNotNull(FieldDateAttained))
 }
 
 // And groups predicates with the AND operator between them.

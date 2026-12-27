@@ -151,9 +151,18 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 
 	switch getTokenType(bearerToken) {
 	case oauthAccessTokenAuthentication:
+		token, held, err := redeemOAuthAccessToken(reqCtx, conf, bearerToken)
+		if err != nil {
+			return err
+		}
+
+		if held {
+			return authenticateAccessGrantToken(c, conf, token)
+		}
+
 		var grant oauthserver.CallerGrant
 
-		caller, grant, err = checkOAuthAccessToken(reqCtx, conf, bearerToken)
+		caller, grant, err = checkOAuthAccessToken(reqCtx, conf, token)
 		if err != nil {
 			return err
 		}

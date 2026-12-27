@@ -134,9 +134,15 @@ models:
   EnrichmentContact:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentContact
-  CertificationPackageOverview:
+  TrustCenterContact:
     model:
-      - github.com/theopenlane/core/common/models.CertificationPackageOverview
+      - github.com/theopenlane/core/common/models.TrustCenterContact
+  TrustCenterServiceOverview:
+    model:
+      - github.com/theopenlane/core/common/models.TrustCenterServiceOverview
+  TrustCenterService:
+    model:
+      - github.com/theopenlane/core/common/models.TrustCenterService
   EnrichmentProduct:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentProduct

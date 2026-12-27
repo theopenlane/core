@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/history"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
@@ -119,6 +120,12 @@ func (Subscriber) Fields() []ent.Field {
 				entgql.Skip(entgql.SkipMutationUpdateInput, entgql.SkipMutationCreateInput),
 			).
 			Default(1),
+		field.JSON("subscription_types", []enums.TrustCenterUpdateType{}).
+			Comment("kinds of trust center update the subscriber chose to receive").
+			Optional().
+			Annotations(
+				entx.AnonymousField(),
+			),
 		field.String("contact_id").
 			Comment("the contact record matched to this subscriber by email, set automatically when a matching contact exists").
 			Optional().
@@ -170,6 +177,7 @@ func (Subscriber) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hooks.HookSubscriberCreate(),
 		hooks.HookSubscriberUpdated(),
+		hooks.HookSubscriberSubscriptionTypes(),
 	}
 }
 

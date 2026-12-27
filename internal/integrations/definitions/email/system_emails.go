@@ -240,6 +240,17 @@ type TrustCenterAuthEmail struct {
 	AuthURL string `json:"authUrl,omitempty" jsonschema:"description=Trust center auth URL"`
 }
 
+// TrustCenterAccessRecordEmail is the input for the link a person downloads the record of their own trust center access from
+type TrustCenterAccessRecordEmail struct {
+	RecipientInfo
+	// OrgName is the organization whose trust center served the access
+	OrgName string `json:"org_name,omitempty" jsonschema:"description=Organization name"`
+	// RecordURL is the trust center link the record is downloaded from, it carries the credential of the recipient
+	RecordURL string `json:"record_url" jsonschema:"required,description=Access record download URL"`
+	// ExpiresInMinutes is how long the link stays valid
+	ExpiresInMinutes int `json:"expires_in_minutes" jsonschema:"required,description=Minutes until the link expires"`
+}
+
 // QuestionnaireAuthEmail is the input for questionnaire access authentication
 type QuestionnaireAuthEmail struct {
 	RecipientInfo
@@ -329,6 +340,7 @@ var (
 	TCNDARequestOp         = types.OperationPayloadOf[TrustCenterNDARequestEmail]()         //nolint:revive
 	TCNDASignedOp          = types.OperationPayloadOf[TrustCenterNDASignedEmail]()          //nolint:revive
 	TCAuthOp               = types.OperationPayloadOf[TrustCenterAuthEmail]()               //nolint:revive
+	TCAccessRecordOp       = types.OperationPayloadOf[TrustCenterAccessRecordEmail]()       //nolint:revive
 	QuestionnaireAuthOp    = types.OperationPayloadOf[QuestionnaireAuthEmail]()             //nolint:revive
 	BillingEmailChangedOp  = types.OperationPayloadOf[BillingEmailChangedEmail]()           //nolint:revive
 	OrgDeletionNoticeOp    = types.OperationPayloadOf[OrgDeletionNoticeEmail]()             //nolint:revive
@@ -735,6 +747,30 @@ var _ = RegisterEmailOperation(Operation[TrustCenterAuthEmail]{
 			},
 			Actions: []render.Action{{
 				Button: render.Button{Text: "Access Trust Center", Link: req.AuthURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
+			}},
+		}
+	},
+})
+
+var _ = RegisterEmailOperation(Operation[TrustCenterAccessRecordEmail]{
+	Op: TCAccessRecordOp, Theme: baseTheme,
+	Description: "System email delivering a time-limited link to download the record of the recipient's own access to a trust center",
+	Subject: func(_ RuntimeEmailConfig, req TrustCenterAccessRecordEmail) string {
+		return "Your record of access to " + req.OrgName + "'s Trust Center"
+	},
+	Build: func(cfg RuntimeEmailConfig, req TrustCenterAccessRecordEmail) render.ContentBody {
+		return render.ContentBody{
+			Preheader: "Download the record of your access to " + req.OrgName + "'s Trust Center",
+			Header:    defaultHeader(cfg),
+			Title:     "Your record of access to " + req.OrgName + "'s Trust Center",
+			Intros: render.IntrosBlock{
+				Paragraphs: []string{
+					"A record of the access this email address had to " + req.OrgName + "'s Trust Center was requested. Use this link to download it.",
+				},
+			},
+			Actions: []render.Action{{
+				Instructions: "This link expires in " + strconv.Itoa(req.ExpiresInMinutes) + " minutes. If you did not request it, you can ignore this email.",
+				Button:       render.Button{Text: "Download Access Record", Link: req.RecordURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
 			}},
 		}
 	},

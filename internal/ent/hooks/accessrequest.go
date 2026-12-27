@@ -143,7 +143,7 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 
 	agreementNeeded := false
 
-	if grant.AgreementSignedAt == nil {
+	if grant.AgreementSignedAt == nil && !federalAccessApproved(grant, setting.AccessApprovalRules) {
 		agreementNeeded, err = client.AccessGrantDocument.Query().
 			Where(pending, accessgrantdocument.HasTrustCenterDocWith(trustcenterdoc.AgreementRequired(true))).
 			Exist(readCtx)
@@ -262,6 +262,9 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 
 	held := lo.KeyBy(rows, func(row *generated.AccessGrantDocument) string { return row.TrustCenterDocID })
 
+	// a federal agency needs no user for any document, whatever its approval method
+	federal := federalAccessApproved(grant, rules)
+
 	var change AccessGrantDocumentChange
 
 	var added, automatic []string
@@ -279,7 +282,7 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 		}
 
 		// a document a user revoked waits for a user again
-		if doc.ApprovalMethod == enums.AccessGrantApprovalMethodAutomatic && (!onGrant || row.RevokedByUserID == nil) {
+		if (federal || doc.ApprovalMethod == enums.AccessGrantApprovalMethodAutomatic) && (!onGrant || row.RevokedByUserID == nil) {
 			automatic = append(automatic, doc.ID)
 		}
 	}
@@ -287,7 +290,7 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 	switch {
 	// a revoked person waits for a user as well
 	case len(automatic) == 0 || grant.Status == enums.AccessGrantStatusRevoked:
-	case !accessRequestExcluded(ctx, client, rules, request):
+	case federal || !accessRequestExcluded(ctx, client, rules, request):
 		change.Approve = automatic
 	case !rules.ManualApprovalOnFailure:
 		change.Decline = automatic

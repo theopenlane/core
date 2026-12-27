@@ -1731,6 +1731,9 @@ var (
 		{Name: "is_edited", Type: field.TypeBool, Default: false},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "notify_subscribers", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "update_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"GENERAL", "COMPLIANCE_PROGRESS", "SECURITY", "CHANGE", "SUBPROCESSOR"}, Default: "GENERAL"},
+		{Name: "display_date", Type: field.TypeTime, Nullable: true},
+		{Name: "is_public", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
 	}
 	// NoteHistoryTable holds the schema information for the "note_history" table.
@@ -2915,6 +2918,7 @@ var (
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "standard_id", Type: field.TypeString},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
+		{Name: "date_attained", Type: field.TypeTime, Nullable: true},
 	}
 	// TrustCenterComplianceHistoryTable holds the schema information for the "trust_center_compliance_history" table.
 	TrustCenterComplianceHistoryTable = &schema.Table{
@@ -2955,6 +2959,7 @@ var (
 		{Name: "agreement_required", Type: field.TypeBool, Default: true},
 		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "AUTOMATIC"},
 		{Name: "standard_id", Type: field.TypeString, Nullable: true},
+		{Name: "last_updated", Type: field.TypeTime, Nullable: true},
 	}
 	// TrustCenterDocHistoryTable holds the schema information for the "trust_center_doc_history" table.
 	TrustCenterDocHistoryTable = &schema.Table{
@@ -3160,7 +3165,19 @@ var (
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
 		{Name: "auto_approval_rules", Type: field.TypeJSON, Nullable: true},
-		{Name: "package_overview", Type: field.TypeJSON, Nullable: true},
+		{Name: "product_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "secure_configuration_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "programmatic_access_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "contacts", Type: field.TypeJSON, Nullable: true},
+		{Name: "service_overview", Type: field.TypeJSON, Nullable: true},
+		{Name: "service_model", Type: field.TypeEnum, Nullable: true, Enums: []string{"SAAS", "PAAS", "IAAS"}},
+		{Name: "deployment_model", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLIC_CLOUD", "GOVERNMENT_ONLY_CLOUD", "HYBRID_CLOUD", "COMMUNITY_CLOUD", "GOVERNMENT_COMMUNITY_CLOUD"}},
+		{Name: "business_category", Type: field.TypeEnum, Nullable: true, Enums: []string{"ACCOUNTING", "ANALYTICS", "ARTIFICIAL_INTELLIGENCE", "COLLABORATION", "COMMUNICATION", "CONSTRUCTION", "CONTACT_CENTER", "CONTENT_MANAGEMENT_SYSTEM", "CUSTOMER_RELATIONS_MANAGEMENT", "CUSTOMER_SERVICE", "CYBERSECURITY_AND_RISK_MANAGEMENT", "DATA_MANAGEMENT", "DESIGN_AND_MULTIMEDIA", "DEVELOPMENT_TOOLS", "EDUCATION_AND_TRAINING", "FINANCE", "FLEET_MANAGEMENT", "GOVERNANCE_RISK_AND_COMPLIANCE", "GRANT_MANAGEMENT", "HEALTH_AND_WELLNESS", "HUMAN_RESOURCES", "LAW_ENFORCEMENT", "LEARNING_MANAGEMENT", "LEGAL_AND_POLICY", "MARKETING_AND_SALES", "MEDIA", "MOBILE_DEVICE_MANAGEMENT", "NETWORK_MANAGEMENT", "OPERATIONS_MANAGEMENT", "RESEARCH", "STORAGE", "SYSTEM_ADMINISTRATION", "TALENT_DEVELOPMENT", "TALENT_MANAGEMENT", "TRAVEL_MANAGEMENT", "VIRTUAL_PRIVATE_NETWORK"}},
+		{Name: "certification_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"TWENTY_X", "REV5"}},
+		{Name: "certification_path", Type: field.TypeEnum, Nullable: true, Enums: []string{"PROGRAM", "AGENCY"}},
+		{Name: "certification_class", Type: field.TypeEnum, Nullable: true, Enums: []string{"A", "B", "C", "D"}},
+		{Name: "services", Type: field.TypeJSON, Nullable: true},
+		{Name: "api_access_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "disable_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 	}
 	// TrustCenterSettingHistoryTable holds the schema information for the "trust_center_setting_history" table.

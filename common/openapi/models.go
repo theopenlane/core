@@ -2419,6 +2419,77 @@ var ExampleCreateTrustCenterAnonymousJWTResponse = CreateTrustCenterAnonymousJWT
 	RefreshToken: "refresh_token_here",
 }
 
+// AccessGrantTokenReply is the response to a request to create an API token for a trust center access grant
+type AccessGrantTokenReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// AccessToken is the token, shown only this once
+	AccessToken string `json:"access_token"`
+	// TokenType is the token type, always Bearer
+	TokenType string `json:"token_type"`
+	// ExpiresAt is when the token stops giving access
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// AccessRecordRequest asks a trust center to email a person the link to the record of their own access
+type AccessRecordRequest struct {
+	// Email is the address the access was served to, the link is only ever sent there
+	Email string `json:"email" description:"The email address to send the record of its own access to" example:"jsnow@example.gov"`
+}
+
+// Validate ensures the required fields are set on the AccessRecordRequest
+func (r *AccessRecordRequest) Validate() error {
+	if r.Email == "" {
+		return rout.NewMissingRequiredFieldError("email")
+	}
+
+	return nil
+}
+
+// AccessRecordRequestReply is the response to every accepted AccessRecordRequest, whether or not a link was sent
+type AccessRecordRequestReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// Message is the message value
+	Message string `json:"message"`
+}
+
+// AccessRecordEvent is one access a trust center served to the person the record belongs to
+type AccessRecordEvent struct {
+	// OccurredAt is when the access was served
+	OccurredAt time.Time `json:"occurred_at"`
+	// Action is the action taken
+	Action string `json:"action"`
+	// ResourceType is the type of content served
+	ResourceType string `json:"resource_type,omitempty"`
+	// ResourceID is the id of the content served
+	ResourceID string `json:"resource_id,omitempty"`
+	// ResourcePath is the request path
+	ResourcePath string `json:"resource_path,omitempty"`
+	// FileID is the file downloaded
+	FileID string `json:"file_id,omitempty"`
+	// Host is the host the request arrived on
+	Host string `json:"host,omitempty"`
+	// IPAddress is the client address
+	IPAddress string `json:"ip_address,omitempty"`
+	// UserAgent is the client user agent
+	UserAgent string `json:"user_agent,omitempty"`
+}
+
+// AccessRecordReply is the record of the access one email address had to one trust center, most recent first
+type AccessRecordReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// Email is the address the record belongs to
+	Email string `json:"email"`
+	// TrustCenterID is the trust center the access was served from
+	TrustCenterID string `json:"trust_center_id"`
+	// Since is the start of the period the record covers
+	Since time.Time `json:"since"`
+	// Events are the accesses served to the address in that period
+	Events []AccessRecordEvent `json:"events"`
+}
+
 // AssessmentLogo returns the logo setting configuration for an org
 type AssessmentLogo struct {
 	// LogoRemoteURL is the remote URL of the organization's logo

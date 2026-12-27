@@ -708,8 +708,8 @@ func (h *Handler) issueOAuthTokens(ctx context.Context, redeemed *ent.OauthToken
 }
 
 // newOAuthToken issues a token of kind and returns its value with a create builder holding its ID, hash, and expiry
-func (h *Handler) newOAuthToken(kind iamoauth.TokenKind) (string, *ent.OauthTokenCreate, error) {
-	tok, err := h.OAuthTokens.Issue(kind)
+func (h *Handler) newOAuthToken(kind iamoauth.TokenKind, opts ...iamoauth.IssueOption) (string, *ent.OauthTokenCreate, error) {
+	tok, err := h.OAuthTokens.Issue(kind, opts...)
 	if err != nil {
 		return "", nil, err
 	}

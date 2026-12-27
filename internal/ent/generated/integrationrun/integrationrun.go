@@ -206,6 +206,7 @@ var Columns = []string{
 // ForeignKeys holds the SQL foreign-keys that are owned by the "integration_runs"
 // table and are not defined as standalone fields in the schema.
 var ForeignKeys = []string{
+	"access_event_integration_runs",
 	"assessment_integration_runs",
 	"assessment_policy_integration_runs",
 	"campaign_integration_runs",

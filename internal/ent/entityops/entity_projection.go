@@ -9,6 +9,74 @@ import (
 	"github.com/theopenlane/core/common/models"
 )
 
+// AccessEventProjection is the flat, CEL- and jsonschema-facing view of a AccessEvent: its
+// readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
+// names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
+// the full generated.AccessEvent whose edge graph cannot be reflected
+type AccessEventProjection struct {
+	// ID is the entity identifier, exposed to expressions as "id"
+	ID                      string                  `json:"id,omitempty"`
+	AccessGrantID           string                  `json:"access_grant_id,omitempty"`
+	Action                  enums.AccessEventAction `json:"action,omitempty"`
+	CreatedAt               time.Time               `json:"created_at,omitempty"`
+	CreatedBy               string                  `json:"created_by,omitempty"`
+	EventID                 string                  `json:"event_id,omitempty"`
+	FileID                  string                  `json:"file_id,omitempty"`
+	Host                    string                  `json:"host,omitempty"`
+	IntegrationRunID        string                  `json:"integration_run_id,omitempty"`
+	IPAddress               string                  `json:"ip_address,omitempty"`
+	ManagedBy               string                  `json:"managed_by,omitempty"`
+	OccurredAt              time.Time               `json:"occurred_at,omitempty"`
+	OwnerID                 string                  `json:"owner_id,omitempty"`
+	ResourceID              string                  `json:"resource_id,omitempty"`
+	ResourcePath            string                  `json:"resource_path,omitempty"`
+	ResourceType            string                  `json:"resource_type,omitempty"`
+	SourceDefinitionID      string                  `json:"source_definition_id,omitempty"`
+	SourceDefinitionVersion string                  `json:"source_definition_version,omitempty"`
+	SourceInstanceID        string                  `json:"source_instance_id,omitempty"`
+	SourceKey               string                  `json:"source_key,omitempty"`
+	SubjectEmail            string                  `json:"subject_email,omitempty"`
+	SubjectID               string                  `json:"subject_id,omitempty"`
+	SubjectName             string                  `json:"subject_name,omitempty"`
+	TokenID                 string                  `json:"token_id,omitempty"`
+	TrustCenterID           string                  `json:"trust_center_id,omitempty"`
+	UpdatedAt               time.Time               `json:"updated_at,omitempty"`
+	UpdatedBy               string                  `json:"updated_by,omitempty"`
+	UpdatedByImpersonator   string                  `json:"updated_by_impersonator,omitempty"`
+	UserAgent               string                  `json:"user_agent,omitempty"`
+}
+
+// AccessGrantProjection is the flat, CEL- and jsonschema-facing view of a AccessGrant: its
+// readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
+// names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
+// the full generated.AccessGrant whose edge graph cannot be reflected
+type AccessGrantProjection struct {
+	// ID is the entity identifier, exposed to expressions as "id"
+	ID                    string                          `json:"id,omitempty"`
+	Agency                string                          `json:"agency,omitempty"`
+	AgreementSignedAt     time.Time                       `json:"agreement_signed_at,omitempty"`
+	ApprovalMethod        enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
+	CompanyName           string                          `json:"company_name,omitempty"`
+	CreatedAt             time.Time                       `json:"created_at,omitempty"`
+	CreatedBy             string                          `json:"created_by,omitempty"`
+	Email                 string                          `json:"email,omitempty"`
+	EmailVerifiedAt       time.Time                       `json:"email_verified_at,omitempty"`
+	ExpiresAt             time.Time                       `json:"expires_at,omitempty"`
+	GrantedAt             time.Time                       `json:"granted_at,omitempty"`
+	GrantedByUserID       string                          `json:"granted_by_user_id,omitempty"`
+	Name                  string                          `json:"name,omitempty"`
+	OwnerID               string                          `json:"owner_id,omitempty"`
+	RevokedAt             time.Time                       `json:"revoked_at,omitempty"`
+	RevokedByUserID       string                          `json:"revoked_by_user_id,omitempty"`
+	Scope                 enums.AccessGrantScope          `json:"scope,omitempty"`
+	Status                enums.AccessGrantStatus         `json:"status,omitempty"`
+	SubAgency             string                          `json:"sub_agency,omitempty"`
+	TrustCenterID         string                          `json:"trust_center_id,omitempty"`
+	UpdatedAt             time.Time                       `json:"updated_at,omitempty"`
+	UpdatedBy             string                          `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                          `json:"updated_by_impersonator,omitempty"`
+}
+
 // ActionPlanProjection is the flat, CEL- and jsonschema-facing view of a ActionPlan: its
 // readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
 // names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
@@ -1468,23 +1536,26 @@ type NarrativeProjection struct {
 // the full generated.Note whose edge graph cannot be reflected
 type NoteProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                    string        `json:"id,omitempty"`
-	CreatedAt             time.Time     `json:"created_at,omitempty"`
-	CreatedBy             string        `json:"created_by,omitempty"`
-	DiscussionID          string        `json:"discussion_id,omitempty"`
-	DisplayID             string        `json:"display_id,omitempty"`
-	IsEdited              bool          `json:"is_edited,omitempty"`
-	NoteRef               string        `json:"note_ref,omitempty"`
-	NotifiedAt            time.Time     `json:"notified_at,omitempty"`
-	NotifySubscribers     bool          `json:"notify_subscribers,omitempty"`
-	OwnerID               string        `json:"owner_id,omitempty"`
-	Text                  string        `json:"text,omitempty"`
-	TextJSON              []interface{} `json:"text_json,omitempty"`
-	Title                 string        `json:"title,omitempty"`
-	TrustCenterID         string        `json:"trust_center_id,omitempty"`
-	UpdatedAt             time.Time     `json:"updated_at,omitempty"`
-	UpdatedBy             string        `json:"updated_by,omitempty"`
-	UpdatedByImpersonator string        `json:"updated_by_impersonator,omitempty"`
+	ID                    string                      `json:"id,omitempty"`
+	CreatedAt             time.Time                   `json:"created_at,omitempty"`
+	CreatedBy             string                      `json:"created_by,omitempty"`
+	DiscussionID          string                      `json:"discussion_id,omitempty"`
+	DisplayDate           models.DateTime             `json:"display_date,omitempty"`
+	DisplayID             string                      `json:"display_id,omitempty"`
+	IsEdited              bool                        `json:"is_edited,omitempty"`
+	IsPublic              bool                        `json:"is_public,omitempty"`
+	NoteRef               string                      `json:"note_ref,omitempty"`
+	NotifiedAt            time.Time                   `json:"notified_at,omitempty"`
+	NotifySubscribers     bool                        `json:"notify_subscribers,omitempty"`
+	OwnerID               string                      `json:"owner_id,omitempty"`
+	Text                  string                      `json:"text,omitempty"`
+	TextJSON              []interface{}               `json:"text_json,omitempty"`
+	Title                 string                      `json:"title,omitempty"`
+	TrustCenterID         string                      `json:"trust_center_id,omitempty"`
+	UpdateType            enums.TrustCenterUpdateType `json:"update_type,omitempty"`
+	UpdatedAt             time.Time                   `json:"updated_at,omitempty"`
+	UpdatedBy             string                      `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                      `json:"updated_by_impersonator,omitempty"`
 }
 
 // NotificationTemplateProjection is the flat, CEL- and jsonschema-facing view of a NotificationTemplate: its
@@ -2131,24 +2202,25 @@ type SubprocessorProjection struct {
 // the full generated.Subscriber whose edge graph cannot be reflected
 type SubscriberProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                    string    `json:"id,omitempty"`
-	Active                bool      `json:"active,omitempty"`
-	ContactID             string    `json:"contact_id,omitempty"`
-	CreatedAt             time.Time `json:"created_at,omitempty"`
-	CreatedBy             string    `json:"created_by,omitempty"`
-	Email                 string    `json:"email,omitempty"`
-	OwnerID               string    `json:"owner_id,omitempty"`
-	PhoneNumber           string    `json:"phone_number,omitempty"`
-	SendAttempts          int       `json:"send_attempts,omitempty"`
-	Tags                  []string  `json:"tags,omitempty"`
-	TrustCenterID         string    `json:"trust_center_id,omitempty"`
-	Unsubscribed          bool      `json:"unsubscribed,omitempty"`
-	UpdatedAt             time.Time `json:"updated_at,omitempty"`
-	UpdatedBy             string    `json:"updated_by,omitempty"`
-	UpdatedByImpersonator string    `json:"updated_by_impersonator,omitempty"`
-	UserID                string    `json:"user_id,omitempty"`
-	VerifiedEmail         bool      `json:"verified_email,omitempty"`
-	VerifiedPhone         bool      `json:"verified_phone,omitempty"`
+	ID                    string                        `json:"id,omitempty"`
+	Active                bool                          `json:"active,omitempty"`
+	ContactID             string                        `json:"contact_id,omitempty"`
+	CreatedAt             time.Time                     `json:"created_at,omitempty"`
+	CreatedBy             string                        `json:"created_by,omitempty"`
+	Email                 string                        `json:"email,omitempty"`
+	OwnerID               string                        `json:"owner_id,omitempty"`
+	PhoneNumber           string                        `json:"phone_number,omitempty"`
+	SendAttempts          int                           `json:"send_attempts,omitempty"`
+	SubscriptionTypes     []enums.TrustCenterUpdateType `json:"subscription_types,omitempty"`
+	Tags                  []string                      `json:"tags,omitempty"`
+	TrustCenterID         string                        `json:"trust_center_id,omitempty"`
+	Unsubscribed          bool                          `json:"unsubscribed,omitempty"`
+	UpdatedAt             time.Time                     `json:"updated_at,omitempty"`
+	UpdatedBy             string                        `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                        `json:"updated_by_impersonator,omitempty"`
+	UserID                string                        `json:"user_id,omitempty"`
+	VerifiedEmail         bool                          `json:"verified_email,omitempty"`
+	VerifiedPhone         bool                          `json:"verified_phone,omitempty"`
 }
 
 // SystemDetailProjection is the flat, CEL- and jsonschema-facing view of a SystemDetail: its

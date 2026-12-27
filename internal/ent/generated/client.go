@@ -1613,6 +1613,22 @@ func (c *AccessEventClient) GetX(ctx context.Context, id string) *AccessEvent {
 	return obj
 }
 
+// QueryIntegrationRuns queries the integration_runs edge of a AccessEvent.
+func (c *AccessEventClient) QueryIntegrationRuns(_m *AccessEvent) *IntegrationRunQuery {
+	query := (&IntegrationRunClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessevent.Table, accessevent.FieldID, id),
+			sqlgraph.To(integrationrun.Table, integrationrun.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, accessevent.IntegrationRunsTable, accessevent.IntegrationRunsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryOwner queries the owner edge of a AccessEvent.
 func (c *AccessEventClient) QueryOwner(_m *AccessEvent) *OrganizationQuery {
 	query := (&OrganizationClient{config: c.config}).Query()

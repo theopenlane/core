@@ -1,0 +1,104 @@
+package enums
+
+import "io"
+
+// TrustCenterBusinessCategory is a custom type representing the business categories a service offering falls in.
+type TrustCenterBusinessCategory string
+
+var (
+	// TrustCenterBusinessCategoryAccounting indicates Accounting
+	TrustCenterBusinessCategoryAccounting TrustCenterBusinessCategory = "ACCOUNTING"
+	// TrustCenterBusinessCategoryAnalytics indicates Analytics
+	TrustCenterBusinessCategoryAnalytics TrustCenterBusinessCategory = "ANALYTICS"
+	// TrustCenterBusinessCategoryArtificialIntelligence indicates Artificial Intelligence (AI)
+	TrustCenterBusinessCategoryArtificialIntelligence TrustCenterBusinessCategory = "ARTIFICIAL_INTELLIGENCE"
+	// TrustCenterBusinessCategoryCollaboration indicates Collaboration
+	TrustCenterBusinessCategoryCollaboration TrustCenterBusinessCategory = "COLLABORATION"
+	// TrustCenterBusinessCategoryCommunication indicates Communication
+	TrustCenterBusinessCategoryCommunication TrustCenterBusinessCategory = "COMMUNICATION"
+	// TrustCenterBusinessCategoryConstruction indicates Construction
+	TrustCenterBusinessCategoryConstruction TrustCenterBusinessCategory = "CONSTRUCTION"
+	// TrustCenterBusinessCategoryContactCenter indicates Contact Center
+	TrustCenterBusinessCategoryContactCenter TrustCenterBusinessCategory = "CONTACT_CENTER"
+	// TrustCenterBusinessCategoryContentManagementSystem indicates Content Management System (CMS)
+	TrustCenterBusinessCategoryContentManagementSystem TrustCenterBusinessCategory = "CONTENT_MANAGEMENT_SYSTEM"
+	// TrustCenterBusinessCategoryCustomerRelationsManagement indicates Customer Relations Management (CRM)
+	TrustCenterBusinessCategoryCustomerRelationsManagement TrustCenterBusinessCategory = "CUSTOMER_RELATIONS_MANAGEMENT"
+	// TrustCenterBusinessCategoryCustomerService indicates Customer Service
+	TrustCenterBusinessCategoryCustomerService TrustCenterBusinessCategory = "CUSTOMER_SERVICE"
+	// TrustCenterBusinessCategoryCybersecurityAndRiskManagement indicates Cybersecurity & Risk Management
+	TrustCenterBusinessCategoryCybersecurityAndRiskManagement TrustCenterBusinessCategory = "CYBERSECURITY_AND_RISK_MANAGEMENT"
+	// TrustCenterBusinessCategoryDataManagement indicates Data Management
+	TrustCenterBusinessCategoryDataManagement TrustCenterBusinessCategory = "DATA_MANAGEMENT"
+	// TrustCenterBusinessCategoryDesignAndMultimedia indicates Design & Multimedia
+	TrustCenterBusinessCategoryDesignAndMultimedia TrustCenterBusinessCategory = "DESIGN_AND_MULTIMEDIA"
+	// TrustCenterBusinessCategoryDevelopmentTools indicates Development Tools
+	TrustCenterBusinessCategoryDevelopmentTools TrustCenterBusinessCategory = "DEVELOPMENT_TOOLS"
+	// TrustCenterBusinessCategoryEducationAndTraining indicates Education & Training
+	TrustCenterBusinessCategoryEducationAndTraining TrustCenterBusinessCategory = "EDUCATION_AND_TRAINING"
+	// TrustCenterBusinessCategoryFinance indicates Finance
+	TrustCenterBusinessCategoryFinance TrustCenterBusinessCategory = "FINANCE"
+	// TrustCenterBusinessCategoryFleetManagement indicates Fleet Management
+	TrustCenterBusinessCategoryFleetManagement TrustCenterBusinessCategory = "FLEET_MANAGEMENT"
+	// TrustCenterBusinessCategoryGovernanceRiskAndCompliance indicates Governance, Risk, and Compliance (GRC)
+	TrustCenterBusinessCategoryGovernanceRiskAndCompliance TrustCenterBusinessCategory = "GOVERNANCE_RISK_AND_COMPLIANCE"
+	// TrustCenterBusinessCategoryGrantManagement indicates Grant Management
+	TrustCenterBusinessCategoryGrantManagement TrustCenterBusinessCategory = "GRANT_MANAGEMENT"
+	// TrustCenterBusinessCategoryHealthAndWellness indicates Health & Wellness
+	TrustCenterBusinessCategoryHealthAndWellness TrustCenterBusinessCategory = "HEALTH_AND_WELLNESS"
+	// TrustCenterBusinessCategoryHumanResources indicates Human Resources
+	TrustCenterBusinessCategoryHumanResources TrustCenterBusinessCategory = "HUMAN_RESOURCES"
+	// TrustCenterBusinessCategoryLawEnforcement indicates Law Enforcement
+	TrustCenterBusinessCategoryLawEnforcement TrustCenterBusinessCategory = "LAW_ENFORCEMENT"
+	// TrustCenterBusinessCategoryLearningManagement indicates Learning Management
+	TrustCenterBusinessCategoryLearningManagement TrustCenterBusinessCategory = "LEARNING_MANAGEMENT"
+	// TrustCenterBusinessCategoryLegalAndPolicy indicates Legal & Policy
+	TrustCenterBusinessCategoryLegalAndPolicy TrustCenterBusinessCategory = "LEGAL_AND_POLICY"
+	// TrustCenterBusinessCategoryMarketingAndSales indicates Marketing & Sales
+	TrustCenterBusinessCategoryMarketingAndSales TrustCenterBusinessCategory = "MARKETING_AND_SALES"
+	// TrustCenterBusinessCategoryMedia indicates Media
+	TrustCenterBusinessCategoryMedia TrustCenterBusinessCategory = "MEDIA"
+	// TrustCenterBusinessCategoryMobileDeviceManagement indicates Mobile Device Management (MDM)
+	TrustCenterBusinessCategoryMobileDeviceManagement TrustCenterBusinessCategory = "MOBILE_DEVICE_MANAGEMENT"
+	// TrustCenterBusinessCategoryNetworkManagement indicates Network Management
+	TrustCenterBusinessCategoryNetworkManagement TrustCenterBusinessCategory = "NETWORK_MANAGEMENT"
+	// TrustCenterBusinessCategoryOperationsManagement indicates Operations Management
+	TrustCenterBusinessCategoryOperationsManagement TrustCenterBusinessCategory = "OPERATIONS_MANAGEMENT"
+	// TrustCenterBusinessCategoryResearch indicates Research
+	TrustCenterBusinessCategoryResearch TrustCenterBusinessCategory = "RESEARCH"
+	// TrustCenterBusinessCategoryStorage indicates Storage
+	TrustCenterBusinessCategoryStorage TrustCenterBusinessCategory = "STORAGE"
+	// TrustCenterBusinessCategorySystemAdministration indicates System Administration
+	TrustCenterBusinessCategorySystemAdministration TrustCenterBusinessCategory = "SYSTEM_ADMINISTRATION"
+	// TrustCenterBusinessCategoryTalentDevelopment indicates Talent Development
+	TrustCenterBusinessCategoryTalentDevelopment TrustCenterBusinessCategory = "TALENT_DEVELOPMENT"
+	// TrustCenterBusinessCategoryTalentManagement indicates Talent Management
+	TrustCenterBusinessCategoryTalentManagement TrustCenterBusinessCategory = "TALENT_MANAGEMENT"
+	// TrustCenterBusinessCategoryTravelManagement indicates Travel Management
+	TrustCenterBusinessCategoryTravelManagement TrustCenterBusinessCategory = "TRAVEL_MANAGEMENT"
+	// TrustCenterBusinessCategoryVirtualPrivateNetwork indicates Virtual Private Network (VPN)
+	TrustCenterBusinessCategoryVirtualPrivateNetwork TrustCenterBusinessCategory = "VIRTUAL_PRIVATE_NETWORK"
+	// TrustCenterBusinessCategoryInvalid is used when an unknown or unsupported value is provided.
+	TrustCenterBusinessCategoryInvalid TrustCenterBusinessCategory = "TRUSTCENTERBUSINESSCATEGORY_INVALID"
+)
+
+var trustCenterBusinessCategoryValues = []TrustCenterBusinessCategory{TrustCenterBusinessCategoryAccounting, TrustCenterBusinessCategoryAnalytics, TrustCenterBusinessCategoryArtificialIntelligence, TrustCenterBusinessCategoryCollaboration, TrustCenterBusinessCategoryCommunication, TrustCenterBusinessCategoryConstruction, TrustCenterBusinessCategoryContactCenter, TrustCenterBusinessCategoryContentManagementSystem, TrustCenterBusinessCategoryCustomerRelationsManagement, TrustCenterBusinessCategoryCustomerService, TrustCenterBusinessCategoryCybersecurityAndRiskManagement, TrustCenterBusinessCategoryDataManagement, TrustCenterBusinessCategoryDesignAndMultimedia, TrustCenterBusinessCategoryDevelopmentTools, TrustCenterBusinessCategoryEducationAndTraining, TrustCenterBusinessCategoryFinance, TrustCenterBusinessCategoryFleetManagement, TrustCenterBusinessCategoryGovernanceRiskAndCompliance, TrustCenterBusinessCategoryGrantManagement, TrustCenterBusinessCategoryHealthAndWellness, TrustCenterBusinessCategoryHumanResources, TrustCenterBusinessCategoryLawEnforcement, TrustCenterBusinessCategoryLearningManagement, TrustCenterBusinessCategoryLegalAndPolicy, TrustCenterBusinessCategoryMarketingAndSales, TrustCenterBusinessCategoryMedia, TrustCenterBusinessCategoryMobileDeviceManagement, TrustCenterBusinessCategoryNetworkManagement, TrustCenterBusinessCategoryOperationsManagement, TrustCenterBusinessCategoryResearch, TrustCenterBusinessCategoryStorage, TrustCenterBusinessCategorySystemAdministration, TrustCenterBusinessCategoryTalentDevelopment, TrustCenterBusinessCategoryTalentManagement, TrustCenterBusinessCategoryTravelManagement, TrustCenterBusinessCategoryVirtualPrivateNetwork}
+
+// Values returns a slice of strings representing all valid TrustCenterBusinessCategory values.
+func (TrustCenterBusinessCategory) Values() []string {
+	return stringValues(trustCenterBusinessCategoryValues)
+}
+
+// String returns the string representation of the TrustCenterBusinessCategory value.
+func (r TrustCenterBusinessCategory) String() string { return string(r) }
+
+// ToTrustCenterBusinessCategory converts a string to its corresponding TrustCenterBusinessCategory enum value.
+func ToTrustCenterBusinessCategory(r string) *TrustCenterBusinessCategory {
+	return parse(r, trustCenterBusinessCategoryValues, &TrustCenterBusinessCategoryInvalid)
+}
+
+// MarshalGQL implements the gqlgen Marshaler interface.
+func (r TrustCenterBusinessCategory) MarshalGQL(w io.Writer) { marshalGQL(r, w) }
+
+// UnmarshalGQL implements the gqlgen Unmarshaler interface.
+func (r *TrustCenterBusinessCategory) UnmarshalGQL(v any) error { return unmarshalGQL(r, v) }

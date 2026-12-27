@@ -16,10 +16,12 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	enttx "github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
@@ -1011,5 +1013,73 @@ func TestConfirmAccessRequestAgreement(t *testing.T) {
 		assert.NilError(t, err)
 		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AwaitingApproval: true}, *state))
 		assert.Check(t, !s.isGrantee(grantID, f.autoDocID))
+	})
+}
+
+func TestConfirmAccessRequestFederalDomain(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	// confirm creates a request for the manually approved document as the address and opens its link
+	confirm := func(email string) (*hooks.AccessRequestState, *generated.AccessGrant) {
+		request, err := s.client.TrustCenterNDARequest.Create().
+			SetTrustCenterID(f.trustCenterID).
+			SetFirstName(gofakeit.FirstName()).
+			SetLastName(gofakeit.LastName()).
+			SetEmail(email).
+			AddTrustCenterDocIDs(f.manualDocID).
+			Save(f.ctx)
+		assert.NilError(t, err)
+
+		link := authmanager.AnonTrustCenterJWTPrefix + request.ID
+
+		state, err := hooks.ConfirmAccessRequest(f.requesterCtx(link, email), s.client, link, f.trustCenterID, email)
+		assert.NilError(t, err)
+
+		grant, err := s.client.AccessGrant.Query().
+			Where(accessgrant.TrustCenterID(f.trustCenterID), accessgrant.EmailEqualFold(email)).
+			Only(f.ctx)
+		assert.NilError(t, err)
+
+		return state, grant
+	}
+
+	t.Run("a federal address follows the documents until federal domains are approved", func(t *testing.T) {
+		state, grant := confirm(gofakeit.Username() + "@cisa.gov")
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+		assert.Check(t, is.Equal("Department of Homeland Security", grant.Agency))
+		assert.Check(t, is.Equal("Cybersecurity and Infrastructure Security Agency", grant.SubAgency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
+	})
+
+	assert.NilError(t, s.client.TrustCenterSetting.Update().
+		Where(
+			trustcentersetting.TrustCenterID(f.trustCenterID),
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+		).
+		SetAccessApprovalRules(models.TrustCenterNDARequestSetting{ApproveFederalDomains: true}).
+		Exec(f.ctx))
+
+	t.Run("a federal address needs no approval and no agreement", func(t *testing.T) {
+		s := s.withT(t)
+
+		state, grant := confirm(gofakeit.Username() + "@mail.access-board.gov")
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
+		assert.Check(t, is.Equal("Access Board", grant.Agency))
+		assert.Check(t, is.Equal("", grant.SubAgency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
+		assert.Check(t, grant.AgreementSignedAt == nil)
+		assert.Check(t, s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+	})
+
+	t.Run("any other address still follows the documents", func(t *testing.T) {
+		state, grant := confirm(gofakeit.Email())
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+		assert.Check(t, is.Equal("", grant.Agency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
 	})
 }

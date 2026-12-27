@@ -12,6 +12,7 @@ import (
 	"github.com/theopenlane/iam/entfga"
 	"github.com/theopenlane/iam/fgax"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
@@ -84,6 +85,20 @@ func (Note) Fields() []ent.Field {
 				// only meaningful at publish time; not an updatable property of the note
 				entgql.Skip(entgql.SkipMutationUpdateInput),
 			),
+		field.Enum("update_type").
+			Comment("kind of update a trust center post is").
+			GoType(enums.TrustCenterUpdateType("")).
+			Default(enums.TrustCenterUpdateTypeGeneral.String()).
+			Optional(),
+		field.Time("display_date").
+			Comment("date shown with a trust center post, required for a compliance progress update as the date it was accomplished").
+			GoType(models.DateTime{}).
+			Optional().
+			Nillable(),
+		field.Bool("is_public").
+			Comment("whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant").
+			Default(true).
+			Optional(),
 		field.Time("notified_at").
 			Comment("when subscribers were notified about this post").
 			Optional().
@@ -266,5 +281,6 @@ func (Note) Hooks() []ent.Hook {
 		hooks.HookFiles("noteFiles"),
 		hooks.HookSlateJSON(),
 		hooks.HookDeleteDiscussion(),
+		hooks.HookNoteComplianceProgressDate(),
 	}
 }

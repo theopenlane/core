@@ -31,6 +31,18 @@ type AccessEvent struct {
 	UpdatedBy string `json:"updated_by,omitempty"`
 	// the real user acting through an impersonation session when the record was last mutated, if any
 	UpdatedByImpersonator *string `json:"updated_by_impersonator,omitempty"`
+	// canonical id of the integration definition that created or last enriched the record
+	SourceDefinitionID string `json:"source_definition_id,omitempty"`
+	// integration definition version recorded when the record was created or last enriched
+	SourceDefinitionVersion string `json:"source_definition_version,omitempty"`
+	// stable identifier of the external system instance the record was sourced from
+	SourceInstanceID string `json:"source_instance_id,omitempty"`
+	// id of the integration installation managing the record, empty when the record is unclaimed
+	ManagedBy string `json:"managed_by,omitempty"`
+	// id of the integration run that last wrote this record
+	IntegrationRunID string `json:"integration_run_id,omitempty"`
+	// key grouping the records runtime ingest wrote from one named source
+	SourceKey string `json:"source_key,omitempty"`
 	// the organization id that owns the object
 	OwnerID string `json:"owner_id,omitempty"`
 	// identifier assigned where the access was served
@@ -73,6 +85,8 @@ type AccessEvent struct {
 
 // AccessEventEdges holds the relations/edges for other nodes in the graph.
 type AccessEventEdges struct {
+	// integration runs that have written to this record
+	IntegrationRuns []*IntegrationRun `json:"integration_runs,omitempty"`
 	// Owner holds the value of the owner edge.
 	Owner *Organization `json:"owner,omitempty"`
 	// trust center served from
@@ -81,9 +95,20 @@ type AccessEventEdges struct {
 	AccessGrant *AccessGrant `json:"access_grant,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 	// totalCount holds the count of the edges above.
-	totalCount [3]map[string]int
+	totalCount [4]map[string]int
+
+	namedIntegrationRuns map[string][]*IntegrationRun
+}
+
+// IntegrationRunsOrErr returns the IntegrationRuns value or an error if the edge
+// was not loaded in eager-loading.
+func (e AccessEventEdges) IntegrationRunsOrErr() ([]*IntegrationRun, error) {
+	if e.loadedTypes[0] {
+		return e.IntegrationRuns, nil
+	}
+	return nil, &NotLoadedError{edge: "integration_runs"}
 }
 
 // OwnerOrErr returns the Owner value or an error if the edge
@@ -91,7 +116,7 @@ type AccessEventEdges struct {
 func (e AccessEventEdges) OwnerOrErr() (*Organization, error) {
 	if e.Owner != nil {
 		return e.Owner, nil
-	} else if e.loadedTypes[0] {
+	} else if e.loadedTypes[1] {
 		return nil, &NotFoundError{label: organization.Label}
 	}
 	return nil, &NotLoadedError{edge: "owner"}
@@ -102,7 +127,7 @@ func (e AccessEventEdges) OwnerOrErr() (*Organization, error) {
 func (e AccessEventEdges) TrustCenterOrErr() (*TrustCenter, error) {
 	if e.TrustCenter != nil {
 		return e.TrustCenter, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: trustcenter.Label}
 	}
 	return nil, &NotLoadedError{edge: "trust_center"}
@@ -113,7 +138,7 @@ func (e AccessEventEdges) TrustCenterOrErr() (*TrustCenter, error) {
 func (e AccessEventEdges) AccessGrantOrErr() (*AccessGrant, error) {
 	if e.AccessGrant != nil {
 		return e.AccessGrant, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: accessgrant.Label}
 	}
 	return nil, &NotLoadedError{edge: "access_grant"}
@@ -124,7 +149,7 @@ func (*AccessEvent) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case accessevent.FieldID, accessevent.FieldCreatedBy, accessevent.FieldUpdatedBy, accessevent.FieldUpdatedByImpersonator, accessevent.FieldOwnerID, accessevent.FieldEventID, accessevent.FieldAction, accessevent.FieldTrustCenterID, accessevent.FieldAccessGrantID, accessevent.FieldTokenID, accessevent.FieldResourceType, accessevent.FieldResourceID, accessevent.FieldResourcePath, accessevent.FieldFileID, accessevent.FieldSubjectID, accessevent.FieldSubjectName, accessevent.FieldSubjectEmail, accessevent.FieldHost, accessevent.FieldIPAddress, accessevent.FieldUserAgent:
+		case accessevent.FieldID, accessevent.FieldCreatedBy, accessevent.FieldUpdatedBy, accessevent.FieldUpdatedByImpersonator, accessevent.FieldSourceDefinitionID, accessevent.FieldSourceDefinitionVersion, accessevent.FieldSourceInstanceID, accessevent.FieldManagedBy, accessevent.FieldIntegrationRunID, accessevent.FieldSourceKey, accessevent.FieldOwnerID, accessevent.FieldEventID, accessevent.FieldAction, accessevent.FieldTrustCenterID, accessevent.FieldAccessGrantID, accessevent.FieldTokenID, accessevent.FieldResourceType, accessevent.FieldResourceID, accessevent.FieldResourcePath, accessevent.FieldFileID, accessevent.FieldSubjectID, accessevent.FieldSubjectName, accessevent.FieldSubjectEmail, accessevent.FieldHost, accessevent.FieldIPAddress, accessevent.FieldUserAgent:
 			values[i] = new(sql.NullString)
 		case accessevent.FieldCreatedAt, accessevent.FieldUpdatedAt, accessevent.FieldOccurredAt:
 			values[i] = new(sql.NullTime)
@@ -179,6 +204,42 @@ func (_m *AccessEvent) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UpdatedByImpersonator = new(string)
 				*_m.UpdatedByImpersonator = value.String
+			}
+		case accessevent.FieldSourceDefinitionID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source_definition_id", values[i])
+			} else if value.Valid {
+				_m.SourceDefinitionID = value.String
+			}
+		case accessevent.FieldSourceDefinitionVersion:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source_definition_version", values[i])
+			} else if value.Valid {
+				_m.SourceDefinitionVersion = value.String
+			}
+		case accessevent.FieldSourceInstanceID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source_instance_id", values[i])
+			} else if value.Valid {
+				_m.SourceInstanceID = value.String
+			}
+		case accessevent.FieldManagedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field managed_by", values[i])
+			} else if value.Valid {
+				_m.ManagedBy = value.String
+			}
+		case accessevent.FieldIntegrationRunID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field integration_run_id", values[i])
+			} else if value.Valid {
+				_m.IntegrationRunID = value.String
+			}
+		case accessevent.FieldSourceKey:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field source_key", values[i])
+			} else if value.Valid {
+				_m.SourceKey = value.String
 			}
 		case accessevent.FieldOwnerID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -295,6 +356,11 @@ func (_m *AccessEvent) Value(name string) (ent.Value, error) {
 	return _m.selectValues.Get(name)
 }
 
+// QueryIntegrationRuns queries the "integration_runs" edge of the AccessEvent entity.
+func (_m *AccessEvent) QueryIntegrationRuns() *IntegrationRunQuery {
+	return NewAccessEventClient(_m.config).QueryIntegrationRuns(_m)
+}
+
 // QueryOwner queries the "owner" edge of the AccessEvent entity.
 func (_m *AccessEvent) QueryOwner() *OrganizationQuery {
 	return NewAccessEventClient(_m.config).QueryOwner(_m)
@@ -350,6 +416,24 @@ func (_m *AccessEvent) String() string {
 		builder.WriteString(*v)
 	}
 	builder.WriteString(", ")
+	builder.WriteString("source_definition_id=")
+	builder.WriteString(_m.SourceDefinitionID)
+	builder.WriteString(", ")
+	builder.WriteString("source_definition_version=")
+	builder.WriteString(_m.SourceDefinitionVersion)
+	builder.WriteString(", ")
+	builder.WriteString("source_instance_id=")
+	builder.WriteString(_m.SourceInstanceID)
+	builder.WriteString(", ")
+	builder.WriteString("managed_by=")
+	builder.WriteString(_m.ManagedBy)
+	builder.WriteString(", ")
+	builder.WriteString("integration_run_id=")
+	builder.WriteString(_m.IntegrationRunID)
+	builder.WriteString(", ")
+	builder.WriteString("source_key=")
+	builder.WriteString(_m.SourceKey)
+	builder.WriteString(", ")
 	builder.WriteString("owner_id=")
 	builder.WriteString(_m.OwnerID)
 	builder.WriteString(", ")
@@ -402,6 +486,30 @@ func (_m *AccessEvent) String() string {
 	builder.WriteString(_m.UserAgent)
 	builder.WriteByte(')')
 	return builder.String()
+}
+
+// NamedIntegrationRuns returns the IntegrationRuns named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *AccessEvent) NamedIntegrationRuns(name string) ([]*IntegrationRun, error) {
+	if _m.Edges.namedIntegrationRuns == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedIntegrationRuns[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *AccessEvent) appendNamedIntegrationRuns(name string, edges ...*IntegrationRun) {
+	if _m.Edges.namedIntegrationRuns == nil {
+		_m.Edges.namedIntegrationRuns = make(map[string][]*IntegrationRun)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedIntegrationRuns[name] = []*IntegrationRun{}
+	} else {
+		_m.Edges.namedIntegrationRuns[name] = append(_m.Edges.namedIntegrationRuns[name], edges...)
+	}
 }
 
 // AccessEvents is a parsable slice of AccessEvent.

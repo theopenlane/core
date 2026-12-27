@@ -182,6 +182,8 @@ type Server struct {
 	TrustCenterCacheRefreshSecret string `json:"trustcentercacherefreshsecret" koanf:"trustcentercacherefreshsecret" default:"" sensitive:"true"`
 	// TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
 	TrustCenterAllowlistBucket string `json:"trustcenterallowlistbucket" koanf:"trustcenterallowlistbucket" default:""`
+	// TrustCenterAccessEventsQueueID is the cloudflare queue id for access events, unset disables recording
+	TrustCenterAccessEventsQueueID string `json:"trustcenteraccesseventsqueueid" koanf:"trustcenteraccesseventsqueueid" default:""`
 	// NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
 	// Unread notifications are always pulled regardless of this setting
 	NotificationLookbackDays int `json:"notificationlookbackdays" koanf:"notificationlookbackdays" default:"30"`

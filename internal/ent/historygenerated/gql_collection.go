@@ -8307,6 +8307,21 @@ func (_q *NoteHistoryQuery) collectField(ctx context.Context, oneNode bool, opCt
 				selectedFields = append(selectedFields, notehistory.FieldNotifySubscribers)
 				fieldSeen[notehistory.FieldNotifySubscribers] = struct{}{}
 			}
+		case "updateType":
+			if _, ok := fieldSeen[notehistory.FieldUpdateType]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldUpdateType)
+				fieldSeen[notehistory.FieldUpdateType] = struct{}{}
+			}
+		case "displayDate":
+			if _, ok := fieldSeen[notehistory.FieldDisplayDate]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldDisplayDate)
+				fieldSeen[notehistory.FieldDisplayDate] = struct{}{}
+			}
+		case "isPublic":
+			if _, ok := fieldSeen[notehistory.FieldIsPublic]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldIsPublic)
+				fieldSeen[notehistory.FieldIsPublic] = struct{}{}
+			}
 		case "notifiedAt":
 			if _, ok := fieldSeen[notehistory.FieldNotifiedAt]; !ok {
 				selectedFields = append(selectedFields, notehistory.FieldNotifiedAt)
@@ -13994,6 +14009,11 @@ func (_q *TrustCenterComplianceHistoryQuery) collectField(ctx context.Context, o
 				selectedFields = append(selectedFields, trustcentercompliancehistory.FieldTrustCenterID)
 				fieldSeen[trustcentercompliancehistory.FieldTrustCenterID] = struct{}{}
 			}
+		case "dateAttained":
+			if _, ok := fieldSeen[trustcentercompliancehistory.FieldDateAttained]; !ok {
+				selectedFields = append(selectedFields, trustcentercompliancehistory.FieldDateAttained)
+				fieldSeen[trustcentercompliancehistory.FieldDateAttained] = struct{}{}
+			}
 		case "id":
 		case "__typename":
 		default:
@@ -14182,6 +14202,11 @@ func (_q *TrustCenterDocHistoryQuery) collectField(ctx context.Context, oneNode 
 			if _, ok := fieldSeen[trustcenterdochistory.FieldStandardID]; !ok {
 				selectedFields = append(selectedFields, trustcenterdochistory.FieldStandardID)
 				fieldSeen[trustcenterdochistory.FieldStandardID] = struct{}{}
+			}
+		case "lastUpdated":
+			if _, ok := fieldSeen[trustcenterdochistory.FieldLastUpdated]; !ok {
+				selectedFields = append(selectedFields, trustcenterdochistory.FieldLastUpdated)
+				fieldSeen[trustcenterdochistory.FieldLastUpdated] = struct{}{}
 			}
 		case "id":
 		case "__typename":
@@ -15153,10 +15178,70 @@ func (_q *TrustCenterSettingHistoryQuery) collectField(ctx context.Context, oneN
 				selectedFields = append(selectedFields, trustcentersettinghistory.FieldAutoApprovalRules)
 				fieldSeen[trustcentersettinghistory.FieldAutoApprovalRules] = struct{}{}
 			}
-		case "packageOverview":
-			if _, ok := fieldSeen[trustcentersettinghistory.FieldPackageOverview]; !ok {
-				selectedFields = append(selectedFields, trustcentersettinghistory.FieldPackageOverview)
-				fieldSeen[trustcentersettinghistory.FieldPackageOverview] = struct{}{}
+		case "productURL":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldProductURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldProductURL)
+				fieldSeen[trustcentersettinghistory.FieldProductURL] = struct{}{}
+			}
+		case "secureConfigurationURL":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldSecureConfigurationURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldSecureConfigurationURL)
+				fieldSeen[trustcentersettinghistory.FieldSecureConfigurationURL] = struct{}{}
+			}
+		case "programmaticAccessURL":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldProgrammaticAccessURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldProgrammaticAccessURL)
+				fieldSeen[trustcentersettinghistory.FieldProgrammaticAccessURL] = struct{}{}
+			}
+		case "contacts":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldContacts]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldContacts)
+				fieldSeen[trustcentersettinghistory.FieldContacts] = struct{}{}
+			}
+		case "serviceOverview":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldServiceOverview]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldServiceOverview)
+				fieldSeen[trustcentersettinghistory.FieldServiceOverview] = struct{}{}
+			}
+		case "serviceModel":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldServiceModel]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldServiceModel)
+				fieldSeen[trustcentersettinghistory.FieldServiceModel] = struct{}{}
+			}
+		case "deploymentModel":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldDeploymentModel]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldDeploymentModel)
+				fieldSeen[trustcentersettinghistory.FieldDeploymentModel] = struct{}{}
+			}
+		case "businessCategory":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldBusinessCategory]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldBusinessCategory)
+				fieldSeen[trustcentersettinghistory.FieldBusinessCategory] = struct{}{}
+			}
+		case "certificationType":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldCertificationType]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldCertificationType)
+				fieldSeen[trustcentersettinghistory.FieldCertificationType] = struct{}{}
+			}
+		case "certificationPath":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldCertificationPath]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldCertificationPath)
+				fieldSeen[trustcentersettinghistory.FieldCertificationPath] = struct{}{}
+			}
+		case "certificationClass":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldCertificationClass]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldCertificationClass)
+				fieldSeen[trustcentersettinghistory.FieldCertificationClass] = struct{}{}
+			}
+		case "services":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldServices]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldServices)
+				fieldSeen[trustcentersettinghistory.FieldServices] = struct{}{}
+			}
+		case "apiAccessEnabled":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldAPIAccessEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldAPIAccessEnabled)
+				fieldSeen[trustcentersettinghistory.FieldAPIAccessEnabled] = struct{}{}
 			}
 		case "disableDefaultDomain":
 			if _, ok := fieldSeen[trustcentersettinghistory.FieldDisableDefaultDomain]; !ok {

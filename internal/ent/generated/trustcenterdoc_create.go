@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
@@ -289,6 +290,20 @@ func (_c *TrustCenterDocCreate) SetStandardID(v string) *TrustCenterDocCreate {
 func (_c *TrustCenterDocCreate) SetNillableStandardID(v *string) *TrustCenterDocCreate {
 	if v != nil {
 		_c.SetStandardID(*v)
+	}
+	return _c
+}
+
+// SetLastUpdated sets the "last_updated" field.
+func (_c *TrustCenterDocCreate) SetLastUpdated(v models.DateTime) *TrustCenterDocCreate {
+	_c.mutation.SetLastUpdated(v)
+	return _c
+}
+
+// SetNillableLastUpdated sets the "last_updated" field if the given value is not nil.
+func (_c *TrustCenterDocCreate) SetNillableLastUpdated(v *models.DateTime) *TrustCenterDocCreate {
+	if v != nil {
+		_c.SetLastUpdated(*v)
 	}
 	return _c
 }
@@ -618,6 +633,10 @@ func (_c *TrustCenterDocCreate) createSpec() (*TrustCenterDoc, *sqlgraph.CreateS
 	if value, ok := _c.mutation.ApprovalMethod(); ok {
 		_spec.SetField(trustcenterdoc.FieldApprovalMethod, field.TypeEnum, value)
 		_node.ApprovalMethod = value
+	}
+	if value, ok := _c.mutation.LastUpdated(); ok {
+		_spec.SetField(trustcenterdoc.FieldLastUpdated, field.TypeTime, value)
+		_node.LastUpdated = &value
 	}
 	if nodes := _c.mutation.TrustCenterDocKindIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

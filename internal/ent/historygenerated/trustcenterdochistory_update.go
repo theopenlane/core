@@ -124,6 +124,9 @@ func (_u *TrustCenterDocHistoryUpdate) sqlSave(ctx context.Context) (_node int, 
 	if _u.mutation.StandardIDCleared() {
 		_spec.ClearField(trustcenterdochistory.FieldStandardID, field.TypeString)
 	}
+	if _u.mutation.LastUpdatedCleared() {
+		_spec.ClearField(trustcenterdochistory.FieldLastUpdated, field.TypeTime)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{trustcenterdochistory.Label}
@@ -268,6 +271,9 @@ func (_u *TrustCenterDocHistoryUpdateOne) sqlSave(ctx context.Context) (_node *T
 	}
 	if _u.mutation.StandardIDCleared() {
 		_spec.ClearField(trustcenterdochistory.FieldStandardID, field.TypeString)
+	}
+	if _u.mutation.LastUpdatedCleared() {
+		_spec.ClearField(trustcenterdochistory.FieldLastUpdated, field.TypeTime)
 	}
 	_node = &TrustCenterDocHistory{config: _u.config}
 	_spec.Assign = _node.assignValues

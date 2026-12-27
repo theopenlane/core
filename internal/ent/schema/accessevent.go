@@ -131,6 +131,7 @@ func (a AccessEvent) Mixin() []ent.Mixin {
 		excludeTags:       true,
 		excludeSoftDelete: true,
 		additionalMixins: []ent.Mixin{
+			newProvenanceMixin(a, withoutExternalID()),
 			newOrgOwnedMixin(a),
 		},
 	}.getMixins(a)
@@ -183,11 +184,11 @@ func (AccessEvent) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entgql.QueryField(),
 		entgql.RelayConnection(),
-		entgql.Skip(entgql.SkipMutationCreateInput, entgql.SkipMutationUpdateInput),
 		entx.SchemaGenSkip(true),
 		entx.QueryGenSkip(true),
 		entx.FGACrudSkip(entx.SkipCreate | entx.SkipUpdate | entx.SkipDelete),
 		entx.NewExportable(),
+		entx.IntegrationMappingSchema().StockPersist().LookupAlternative("event_id"),
 		history.Annotations{
 			Exclude: true,
 		},

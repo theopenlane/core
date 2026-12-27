@@ -169,6 +169,130 @@ func (c *APITokenUpdateOne) SetInput(i UpdateAPITokenInput) *APITokenUpdateOne {
 	return c
 }
 
+// CreateAccessEventInput represents a mutation input for creating accessevents.
+type CreateAccessEventInput struct {
+	EventID           *string                 `json:"event_id,omitempty"`
+	OccurredAt        *time.Time              `json:"occurred_at,omitempty"`
+	Action            enums.AccessEventAction `json:"action,omitempty"`
+	TokenID           *string                 `json:"token_id,omitempty"`
+	ResourceType      *string                 `json:"resource_type,omitempty"`
+	ResourceID        *string                 `json:"resource_id,omitempty"`
+	ResourcePath      *string                 `json:"resource_path,omitempty"`
+	FileID            *string                 `json:"file_id,omitempty"`
+	SubjectID         *string                 `json:"subject_id,omitempty"`
+	SubjectName       *string                 `json:"subject_name,omitempty"`
+	SubjectEmail      *string                 `json:"subject_email,omitempty"`
+	Host              *string                 `json:"host,omitempty"`
+	IPAddress         *string                 `json:"ip_address,omitempty"`
+	UserAgent         *string                 `json:"user_agent,omitempty"`
+	IntegrationRunIDs []string                `json:"integration_run_ids,omitempty"`
+	OwnerID           *string                 `json:"owner_id,omitempty"`
+	TrustCenterID     *string                 `json:"trust_center_id,omitempty"`
+	AccessGrantID     *string                 `json:"access_grant_id,omitempty"`
+}
+
+// Mutate applies the CreateAccessEventInput on the AccessEventMutation builder.
+func (i *CreateAccessEventInput) Mutate(m *AccessEventMutation) {
+	if v := i.EventID; v != nil {
+		m.SetEventID(*v)
+	}
+	if v := i.OccurredAt; v != nil {
+		m.SetOccurredAt(*v)
+	}
+	m.SetAction(i.Action)
+	if v := i.TokenID; v != nil {
+		m.SetTokenID(*v)
+	}
+	if v := i.ResourceType; v != nil {
+		m.SetResourceType(*v)
+	}
+	if v := i.ResourceID; v != nil {
+		m.SetResourceID(*v)
+	}
+	if v := i.ResourcePath; v != nil {
+		m.SetResourcePath(*v)
+	}
+	if v := i.FileID; v != nil {
+		m.SetFileID(*v)
+	}
+	if v := i.SubjectID; v != nil {
+		m.SetSubjectID(*v)
+	}
+	if v := i.SubjectName; v != nil {
+		m.SetSubjectName(*v)
+	}
+	if v := i.SubjectEmail; v != nil {
+		m.SetSubjectEmail(*v)
+	}
+	if v := i.Host; v != nil {
+		m.SetHost(*v)
+	}
+	if v := i.IPAddress; v != nil {
+		m.SetIPAddress(*v)
+	}
+	if v := i.UserAgent; v != nil {
+		m.SetUserAgent(*v)
+	}
+	if v := i.IntegrationRunIDs; len(v) > 0 {
+		m.AddIntegrationRunIDs(v...)
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+	if v := i.TrustCenterID; v != nil {
+		m.SetTrustCenterID(*v)
+	}
+	if v := i.AccessGrantID; v != nil {
+		m.SetAccessGrantID(*v)
+	}
+}
+
+// SetInput applies the change-set in the CreateAccessEventInput on the AccessEventCreate builder.
+func (c *AccessEventCreate) SetInput(i CreateAccessEventInput) *AccessEventCreate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// UpdateAccessEventInput represents a mutation input for updating accessevents.
+type UpdateAccessEventInput struct {
+	ClearIntegrationRuns    bool
+	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
+	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
+	ClearOwner              bool
+	OwnerID                 *string `json:"owner_id,omitempty"`
+}
+
+// Mutate applies the UpdateAccessEventInput on the AccessEventMutation builder.
+func (i *UpdateAccessEventInput) Mutate(m *AccessEventMutation) {
+	if i.ClearIntegrationRuns {
+		m.ClearIntegrationRuns()
+	}
+	if v := i.AddIntegrationRunIDs; len(v) > 0 {
+		m.AddIntegrationRunIDs(v...)
+	}
+	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
+		m.RemoveIntegrationRunIDs(v...)
+	}
+	if i.ClearOwner {
+		m.ClearOwner()
+	}
+	if v := i.OwnerID; v != nil {
+		m.SetOwnerID(*v)
+	}
+}
+
+// SetInput applies the change-set in the UpdateAccessEventInput on the AccessEventUpdate builder.
+func (c *AccessEventUpdate) SetInput(i UpdateAccessEventInput) *AccessEventUpdate {
+	i.Mutate(c.Mutation())
+	return c
+}
+
+// SetInput applies the change-set in the UpdateAccessEventInput on the AccessEventUpdateOne builder.
+func (c *AccessEventUpdateOne) SetInput(i UpdateAccessEventInput) *AccessEventUpdateOne {
+	i.Mutate(c.Mutation())
+	return c
+}
+
 // CreateAccessGrantInput represents a mutation input for creating accessgrants.
 type CreateAccessGrantInput struct {
 	Email         string                  `json:"email,omitempty"`
@@ -4821,37 +4945,38 @@ func (c *ControlUpdateOne) SetInput(i UpdateControlInput) *ControlUpdateOne {
 
 // CreateControlImplementationInput represents a mutation input for creating controlimplementations.
 type CreateControlImplementationInput struct {
-	Tags                          []string              `json:"tags,omitempty"`
-	ExternalID                    *string               `json:"external_id,omitempty"`
-	InternalOwner                 *string               `json:"internal_owner,omitempty"`
-	DelegateName                  *string               `json:"delegate_name,omitempty"`
-	InternalNotes                 *string               `json:"internal_notes,omitempty"`
-	SystemInternalID              *string               `json:"system_internal_id,omitempty"`
-	Title                         *string               `json:"title,omitempty"`
-	Status                        *enums.DocumentStatus `json:"status,omitempty"`
-	ImplementationDate            *time.Time            `json:"implementation_date,omitempty"`
-	Verified                      *bool                 `json:"verified,omitempty"`
-	VerificationDate              *time.Time            `json:"verification_date,omitempty"`
-	Details                       *string               `json:"details,omitempty"`
-	DetailsJSON                   []interface{}         `json:"details_json,omitempty"`
-	IntegrationRunIDs             []string              `json:"integration_run_ids,omitempty"`
-	OwnerID                       *string               `json:"owner_id,omitempty"`
-	BlockedGroupIDs               []string              `json:"blocked_group_ids,omitempty"`
-	EditorIDs                     []string              `json:"editor_ids,omitempty"`
-	ViewerIDs                     []string              `json:"viewer_ids,omitempty"`
-	InternalOwnerUserID           *string               `json:"internal_owner_user_id,omitempty"`
-	InternalOwnerGroupID          *string               `json:"internal_owner_group_id,omitempty"`
-	InternalOwnerIdentityHolderID *string               `json:"internal_owner_identity_holder_id,omitempty"`
-	DelegateUserID                *string               `json:"delegate_user_id,omitempty"`
-	DelegateGroupID               *string               `json:"delegate_group_id,omitempty"`
-	DelegateIdentityHolderID      *string               `json:"delegate_identity_holder_id,omitempty"`
-	ControlIDs                    []string              `json:"control_ids,omitempty"`
-	SubcontrolIDs                 []string              `json:"subcontrol_ids,omitempty"`
-	TaskIDs                       []string              `json:"task_ids,omitempty"`
-	EvidenceIDs                   []string              `json:"evidence_ids,omitempty"`
-	PlatformIDs                   []string              `json:"platform_ids,omitempty"`
-	SystemDetailIDs               []string              `json:"system_detail_ids,omitempty"`
-	CommentIDs                    []string              `json:"comment_ids,omitempty"`
+	Tags                          []string                    `json:"tags,omitempty"`
+	ExternalID                    *string                     `json:"external_id,omitempty"`
+	InternalOwner                 *string                     `json:"internal_owner,omitempty"`
+	DelegateName                  *string                     `json:"delegate_name,omitempty"`
+	InternalNotes                 *string                     `json:"internal_notes,omitempty"`
+	SystemInternalID              *string                     `json:"system_internal_id,omitempty"`
+	Title                         *string                     `json:"title,omitempty"`
+	Status                        *enums.DocumentStatus       `json:"status,omitempty"`
+	StatementType                 *enums.ControlStatementType `json:"statement_type,omitempty"`
+	ImplementationDate            *time.Time                  `json:"implementation_date,omitempty"`
+	Verified                      *bool                       `json:"verified,omitempty"`
+	VerificationDate              *time.Time                  `json:"verification_date,omitempty"`
+	Details                       *string                     `json:"details,omitempty"`
+	DetailsJSON                   []interface{}               `json:"details_json,omitempty"`
+	IntegrationRunIDs             []string                    `json:"integration_run_ids,omitempty"`
+	OwnerID                       *string                     `json:"owner_id,omitempty"`
+	BlockedGroupIDs               []string                    `json:"blocked_group_ids,omitempty"`
+	EditorIDs                     []string                    `json:"editor_ids,omitempty"`
+	ViewerIDs                     []string                    `json:"viewer_ids,omitempty"`
+	InternalOwnerUserID           *string                     `json:"internal_owner_user_id,omitempty"`
+	InternalOwnerGroupID          *string                     `json:"internal_owner_group_id,omitempty"`
+	InternalOwnerIdentityHolderID *string                     `json:"internal_owner_identity_holder_id,omitempty"`
+	DelegateUserID                *string                     `json:"delegate_user_id,omitempty"`
+	DelegateGroupID               *string                     `json:"delegate_group_id,omitempty"`
+	DelegateIdentityHolderID      *string                     `json:"delegate_identity_holder_id,omitempty"`
+	ControlIDs                    []string                    `json:"control_ids,omitempty"`
+	SubcontrolIDs                 []string                    `json:"subcontrol_ids,omitempty"`
+	TaskIDs                       []string                    `json:"task_ids,omitempty"`
+	EvidenceIDs                   []string                    `json:"evidence_ids,omitempty"`
+	PlatformIDs                   []string                    `json:"platform_ids,omitempty"`
+	SystemDetailIDs               []string                    `json:"system_detail_ids,omitempty"`
+	CommentIDs                    []string                    `json:"comment_ids,omitempty"`
 }
 
 // Mutate applies the CreateControlImplementationInput on the ControlImplementationMutation builder.
@@ -4879,6 +5004,9 @@ func (i *CreateControlImplementationInput) Mutate(m *ControlImplementationMutati
 	}
 	if v := i.Status; v != nil {
 		m.SetStatus(*v)
+	}
+	if v := i.StatementType; v != nil {
+		m.SetStatementType(*v)
 	}
 	if v := i.ImplementationDate; v != nil {
 		m.SetImplementationDate(*v)
@@ -4976,6 +5104,8 @@ type UpdateControlImplementationInput struct {
 	Title                            *string `json:"title,omitempty"`
 	ClearStatus                      bool
 	Status                           *enums.DocumentStatus `json:"status,omitempty"`
+	ClearStatementType               bool
+	StatementType                    *enums.ControlStatementType `json:"statement_type,omitempty"`
 	ClearImplementationDate          bool
 	ImplementationDate               *time.Time `json:"implementation_date,omitempty"`
 	ClearVerified                    bool
@@ -5086,6 +5216,12 @@ func (i *UpdateControlImplementationInput) Mutate(m *ControlImplementationMutati
 	}
 	if v := i.Status; v != nil {
 		m.SetStatus(*v)
+	}
+	if i.ClearStatementType {
+		m.ClearStatementType()
+	}
+	if v := i.StatementType; v != nil {
+		m.SetStatementType(*v)
 	}
 	if i.ClearImplementationDate {
 		m.ClearImplementationDate()
@@ -9758,6 +9894,8 @@ type CreateEvidenceInput struct {
 	Name                     string                `json:"name,omitempty"`
 	Description              *string               `json:"description,omitempty"`
 	CollectionProcedure      *string               `json:"collection_procedure,omitempty"`
+	EvidenceType             *enums.EvidenceType   `json:"evidence_type,omitempty"`
+	ContentText              *string               `json:"content_text,omitempty"`
 	CreationDate             *models.DateTime      `json:"creation_date,omitempty"`
 	RenewalDate              *models.DateTime      `json:"renewal_date,omitempty"`
 	Source                   *string               `json:"source,omitempty"`
@@ -9811,6 +9949,12 @@ func (i *CreateEvidenceInput) Mutate(m *EvidenceMutation) {
 	}
 	if v := i.CollectionProcedure; v != nil {
 		m.SetCollectionProcedure(*v)
+	}
+	if v := i.EvidenceType; v != nil {
+		m.SetEvidenceType(*v)
+	}
+	if v := i.ContentText; v != nil {
+		m.SetContentText(*v)
 	}
 	if v := i.CreationDate; v != nil {
 		m.SetCreationDate(*v)
@@ -9914,7 +10058,11 @@ type UpdateEvidenceInput struct {
 	ClearDescription               bool
 	Description                    *string `json:"description,omitempty"`
 	ClearCollectionProcedure       bool
-	CollectionProcedure            *string          `json:"collection_procedure,omitempty"`
+	CollectionProcedure            *string `json:"collection_procedure,omitempty"`
+	ClearEvidenceType              bool
+	EvidenceType                   *enums.EvidenceType `json:"evidence_type,omitempty"`
+	ClearContentText               bool
+	ContentText                    *string          `json:"content_text,omitempty"`
 	CreationDate                   *models.DateTime `json:"creation_date,omitempty"`
 	ClearRenewalDate               bool
 	RenewalDate                    *models.DateTime `json:"renewal_date,omitempty"`
@@ -10033,6 +10181,18 @@ func (i *UpdateEvidenceInput) Mutate(m *EvidenceMutation) {
 	}
 	if v := i.CollectionProcedure; v != nil {
 		m.SetCollectionProcedure(*v)
+	}
+	if i.ClearEvidenceType {
+		m.ClearEvidenceType()
+	}
+	if v := i.EvidenceType; v != nil {
+		m.SetEvidenceType(*v)
+	}
+	if i.ClearContentText {
+		m.ClearContentText()
+	}
+	if v := i.ContentText; v != nil {
+		m.SetContentText(*v)
 	}
 	if v := i.CreationDate; v != nil {
 		m.SetCreationDate(*v)
@@ -15699,28 +15859,32 @@ func (c *NarrativeUpdateOne) SetInput(i UpdateNarrativeInput) *NarrativeUpdateOn
 
 // CreateNoteInput represents a mutation input for creating notes.
 type CreateNoteInput struct {
-	Title                   *string       `json:"title,omitempty"`
-	Text                    string        `json:"text,omitempty"`
-	TextJSON                []interface{} `json:"text_json,omitempty"`
-	NoteRef                 *string       `json:"note_ref,omitempty"`
-	IsEdited                *bool         `json:"is_edited,omitempty"`
-	NotifySubscribers       *bool         `json:"notify_subscribers,omitempty"`
-	OwnerID                 *string       `json:"owner_id,omitempty"`
-	TaskID                  *string       `json:"task_id,omitempty"`
-	ControlID               *string       `json:"control_id,omitempty"`
-	SubcontrolID            *string       `json:"subcontrol_id,omitempty"`
-	ProcedureID             *string       `json:"procedure_id,omitempty"`
-	RiskID                  *string       `json:"risk_id,omitempty"`
-	InternalPolicyID        *string       `json:"internal_policy_id,omitempty"`
-	ReviewID                *string       `json:"review_id,omitempty"`
-	VulnerabilityID         *string       `json:"vulnerability_id,omitempty"`
-	FindingID               *string       `json:"finding_id,omitempty"`
-	ControlImplementationID *string       `json:"control_implementation_id,omitempty"`
-	EvidenceID              *string       `json:"evidence_id,omitempty"`
-	TrustCenterID           *string       `json:"trust_center_id,omitempty"`
-	DiscussionID            *string       `json:"discussion_id,omitempty"`
-	TrustCenterFaqIDs       []string      `json:"trust_center_faq_ids,omitempty"`
-	FileIDs                 []string      `json:"file_ids,omitempty"`
+	Title                   *string                      `json:"title,omitempty"`
+	Text                    string                       `json:"text,omitempty"`
+	TextJSON                []interface{}                `json:"text_json,omitempty"`
+	NoteRef                 *string                      `json:"note_ref,omitempty"`
+	IsEdited                *bool                        `json:"is_edited,omitempty"`
+	NotifySubscribers       *bool                        `json:"notify_subscribers,omitempty"`
+	UpdateType              *enums.TrustCenterUpdateType `json:"update_type,omitempty"`
+	DisplayDate             *models.DateTime             `json:"display_date,omitempty"`
+	IsPublic                *bool                        `json:"is_public,omitempty"`
+	ChangeNotice            *models.ChangeNotice         `json:"change_notice,omitempty"`
+	OwnerID                 *string                      `json:"owner_id,omitempty"`
+	TaskID                  *string                      `json:"task_id,omitempty"`
+	ControlID               *string                      `json:"control_id,omitempty"`
+	SubcontrolID            *string                      `json:"subcontrol_id,omitempty"`
+	ProcedureID             *string                      `json:"procedure_id,omitempty"`
+	RiskID                  *string                      `json:"risk_id,omitempty"`
+	InternalPolicyID        *string                      `json:"internal_policy_id,omitempty"`
+	ReviewID                *string                      `json:"review_id,omitempty"`
+	VulnerabilityID         *string                      `json:"vulnerability_id,omitempty"`
+	FindingID               *string                      `json:"finding_id,omitempty"`
+	ControlImplementationID *string                      `json:"control_implementation_id,omitempty"`
+	EvidenceID              *string                      `json:"evidence_id,omitempty"`
+	TrustCenterID           *string                      `json:"trust_center_id,omitempty"`
+	DiscussionID            *string                      `json:"discussion_id,omitempty"`
+	TrustCenterFaqIDs       []string                     `json:"trust_center_faq_ids,omitempty"`
+	FileIDs                 []string                     `json:"file_ids,omitempty"`
 }
 
 // Mutate applies the CreateNoteInput on the NoteMutation builder.
@@ -15740,6 +15904,18 @@ func (i *CreateNoteInput) Mutate(m *NoteMutation) {
 	}
 	if v := i.NotifySubscribers; v != nil {
 		m.SetNotifySubscribers(*v)
+	}
+	if v := i.UpdateType; v != nil {
+		m.SetUpdateType(*v)
+	}
+	if v := i.DisplayDate; v != nil {
+		m.SetDisplayDate(*v)
+	}
+	if v := i.IsPublic; v != nil {
+		m.SetIsPublic(*v)
+	}
+	if v := i.ChangeNotice; v != nil {
+		m.SetChangeNotice(*v)
 	}
 	if v := i.OwnerID; v != nil {
 		m.SetOwnerID(*v)
@@ -15808,6 +15984,14 @@ type UpdateNoteInput struct {
 	ClearNoteRef               bool
 	NoteRef                    *string `json:"note_ref,omitempty"`
 	IsEdited                   *bool   `json:"is_edited,omitempty"`
+	ClearUpdateType            bool
+	UpdateType                 *enums.TrustCenterUpdateType `json:"update_type,omitempty"`
+	ClearDisplayDate           bool
+	DisplayDate                *models.DateTime `json:"display_date,omitempty"`
+	ClearIsPublic              bool
+	IsPublic                   *bool `json:"is_public,omitempty"`
+	ClearChangeNotice          bool
+	ChangeNotice               *models.ChangeNotice `json:"change_notice,omitempty"`
 	ClearTask                  bool
 	TaskID                     *string `json:"task_id,omitempty"`
 	ClearControl               bool
@@ -15870,6 +16054,30 @@ func (i *UpdateNoteInput) Mutate(m *NoteMutation) {
 	}
 	if v := i.IsEdited; v != nil {
 		m.SetIsEdited(*v)
+	}
+	if i.ClearUpdateType {
+		m.ClearUpdateType()
+	}
+	if v := i.UpdateType; v != nil {
+		m.SetUpdateType(*v)
+	}
+	if i.ClearDisplayDate {
+		m.ClearDisplayDate()
+	}
+	if v := i.DisplayDate; v != nil {
+		m.SetDisplayDate(*v)
+	}
+	if i.ClearIsPublic {
+		m.ClearIsPublic()
+	}
+	if v := i.IsPublic; v != nil {
+		m.SetIsPublic(*v)
+	}
+	if i.ClearChangeNotice {
+		m.ClearChangeNotice()
+	}
+	if v := i.ChangeNotice; v != nil {
+		m.SetChangeNotice(*v)
 	}
 	if i.ClearTask {
 		m.ClearTask()
@@ -25173,8 +25381,6 @@ type UpdateStandardInput struct {
 	ClearDefinitions               bool
 	Definitions                    []models.StandardDefinition `json:"definitions,omitempty"`
 	AppendDefinitions              []models.StandardDefinition
-	ClearOwner                     bool
-	OwnerID                        *string `json:"owner_id,omitempty"`
 	ClearControls                  bool
 	AddControlIDs                  []string `json:"add_control_ids,omitempty"`
 	RemoveControlIDs               []string `json:"remove_control_ids,omitempty"`
@@ -25306,12 +25512,6 @@ func (i *UpdateStandardInput) Mutate(m *StandardMutation) {
 	}
 	if i.AppendDefinitions != nil {
 		m.AppendDefinitions(i.Definitions)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 	if i.ClearControls {
 		m.ClearControls()
@@ -26493,17 +26693,18 @@ func (c *SubprocessorUpdateOne) SetInput(i UpdateSubprocessorInput) *Subprocesso
 
 // CreateSubscriberInput represents a mutation input for creating subscribers.
 type CreateSubscriberInput struct {
-	Tags              []string `json:"tags,omitempty"`
-	Email             string   `json:"email,omitempty"`
-	PhoneNumber       *string  `json:"phone_number,omitempty"`
-	VerifiedEmail     *bool    `json:"verified_email,omitempty"`
-	VerifiedPhone     *bool    `json:"verified_phone,omitempty"`
-	OwnerID           *string  `json:"owner_id,omitempty"`
-	EventIDs          []string `json:"event_ids,omitempty"`
-	TrustCenterID     *string  `json:"trust_center_id,omitempty"`
-	CampaignTargetIDs []string `json:"campaign_target_ids,omitempty"`
-	ContactID         *string  `json:"contact_id,omitempty"`
-	UserID            *string  `json:"user_id,omitempty"`
+	Tags              []string                      `json:"tags,omitempty"`
+	Email             string                        `json:"email,omitempty"`
+	PhoneNumber       *string                       `json:"phone_number,omitempty"`
+	VerifiedEmail     *bool                         `json:"verified_email,omitempty"`
+	VerifiedPhone     *bool                         `json:"verified_phone,omitempty"`
+	SubscriptionTypes []enums.TrustCenterUpdateType `json:"subscription_types,omitempty"`
+	OwnerID           *string                       `json:"owner_id,omitempty"`
+	EventIDs          []string                      `json:"event_ids,omitempty"`
+	TrustCenterID     *string                       `json:"trust_center_id,omitempty"`
+	CampaignTargetIDs []string                      `json:"campaign_target_ids,omitempty"`
+	ContactID         *string                       `json:"contact_id,omitempty"`
+	UserID            *string                       `json:"user_id,omitempty"`
 }
 
 // Mutate applies the CreateSubscriberInput on the SubscriberMutation builder.
@@ -26520,6 +26721,9 @@ func (i *CreateSubscriberInput) Mutate(m *SubscriberMutation) {
 	}
 	if v := i.VerifiedPhone; v != nil {
 		m.SetVerifiedPhone(*v)
+	}
+	if v := i.SubscriptionTypes; v != nil {
+		m.SetSubscriptionTypes(v)
 	}
 	if v := i.OwnerID; v != nil {
 		m.SetOwnerID(*v)
@@ -26556,6 +26760,9 @@ type UpdateSubscriberInput struct {
 	ClearPhoneNumber        bool
 	PhoneNumber             *string `json:"phone_number,omitempty"`
 	Unsubscribed            *bool   `json:"unsubscribed,omitempty"`
+	ClearSubscriptionTypes  bool
+	SubscriptionTypes       []enums.TrustCenterUpdateType `json:"subscription_types,omitempty"`
+	AppendSubscriptionTypes []enums.TrustCenterUpdateType
 	ClearEvents             bool
 	AddEventIDs             []string `json:"add_event_ids,omitempty"`
 	RemoveEventIDs          []string `json:"remove_event_ids,omitempty"`
@@ -26590,6 +26797,15 @@ func (i *UpdateSubscriberInput) Mutate(m *SubscriberMutation) {
 	}
 	if v := i.Unsubscribed; v != nil {
 		m.SetUnsubscribed(*v)
+	}
+	if i.ClearSubscriptionTypes {
+		m.ClearSubscriptionTypes()
+	}
+	if v := i.SubscriptionTypes; v != nil {
+		m.SetSubscriptionTypes(v)
+	}
+	if i.AppendSubscriptionTypes != nil {
+		m.AppendSubscriptionTypes(i.SubscriptionTypes)
 	}
 	if i.ClearEvents {
 		m.ClearEvents()
@@ -26646,6 +26862,7 @@ type CreateSystemDetailInput struct {
 	SensitivityLevel         *enums.SystemSensitivityLevel `json:"sensitivity_level,omitempty"`
 	LastReviewed             *models.DateTime              `json:"last_reviewed,omitempty"`
 	RevisionHistory          []interface{}                 `json:"revision_history,omitempty"`
+	PortsAndProtocols        []models.PortProtocol         `json:"ports_and_protocols,omitempty"`
 	OscalMetadataJSON        map[string]interface{}        `json:"oscal_metadata_json,omitempty"`
 	IntegrationRunIDs        []string                      `json:"integration_run_ids,omitempty"`
 	OwnerID                  *string                       `json:"owner_id,omitempty"`
@@ -26683,6 +26900,9 @@ func (i *CreateSystemDetailInput) Mutate(m *SystemDetailMutation) {
 	}
 	if v := i.RevisionHistory; v != nil {
 		m.SetRevisionHistory(v)
+	}
+	if v := i.PortsAndProtocols; v != nil {
+		m.SetPortsAndProtocols(v)
 	}
 	if v := i.OscalMetadataJSON; v != nil {
 		m.SetOscalMetadataJSON(v)
@@ -26740,6 +26960,9 @@ type UpdateSystemDetailInput struct {
 	ClearRevisionHistory           bool
 	RevisionHistory                []interface{} `json:"revision_history,omitempty"`
 	AppendRevisionHistory          []interface{}
+	ClearPortsAndProtocols         bool
+	PortsAndProtocols              []models.PortProtocol `json:"ports_and_protocols,omitempty"`
+	AppendPortsAndProtocols        []models.PortProtocol
 	ClearOscalMetadataJSON         bool
 	OscalMetadataJSON              map[string]interface{} `json:"oscal_metadata_json,omitempty"`
 	ClearIntegrationRuns           bool
@@ -26823,6 +27046,15 @@ func (i *UpdateSystemDetailInput) Mutate(m *SystemDetailMutation) {
 	}
 	if i.AppendRevisionHistory != nil {
 		m.AppendRevisionHistory(i.RevisionHistory)
+	}
+	if i.ClearPortsAndProtocols {
+		m.ClearPortsAndProtocols()
+	}
+	if v := i.PortsAndProtocols; v != nil {
+		m.SetPortsAndProtocols(v)
+	}
+	if i.AppendPortsAndProtocols != nil {
+		m.AppendPortsAndProtocols(i.PortsAndProtocols)
 	}
 	if i.ClearOscalMetadataJSON {
 		m.ClearOscalMetadataJSON()
@@ -28421,17 +28653,21 @@ func (c *TrustCenterUpdateOne) SetInput(i UpdateTrustCenterInput) *TrustCenterUp
 
 // CreateTrustCenterComplianceInput represents a mutation input for creating trustcentercompliances.
 type CreateTrustCenterComplianceInput struct {
-	Tags            []string `json:"tags,omitempty"`
-	BlockedGroupIDs []string `json:"blocked_group_ids,omitempty"`
-	EditorIDs       []string `json:"editor_ids,omitempty"`
-	TrustCenterID   *string  `json:"trust_center_id,omitempty"`
-	StandardID      string   `json:"standard_id,omitempty"`
+	Tags            []string         `json:"tags,omitempty"`
+	DateAttained    *models.DateTime `json:"date_attained,omitempty"`
+	BlockedGroupIDs []string         `json:"blocked_group_ids,omitempty"`
+	EditorIDs       []string         `json:"editor_ids,omitempty"`
+	TrustCenterID   *string          `json:"trust_center_id,omitempty"`
+	StandardID      string           `json:"standard_id,omitempty"`
 }
 
 // Mutate applies the CreateTrustCenterComplianceInput on the TrustCenterComplianceMutation builder.
 func (i *CreateTrustCenterComplianceInput) Mutate(m *TrustCenterComplianceMutation) {
 	if v := i.Tags; v != nil {
 		m.SetTags(v)
+	}
+	if v := i.DateAttained; v != nil {
+		m.SetDateAttained(*v)
 	}
 	if v := i.BlockedGroupIDs; len(v) > 0 {
 		m.AddBlockedGroupIDs(v...)
@@ -28456,6 +28692,8 @@ type UpdateTrustCenterComplianceInput struct {
 	ClearTags             bool
 	Tags                  []string `json:"tags,omitempty"`
 	AppendTags            []string
+	ClearDateAttained     bool
+	DateAttained          *models.DateTime `json:"date_attained,omitempty"`
 	ClearBlockedGroups    bool
 	AddBlockedGroupIDs    []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs []string `json:"remove_blocked_group_ids,omitempty"`
@@ -28475,6 +28713,12 @@ func (i *UpdateTrustCenterComplianceInput) Mutate(m *TrustCenterComplianceMutati
 	}
 	if i.AppendTags != nil {
 		m.AppendTags(i.Tags)
+	}
+	if i.ClearDateAttained {
+		m.ClearDateAttained()
+	}
+	if v := i.DateAttained; v != nil {
+		m.SetDateAttained(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()
@@ -28521,6 +28765,7 @@ type CreateTrustCenterDocInput struct {
 	Visibility             *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
 	AgreementRequired      *bool                                `json:"agreement_required,omitempty"`
 	ApprovalMethod         *enums.AccessGrantApprovalMethod     `json:"approval_method,omitempty"`
+	LastUpdated            *models.DateTime                     `json:"last_updated,omitempty"`
 	TrustCenterDocKindID   *string                              `json:"trust_center_doc_kind_id,omitempty"`
 	BlockedGroupIDs        []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs              []string                             `json:"editor_ids,omitempty"`
@@ -28553,6 +28798,9 @@ func (i *CreateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	}
 	if v := i.ApprovalMethod; v != nil {
 		m.SetApprovalMethod(*v)
+	}
+	if v := i.LastUpdated; v != nil {
+		m.SetLastUpdated(*v)
 	}
 	if v := i.TrustCenterDocKindID; v != nil {
 		m.SetTrustCenterDocKindID(*v)
@@ -28599,6 +28847,8 @@ type UpdateTrustCenterDocInput struct {
 	Visibility                  *enums.TrustCenterDocumentVisibility `json:"visibility,omitempty"`
 	AgreementRequired           *bool                                `json:"agreement_required,omitempty"`
 	ApprovalMethod              *enums.AccessGrantApprovalMethod     `json:"approval_method,omitempty"`
+	ClearLastUpdated            bool
+	LastUpdated                 *models.DateTime `json:"last_updated,omitempty"`
 	ClearTrustCenterDocKind     bool
 	TrustCenterDocKindID        *string `json:"trust_center_doc_kind_id,omitempty"`
 	ClearBlockedGroups          bool
@@ -28658,6 +28908,12 @@ func (i *UpdateTrustCenterDocInput) Mutate(m *TrustCenterDocMutation) {
 	}
 	if v := i.ApprovalMethod; v != nil {
 		m.SetApprovalMethod(*v)
+	}
+	if i.ClearLastUpdated {
+		m.ClearLastUpdated()
+	}
+	if v := i.LastUpdated; v != nil {
+		m.SetLastUpdated(*v)
 	}
 	if i.ClearTrustCenterDocKind {
 		m.ClearTrustCenterDocKind()
@@ -29191,7 +29447,20 @@ type CreateTrustCenterSettingInput struct {
 	NoindexDefaultDomain                  *bool                                `json:"noindex_default_domain,omitempty"`
 	EnableAutoApproval                    *bool                                `json:"enable_auto_approval,omitempty"`
 	AutoApprovalRules                     *models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
-	PackageOverview                       *models.CertificationPackageOverview `json:"package_overview,omitempty"`
+	ProductURL                            *string                              `json:"product_url,omitempty"`
+	SecureConfigurationURL                *string                              `json:"secure_configuration_url,omitempty"`
+	ProgrammaticAccessURL                 *string                              `json:"programmatic_access_url,omitempty"`
+	Contacts                              []models.TrustCenterContact          `json:"contacts,omitempty"`
+	ServiceOverview                       *models.TrustCenterServiceOverview   `json:"service_overview,omitempty"`
+	ServiceModel                          *enums.TrustCenterServiceModel       `json:"service_model,omitempty"`
+	DeploymentModel                       *enums.TrustCenterDeploymentModel    `json:"deployment_model,omitempty"`
+	BusinessCategory                      *enums.TrustCenterBusinessCategory   `json:"business_category,omitempty"`
+	CertificationType                     *enums.TrustCenterCertificationType  `json:"certification_type,omitempty"`
+	CertificationPath                     *enums.TrustCenterCertificationPath  `json:"certification_path,omitempty"`
+	CertificationClass                    *enums.TrustCenterCertificationClass `json:"certification_class,omitempty"`
+	Services                              []models.TrustCenterService          `json:"services,omitempty"`
+	APIAccessEnabled                      *bool                                `json:"api_access_enabled,omitempty"`
+	FedrampChecksEnabled                  *bool                                `json:"fedramp_checks_enabled,omitempty"`
 	DisableDefaultDomain                  *bool                                `json:"disable_default_domain,omitempty"`
 	BlockedGroupIDs                       []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs                             []string                             `json:"editor_ids,omitempty"`
@@ -29282,8 +29551,47 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.AutoApprovalRules; v != nil {
 		m.SetAutoApprovalRules(*v)
 	}
-	if v := i.PackageOverview; v != nil {
-		m.SetPackageOverview(*v)
+	if v := i.ProductURL; v != nil {
+		m.SetProductURL(*v)
+	}
+	if v := i.SecureConfigurationURL; v != nil {
+		m.SetSecureConfigurationURL(*v)
+	}
+	if v := i.ProgrammaticAccessURL; v != nil {
+		m.SetProgrammaticAccessURL(*v)
+	}
+	if v := i.Contacts; v != nil {
+		m.SetContacts(v)
+	}
+	if v := i.ServiceOverview; v != nil {
+		m.SetServiceOverview(*v)
+	}
+	if v := i.ServiceModel; v != nil {
+		m.SetServiceModel(*v)
+	}
+	if v := i.DeploymentModel; v != nil {
+		m.SetDeploymentModel(*v)
+	}
+	if v := i.BusinessCategory; v != nil {
+		m.SetBusinessCategory(*v)
+	}
+	if v := i.CertificationType; v != nil {
+		m.SetCertificationType(*v)
+	}
+	if v := i.CertificationPath; v != nil {
+		m.SetCertificationPath(*v)
+	}
+	if v := i.CertificationClass; v != nil {
+		m.SetCertificationClass(*v)
+	}
+	if v := i.Services; v != nil {
+		m.SetServices(v)
+	}
+	if v := i.APIAccessEnabled; v != nil {
+		m.SetAPIAccessEnabled(*v)
+	}
+	if v := i.FedrampChecksEnabled; v != nil {
+		m.SetFedrampChecksEnabled(*v)
 	}
 	if v := i.DisableDefaultDomain; v != nil {
 		m.SetDisableDefaultDomain(*v)
@@ -29367,8 +29675,36 @@ type UpdateTrustCenterSettingInput struct {
 	EnableAutoApproval                         *bool `json:"enable_auto_approval,omitempty"`
 	ClearAutoApprovalRules                     bool
 	AutoApprovalRules                          *models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
-	ClearPackageOverview                       bool
-	PackageOverview                            *models.CertificationPackageOverview `json:"package_overview,omitempty"`
+	ClearProductURL                            bool
+	ProductURL                                 *string `json:"product_url,omitempty"`
+	ClearSecureConfigurationURL                bool
+	SecureConfigurationURL                     *string `json:"secure_configuration_url,omitempty"`
+	ClearProgrammaticAccessURL                 bool
+	ProgrammaticAccessURL                      *string `json:"programmatic_access_url,omitempty"`
+	ClearContacts                              bool
+	Contacts                                   []models.TrustCenterContact `json:"contacts,omitempty"`
+	AppendContacts                             []models.TrustCenterContact
+	ClearServiceOverview                       bool
+	ServiceOverview                            *models.TrustCenterServiceOverview `json:"service_overview,omitempty"`
+	ClearServiceModel                          bool
+	ServiceModel                               *enums.TrustCenterServiceModel `json:"service_model,omitempty"`
+	ClearDeploymentModel                       bool
+	DeploymentModel                            *enums.TrustCenterDeploymentModel `json:"deployment_model,omitempty"`
+	ClearBusinessCategory                      bool
+	BusinessCategory                           *enums.TrustCenterBusinessCategory `json:"business_category,omitempty"`
+	ClearCertificationType                     bool
+	CertificationType                          *enums.TrustCenterCertificationType `json:"certification_type,omitempty"`
+	ClearCertificationPath                     bool
+	CertificationPath                          *enums.TrustCenterCertificationPath `json:"certification_path,omitempty"`
+	ClearCertificationClass                    bool
+	CertificationClass                         *enums.TrustCenterCertificationClass `json:"certification_class,omitempty"`
+	ClearServices                              bool
+	Services                                   []models.TrustCenterService `json:"services,omitempty"`
+	AppendServices                             []models.TrustCenterService
+	ClearAPIAccessEnabled                      bool
+	APIAccessEnabled                           *bool `json:"api_access_enabled,omitempty"`
+	ClearFedrampChecksEnabled                  bool
+	FedrampChecksEnabled                       *bool `json:"fedramp_checks_enabled,omitempty"`
 	ClearDisableDefaultDomain                  bool
 	DisableDefaultDomain                       *bool `json:"disable_default_domain,omitempty"`
 	ClearBlockedGroups                         bool
@@ -29535,11 +29871,95 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.AutoApprovalRules; v != nil {
 		m.SetAutoApprovalRules(*v)
 	}
-	if i.ClearPackageOverview {
-		m.ClearPackageOverview()
+	if i.ClearProductURL {
+		m.ClearProductURL()
 	}
-	if v := i.PackageOverview; v != nil {
-		m.SetPackageOverview(*v)
+	if v := i.ProductURL; v != nil {
+		m.SetProductURL(*v)
+	}
+	if i.ClearSecureConfigurationURL {
+		m.ClearSecureConfigurationURL()
+	}
+	if v := i.SecureConfigurationURL; v != nil {
+		m.SetSecureConfigurationURL(*v)
+	}
+	if i.ClearProgrammaticAccessURL {
+		m.ClearProgrammaticAccessURL()
+	}
+	if v := i.ProgrammaticAccessURL; v != nil {
+		m.SetProgrammaticAccessURL(*v)
+	}
+	if i.ClearContacts {
+		m.ClearContacts()
+	}
+	if v := i.Contacts; v != nil {
+		m.SetContacts(v)
+	}
+	if i.AppendContacts != nil {
+		m.AppendContacts(i.Contacts)
+	}
+	if i.ClearServiceOverview {
+		m.ClearServiceOverview()
+	}
+	if v := i.ServiceOverview; v != nil {
+		m.SetServiceOverview(*v)
+	}
+	if i.ClearServiceModel {
+		m.ClearServiceModel()
+	}
+	if v := i.ServiceModel; v != nil {
+		m.SetServiceModel(*v)
+	}
+	if i.ClearDeploymentModel {
+		m.ClearDeploymentModel()
+	}
+	if v := i.DeploymentModel; v != nil {
+		m.SetDeploymentModel(*v)
+	}
+	if i.ClearBusinessCategory {
+		m.ClearBusinessCategory()
+	}
+	if v := i.BusinessCategory; v != nil {
+		m.SetBusinessCategory(*v)
+	}
+	if i.ClearCertificationType {
+		m.ClearCertificationType()
+	}
+	if v := i.CertificationType; v != nil {
+		m.SetCertificationType(*v)
+	}
+	if i.ClearCertificationPath {
+		m.ClearCertificationPath()
+	}
+	if v := i.CertificationPath; v != nil {
+		m.SetCertificationPath(*v)
+	}
+	if i.ClearCertificationClass {
+		m.ClearCertificationClass()
+	}
+	if v := i.CertificationClass; v != nil {
+		m.SetCertificationClass(*v)
+	}
+	if i.ClearServices {
+		m.ClearServices()
+	}
+	if v := i.Services; v != nil {
+		m.SetServices(v)
+	}
+	if i.AppendServices != nil {
+		m.AppendServices(i.Services)
+	}
+	if i.ClearAPIAccessEnabled {
+		m.ClearAPIAccessEnabled()
+	}
+	if v := i.APIAccessEnabled; v != nil {
+		m.SetAPIAccessEnabled(*v)
+	}
+	if i.ClearFedrampChecksEnabled {
+		m.ClearFedrampChecksEnabled()
+	}
+	if v := i.FedrampChecksEnabled; v != nil {
+		m.SetFedrampChecksEnabled(*v)
 	}
 	if i.ClearDisableDefaultDomain {
 		m.ClearDisableDefaultDomain()
@@ -30931,90 +31351,97 @@ func (c *VendorScoringConfigUpdateOne) SetInput(i UpdateVendorScoringConfigInput
 
 // CreateVulnerabilityInput represents a mutation input for creating vulnerabilities.
 type CreateVulnerabilityInput struct {
-	Tags                          []string               `json:"tags,omitempty"`
-	ExternalID                    string                 `json:"external_id,omitempty"`
-	InternalOwner                 *string                `json:"internal_owner,omitempty"`
-	ReviewedBy                    *string                `json:"reviewed_by,omitempty"`
-	AssignedTo                    *string                `json:"assigned_to,omitempty"`
-	InternalNotes                 *string                `json:"internal_notes,omitempty"`
-	SystemInternalID              *string                `json:"system_internal_id,omitempty"`
-	EnvironmentName               *string                `json:"environment_name,omitempty"`
-	ScopeName                     *string                `json:"scope_name,omitempty"`
-	VulnerabilityStatusName       *string                `json:"vulnerability_status_name,omitempty"`
-	WorkflowEligibleMarker        *bool                  `json:"workflow_eligible_marker,omitempty"`
-	ExternalOwnerID               *string                `json:"external_owner_id,omitempty"`
-	CveID                         *string                `json:"cve_id,omitempty"`
-	Source                        *string                `json:"source,omitempty"`
-	DisplayName                   *string                `json:"display_name,omitempty"`
-	Category                      *string                `json:"category,omitempty"`
-	Severity                      *string                `json:"severity,omitempty"`
-	Score                         *float64               `json:"score,omitempty"`
-	Impact                        *float64               `json:"impact,omitempty"`
-	Exploitability                *float64               `json:"exploitability,omitempty"`
-	Priority                      *string                `json:"priority,omitempty"`
-	Summary                       *string                `json:"summary,omitempty"`
-	Description                   *string                `json:"description,omitempty"`
-	Vector                        *string                `json:"vector,omitempty"`
-	RemediationSLA                *int                   `json:"remediation_sla,omitempty"`
-	Open                          *bool                  `json:"open,omitempty"`
-	Blocking                      *bool                  `json:"blocking,omitempty"`
-	Production                    *bool                  `json:"production,omitempty"`
-	Public                        *bool                  `json:"public,omitempty"`
-	Validated                     *bool                  `json:"validated,omitempty"`
-	References                    []string               `json:"references,omitempty"`
-	Impacts                       []string               `json:"impacts,omitempty"`
-	CweIds                        []string               `json:"cwe_ids,omitempty"`
-	VulnerableVersionRange        *string                `json:"vulnerable_version_range,omitempty"`
-	FirstPatchedVersion           *string                `json:"first_patched_version,omitempty"`
-	FixAvailable                  *bool                  `json:"fix_available,omitempty"`
-	PackageName                   *string                `json:"package_name,omitempty"`
-	PackageEcosystem              *string                `json:"package_ecosystem,omitempty"`
-	ManifestPath                  *string                `json:"manifest_path,omitempty"`
-	DependencyScope               *string                `json:"dependency_scope,omitempty"`
-	PublishedAt                   *models.DateTime       `json:"published_at,omitempty"`
-	DiscoveredAt                  *models.DateTime       `json:"discovered_at,omitempty"`
-	SourceUpdatedAt               *models.DateTime       `json:"source_updated_at,omitempty"`
-	DismissedAt                   *models.DateTime       `json:"dismissed_at,omitempty"`
-	DismissedReason               *string                `json:"dismissed_reason,omitempty"`
-	DismissedComment              *string                `json:"dismissed_comment,omitempty"`
-	FixedAt                       *models.DateTime       `json:"fixed_at,omitempty"`
-	AutoDismissedAt               *models.DateTime       `json:"auto_dismissed_at,omitempty"`
-	ExternalURI                   *string                `json:"external_uri,omitempty"`
-	Metadata                      map[string]interface{} `json:"metadata,omitempty"`
-	RawPayload                    map[string]interface{} `json:"raw_payload,omitempty"`
-	IntegrationRunIDs             []string               `json:"integration_run_ids,omitempty"`
-	OwnerID                       *string                `json:"owner_id,omitempty"`
-	BlockedGroupIDs               []string               `json:"blocked_group_ids,omitempty"`
-	EditorIDs                     []string               `json:"editor_ids,omitempty"`
-	ViewerIDs                     []string               `json:"viewer_ids,omitempty"`
-	InternalOwnerUserID           *string                `json:"internal_owner_user_id,omitempty"`
-	InternalOwnerGroupID          *string                `json:"internal_owner_group_id,omitempty"`
-	InternalOwnerIdentityHolderID *string                `json:"internal_owner_identity_holder_id,omitempty"`
-	ReviewedByUserID              *string                `json:"reviewed_by_user_id,omitempty"`
-	ReviewedByGroupID             *string                `json:"reviewed_by_group_id,omitempty"`
-	ReviewedByIdentityHolderID    *string                `json:"reviewed_by_identity_holder_id,omitempty"`
-	AssignedToUserID              *string                `json:"assigned_to_user_id,omitempty"`
-	AssignedToGroupID             *string                `json:"assigned_to_group_id,omitempty"`
-	AssignedToIdentityHolderID    *string                `json:"assigned_to_identity_holder_id,omitempty"`
-	EnvironmentID                 *string                `json:"environment_id,omitempty"`
-	ScopeID                       *string                `json:"scope_id,omitempty"`
-	VulnerabilityStatusID         *string                `json:"vulnerability_status_id,omitempty"`
-	IntegrationIDs                []string               `json:"integration_ids,omitempty"`
-	FindingIDs                    []string               `json:"finding_ids,omitempty"`
-	ActionPlanIDs                 []string               `json:"action_plan_ids,omitempty"`
-	ControlIDs                    []string               `json:"control_ids,omitempty"`
-	SubcontrolIDs                 []string               `json:"subcontrol_ids,omitempty"`
-	RiskIDs                       []string               `json:"risk_ids,omitempty"`
-	ProgramIDs                    []string               `json:"program_ids,omitempty"`
-	AssetIDs                      []string               `json:"asset_ids,omitempty"`
-	EntityIDs                     []string               `json:"entity_ids,omitempty"`
-	ScanIDs                       []string               `json:"scan_ids,omitempty"`
-	TaskIDs                       []string               `json:"task_ids,omitempty"`
-	RemediationIDs                []string               `json:"remediation_ids,omitempty"`
-	ReviewIDs                     []string               `json:"review_ids,omitempty"`
-	CommentIDs                    []string               `json:"comment_ids,omitempty"`
-	FileIDs                       []string               `json:"file_ids,omitempty"`
-	WorkflowObjectRefIDs          []string               `json:"workflow_object_ref_ids,omitempty"`
+	Tags                          []string                              `json:"tags,omitempty"`
+	ExternalID                    string                                `json:"external_id,omitempty"`
+	InternalOwner                 *string                               `json:"internal_owner,omitempty"`
+	ReviewedBy                    *string                               `json:"reviewed_by,omitempty"`
+	AssignedTo                    *string                               `json:"assigned_to,omitempty"`
+	InternalNotes                 *string                               `json:"internal_notes,omitempty"`
+	SystemInternalID              *string                               `json:"system_internal_id,omitempty"`
+	EnvironmentName               *string                               `json:"environment_name,omitempty"`
+	ScopeName                     *string                               `json:"scope_name,omitempty"`
+	VulnerabilityStatusName       *string                               `json:"vulnerability_status_name,omitempty"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflow_eligible_marker,omitempty"`
+	ExternalOwnerID               *string                               `json:"external_owner_id,omitempty"`
+	CveID                         *string                               `json:"cve_id,omitempty"`
+	Source                        *string                               `json:"source,omitempty"`
+	DisplayName                   *string                               `json:"display_name,omitempty"`
+	Category                      *string                               `json:"category,omitempty"`
+	Severity                      *string                               `json:"severity,omitempty"`
+	Score                         *float64                              `json:"score,omitempty"`
+	Impact                        *float64                              `json:"impact,omitempty"`
+	Exploitability                *float64                              `json:"exploitability,omitempty"`
+	Priority                      *string                               `json:"priority,omitempty"`
+	Summary                       *string                               `json:"summary,omitempty"`
+	Description                   *string                               `json:"description,omitempty"`
+	Vector                        *string                               `json:"vector,omitempty"`
+	RemediationSLA                *int                                  `json:"remediation_sla,omitempty"`
+	Open                          *bool                                 `json:"open,omitempty"`
+	Blocking                      *bool                                 `json:"blocking,omitempty"`
+	Production                    *bool                                 `json:"production,omitempty"`
+	Public                        *bool                                 `json:"public,omitempty"`
+	Validated                     *bool                                 `json:"validated,omitempty"`
+	References                    []string                              `json:"references,omitempty"`
+	Impacts                       []string                              `json:"impacts,omitempty"`
+	CweIds                        []string                              `json:"cwe_ids,omitempty"`
+	VulnerableVersionRange        *string                               `json:"vulnerable_version_range,omitempty"`
+	FirstPatchedVersion           *string                               `json:"first_patched_version,omitempty"`
+	FixAvailable                  *bool                                 `json:"fix_available,omitempty"`
+	PackageName                   *string                               `json:"package_name,omitempty"`
+	PackageEcosystem              *string                               `json:"package_ecosystem,omitempty"`
+	ManifestPath                  *string                               `json:"manifest_path,omitempty"`
+	DependencyScope               *string                               `json:"dependency_scope,omitempty"`
+	PublishedAt                   *models.DateTime                      `json:"published_at,omitempty"`
+	DiscoveredAt                  *models.DateTime                      `json:"discovered_at,omitempty"`
+	SourceUpdatedAt               *models.DateTime                      `json:"source_updated_at,omitempty"`
+	DismissedAt                   *models.DateTime                      `json:"dismissed_at,omitempty"`
+	DismissedReason               *string                               `json:"dismissed_reason,omitempty"`
+	DismissedComment              *string                               `json:"dismissed_comment,omitempty"`
+	InternetReachable             *bool                                 `json:"internet_reachable,omitempty"`
+	LikelyExploitable             *bool                                 `json:"likely_exploitable,omitempty"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluated_at,omitempty"`
+	DueAt                         *models.DateTime                      `json:"due_at,omitempty"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty"`
+	AcceptanceRationale           *string                               `json:"acceptance_rationale,omitempty"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impact_assessment,omitempty"`
+	FixedAt                       *models.DateTime                      `json:"fixed_at,omitempty"`
+	AutoDismissedAt               *models.DateTime                      `json:"auto_dismissed_at,omitempty"`
+	ExternalURI                   *string                               `json:"external_uri,omitempty"`
+	Metadata                      map[string]interface{}                `json:"metadata,omitempty"`
+	RawPayload                    map[string]interface{}                `json:"raw_payload,omitempty"`
+	IntegrationRunIDs             []string                              `json:"integration_run_ids,omitempty"`
+	OwnerID                       *string                               `json:"owner_id,omitempty"`
+	BlockedGroupIDs               []string                              `json:"blocked_group_ids,omitempty"`
+	EditorIDs                     []string                              `json:"editor_ids,omitempty"`
+	ViewerIDs                     []string                              `json:"viewer_ids,omitempty"`
+	InternalOwnerUserID           *string                               `json:"internal_owner_user_id,omitempty"`
+	InternalOwnerGroupID          *string                               `json:"internal_owner_group_id,omitempty"`
+	InternalOwnerIdentityHolderID *string                               `json:"internal_owner_identity_holder_id,omitempty"`
+	ReviewedByUserID              *string                               `json:"reviewed_by_user_id,omitempty"`
+	ReviewedByGroupID             *string                               `json:"reviewed_by_group_id,omitempty"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewed_by_identity_holder_id,omitempty"`
+	AssignedToUserID              *string                               `json:"assigned_to_user_id,omitempty"`
+	AssignedToGroupID             *string                               `json:"assigned_to_group_id,omitempty"`
+	AssignedToIdentityHolderID    *string                               `json:"assigned_to_identity_holder_id,omitempty"`
+	EnvironmentID                 *string                               `json:"environment_id,omitempty"`
+	ScopeID                       *string                               `json:"scope_id,omitempty"`
+	VulnerabilityStatusID         *string                               `json:"vulnerability_status_id,omitempty"`
+	IntegrationIDs                []string                              `json:"integration_ids,omitempty"`
+	FindingIDs                    []string                              `json:"finding_ids,omitempty"`
+	ActionPlanIDs                 []string                              `json:"action_plan_ids,omitempty"`
+	ControlIDs                    []string                              `json:"control_ids,omitempty"`
+	SubcontrolIDs                 []string                              `json:"subcontrol_ids,omitempty"`
+	RiskIDs                       []string                              `json:"risk_ids,omitempty"`
+	ProgramIDs                    []string                              `json:"program_ids,omitempty"`
+	AssetIDs                      []string                              `json:"asset_ids,omitempty"`
+	EntityIDs                     []string                              `json:"entity_ids,omitempty"`
+	ScanIDs                       []string                              `json:"scan_ids,omitempty"`
+	TaskIDs                       []string                              `json:"task_ids,omitempty"`
+	RemediationIDs                []string                              `json:"remediation_ids,omitempty"`
+	ReviewIDs                     []string                              `json:"review_ids,omitempty"`
+	CommentIDs                    []string                              `json:"comment_ids,omitempty"`
+	FileIDs                       []string                              `json:"file_ids,omitempty"`
+	WorkflowObjectRefIDs          []string                              `json:"workflow_object_ref_ids,omitempty"`
 }
 
 // Mutate applies the CreateVulnerabilityInput on the VulnerabilityMutation builder.
@@ -31154,6 +31581,27 @@ func (i *CreateVulnerabilityInput) Mutate(m *VulnerabilityMutation) {
 	}
 	if v := i.DismissedComment; v != nil {
 		m.SetDismissedComment(*v)
+	}
+	if v := i.InternetReachable; v != nil {
+		m.SetInternetReachable(*v)
+	}
+	if v := i.LikelyExploitable; v != nil {
+		m.SetLikelyExploitable(*v)
+	}
+	if v := i.EvaluatedAt; v != nil {
+		m.SetEvaluatedAt(*v)
+	}
+	if v := i.DueAt; v != nil {
+		m.SetDueAt(*v)
+	}
+	if v := i.Disposition; v != nil {
+		m.SetDisposition(*v)
+	}
+	if v := i.AcceptanceRationale; v != nil {
+		m.SetAcceptanceRationale(*v)
+	}
+	if v := i.ImpactAssessment; v != nil {
+		m.SetImpactAssessment(*v)
 	}
 	if v := i.FixedAt; v != nil {
 		m.SetFixedAt(*v)
@@ -31374,6 +31822,20 @@ type UpdateVulnerabilityInput struct {
 	DismissedReason                  *string `json:"dismissed_reason,omitempty"`
 	ClearDismissedComment            bool
 	DismissedComment                 *string `json:"dismissed_comment,omitempty"`
+	ClearInternetReachable           bool
+	InternetReachable                *bool `json:"internet_reachable,omitempty"`
+	ClearLikelyExploitable           bool
+	LikelyExploitable                *bool `json:"likely_exploitable,omitempty"`
+	ClearEvaluatedAt                 bool
+	EvaluatedAt                      *models.DateTime `json:"evaluated_at,omitempty"`
+	ClearDueAt                       bool
+	DueAt                            *models.DateTime `json:"due_at,omitempty"`
+	ClearDisposition                 bool
+	Disposition                      *enums.VulnerabilityDisposition `json:"disposition,omitempty"`
+	ClearAcceptanceRationale         bool
+	AcceptanceRationale              *string `json:"acceptance_rationale,omitempty"`
+	ClearImpactAssessment            bool
+	ImpactAssessment                 *models.VulnerabilityImpactAssessment `json:"impact_assessment,omitempty"`
 	ClearFixedAt                     bool
 	FixedAt                          *models.DateTime `json:"fixed_at,omitempty"`
 	ClearAutoDismissedAt             bool
@@ -31756,6 +32218,48 @@ func (i *UpdateVulnerabilityInput) Mutate(m *VulnerabilityMutation) {
 	}
 	if v := i.DismissedComment; v != nil {
 		m.SetDismissedComment(*v)
+	}
+	if i.ClearInternetReachable {
+		m.ClearInternetReachable()
+	}
+	if v := i.InternetReachable; v != nil {
+		m.SetInternetReachable(*v)
+	}
+	if i.ClearLikelyExploitable {
+		m.ClearLikelyExploitable()
+	}
+	if v := i.LikelyExploitable; v != nil {
+		m.SetLikelyExploitable(*v)
+	}
+	if i.ClearEvaluatedAt {
+		m.ClearEvaluatedAt()
+	}
+	if v := i.EvaluatedAt; v != nil {
+		m.SetEvaluatedAt(*v)
+	}
+	if i.ClearDueAt {
+		m.ClearDueAt()
+	}
+	if v := i.DueAt; v != nil {
+		m.SetDueAt(*v)
+	}
+	if i.ClearDisposition {
+		m.ClearDisposition()
+	}
+	if v := i.Disposition; v != nil {
+		m.SetDisposition(*v)
+	}
+	if i.ClearAcceptanceRationale {
+		m.ClearAcceptanceRationale()
+	}
+	if v := i.AcceptanceRationale; v != nil {
+		m.SetAcceptanceRationale(*v)
+	}
+	if i.ClearImpactAssessment {
+		m.ClearImpactAssessment()
+	}
+	if v := i.ImpactAssessment; v != nil {
+		m.SetImpactAssessment(*v)
 	}
 	if i.ClearFixedAt {
 		m.ClearFixedAt()

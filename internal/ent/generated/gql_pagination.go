@@ -45399,6 +45399,13 @@ func (_q *AccessEventQuery) clonePage() *AccessEventQuery {
 		return nil
 	}
 	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
 	c.withOwner = _q.withOwner.clonePage()
 	c.withTrustCenter = _q.withTrustCenter.clonePage()
 	c.withAccessGrant = _q.withAccessGrant.clonePage()

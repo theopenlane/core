@@ -4,6 +4,7 @@ package generated
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"math"
 
@@ -403,6 +404,12 @@ func (_q *EnrichmentQuery) prepareQuery(ctx context.Context) error {
 			return err
 		}
 		_q.sql = prev
+	}
+	if enrichment.Policy == nil {
+		return errors.New("generated: uninitialized enrichment.Policy (forgotten import generated/runtime?)")
+	}
+	if err := enrichment.Policy.EvalQuery(ctx, _q); err != nil {
+		return err
 	}
 	return nil
 }

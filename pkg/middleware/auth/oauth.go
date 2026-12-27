@@ -14,39 +14,90 @@ import (
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/common/enums"
+	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
+	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
 	"github.com/theopenlane/core/v2/internal/oauthserver/store"
+	"github.com/theopenlane/core/v2/pkg/metrics"
 	"github.com/theopenlane/core/v2/pkg/middleware/graphapi"
 )
 
 // oauthAccessTokenAuthentication is what getTokenType returns for OAuth access tokens, the caller still gets OAuth or OAuth app authentication
 const oauthAccessTokenAuthentication auth.AuthenticationType = "oauth_access_token" //nolint:gosec
 
-// checkOAuthAccessToken validates an OAuth access token and returns the caller and grant for the request
-// personal connections act as their user like a PAT, organization installs act as a service subject like an API token
-func checkOAuthAccessToken(ctx context.Context, conf *Options, token string) (*auth.Caller, oauthserver.CallerGrant, error) {
-	var none oauthserver.CallerGrant
-
+// redeemOAuthAccessToken loads a presented OAuth access token that is unused and unexpired, held reports that it
+// was issued for an access grant, which the caller checks, rather than under an OAuth grant
+func redeemOAuthAccessToken(ctx context.Context, conf *Options, token string) (t *ent.OauthToken, held bool, err error) {
 	// the OAuth authorization server is disabled, so no OAuth token can be valid
 	if conf.oauthTokens == nil {
-		return nil, none, rout.ErrInvalidCredentials
+		return nil, false, rout.ErrInvalidCredentials
 	}
 
-	internalCtx := auth.WithInternalReadCrossOrgContext(ctx)
-
-	t, err := store.Redeem(internalCtx, conf.DBClient, conf.oauthTokens, token, iamoauth.KindAccess)
+	t, err = store.Redeem(auth.WithInternalReadCrossOrgContext(ctx), conf.DBClient, conf.oauthTokens, token, iamoauth.KindAccess)
 
 	switch {
+	case errors.Is(err, store.ErrAccessGrantToken):
+		return t, true, nil
 	case errors.Is(err, iamoauth.ErrTokenInvalid):
-		return nil, none, rout.ErrInvalidCredentials
+		return nil, false, rout.ErrInvalidCredentials
+	case errors.Is(err, store.ErrTokenConsumed) && t.AccessGrantID != "":
+		return nil, false, ErrAccessGrantInactive
 	case errors.Is(err, store.ErrTokenConsumed):
-		return nil, none, ErrTokenRevoked
+		return nil, false, ErrTokenRevoked
+	case errors.Is(err, store.ErrTokenExpired) && t.AccessGrantID != "":
+		return nil, false, ErrAccessGrantTokenExpired
 	case errors.Is(err, store.ErrTokenExpired):
-		return nil, none, rout.ErrExpiredCredentials
+		return nil, false, rout.ErrExpiredCredentials
 	case err != nil:
-		return nil, none, err
+		return nil, false, err
 	}
+
+	return t, false, nil
+}
+
+// authenticateAccessGrantToken stores the caller of a token issued for an access grant on the request, the same
+// caller a link sent for the grant gives, as long as the grant still gives access
+func authenticateAccessGrantToken(c echo.Context, conf *Options, token *ent.OauthToken) error {
+	if !conf.AllowAnonymous {
+		return ErrAnonymousAccessNotAllowed
+	}
+
+	ctx := c.Request().Context()
+
+	grant, err := conf.DBClient.AccessGrant.Query().
+		Where(
+			accessgrant.ID(token.AccessGrantID),
+			accessgrant.StatusEQ(enums.AccessGrantStatusActive),
+			accessgrant.Or(accessgrant.ExpiresAtIsNil(), accessgrant.ExpiresAtGT(time.Now())),
+		).
+		Only(auth.WithInternalReadCrossOrgContext(ctx))
+
+	switch {
+	case ent.IsNotFound(err):
+		return ErrAccessGrantInactive
+	case err != nil:
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to query for the access grant of a token")
+
+		return err
+	}
+
+	ctx = auth.WithCaller(ctx, auth.NewTrustCenterCaller(grant.OwnerID, authmanager.AnonAccessGrantJWTPrefix+grant.ID, grant.Name, grant.Email))
+	ctx = auth.ActiveTrustCenterIDKey.Set(ctx, grant.TrustCenterID)
+	c.SetRequest(c.Request().WithContext(ctx))
+
+	metrics.RecordAuthentication(auth.OAuthAuthentication.String())
+
+	return nil
+}
+
+// checkOAuthAccessToken returns the caller and grant of a redeemed OAuth access token for the request
+// personal connections act as their user like a PAT, organization installs act as a service subject like an API token
+func checkOAuthAccessToken(ctx context.Context, conf *Options, t *ent.OauthToken) (*auth.Caller, oauthserver.CallerGrant, error) {
+	var none oauthserver.CallerGrant
+
+	internalCtx := auth.WithInternalReadCrossOrgContext(ctx)
 
 	// a token for another app, such as MCP, is exchanged for an API token by that app's server rather than used here
 	if t.Resource != conf.oauthResource {

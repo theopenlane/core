@@ -270,6 +270,40 @@ func (ec *executionContext) marshalNTestingProcedures2githubᚗcomᚋtheopenlane
 	return v
 }
 
+func (ec *executionContext) unmarshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx context.Context, v any) (models.TrustCenterContact, error) {
+	var res models.TrustCenterContact
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterContact) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx context.Context, v any) (models.TrustCenterService, error) {
+	var res models.TrustCenterService
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterService) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNTrustCenterUpdateType2string(ctx context.Context, v any) (string, error) {
+	res, err := graphql.UnmarshalString(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTrustCenterUpdateType2string(ctx context.Context, sel ast.SelectionSet, v string) graphql.Marshaler {
+	_ = sel
+	res := graphql.MarshalString(v)
+	if res == graphql.Null {
+		graphql.AddInvalidNullFromMarshaler(ctx, "TrustCenterUpdateType!")
+	}
+	return res
+}
+
 func (ec *executionContext) unmarshalNUpload2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUpload(ctx context.Context, v any) (graphql.Upload, error) {
 	res, err := graphql.UnmarshalUpload(v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -468,32 +502,6 @@ func (ec *executionContext) unmarshalOAssignmentOutcome2githubᚗcomᚋtheopenla
 }
 
 func (ec *executionContext) marshalOAssignmentOutcome2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐAssignmentOutcome(ctx context.Context, sel ast.SelectionSet, v models.AssignmentOutcome) graphql.Marshaler {
-	return v
-}
-
-func (ec *executionContext) unmarshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, v any) (models.CertificationPackageOverview, error) {
-	var res models.CertificationPackageOverview
-	err := res.UnmarshalGQL(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, sel ast.SelectionSet, v models.CertificationPackageOverview) graphql.Marshaler {
-	return v
-}
-
-func (ec *executionContext) unmarshalOCertificationPackageOverview2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, v any) (*models.CertificationPackageOverview, error) {
-	if v == nil {
-		return nil, nil
-	}
-	var res = new(models.CertificationPackageOverview)
-	err := res.UnmarshalGQL(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOCertificationPackageOverview2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, sel ast.SelectionSet, v *models.CertificationPackageOverview) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
 	return v
 }
 
@@ -1201,6 +1209,41 @@ func (ec *executionContext) marshalOTestingProcedures2ᚕgithubᚗcomᚋtheopenl
 	return ret
 }
 
+func (ec *executionContext) unmarshalOTrustCenterContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContactᚄ(ctx context.Context, v any) ([]models.TrustCenterContact, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.TrustCenterContact, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOTrustCenterContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContactᚄ(ctx context.Context, sel ast.SelectionSet, v []models.TrustCenterContact) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalOTrustCenterNDARequestSetting2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterNDARequestSetting(ctx context.Context, v any) (models.TrustCenterNDARequestSetting, error) {
 	var res models.TrustCenterNDARequestSetting
 	err := res.UnmarshalGQL(v)
@@ -1225,6 +1268,102 @@ func (ec *executionContext) marshalOTrustCenterNDARequestSetting2ᚖgithubᚗcom
 		return graphql.Null
 	}
 	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterService2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceᚄ(ctx context.Context, v any) ([]models.TrustCenterService, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.TrustCenterService, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOTrustCenterService2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceᚄ(ctx context.Context, sel ast.SelectionSet, v []models.TrustCenterService) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOTrustCenterServiceOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx context.Context, v any) (models.TrustCenterServiceOverview, error) {
+	var res models.TrustCenterServiceOverview
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterServiceOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterServiceOverview) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterServiceOverview2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx context.Context, v any) (*models.TrustCenterServiceOverview, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.TrustCenterServiceOverview)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterServiceOverview2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx context.Context, sel ast.SelectionSet, v *models.TrustCenterServiceOverview) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterUpdateType2ᚕstringᚄ(ctx context.Context, v any) ([]string, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]string, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNTrustCenterUpdateType2string(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOTrustCenterUpdateType2ᚕstringᚄ(ctx context.Context, sel ast.SelectionSet, v []string) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNTrustCenterUpdateType2string(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalOUpload2ᚕᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚐUploadᚄ(ctx context.Context, v any) ([]*graphql.Upload, error) {

@@ -67,6 +67,12 @@ var (
 		{Name: "created_by", Type: field.TypeString, Nullable: true},
 		{Name: "updated_by", Type: field.TypeString, Nullable: true},
 		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_definition_version", Type: field.TypeString, Nullable: true},
+		{Name: "source_instance_id", Type: field.TypeString, Nullable: true},
+		{Name: "managed_by", Type: field.TypeString, Nullable: true},
+		{Name: "integration_run_id", Type: field.TypeString, Nullable: true},
+		{Name: "source_key", Type: field.TypeString, Nullable: true},
 		{Name: "event_id", Type: field.TypeString, Nullable: true},
 		{Name: "occurred_at", Type: field.TypeTime},
 		{Name: "action", Type: field.TypeEnum, Enums: []string{"LIST", "VIEW", "DOWNLOAD"}},
@@ -93,43 +99,58 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "access_events_access_grants_access_events",
-				Columns:    []*schema.Column{AccessEventsColumns[20]},
+				Columns:    []*schema.Column{AccessEventsColumns[26]},
 				RefColumns: []*schema.Column{AccessGrantsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "access_events_organizations_access_events",
-				Columns:    []*schema.Column{AccessEventsColumns[21]},
+				Columns:    []*schema.Column{AccessEventsColumns[27]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "access_events_trust_centers_access_events",
-				Columns:    []*schema.Column{AccessEventsColumns[22]},
+				Columns:    []*schema.Column{AccessEventsColumns[28]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
 		Indexes: []*schema.Index{
 			{
+				Name:    "accessevent_source_instance_id",
+				Unique:  false,
+				Columns: []*schema.Column{AccessEventsColumns[8]},
+			},
+			{
+				Name:    "accessevent_integration_run_id",
+				Unique:  false,
+				Columns: []*schema.Column{AccessEventsColumns[10]},
+			},
+			{
+				Name:    "accessevent_source_key",
+				Unique:  false,
+				Columns: []*schema.Column{AccessEventsColumns[11]},
+			},
+			{
 				Name:    "access_event_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{AccessEventsColumns[21]},
+				Columns: []*schema.Column{AccessEventsColumns[27]},
 			},
 			{
 				Name:    "accessevent_trust_center_id_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{AccessEventsColumns[22], AccessEventsColumns[7]},
+				Columns: []*schema.Column{AccessEventsColumns[28], AccessEventsColumns[13]},
 			},
 			{
 				Name:    "accessevent_access_grant_id_occurred_at",
 				Unique:  false,
-				Columns: []*schema.Column{AccessEventsColumns[20], AccessEventsColumns[7]},
+				Columns: []*schema.Column{AccessEventsColumns[26], AccessEventsColumns[13]},
 			},
 			{
 				Name:    "accessevent_event_id",
 				Unique:  true,
-				Columns: []*schema.Column{AccessEventsColumns[6]},
+				Columns: []*schema.Column{AccessEventsColumns[12]},
 			},
 		},
 	}
@@ -5373,6 +5394,7 @@ var (
 		{Name: "summary", Type: field.TypeString, Nullable: true},
 		{Name: "error", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "metrics", Type: field.TypeJSON, Nullable: true},
+		{Name: "access_event_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "assessment_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "assessment_policy_integration_runs", Type: field.TypeString, Nullable: true},
 		{Name: "campaign_integration_runs", Type: field.TypeString, Nullable: true},
@@ -5406,152 +5428,158 @@ var (
 		PrimaryKey: []*schema.Column{IntegrationRunsColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "integration_runs_assessments_integration_runs",
+				Symbol:     "integration_runs_access_events_integration_runs",
 				Columns:    []*schema.Column{IntegrationRunsColumns[19]},
+				RefColumns: []*schema.Column{AccessEventsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "integration_runs_assessments_integration_runs",
+				Columns:    []*schema.Column{IntegrationRunsColumns[20]},
 				RefColumns: []*schema.Column{AssessmentsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_assessment_policies_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[20]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[21]},
 				RefColumns: []*schema.Column{AssessmentPoliciesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_campaigns_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[21]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[22]},
 				RefColumns: []*schema.Column{CampaignsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_controls_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[22]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[23]},
 				RefColumns: []*schema.Column{ControlsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_control_implementations_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[23]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[24]},
 				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_control_objectives_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[24]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[25]},
 				RefColumns: []*schema.Column{ControlObjectivesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_custom_type_enums_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[25]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[26]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_email_templates_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[26]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[27]},
 				RefColumns: []*schema.Column{EmailTemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_evidences_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[27]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[28]},
 				RefColumns: []*schema.Column{EvidencesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_groups_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[28]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[29]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_identity_holders_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[29]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[30]},
 				RefColumns: []*schema.Column{IdentityHoldersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_integrations_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[30]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[31]},
 				RefColumns: []*schema.Column{IntegrationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_mapped_controls_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[31]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[32]},
 				RefColumns: []*schema.Column{MappedControlsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_narratives_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[32]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[33]},
 				RefColumns: []*schema.Column{NarrativesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_organizations_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[33]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[34]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_platforms_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[34]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[35]},
 				RefColumns: []*schema.Column{PlatformsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_programs_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[35]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[36]},
 				RefColumns: []*schema.Column{ProgramsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_reviews_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[36]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[37]},
 				RefColumns: []*schema.Column{ReviewsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_scans_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[37]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[38]},
 				RefColumns: []*schema.Column{ScansColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_subcontrols_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[38]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[39]},
 				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_system_details_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[39]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[40]},
 				RefColumns: []*schema.Column{SystemDetailsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_tag_definitions_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[40]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[41]},
 				RefColumns: []*schema.Column{TagDefinitionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_tasks_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[41]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[42]},
 				RefColumns: []*schema.Column{TasksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_templates_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[42]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[43]},
 				RefColumns: []*schema.Column{TemplatesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "integration_runs_vendor_risk_scores_integration_runs",
-				Columns:    []*schema.Column{IntegrationRunsColumns[43]},
+				Columns:    []*schema.Column{IntegrationRunsColumns[44]},
 				RefColumns: []*schema.Column{VendorRiskScoresColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -5560,12 +5588,12 @@ var (
 			{
 				Name:    "integration_run_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationRunsColumns[33]},
+				Columns: []*schema.Column{IntegrationRunsColumns[34]},
 			},
 			{
 				Name:    "integrationrun_integration_id_started_at",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationRunsColumns[30], IntegrationRunsColumns[13]},
+				Columns: []*schema.Column{IntegrationRunsColumns[31], IntegrationRunsColumns[13]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -5573,7 +5601,7 @@ var (
 			{
 				Name:    "integrationrun_integration_id_operation_name_finished_at",
 				Unique:  false,
-				Columns: []*schema.Column{IntegrationRunsColumns[30], IntegrationRunsColumns[8], IntegrationRunsColumns[14]},
+				Columns: []*schema.Column{IntegrationRunsColumns[31], IntegrationRunsColumns[8], IntegrationRunsColumns[14]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL AND status = 'SUCCESS' AND finished_at IS NOT NULL",
 				},
@@ -6085,6 +6113,9 @@ var (
 		{Name: "note_ref", Type: field.TypeString, Nullable: true},
 		{Name: "is_edited", Type: field.TypeBool, Default: false},
 		{Name: "notify_subscribers", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "update_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"GENERAL", "COMPLIANCE_PROGRESS", "SECURITY", "CHANGE", "SUBPROCESSOR"}, Default: "GENERAL"},
+		{Name: "display_date", Type: field.TypeTime, Nullable: true},
+		{Name: "is_public", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
 		{Name: "control_comments", Type: field.TypeString, Nullable: true},
 		{Name: "control_implementation_comments", Type: field.TypeString, Nullable: true},
@@ -6112,103 +6143,103 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "notes_controls_comments",
-				Columns:    []*schema.Column{NotesColumns[16]},
+				Columns:    []*schema.Column{NotesColumns[19]},
 				RefColumns: []*schema.Column{ControlsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_control_implementations_comments",
-				Columns:    []*schema.Column{NotesColumns[17]},
+				Columns:    []*schema.Column{NotesColumns[20]},
 				RefColumns: []*schema.Column{ControlImplementationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_discussions_comments",
-				Columns:    []*schema.Column{NotesColumns[18]},
+				Columns:    []*schema.Column{NotesColumns[21]},
 				RefColumns: []*schema.Column{DiscussionsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_entities_notes",
-				Columns:    []*schema.Column{NotesColumns[19]},
+				Columns:    []*schema.Column{NotesColumns[22]},
 				RefColumns: []*schema.Column{EntitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_evidences_comments",
-				Columns:    []*schema.Column{NotesColumns[20]},
+				Columns:    []*schema.Column{NotesColumns[23]},
 				RefColumns: []*schema.Column{EvidencesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_findings_comments",
-				Columns:    []*schema.Column{NotesColumns[21]},
+				Columns:    []*schema.Column{NotesColumns[24]},
 				RefColumns: []*schema.Column{FindingsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_internal_policies_comments",
-				Columns:    []*schema.Column{NotesColumns[22]},
+				Columns:    []*schema.Column{NotesColumns[25]},
 				RefColumns: []*schema.Column{InternalPoliciesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_organizations_notes",
-				Columns:    []*schema.Column{NotesColumns[23]},
+				Columns:    []*schema.Column{NotesColumns[26]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_procedures_comments",
-				Columns:    []*schema.Column{NotesColumns[24]},
+				Columns:    []*schema.Column{NotesColumns[27]},
 				RefColumns: []*schema.Column{ProceduresColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_programs_notes",
-				Columns:    []*schema.Column{NotesColumns[25]},
+				Columns:    []*schema.Column{NotesColumns[28]},
 				RefColumns: []*schema.Column{ProgramsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_remediations_comments",
-				Columns:    []*schema.Column{NotesColumns[26]},
+				Columns:    []*schema.Column{NotesColumns[29]},
 				RefColumns: []*schema.Column{RemediationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_reviews_comments",
-				Columns:    []*schema.Column{NotesColumns[27]},
+				Columns:    []*schema.Column{NotesColumns[30]},
 				RefColumns: []*schema.Column{ReviewsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_risks_comments",
-				Columns:    []*schema.Column{NotesColumns[28]},
+				Columns:    []*schema.Column{NotesColumns[31]},
 				RefColumns: []*schema.Column{RisksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_subcontrols_comments",
-				Columns:    []*schema.Column{NotesColumns[29]},
+				Columns:    []*schema.Column{NotesColumns[32]},
 				RefColumns: []*schema.Column{SubcontrolsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_tasks_comments",
-				Columns:    []*schema.Column{NotesColumns[30]},
+				Columns:    []*schema.Column{NotesColumns[33]},
 				RefColumns: []*schema.Column{TasksColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_trust_centers_posts",
-				Columns:    []*schema.Column{NotesColumns[31]},
+				Columns:    []*schema.Column{NotesColumns[34]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "notes_vulnerabilities_comments",
-				Columns:    []*schema.Column{NotesColumns[32]},
+				Columns:    []*schema.Column{NotesColumns[35]},
 				RefColumns: []*schema.Column{VulnerabilitiesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -6217,22 +6248,22 @@ var (
 			{
 				Name:    "note_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NotesColumns[31]},
+				Columns: []*schema.Column{NotesColumns[34]},
 			},
 			{
 				Name:    "note_discussion_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NotesColumns[18]},
+				Columns: []*schema.Column{NotesColumns[21]},
 			},
 			{
 				Name:    "note_display_id_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{NotesColumns[8], NotesColumns[23]},
+				Columns: []*schema.Column{NotesColumns[8], NotesColumns[26]},
 			},
 			{
 				Name:    "note_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{NotesColumns[23]},
+				Columns: []*schema.Column{NotesColumns[26]},
 			},
 		},
 	}
@@ -9121,6 +9152,7 @@ var (
 		{Name: "secret", Type: field.TypeBytes},
 		{Name: "unsubscribed", Type: field.TypeBool, Default: false},
 		{Name: "send_attempts", Type: field.TypeInt, Default: 1},
+		{Name: "subscription_types", Type: field.TypeJSON, Nullable: true},
 		{Name: "contact_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
@@ -9134,25 +9166,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "subscribers_contacts_subscribers",
-				Columns:    []*schema.Column{SubscribersColumns[19]},
+				Columns:    []*schema.Column{SubscribersColumns[20]},
 				RefColumns: []*schema.Column{ContactsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subscribers_organizations_subscribers",
-				Columns:    []*schema.Column{SubscribersColumns[20]},
+				Columns:    []*schema.Column{SubscribersColumns[21]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subscribers_trust_centers_subscribers",
-				Columns:    []*schema.Column{SubscribersColumns[21]},
+				Columns:    []*schema.Column{SubscribersColumns[22]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "subscribers_users_subscribers",
-				Columns:    []*schema.Column{SubscribersColumns[22]},
+				Columns:    []*schema.Column{SubscribersColumns[23]},
 				RefColumns: []*schema.Column{UsersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -9161,27 +9193,27 @@ var (
 			{
 				Name:    "subscriber_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{SubscribersColumns[21]},
+				Columns: []*schema.Column{SubscribersColumns[22]},
 			},
 			{
 				Name:    "subscriber_contact_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{SubscribersColumns[19]},
+				Columns: []*schema.Column{SubscribersColumns[20]},
 			},
 			{
 				Name:    "subscriber_user_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{SubscribersColumns[22]},
+				Columns: []*schema.Column{SubscribersColumns[23]},
 			},
 			{
 				Name:    "subscriber_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{SubscribersColumns[20]},
+				Columns: []*schema.Column{SubscribersColumns[21]},
 			},
 			{
 				Name:    "subscriber_email_owner_id",
 				Unique:  true,
-				Columns: []*schema.Column{SubscribersColumns[9], SubscribersColumns[20]},
+				Columns: []*schema.Column{SubscribersColumns[9], SubscribersColumns[21]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL and unsubscribed = false and trust_center_id IS NULL",
 				},
@@ -9189,7 +9221,7 @@ var (
 			{
 				Name:    "subscriber_email_trust_center_id",
 				Unique:  true,
-				Columns: []*schema.Column{SubscribersColumns[9], SubscribersColumns[21]},
+				Columns: []*schema.Column{SubscribersColumns[9], SubscribersColumns[22]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL and unsubscribed = false and trust_center_id IS NOT NULL",
 				},
@@ -9830,6 +9862,7 @@ var (
 		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
 		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "date_attained", Type: field.TypeTime, Nullable: true},
 		{Name: "standard_id", Type: field.TypeString},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 	}
@@ -9841,13 +9874,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_compliances_standards_trust_center_compliances",
-				Columns:    []*schema.Column{TrustCenterCompliancesColumns[9]},
+				Columns:    []*schema.Column{TrustCenterCompliancesColumns[10]},
 				RefColumns: []*schema.Column{StandardsColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "trust_center_compliances_trust_centers_trust_center_compliances",
-				Columns:    []*schema.Column{TrustCenterCompliancesColumns[10]},
+				Columns:    []*schema.Column{TrustCenterCompliancesColumns[11]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -9856,12 +9889,12 @@ var (
 			{
 				Name:    "trust_center_compliance_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterCompliancesColumns[10]},
+				Columns: []*schema.Column{TrustCenterCompliancesColumns[11]},
 			},
 			{
 				Name:    "trustcentercompliance_standard_id_trust_center_id",
 				Unique:  true,
-				Columns: []*schema.Column{TrustCenterCompliancesColumns[9], TrustCenterCompliancesColumns[10]},
+				Columns: []*schema.Column{TrustCenterCompliancesColumns[10], TrustCenterCompliancesColumns[11]},
 				Annotation: &entsql.IndexAnnotation{
 					Where: "deleted_at is NULL",
 				},
@@ -9886,6 +9919,7 @@ var (
 		{Name: "visibility", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLICLY_VISIBLE", "PROTECTED", "NOT_VISIBLE"}, Default: "NOT_VISIBLE"},
 		{Name: "agreement_required", Type: field.TypeBool, Default: true},
 		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "AUTOMATIC"},
+		{Name: "last_updated", Type: field.TypeTime, Nullable: true},
 		{Name: "standard_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "trust_center_doc_kind_id", Type: field.TypeString, Nullable: true},
@@ -9900,31 +9934,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_docs_standards_trust_center_docs",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[16]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[17]},
 				RefColumns: []*schema.Column{StandardsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_trust_centers_trust_center_docs",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[17]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[18]},
 				RefColumns: []*schema.Column{TrustCentersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_custom_type_enums_trust_center_doc_kind",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[18]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[19]},
 				RefColumns: []*schema.Column{CustomTypeEnumsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_files_file",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[19]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[20]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_docs_files_original_file",
-				Columns:    []*schema.Column{TrustCenterDocsColumns[20]},
+				Columns:    []*schema.Column{TrustCenterDocsColumns[21]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -9933,22 +9967,22 @@ var (
 			{
 				Name:    "trust_center_doc_trust_center_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[17]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[18]},
 			},
 			{
 				Name:    "trust_center_doc_standard_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[16]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[17]},
 			},
 			{
 				Name:    "trust_center_doc_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[19]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[20]},
 			},
 			{
 				Name:    "trust_center_doc_original_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterDocsColumns[20]},
+				Columns: []*schema.Column{TrustCenterDocsColumns[21]},
 			},
 		},
 	}
@@ -10206,7 +10240,19 @@ var (
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
 		{Name: "auto_approval_rules", Type: field.TypeJSON, Nullable: true},
-		{Name: "package_overview", Type: field.TypeJSON, Nullable: true},
+		{Name: "product_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "secure_configuration_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "programmatic_access_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "contacts", Type: field.TypeJSON, Nullable: true},
+		{Name: "service_overview", Type: field.TypeJSON, Nullable: true},
+		{Name: "service_model", Type: field.TypeEnum, Nullable: true, Enums: []string{"SAAS", "PAAS", "IAAS"}},
+		{Name: "deployment_model", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLIC_CLOUD", "GOVERNMENT_ONLY_CLOUD", "HYBRID_CLOUD", "COMMUNITY_CLOUD", "GOVERNMENT_COMMUNITY_CLOUD"}},
+		{Name: "business_category", Type: field.TypeEnum, Nullable: true, Enums: []string{"ACCOUNTING", "ANALYTICS", "ARTIFICIAL_INTELLIGENCE", "COLLABORATION", "COMMUNICATION", "CONSTRUCTION", "CONTACT_CENTER", "CONTENT_MANAGEMENT_SYSTEM", "CUSTOMER_RELATIONS_MANAGEMENT", "CUSTOMER_SERVICE", "CYBERSECURITY_AND_RISK_MANAGEMENT", "DATA_MANAGEMENT", "DESIGN_AND_MULTIMEDIA", "DEVELOPMENT_TOOLS", "EDUCATION_AND_TRAINING", "FINANCE", "FLEET_MANAGEMENT", "GOVERNANCE_RISK_AND_COMPLIANCE", "GRANT_MANAGEMENT", "HEALTH_AND_WELLNESS", "HUMAN_RESOURCES", "LAW_ENFORCEMENT", "LEARNING_MANAGEMENT", "LEGAL_AND_POLICY", "MARKETING_AND_SALES", "MEDIA", "MOBILE_DEVICE_MANAGEMENT", "NETWORK_MANAGEMENT", "OPERATIONS_MANAGEMENT", "RESEARCH", "STORAGE", "SYSTEM_ADMINISTRATION", "TALENT_DEVELOPMENT", "TALENT_MANAGEMENT", "TRAVEL_MANAGEMENT", "VIRTUAL_PRIVATE_NETWORK"}},
+		{Name: "certification_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"TWENTY_X", "REV5"}},
+		{Name: "certification_path", Type: field.TypeEnum, Nullable: true, Enums: []string{"PROGRAM", "AGENCY"}},
+		{Name: "certification_class", Type: field.TypeEnum, Nullable: true, Enums: []string{"A", "B", "C", "D"}},
+		{Name: "services", Type: field.TypeJSON, Nullable: true},
+		{Name: "api_access_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "disable_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "logo_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "favicon_local_file_id", Type: field.TypeString, Nullable: true},
@@ -10222,31 +10268,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_settings_files_logo_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[38]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[50]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_files_favicon_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[39]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[51]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_files_hero_image_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[40]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[52]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_groups_nda_approver_group",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[41]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[53]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_groups_access_approver_group",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[42]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[54]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10255,27 +10301,27 @@ var (
 			{
 				Name:    "trust_center_setting_logo_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[38]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[50]},
 			},
 			{
 				Name:    "trust_center_setting_favicon_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[39]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[51]},
 			},
 			{
 				Name:    "trust_center_setting_hero_image_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[40]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[52]},
 			},
 			{
 				Name:    "trust_center_setting_nda_approver_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[41]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[53]},
 			},
 			{
 				Name:    "trust_center_setting_access_approver_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[42]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[54]},
 			},
 			{
 				Name:    "trustcentersetting_trust_center_id_environment",
@@ -18731,31 +18777,32 @@ func init() {
 	IntegrationsTable.ForeignKeys[3].RefTable = CustomTypeEnumsTable
 	IntegrationsTable.ForeignKeys[4].RefTable = OrganizationsTable
 	IntegrationsTable.ForeignKeys[5].RefTable = PlatformsTable
-	IntegrationRunsTable.ForeignKeys[0].RefTable = AssessmentsTable
-	IntegrationRunsTable.ForeignKeys[1].RefTable = AssessmentPoliciesTable
-	IntegrationRunsTable.ForeignKeys[2].RefTable = CampaignsTable
-	IntegrationRunsTable.ForeignKeys[3].RefTable = ControlsTable
-	IntegrationRunsTable.ForeignKeys[4].RefTable = ControlImplementationsTable
-	IntegrationRunsTable.ForeignKeys[5].RefTable = ControlObjectivesTable
-	IntegrationRunsTable.ForeignKeys[6].RefTable = CustomTypeEnumsTable
-	IntegrationRunsTable.ForeignKeys[7].RefTable = EmailTemplatesTable
-	IntegrationRunsTable.ForeignKeys[8].RefTable = EvidencesTable
-	IntegrationRunsTable.ForeignKeys[9].RefTable = GroupsTable
-	IntegrationRunsTable.ForeignKeys[10].RefTable = IdentityHoldersTable
-	IntegrationRunsTable.ForeignKeys[11].RefTable = IntegrationsTable
-	IntegrationRunsTable.ForeignKeys[12].RefTable = MappedControlsTable
-	IntegrationRunsTable.ForeignKeys[13].RefTable = NarrativesTable
-	IntegrationRunsTable.ForeignKeys[14].RefTable = OrganizationsTable
-	IntegrationRunsTable.ForeignKeys[15].RefTable = PlatformsTable
-	IntegrationRunsTable.ForeignKeys[16].RefTable = ProgramsTable
-	IntegrationRunsTable.ForeignKeys[17].RefTable = ReviewsTable
-	IntegrationRunsTable.ForeignKeys[18].RefTable = ScansTable
-	IntegrationRunsTable.ForeignKeys[19].RefTable = SubcontrolsTable
-	IntegrationRunsTable.ForeignKeys[20].RefTable = SystemDetailsTable
-	IntegrationRunsTable.ForeignKeys[21].RefTable = TagDefinitionsTable
-	IntegrationRunsTable.ForeignKeys[22].RefTable = TasksTable
-	IntegrationRunsTable.ForeignKeys[23].RefTable = TemplatesTable
-	IntegrationRunsTable.ForeignKeys[24].RefTable = VendorRiskScoresTable
+	IntegrationRunsTable.ForeignKeys[0].RefTable = AccessEventsTable
+	IntegrationRunsTable.ForeignKeys[1].RefTable = AssessmentsTable
+	IntegrationRunsTable.ForeignKeys[2].RefTable = AssessmentPoliciesTable
+	IntegrationRunsTable.ForeignKeys[3].RefTable = CampaignsTable
+	IntegrationRunsTable.ForeignKeys[4].RefTable = ControlsTable
+	IntegrationRunsTable.ForeignKeys[5].RefTable = ControlImplementationsTable
+	IntegrationRunsTable.ForeignKeys[6].RefTable = ControlObjectivesTable
+	IntegrationRunsTable.ForeignKeys[7].RefTable = CustomTypeEnumsTable
+	IntegrationRunsTable.ForeignKeys[8].RefTable = EmailTemplatesTable
+	IntegrationRunsTable.ForeignKeys[9].RefTable = EvidencesTable
+	IntegrationRunsTable.ForeignKeys[10].RefTable = GroupsTable
+	IntegrationRunsTable.ForeignKeys[11].RefTable = IdentityHoldersTable
+	IntegrationRunsTable.ForeignKeys[12].RefTable = IntegrationsTable
+	IntegrationRunsTable.ForeignKeys[13].RefTable = MappedControlsTable
+	IntegrationRunsTable.ForeignKeys[14].RefTable = NarrativesTable
+	IntegrationRunsTable.ForeignKeys[15].RefTable = OrganizationsTable
+	IntegrationRunsTable.ForeignKeys[16].RefTable = PlatformsTable
+	IntegrationRunsTable.ForeignKeys[17].RefTable = ProgramsTable
+	IntegrationRunsTable.ForeignKeys[18].RefTable = ReviewsTable
+	IntegrationRunsTable.ForeignKeys[19].RefTable = ScansTable
+	IntegrationRunsTable.ForeignKeys[20].RefTable = SubcontrolsTable
+	IntegrationRunsTable.ForeignKeys[21].RefTable = SystemDetailsTable
+	IntegrationRunsTable.ForeignKeys[22].RefTable = TagDefinitionsTable
+	IntegrationRunsTable.ForeignKeys[23].RefTable = TasksTable
+	IntegrationRunsTable.ForeignKeys[24].RefTable = TemplatesTable
+	IntegrationRunsTable.ForeignKeys[25].RefTable = VendorRiskScoresTable
 	IntegrationWebhooksTable.ForeignKeys[0].RefTable = IntegrationsTable
 	IntegrationWebhooksTable.ForeignKeys[1].RefTable = OrganizationsTable
 	InternalPoliciesTable.ForeignKeys[0].RefTable = CustomTypeEnumsTable

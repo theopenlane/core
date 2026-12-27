@@ -55,6 +55,8 @@ const (
 	FieldUnsubscribed = "unsubscribed"
 	// FieldSendAttempts holds the string denoting the send_attempts field in the database.
 	FieldSendAttempts = "send_attempts"
+	// FieldSubscriptionTypes holds the string denoting the subscription_types field in the database.
+	FieldSubscriptionTypes = "subscription_types"
 	// FieldContactID holds the string denoting the contact_id field in the database.
 	FieldContactID = "contact_id"
 	// FieldUserID holds the string denoting the user_id field in the database.
@@ -138,6 +140,7 @@ var Columns = []string{
 	FieldSecret,
 	FieldUnsubscribed,
 	FieldSendAttempts,
+	FieldSubscriptionTypes,
 	FieldContactID,
 	FieldUserID,
 }
@@ -164,7 +167,7 @@ func ValidColumn(column string) bool {
 //
 //	import _ "github.com/theopenlane/core/v2/internal/ent/generated/runtime"
 var (
-	Hooks        [8]ent.Hook
+	Hooks        [9]ent.Hook
 	Interceptors [3]ent.Interceptor
 	Policy       ent.Policy
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.

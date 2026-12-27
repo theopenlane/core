@@ -15165,6 +15165,18 @@ func (m *NoteMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetNotifySubscribers(notifySubscribers)
 	}
 
+	if updateType, exists := m.UpdateType(); exists {
+		create = create.SetUpdateType(updateType)
+	}
+
+	if displayDate, exists := m.DisplayDate(); exists {
+		create = create.SetNillableDisplayDate(&displayDate)
+	}
+
+	if isPublic, exists := m.IsPublic(); exists {
+		create = create.SetIsPublic(isPublic)
+	}
+
 	if notifiedAt, exists := m.NotifiedAt(); exists {
 		create = create.SetNillableNotifiedAt(&notifiedAt)
 	}
@@ -15305,6 +15317,24 @@ func (m *NoteMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNotifySubscribers(note.NotifySubscribers)
 		}
 
+		if updateType, exists := m.UpdateType(); exists {
+			create = create.SetUpdateType(updateType)
+		} else {
+			create = create.SetUpdateType(note.UpdateType)
+		}
+
+		if displayDate, exists := m.DisplayDate(); exists {
+			create = create.SetNillableDisplayDate(&displayDate)
+		} else {
+			create = create.SetNillableDisplayDate(note.DisplayDate)
+		}
+
+		if isPublic, exists := m.IsPublic(); exists {
+			create = create.SetIsPublic(isPublic)
+		} else {
+			create = create.SetIsPublic(note.IsPublic)
+		}
+
 		if notifiedAt, exists := m.NotifiedAt(); exists {
 			create = create.SetNillableNotifiedAt(&notifiedAt)
 		} else {
@@ -15366,6 +15396,9 @@ func (m *NoteMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetIsEdited(note.IsEdited).
 			SetTrustCenterID(note.TrustCenterID).
 			SetNotifySubscribers(note.NotifySubscribers).
+			SetUpdateType(note.UpdateType).
+			SetNillableDisplayDate(note.DisplayDate).
+			SetIsPublic(note.IsPublic).
 			SetNillableNotifiedAt(note.NotifiedAt).
 			Save(ctx)
 		if err != nil {
@@ -26005,6 +26038,10 @@ func (m *TrustCenterComplianceMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetTrustCenterID(trustCenterID)
 	}
 
+	if dateAttained, exists := m.DateAttained(); exists {
+		create = create.SetNillableDateAttained(&dateAttained)
+	}
+
 	_, err := create.Save(ctx)
 
 	return err
@@ -26099,6 +26136,12 @@ func (m *TrustCenterComplianceMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetTrustCenterID(trustcentercompliance.TrustCenterID)
 		}
 
+		if dateAttained, exists := m.DateAttained(); exists {
+			create = create.SetNillableDateAttained(&dateAttained)
+		} else {
+			create = create.SetNillableDateAttained(trustcentercompliance.DateAttained)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -26147,6 +26190,7 @@ func (m *TrustCenterComplianceMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetTags(trustcentercompliance.Tags).
 			SetStandardID(trustcentercompliance.StandardID).
 			SetTrustCenterID(trustcentercompliance.TrustCenterID).
+			SetNillableDateAttained(trustcentercompliance.DateAttained).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -26263,6 +26307,10 @@ func (m *TrustCenterDocMutation) CreateHistoryFromCreate(ctx context.Context) er
 
 	if standardID, exists := m.StandardID(); exists {
 		create = create.SetStandardID(standardID)
+	}
+
+	if lastUpdated, exists := m.LastUpdated(); exists {
+		create = create.SetNillableLastUpdated(&lastUpdated)
 	}
 
 	_, err := create.Save(ctx)
@@ -26419,6 +26467,12 @@ func (m *TrustCenterDocMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetStandardID(trustcenterdoc.StandardID)
 		}
 
+		if lastUpdated, exists := m.LastUpdated(); exists {
+			create = create.SetNillableLastUpdated(&lastUpdated)
+		} else {
+			create = create.SetNillableLastUpdated(trustcenterdoc.LastUpdated)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -26477,6 +26531,7 @@ func (m *TrustCenterDocMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetAgreementRequired(trustcenterdoc.AgreementRequired).
 			SetApprovalMethod(trustcenterdoc.ApprovalMethod).
 			SetStandardID(trustcenterdoc.StandardID).
+			SetNillableLastUpdated(trustcenterdoc.LastUpdated).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -27533,8 +27588,56 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetAutoApprovalRules(autoApprovalRules)
 	}
 
-	if packageOverview, exists := m.PackageOverview(); exists {
-		create = create.SetPackageOverview(packageOverview)
+	if productURL, exists := m.ProductURL(); exists {
+		create = create.SetNillableProductURL(&productURL)
+	}
+
+	if secureConfigurationURL, exists := m.SecureConfigurationURL(); exists {
+		create = create.SetNillableSecureConfigurationURL(&secureConfigurationURL)
+	}
+
+	if programmaticAccessURL, exists := m.ProgrammaticAccessURL(); exists {
+		create = create.SetNillableProgrammaticAccessURL(&programmaticAccessURL)
+	}
+
+	if contacts, exists := m.Contacts(); exists {
+		create = create.SetContacts(contacts)
+	}
+
+	if serviceOverview, exists := m.ServiceOverview(); exists {
+		create = create.SetServiceOverview(serviceOverview)
+	}
+
+	if serviceModel, exists := m.ServiceModel(); exists {
+		create = create.SetNillableServiceModel(&serviceModel)
+	}
+
+	if deploymentModel, exists := m.DeploymentModel(); exists {
+		create = create.SetNillableDeploymentModel(&deploymentModel)
+	}
+
+	if businessCategory, exists := m.BusinessCategory(); exists {
+		create = create.SetNillableBusinessCategory(&businessCategory)
+	}
+
+	if certificationType, exists := m.CertificationType(); exists {
+		create = create.SetNillableCertificationType(&certificationType)
+	}
+
+	if certificationPath, exists := m.CertificationPath(); exists {
+		create = create.SetNillableCertificationPath(&certificationPath)
+	}
+
+	if certificationClass, exists := m.CertificationClass(); exists {
+		create = create.SetNillableCertificationClass(&certificationClass)
+	}
+
+	if services, exists := m.Services(); exists {
+		create = create.SetServices(services)
+	}
+
+	if apiAccessEnabled, exists := m.APIAccessEnabled(); exists {
+		create = create.SetAPIAccessEnabled(apiAccessEnabled)
 	}
 
 	if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
@@ -27815,10 +27918,82 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetAutoApprovalRules(trustcentersetting.AutoApprovalRules)
 		}
 
-		if packageOverview, exists := m.PackageOverview(); exists {
-			create = create.SetPackageOverview(packageOverview)
+		if productURL, exists := m.ProductURL(); exists {
+			create = create.SetNillableProductURL(&productURL)
 		} else {
-			create = create.SetPackageOverview(trustcentersetting.PackageOverview)
+			create = create.SetNillableProductURL(trustcentersetting.ProductURL)
+		}
+
+		if secureConfigurationURL, exists := m.SecureConfigurationURL(); exists {
+			create = create.SetNillableSecureConfigurationURL(&secureConfigurationURL)
+		} else {
+			create = create.SetNillableSecureConfigurationURL(trustcentersetting.SecureConfigurationURL)
+		}
+
+		if programmaticAccessURL, exists := m.ProgrammaticAccessURL(); exists {
+			create = create.SetNillableProgrammaticAccessURL(&programmaticAccessURL)
+		} else {
+			create = create.SetNillableProgrammaticAccessURL(trustcentersetting.ProgrammaticAccessURL)
+		}
+
+		if contacts, exists := m.Contacts(); exists {
+			create = create.SetContacts(contacts)
+		} else {
+			create = create.SetContacts(trustcentersetting.Contacts)
+		}
+
+		if serviceOverview, exists := m.ServiceOverview(); exists {
+			create = create.SetServiceOverview(serviceOverview)
+		} else {
+			create = create.SetServiceOverview(trustcentersetting.ServiceOverview)
+		}
+
+		if serviceModel, exists := m.ServiceModel(); exists {
+			create = create.SetNillableServiceModel(&serviceModel)
+		} else {
+			create = create.SetNillableServiceModel(trustcentersetting.ServiceModel)
+		}
+
+		if deploymentModel, exists := m.DeploymentModel(); exists {
+			create = create.SetNillableDeploymentModel(&deploymentModel)
+		} else {
+			create = create.SetNillableDeploymentModel(trustcentersetting.DeploymentModel)
+		}
+
+		if businessCategory, exists := m.BusinessCategory(); exists {
+			create = create.SetNillableBusinessCategory(&businessCategory)
+		} else {
+			create = create.SetNillableBusinessCategory(trustcentersetting.BusinessCategory)
+		}
+
+		if certificationType, exists := m.CertificationType(); exists {
+			create = create.SetNillableCertificationType(&certificationType)
+		} else {
+			create = create.SetNillableCertificationType(trustcentersetting.CertificationType)
+		}
+
+		if certificationPath, exists := m.CertificationPath(); exists {
+			create = create.SetNillableCertificationPath(&certificationPath)
+		} else {
+			create = create.SetNillableCertificationPath(trustcentersetting.CertificationPath)
+		}
+
+		if certificationClass, exists := m.CertificationClass(); exists {
+			create = create.SetNillableCertificationClass(&certificationClass)
+		} else {
+			create = create.SetNillableCertificationClass(trustcentersetting.CertificationClass)
+		}
+
+		if services, exists := m.Services(); exists {
+			create = create.SetServices(services)
+		} else {
+			create = create.SetServices(trustcentersetting.Services)
+		}
+
+		if apiAccessEnabled, exists := m.APIAccessEnabled(); exists {
+			create = create.SetAPIAccessEnabled(apiAccessEnabled)
+		} else {
+			create = create.SetAPIAccessEnabled(trustcentersetting.APIAccessEnabled)
 		}
 
 		if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
@@ -27905,7 +28080,19 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetNoindexDefaultDomain(trustcentersetting.NoindexDefaultDomain).
 			SetEnableAutoApproval(trustcentersetting.EnableAutoApproval).
 			SetAutoApprovalRules(trustcentersetting.AutoApprovalRules).
-			SetPackageOverview(trustcentersetting.PackageOverview).
+			SetNillableProductURL(trustcentersetting.ProductURL).
+			SetNillableSecureConfigurationURL(trustcentersetting.SecureConfigurationURL).
+			SetNillableProgrammaticAccessURL(trustcentersetting.ProgrammaticAccessURL).
+			SetContacts(trustcentersetting.Contacts).
+			SetServiceOverview(trustcentersetting.ServiceOverview).
+			SetNillableServiceModel(trustcentersetting.ServiceModel).
+			SetNillableDeploymentModel(trustcentersetting.DeploymentModel).
+			SetNillableBusinessCategory(trustcentersetting.BusinessCategory).
+			SetNillableCertificationType(trustcentersetting.CertificationType).
+			SetNillableCertificationPath(trustcentersetting.CertificationPath).
+			SetNillableCertificationClass(trustcentersetting.CertificationClass).
+			SetServices(trustcentersetting.Services).
+			SetAPIAccessEnabled(trustcentersetting.APIAccessEnabled).
 			SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain).
 			Save(ctx)
 		if err != nil {

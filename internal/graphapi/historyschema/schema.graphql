@@ -3011,10 +3011,6 @@ input CampaignTargetHistoryWhereInput {
 	ownerIDContainsFold: String
 }
 """
-CertificationPackageOverview JSON object
-"""
-scalar CertificationPackageOverview
-"""
 Change is a difference between two updates to an object used by
 the audit history resolvers
 """
@@ -10524,6 +10520,18 @@ type NoteHistory implements Node {
 	"""
 	notifySubscribers: Boolean
 	"""
+	kind of update a trust center post is
+	"""
+	updateType: NoteHistoryTrustCenterUpdateType
+	"""
+	date shown with a trust center post, required for a compliance progress update as the date it was accomplished
+	"""
+	displayDate: DateTime
+	"""
+	whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
+	"""
+	isPublic: Boolean
+	"""
 	when subscribers were notified about this post
 	"""
 	notifiedAt: Time
@@ -10586,6 +10594,16 @@ enum NoteHistoryOrderField {
 	history_time
 	created_at
 	updated_at
+}
+"""
+NoteHistoryTrustCenterUpdateType is enum for the field update_type
+"""
+enum NoteHistoryTrustCenterUpdateType @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterUpdateType") {
+	GENERAL
+	COMPLIANCE_PROGRESS
+	SECURITY
+	CHANGE
+	SUBPROCESSOR
 }
 """
 NoteHistoryWhereInput is used for filtering NoteHistory objects.
@@ -19685,6 +19703,10 @@ type TrustCenterComplianceHistory implements Node {
 	ID of the trust center
 	"""
 	trustCenterID: String
+	"""
+	date the compliance with the standard was attained
+	"""
+	dateAttained: DateTime
 }
 """
 A connection to a list of items.
@@ -19854,6 +19876,10 @@ input TrustCenterComplianceHistoryWhereInput {
 	updatedByImpersonatorEqualFold: String
 	updatedByImpersonatorContainsFold: String
 }
+"""
+TrustCenterContact JSON object
+"""
+scalar TrustCenterContact
 type TrustCenterDocHistory implements Node {
 	id: ID!
 	historyTime: Time!
@@ -19919,6 +19945,10 @@ type TrustCenterDocHistory implements Node {
 	ID of the standard
 	"""
 	standardID: String
+	"""
+	date the document was last updated, shown alongside the document on the trust center
+	"""
+	lastUpdated: DateTime
 }
 """
 TrustCenterDocHistoryAccessGrantApprovalMethod is enum for the field approval_method
@@ -21030,6 +21060,14 @@ input TrustCenterNDARequestHistoryWhereInput {
 	updatedByImpersonatorContainsFold: String
 }
 scalar TrustCenterNDARequestSetting
+"""
+TrustCenterService JSON object
+"""
+scalar TrustCenterService
+"""
+TrustCenterServiceOverview JSON object
+"""
+scalar TrustCenterServiceOverview
 type TrustCenterSettingHistory implements Node {
 	id: ID!
 	historyTime: Time!
@@ -21176,9 +21214,57 @@ type TrustCenterSettingHistory implements Node {
 	"""
 	autoApprovalRules: TrustCenterNDARequestSetting
 	"""
-	published certification package overview
+	URL to the website of the product or service the trust center covers
 	"""
-	packageOverview: CertificationPackageOverview
+	productURL: String
+	"""
+	URL to the guidance for configuring the product or service securely
+	"""
+	secureConfigurationURL: String
+	"""
+	URL to the programmatic access to the trust center
+	"""
+	programmaticAccessURL: String
+	"""
+	points of contact shown on the trust center
+	"""
+	contacts: [TrustCenterContact!]
+	"""
+	overview of the service offering the trust center represents
+	"""
+	serviceOverview: TrustCenterServiceOverview
+	"""
+	how the service offering is delivered
+	"""
+	serviceModel: TrustCenterSettingHistoryTrustCenterServiceModel
+	"""
+	where the service offering runs
+	"""
+	deploymentModel: TrustCenterSettingHistoryTrustCenterDeploymentModel
+	"""
+	business category the service offering falls in
+	"""
+	businessCategory: TrustCenterSettingHistoryTrustCenterBusinessCategory
+	"""
+	variant of the FedRAMP program the service offering is certified under
+	"""
+	certificationType: TrustCenterSettingHistoryTrustCenterCertificationType
+	"""
+	route the service offering takes through the FedRAMP program
+	"""
+	certificationPath: TrustCenterSettingHistoryTrustCenterCertificationPath
+	"""
+	class of the FedRAMP certification of the service offering
+	"""
+	certificationClass: TrustCenterSettingHistoryTrustCenterCertificationClass
+	"""
+	named services within the offering the trust center represents
+	"""
+	services: [TrustCenterService!]
+	"""
+	whether holders of an access grant can create API tokens and read the trust center documents programmatically
+	"""
+	apiAccessEnabled: Boolean
 	"""
 	if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	"""
@@ -21244,11 +21330,93 @@ enum TrustCenterSettingHistoryOrderField {
 	updated_at
 }
 """
+TrustCenterSettingHistoryTrustCenterBusinessCategory is enum for the field business_category
+"""
+enum TrustCenterSettingHistoryTrustCenterBusinessCategory @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterBusinessCategory") {
+	ACCOUNTING
+	ANALYTICS
+	ARTIFICIAL_INTELLIGENCE
+	COLLABORATION
+	COMMUNICATION
+	CONSTRUCTION
+	CONTACT_CENTER
+	CONTENT_MANAGEMENT_SYSTEM
+	CUSTOMER_RELATIONS_MANAGEMENT
+	CUSTOMER_SERVICE
+	CYBERSECURITY_AND_RISK_MANAGEMENT
+	DATA_MANAGEMENT
+	DESIGN_AND_MULTIMEDIA
+	DEVELOPMENT_TOOLS
+	EDUCATION_AND_TRAINING
+	FINANCE
+	FLEET_MANAGEMENT
+	GOVERNANCE_RISK_AND_COMPLIANCE
+	GRANT_MANAGEMENT
+	HEALTH_AND_WELLNESS
+	HUMAN_RESOURCES
+	LAW_ENFORCEMENT
+	LEARNING_MANAGEMENT
+	LEGAL_AND_POLICY
+	MARKETING_AND_SALES
+	MEDIA
+	MOBILE_DEVICE_MANAGEMENT
+	NETWORK_MANAGEMENT
+	OPERATIONS_MANAGEMENT
+	RESEARCH
+	STORAGE
+	SYSTEM_ADMINISTRATION
+	TALENT_DEVELOPMENT
+	TALENT_MANAGEMENT
+	TRAVEL_MANAGEMENT
+	VIRTUAL_PRIVATE_NETWORK
+}
+"""
+TrustCenterSettingHistoryTrustCenterCertificationClass is enum for the field certification_class
+"""
+enum TrustCenterSettingHistoryTrustCenterCertificationClass @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationClass") {
+	A
+	B
+	C
+	D
+}
+"""
+TrustCenterSettingHistoryTrustCenterCertificationPath is enum for the field certification_path
+"""
+enum TrustCenterSettingHistoryTrustCenterCertificationPath @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationPath") {
+	PROGRAM
+	AGENCY
+}
+"""
+TrustCenterSettingHistoryTrustCenterCertificationType is enum for the field certification_type
+"""
+enum TrustCenterSettingHistoryTrustCenterCertificationType @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationType") {
+	TWENTY_X
+	REV5
+}
+"""
+TrustCenterSettingHistoryTrustCenterDeploymentModel is enum for the field deployment_model
+"""
+enum TrustCenterSettingHistoryTrustCenterDeploymentModel @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterDeploymentModel") {
+	PUBLIC_CLOUD
+	GOVERNMENT_ONLY_CLOUD
+	HYBRID_CLOUD
+	COMMUNITY_CLOUD
+	GOVERNMENT_COMMUNITY_CLOUD
+}
+"""
 TrustCenterSettingHistoryTrustCenterEnvironment is enum for the field environment
 """
 enum TrustCenterSettingHistoryTrustCenterEnvironment @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterEnvironment") {
 	LIVE
 	PREVIEW
+}
+"""
+TrustCenterSettingHistoryTrustCenterServiceModel is enum for the field service_model
+"""
+enum TrustCenterSettingHistoryTrustCenterServiceModel @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterServiceModel") {
+	SAAS
+	PAAS
+	IAAS
 }
 """
 TrustCenterSettingHistoryTrustCenterThemeMode is enum for the field theme_mode
@@ -21568,6 +21736,10 @@ input TrustCenterSubprocessorHistoryWhereInput {
 	updatedByImpersonatorEqualFold: String
 	updatedByImpersonatorContainsFold: String
 }
+"""
+TrustCenterUpdateType is a kind of update posted to a trust center and offered to its subscribers
+"""
+scalar TrustCenterUpdateType
 type TrustCenterWatermarkConfigHistory implements Node {
 	id: ID!
 	historyTime: Time!

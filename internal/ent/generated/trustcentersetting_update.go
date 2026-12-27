@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
@@ -745,23 +746,259 @@ func (_u *TrustCenterSettingUpdate) ClearAutoApprovalRules() *TrustCenterSetting
 	return _u
 }
 
-// SetPackageOverview sets the "package_overview" field.
-func (_u *TrustCenterSettingUpdate) SetPackageOverview(v models.CertificationPackageOverview) *TrustCenterSettingUpdate {
-	_u.mutation.SetPackageOverview(v)
+// SetProductURL sets the "product_url" field.
+func (_u *TrustCenterSettingUpdate) SetProductURL(v string) *TrustCenterSettingUpdate {
+	_u.mutation.SetProductURL(v)
 	return _u
 }
 
-// SetNillablePackageOverview sets the "package_overview" field if the given value is not nil.
-func (_u *TrustCenterSettingUpdate) SetNillablePackageOverview(v *models.CertificationPackageOverview) *TrustCenterSettingUpdate {
+// SetNillableProductURL sets the "product_url" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableProductURL(v *string) *TrustCenterSettingUpdate {
 	if v != nil {
-		_u.SetPackageOverview(*v)
+		_u.SetProductURL(*v)
 	}
 	return _u
 }
 
-// ClearPackageOverview clears the value of the "package_overview" field.
-func (_u *TrustCenterSettingUpdate) ClearPackageOverview() *TrustCenterSettingUpdate {
-	_u.mutation.ClearPackageOverview()
+// ClearProductURL clears the value of the "product_url" field.
+func (_u *TrustCenterSettingUpdate) ClearProductURL() *TrustCenterSettingUpdate {
+	_u.mutation.ClearProductURL()
+	return _u
+}
+
+// SetSecureConfigurationURL sets the "secure_configuration_url" field.
+func (_u *TrustCenterSettingUpdate) SetSecureConfigurationURL(v string) *TrustCenterSettingUpdate {
+	_u.mutation.SetSecureConfigurationURL(v)
+	return _u
+}
+
+// SetNillableSecureConfigurationURL sets the "secure_configuration_url" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableSecureConfigurationURL(v *string) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetSecureConfigurationURL(*v)
+	}
+	return _u
+}
+
+// ClearSecureConfigurationURL clears the value of the "secure_configuration_url" field.
+func (_u *TrustCenterSettingUpdate) ClearSecureConfigurationURL() *TrustCenterSettingUpdate {
+	_u.mutation.ClearSecureConfigurationURL()
+	return _u
+}
+
+// SetProgrammaticAccessURL sets the "programmatic_access_url" field.
+func (_u *TrustCenterSettingUpdate) SetProgrammaticAccessURL(v string) *TrustCenterSettingUpdate {
+	_u.mutation.SetProgrammaticAccessURL(v)
+	return _u
+}
+
+// SetNillableProgrammaticAccessURL sets the "programmatic_access_url" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableProgrammaticAccessURL(v *string) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetProgrammaticAccessURL(*v)
+	}
+	return _u
+}
+
+// ClearProgrammaticAccessURL clears the value of the "programmatic_access_url" field.
+func (_u *TrustCenterSettingUpdate) ClearProgrammaticAccessURL() *TrustCenterSettingUpdate {
+	_u.mutation.ClearProgrammaticAccessURL()
+	return _u
+}
+
+// SetContacts sets the "contacts" field.
+func (_u *TrustCenterSettingUpdate) SetContacts(v []models.TrustCenterContact) *TrustCenterSettingUpdate {
+	_u.mutation.SetContacts(v)
+	return _u
+}
+
+// AppendContacts appends value to the "contacts" field.
+func (_u *TrustCenterSettingUpdate) AppendContacts(v []models.TrustCenterContact) *TrustCenterSettingUpdate {
+	_u.mutation.AppendContacts(v)
+	return _u
+}
+
+// ClearContacts clears the value of the "contacts" field.
+func (_u *TrustCenterSettingUpdate) ClearContacts() *TrustCenterSettingUpdate {
+	_u.mutation.ClearContacts()
+	return _u
+}
+
+// SetServiceOverview sets the "service_overview" field.
+func (_u *TrustCenterSettingUpdate) SetServiceOverview(v models.TrustCenterServiceOverview) *TrustCenterSettingUpdate {
+	_u.mutation.SetServiceOverview(v)
+	return _u
+}
+
+// SetNillableServiceOverview sets the "service_overview" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableServiceOverview(v *models.TrustCenterServiceOverview) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetServiceOverview(*v)
+	}
+	return _u
+}
+
+// ClearServiceOverview clears the value of the "service_overview" field.
+func (_u *TrustCenterSettingUpdate) ClearServiceOverview() *TrustCenterSettingUpdate {
+	_u.mutation.ClearServiceOverview()
+	return _u
+}
+
+// SetServiceModel sets the "service_model" field.
+func (_u *TrustCenterSettingUpdate) SetServiceModel(v enums.TrustCenterServiceModel) *TrustCenterSettingUpdate {
+	_u.mutation.SetServiceModel(v)
+	return _u
+}
+
+// SetNillableServiceModel sets the "service_model" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableServiceModel(v *enums.TrustCenterServiceModel) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetServiceModel(*v)
+	}
+	return _u
+}
+
+// ClearServiceModel clears the value of the "service_model" field.
+func (_u *TrustCenterSettingUpdate) ClearServiceModel() *TrustCenterSettingUpdate {
+	_u.mutation.ClearServiceModel()
+	return _u
+}
+
+// SetDeploymentModel sets the "deployment_model" field.
+func (_u *TrustCenterSettingUpdate) SetDeploymentModel(v enums.TrustCenterDeploymentModel) *TrustCenterSettingUpdate {
+	_u.mutation.SetDeploymentModel(v)
+	return _u
+}
+
+// SetNillableDeploymentModel sets the "deployment_model" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableDeploymentModel(v *enums.TrustCenterDeploymentModel) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetDeploymentModel(*v)
+	}
+	return _u
+}
+
+// ClearDeploymentModel clears the value of the "deployment_model" field.
+func (_u *TrustCenterSettingUpdate) ClearDeploymentModel() *TrustCenterSettingUpdate {
+	_u.mutation.ClearDeploymentModel()
+	return _u
+}
+
+// SetBusinessCategory sets the "business_category" field.
+func (_u *TrustCenterSettingUpdate) SetBusinessCategory(v enums.TrustCenterBusinessCategory) *TrustCenterSettingUpdate {
+	_u.mutation.SetBusinessCategory(v)
+	return _u
+}
+
+// SetNillableBusinessCategory sets the "business_category" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableBusinessCategory(v *enums.TrustCenterBusinessCategory) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetBusinessCategory(*v)
+	}
+	return _u
+}
+
+// ClearBusinessCategory clears the value of the "business_category" field.
+func (_u *TrustCenterSettingUpdate) ClearBusinessCategory() *TrustCenterSettingUpdate {
+	_u.mutation.ClearBusinessCategory()
+	return _u
+}
+
+// SetCertificationType sets the "certification_type" field.
+func (_u *TrustCenterSettingUpdate) SetCertificationType(v enums.TrustCenterCertificationType) *TrustCenterSettingUpdate {
+	_u.mutation.SetCertificationType(v)
+	return _u
+}
+
+// SetNillableCertificationType sets the "certification_type" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableCertificationType(v *enums.TrustCenterCertificationType) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetCertificationType(*v)
+	}
+	return _u
+}
+
+// ClearCertificationType clears the value of the "certification_type" field.
+func (_u *TrustCenterSettingUpdate) ClearCertificationType() *TrustCenterSettingUpdate {
+	_u.mutation.ClearCertificationType()
+	return _u
+}
+
+// SetCertificationPath sets the "certification_path" field.
+func (_u *TrustCenterSettingUpdate) SetCertificationPath(v enums.TrustCenterCertificationPath) *TrustCenterSettingUpdate {
+	_u.mutation.SetCertificationPath(v)
+	return _u
+}
+
+// SetNillableCertificationPath sets the "certification_path" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableCertificationPath(v *enums.TrustCenterCertificationPath) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetCertificationPath(*v)
+	}
+	return _u
+}
+
+// ClearCertificationPath clears the value of the "certification_path" field.
+func (_u *TrustCenterSettingUpdate) ClearCertificationPath() *TrustCenterSettingUpdate {
+	_u.mutation.ClearCertificationPath()
+	return _u
+}
+
+// SetCertificationClass sets the "certification_class" field.
+func (_u *TrustCenterSettingUpdate) SetCertificationClass(v enums.TrustCenterCertificationClass) *TrustCenterSettingUpdate {
+	_u.mutation.SetCertificationClass(v)
+	return _u
+}
+
+// SetNillableCertificationClass sets the "certification_class" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableCertificationClass(v *enums.TrustCenterCertificationClass) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetCertificationClass(*v)
+	}
+	return _u
+}
+
+// ClearCertificationClass clears the value of the "certification_class" field.
+func (_u *TrustCenterSettingUpdate) ClearCertificationClass() *TrustCenterSettingUpdate {
+	_u.mutation.ClearCertificationClass()
+	return _u
+}
+
+// SetServices sets the "services" field.
+func (_u *TrustCenterSettingUpdate) SetServices(v []models.TrustCenterService) *TrustCenterSettingUpdate {
+	_u.mutation.SetServices(v)
+	return _u
+}
+
+// AppendServices appends value to the "services" field.
+func (_u *TrustCenterSettingUpdate) AppendServices(v []models.TrustCenterService) *TrustCenterSettingUpdate {
+	_u.mutation.AppendServices(v)
+	return _u
+}
+
+// ClearServices clears the value of the "services" field.
+func (_u *TrustCenterSettingUpdate) ClearServices() *TrustCenterSettingUpdate {
+	_u.mutation.ClearServices()
+	return _u
+}
+
+// SetAPIAccessEnabled sets the "api_access_enabled" field.
+func (_u *TrustCenterSettingUpdate) SetAPIAccessEnabled(v bool) *TrustCenterSettingUpdate {
+	_u.mutation.SetAPIAccessEnabled(v)
+	return _u
+}
+
+// SetNillableAPIAccessEnabled sets the "api_access_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableAPIAccessEnabled(v *bool) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetAPIAccessEnabled(*v)
+	}
+	return _u
+}
+
+// ClearAPIAccessEnabled clears the value of the "api_access_enabled" field.
+func (_u *TrustCenterSettingUpdate) ClearAPIAccessEnabled() *TrustCenterSettingUpdate {
+	_u.mutation.ClearAPIAccessEnabled()
 	return _u
 }
 
@@ -1078,6 +1315,51 @@ func (_u *TrustCenterSettingUpdate) check() error {
 			return &ValidationError{Name: "status_page_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.status_page_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ProductURL(); ok {
+		if err := trustcentersetting.ProductURLValidator(v); err != nil {
+			return &ValidationError{Name: "product_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.product_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SecureConfigurationURL(); ok {
+		if err := trustcentersetting.SecureConfigurationURLValidator(v); err != nil {
+			return &ValidationError{Name: "secure_configuration_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.secure_configuration_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ProgrammaticAccessURL(); ok {
+		if err := trustcentersetting.ProgrammaticAccessURLValidator(v); err != nil {
+			return &ValidationError{Name: "programmatic_access_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.programmatic_access_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ServiceModel(); ok {
+		if err := trustcentersetting.ServiceModelValidator(v); err != nil {
+			return &ValidationError{Name: "service_model", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.service_model": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.DeploymentModel(); ok {
+		if err := trustcentersetting.DeploymentModelValidator(v); err != nil {
+			return &ValidationError{Name: "deployment_model", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.deployment_model": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.BusinessCategory(); ok {
+		if err := trustcentersetting.BusinessCategoryValidator(v); err != nil {
+			return &ValidationError{Name: "business_category", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.business_category": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CertificationType(); ok {
+		if err := trustcentersetting.CertificationTypeValidator(v); err != nil {
+			return &ValidationError{Name: "certification_type", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.certification_type": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CertificationPath(); ok {
+		if err := trustcentersetting.CertificationPathValidator(v); err != nil {
+			return &ValidationError{Name: "certification_path", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.certification_path": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CertificationClass(); ok {
+		if err := trustcentersetting.CertificationClassValidator(v); err != nil {
+			return &ValidationError{Name: "certification_class", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.certification_class": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -1297,11 +1579,93 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.PackageOverview(); ok {
-		_spec.SetField(trustcentersetting.FieldPackageOverview, field.TypeJSON, value)
+	if value, ok := _u.mutation.ProductURL(); ok {
+		_spec.SetField(trustcentersetting.FieldProductURL, field.TypeString, value)
 	}
-	if _u.mutation.PackageOverviewCleared() {
-		_spec.ClearField(trustcentersetting.FieldPackageOverview, field.TypeJSON)
+	if _u.mutation.ProductURLCleared() {
+		_spec.ClearField(trustcentersetting.FieldProductURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.SecureConfigurationURL(); ok {
+		_spec.SetField(trustcentersetting.FieldSecureConfigurationURL, field.TypeString, value)
+	}
+	if _u.mutation.SecureConfigurationURLCleared() {
+		_spec.ClearField(trustcentersetting.FieldSecureConfigurationURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProgrammaticAccessURL(); ok {
+		_spec.SetField(trustcentersetting.FieldProgrammaticAccessURL, field.TypeString, value)
+	}
+	if _u.mutation.ProgrammaticAccessURLCleared() {
+		_spec.ClearField(trustcentersetting.FieldProgrammaticAccessURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.Contacts(); ok {
+		_spec.SetField(trustcentersetting.FieldContacts, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedContacts(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, trustcentersetting.FieldContacts, value)
+		})
+	}
+	if _u.mutation.ContactsCleared() {
+		_spec.ClearField(trustcentersetting.FieldContacts, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ServiceOverview(); ok {
+		_spec.SetField(trustcentersetting.FieldServiceOverview, field.TypeJSON, value)
+	}
+	if _u.mutation.ServiceOverviewCleared() {
+		_spec.ClearField(trustcentersetting.FieldServiceOverview, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ServiceModel(); ok {
+		_spec.SetField(trustcentersetting.FieldServiceModel, field.TypeEnum, value)
+	}
+	if _u.mutation.ServiceModelCleared() {
+		_spec.ClearField(trustcentersetting.FieldServiceModel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.DeploymentModel(); ok {
+		_spec.SetField(trustcentersetting.FieldDeploymentModel, field.TypeEnum, value)
+	}
+	if _u.mutation.DeploymentModelCleared() {
+		_spec.ClearField(trustcentersetting.FieldDeploymentModel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.BusinessCategory(); ok {
+		_spec.SetField(trustcentersetting.FieldBusinessCategory, field.TypeEnum, value)
+	}
+	if _u.mutation.BusinessCategoryCleared() {
+		_spec.ClearField(trustcentersetting.FieldBusinessCategory, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.CertificationType(); ok {
+		_spec.SetField(trustcentersetting.FieldCertificationType, field.TypeEnum, value)
+	}
+	if _u.mutation.CertificationTypeCleared() {
+		_spec.ClearField(trustcentersetting.FieldCertificationType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.CertificationPath(); ok {
+		_spec.SetField(trustcentersetting.FieldCertificationPath, field.TypeEnum, value)
+	}
+	if _u.mutation.CertificationPathCleared() {
+		_spec.ClearField(trustcentersetting.FieldCertificationPath, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.CertificationClass(); ok {
+		_spec.SetField(trustcentersetting.FieldCertificationClass, field.TypeEnum, value)
+	}
+	if _u.mutation.CertificationClassCleared() {
+		_spec.ClearField(trustcentersetting.FieldCertificationClass, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Services(); ok {
+		_spec.SetField(trustcentersetting.FieldServices, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedServices(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, trustcentersetting.FieldServices, value)
+		})
+	}
+	if _u.mutation.ServicesCleared() {
+		_spec.ClearField(trustcentersetting.FieldServices, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.APIAccessEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldAPIAccessEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.APIAccessEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldAPIAccessEnabled, field.TypeBool)
 	}
 	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
@@ -2278,23 +2642,259 @@ func (_u *TrustCenterSettingUpdateOne) ClearAutoApprovalRules() *TrustCenterSett
 	return _u
 }
 
-// SetPackageOverview sets the "package_overview" field.
-func (_u *TrustCenterSettingUpdateOne) SetPackageOverview(v models.CertificationPackageOverview) *TrustCenterSettingUpdateOne {
-	_u.mutation.SetPackageOverview(v)
+// SetProductURL sets the "product_url" field.
+func (_u *TrustCenterSettingUpdateOne) SetProductURL(v string) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetProductURL(v)
 	return _u
 }
 
-// SetNillablePackageOverview sets the "package_overview" field if the given value is not nil.
-func (_u *TrustCenterSettingUpdateOne) SetNillablePackageOverview(v *models.CertificationPackageOverview) *TrustCenterSettingUpdateOne {
+// SetNillableProductURL sets the "product_url" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableProductURL(v *string) *TrustCenterSettingUpdateOne {
 	if v != nil {
-		_u.SetPackageOverview(*v)
+		_u.SetProductURL(*v)
 	}
 	return _u
 }
 
-// ClearPackageOverview clears the value of the "package_overview" field.
-func (_u *TrustCenterSettingUpdateOne) ClearPackageOverview() *TrustCenterSettingUpdateOne {
-	_u.mutation.ClearPackageOverview()
+// ClearProductURL clears the value of the "product_url" field.
+func (_u *TrustCenterSettingUpdateOne) ClearProductURL() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearProductURL()
+	return _u
+}
+
+// SetSecureConfigurationURL sets the "secure_configuration_url" field.
+func (_u *TrustCenterSettingUpdateOne) SetSecureConfigurationURL(v string) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetSecureConfigurationURL(v)
+	return _u
+}
+
+// SetNillableSecureConfigurationURL sets the "secure_configuration_url" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableSecureConfigurationURL(v *string) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetSecureConfigurationURL(*v)
+	}
+	return _u
+}
+
+// ClearSecureConfigurationURL clears the value of the "secure_configuration_url" field.
+func (_u *TrustCenterSettingUpdateOne) ClearSecureConfigurationURL() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearSecureConfigurationURL()
+	return _u
+}
+
+// SetProgrammaticAccessURL sets the "programmatic_access_url" field.
+func (_u *TrustCenterSettingUpdateOne) SetProgrammaticAccessURL(v string) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetProgrammaticAccessURL(v)
+	return _u
+}
+
+// SetNillableProgrammaticAccessURL sets the "programmatic_access_url" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableProgrammaticAccessURL(v *string) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetProgrammaticAccessURL(*v)
+	}
+	return _u
+}
+
+// ClearProgrammaticAccessURL clears the value of the "programmatic_access_url" field.
+func (_u *TrustCenterSettingUpdateOne) ClearProgrammaticAccessURL() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearProgrammaticAccessURL()
+	return _u
+}
+
+// SetContacts sets the "contacts" field.
+func (_u *TrustCenterSettingUpdateOne) SetContacts(v []models.TrustCenterContact) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetContacts(v)
+	return _u
+}
+
+// AppendContacts appends value to the "contacts" field.
+func (_u *TrustCenterSettingUpdateOne) AppendContacts(v []models.TrustCenterContact) *TrustCenterSettingUpdateOne {
+	_u.mutation.AppendContacts(v)
+	return _u
+}
+
+// ClearContacts clears the value of the "contacts" field.
+func (_u *TrustCenterSettingUpdateOne) ClearContacts() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearContacts()
+	return _u
+}
+
+// SetServiceOverview sets the "service_overview" field.
+func (_u *TrustCenterSettingUpdateOne) SetServiceOverview(v models.TrustCenterServiceOverview) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetServiceOverview(v)
+	return _u
+}
+
+// SetNillableServiceOverview sets the "service_overview" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableServiceOverview(v *models.TrustCenterServiceOverview) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetServiceOverview(*v)
+	}
+	return _u
+}
+
+// ClearServiceOverview clears the value of the "service_overview" field.
+func (_u *TrustCenterSettingUpdateOne) ClearServiceOverview() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearServiceOverview()
+	return _u
+}
+
+// SetServiceModel sets the "service_model" field.
+func (_u *TrustCenterSettingUpdateOne) SetServiceModel(v enums.TrustCenterServiceModel) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetServiceModel(v)
+	return _u
+}
+
+// SetNillableServiceModel sets the "service_model" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableServiceModel(v *enums.TrustCenterServiceModel) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetServiceModel(*v)
+	}
+	return _u
+}
+
+// ClearServiceModel clears the value of the "service_model" field.
+func (_u *TrustCenterSettingUpdateOne) ClearServiceModel() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearServiceModel()
+	return _u
+}
+
+// SetDeploymentModel sets the "deployment_model" field.
+func (_u *TrustCenterSettingUpdateOne) SetDeploymentModel(v enums.TrustCenterDeploymentModel) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetDeploymentModel(v)
+	return _u
+}
+
+// SetNillableDeploymentModel sets the "deployment_model" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableDeploymentModel(v *enums.TrustCenterDeploymentModel) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetDeploymentModel(*v)
+	}
+	return _u
+}
+
+// ClearDeploymentModel clears the value of the "deployment_model" field.
+func (_u *TrustCenterSettingUpdateOne) ClearDeploymentModel() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearDeploymentModel()
+	return _u
+}
+
+// SetBusinessCategory sets the "business_category" field.
+func (_u *TrustCenterSettingUpdateOne) SetBusinessCategory(v enums.TrustCenterBusinessCategory) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetBusinessCategory(v)
+	return _u
+}
+
+// SetNillableBusinessCategory sets the "business_category" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableBusinessCategory(v *enums.TrustCenterBusinessCategory) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetBusinessCategory(*v)
+	}
+	return _u
+}
+
+// ClearBusinessCategory clears the value of the "business_category" field.
+func (_u *TrustCenterSettingUpdateOne) ClearBusinessCategory() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearBusinessCategory()
+	return _u
+}
+
+// SetCertificationType sets the "certification_type" field.
+func (_u *TrustCenterSettingUpdateOne) SetCertificationType(v enums.TrustCenterCertificationType) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetCertificationType(v)
+	return _u
+}
+
+// SetNillableCertificationType sets the "certification_type" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableCertificationType(v *enums.TrustCenterCertificationType) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetCertificationType(*v)
+	}
+	return _u
+}
+
+// ClearCertificationType clears the value of the "certification_type" field.
+func (_u *TrustCenterSettingUpdateOne) ClearCertificationType() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearCertificationType()
+	return _u
+}
+
+// SetCertificationPath sets the "certification_path" field.
+func (_u *TrustCenterSettingUpdateOne) SetCertificationPath(v enums.TrustCenterCertificationPath) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetCertificationPath(v)
+	return _u
+}
+
+// SetNillableCertificationPath sets the "certification_path" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableCertificationPath(v *enums.TrustCenterCertificationPath) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetCertificationPath(*v)
+	}
+	return _u
+}
+
+// ClearCertificationPath clears the value of the "certification_path" field.
+func (_u *TrustCenterSettingUpdateOne) ClearCertificationPath() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearCertificationPath()
+	return _u
+}
+
+// SetCertificationClass sets the "certification_class" field.
+func (_u *TrustCenterSettingUpdateOne) SetCertificationClass(v enums.TrustCenterCertificationClass) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetCertificationClass(v)
+	return _u
+}
+
+// SetNillableCertificationClass sets the "certification_class" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableCertificationClass(v *enums.TrustCenterCertificationClass) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetCertificationClass(*v)
+	}
+	return _u
+}
+
+// ClearCertificationClass clears the value of the "certification_class" field.
+func (_u *TrustCenterSettingUpdateOne) ClearCertificationClass() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearCertificationClass()
+	return _u
+}
+
+// SetServices sets the "services" field.
+func (_u *TrustCenterSettingUpdateOne) SetServices(v []models.TrustCenterService) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetServices(v)
+	return _u
+}
+
+// AppendServices appends value to the "services" field.
+func (_u *TrustCenterSettingUpdateOne) AppendServices(v []models.TrustCenterService) *TrustCenterSettingUpdateOne {
+	_u.mutation.AppendServices(v)
+	return _u
+}
+
+// ClearServices clears the value of the "services" field.
+func (_u *TrustCenterSettingUpdateOne) ClearServices() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearServices()
+	return _u
+}
+
+// SetAPIAccessEnabled sets the "api_access_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) SetAPIAccessEnabled(v bool) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetAPIAccessEnabled(v)
+	return _u
+}
+
+// SetNillableAPIAccessEnabled sets the "api_access_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableAPIAccessEnabled(v *bool) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetAPIAccessEnabled(*v)
+	}
+	return _u
+}
+
+// ClearAPIAccessEnabled clears the value of the "api_access_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) ClearAPIAccessEnabled() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearAPIAccessEnabled()
 	return _u
 }
 
@@ -2624,6 +3224,51 @@ func (_u *TrustCenterSettingUpdateOne) check() error {
 			return &ValidationError{Name: "status_page_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.status_page_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.ProductURL(); ok {
+		if err := trustcentersetting.ProductURLValidator(v); err != nil {
+			return &ValidationError{Name: "product_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.product_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.SecureConfigurationURL(); ok {
+		if err := trustcentersetting.SecureConfigurationURLValidator(v); err != nil {
+			return &ValidationError{Name: "secure_configuration_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.secure_configuration_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ProgrammaticAccessURL(); ok {
+		if err := trustcentersetting.ProgrammaticAccessURLValidator(v); err != nil {
+			return &ValidationError{Name: "programmatic_access_url", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.programmatic_access_url": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.ServiceModel(); ok {
+		if err := trustcentersetting.ServiceModelValidator(v); err != nil {
+			return &ValidationError{Name: "service_model", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.service_model": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.DeploymentModel(); ok {
+		if err := trustcentersetting.DeploymentModelValidator(v); err != nil {
+			return &ValidationError{Name: "deployment_model", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.deployment_model": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.BusinessCategory(); ok {
+		if err := trustcentersetting.BusinessCategoryValidator(v); err != nil {
+			return &ValidationError{Name: "business_category", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.business_category": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CertificationType(); ok {
+		if err := trustcentersetting.CertificationTypeValidator(v); err != nil {
+			return &ValidationError{Name: "certification_type", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.certification_type": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CertificationPath(); ok {
+		if err := trustcentersetting.CertificationPathValidator(v); err != nil {
+			return &ValidationError{Name: "certification_path", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.certification_path": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.CertificationClass(); ok {
+		if err := trustcentersetting.CertificationClassValidator(v); err != nil {
+			return &ValidationError{Name: "certification_class", err: fmt.Errorf(`generated: validator failed for field "TrustCenterSetting.certification_class": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -2860,11 +3505,93 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersetting.FieldAutoApprovalRules, field.TypeJSON)
 	}
-	if value, ok := _u.mutation.PackageOverview(); ok {
-		_spec.SetField(trustcentersetting.FieldPackageOverview, field.TypeJSON, value)
+	if value, ok := _u.mutation.ProductURL(); ok {
+		_spec.SetField(trustcentersetting.FieldProductURL, field.TypeString, value)
 	}
-	if _u.mutation.PackageOverviewCleared() {
-		_spec.ClearField(trustcentersetting.FieldPackageOverview, field.TypeJSON)
+	if _u.mutation.ProductURLCleared() {
+		_spec.ClearField(trustcentersetting.FieldProductURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.SecureConfigurationURL(); ok {
+		_spec.SetField(trustcentersetting.FieldSecureConfigurationURL, field.TypeString, value)
+	}
+	if _u.mutation.SecureConfigurationURLCleared() {
+		_spec.ClearField(trustcentersetting.FieldSecureConfigurationURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.ProgrammaticAccessURL(); ok {
+		_spec.SetField(trustcentersetting.FieldProgrammaticAccessURL, field.TypeString, value)
+	}
+	if _u.mutation.ProgrammaticAccessURLCleared() {
+		_spec.ClearField(trustcentersetting.FieldProgrammaticAccessURL, field.TypeString)
+	}
+	if value, ok := _u.mutation.Contacts(); ok {
+		_spec.SetField(trustcentersetting.FieldContacts, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedContacts(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, trustcentersetting.FieldContacts, value)
+		})
+	}
+	if _u.mutation.ContactsCleared() {
+		_spec.ClearField(trustcentersetting.FieldContacts, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ServiceOverview(); ok {
+		_spec.SetField(trustcentersetting.FieldServiceOverview, field.TypeJSON, value)
+	}
+	if _u.mutation.ServiceOverviewCleared() {
+		_spec.ClearField(trustcentersetting.FieldServiceOverview, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ServiceModel(); ok {
+		_spec.SetField(trustcentersetting.FieldServiceModel, field.TypeEnum, value)
+	}
+	if _u.mutation.ServiceModelCleared() {
+		_spec.ClearField(trustcentersetting.FieldServiceModel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.DeploymentModel(); ok {
+		_spec.SetField(trustcentersetting.FieldDeploymentModel, field.TypeEnum, value)
+	}
+	if _u.mutation.DeploymentModelCleared() {
+		_spec.ClearField(trustcentersetting.FieldDeploymentModel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.BusinessCategory(); ok {
+		_spec.SetField(trustcentersetting.FieldBusinessCategory, field.TypeEnum, value)
+	}
+	if _u.mutation.BusinessCategoryCleared() {
+		_spec.ClearField(trustcentersetting.FieldBusinessCategory, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.CertificationType(); ok {
+		_spec.SetField(trustcentersetting.FieldCertificationType, field.TypeEnum, value)
+	}
+	if _u.mutation.CertificationTypeCleared() {
+		_spec.ClearField(trustcentersetting.FieldCertificationType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.CertificationPath(); ok {
+		_spec.SetField(trustcentersetting.FieldCertificationPath, field.TypeEnum, value)
+	}
+	if _u.mutation.CertificationPathCleared() {
+		_spec.ClearField(trustcentersetting.FieldCertificationPath, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.CertificationClass(); ok {
+		_spec.SetField(trustcentersetting.FieldCertificationClass, field.TypeEnum, value)
+	}
+	if _u.mutation.CertificationClassCleared() {
+		_spec.ClearField(trustcentersetting.FieldCertificationClass, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.Services(); ok {
+		_spec.SetField(trustcentersetting.FieldServices, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedServices(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, trustcentersetting.FieldServices, value)
+		})
+	}
+	if _u.mutation.ServicesCleared() {
+		_spec.ClearField(trustcentersetting.FieldServices, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.APIAccessEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldAPIAccessEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.APIAccessEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldAPIAccessEnabled, field.TypeBool)
 	}
 	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)

@@ -14,15 +14,20 @@ import (
 	"github.com/theopenlane/utils/contextx"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
+	"github.com/theopenlane/core/v2/pkg/ssoutils"
 )
 
 const (
@@ -57,7 +62,10 @@ func HookAccessGrant() ent.Hook {
 		return hook.AccessGrantFunc(func(ctx context.Context, m *generated.AccessGrantMutation) (generated.Value, error) {
 			if m.Op().Is(ent.OpCreate) {
 				if email, ok := m.Email(); ok {
-					m.SetEmail(strings.ToLower(email))
+					email = strings.ToLower(email)
+					m.SetEmail(email)
+
+					setAccessGrantAgency(m, email)
 				}
 			}
 
@@ -103,6 +111,12 @@ func HookAccessGrant() ent.Hook {
 				if err != nil {
 					return nil, err
 				}
+
+				if status, ok := m.Status(); ok && status == enums.AccessGrantStatusRevoked {
+					if err := revokeAccessGrantTokens(ctx, m.Client(), ids); err != nil {
+						return nil, err
+					}
+				}
 			}
 
 			if err := syncAccessGrantTuples(ctx, &m.Authz, before, after); err != nil {
@@ -112,6 +126,57 @@ func HookAccessGrant() ent.Hook {
 			return v, nil
 		})
 	}, ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne|ent.OpDelete|ent.OpDeleteOne)
+}
+
+// setAccessGrantAgency records the federal agency the email domain of a new grant is registered to
+func setAccessGrantAgency(m *generated.AccessGrantMutation, email string) {
+	agency, federal := federaldomains.Lookup(ssoutils.EmailDomain(email))
+	if !federal {
+		return
+	}
+
+	m.SetAgency(agency.Name)
+
+	if agency.SubAgency != "" {
+		m.SetSubAgency(agency.SubAgency)
+	}
+}
+
+// federalAccessApproved reports whether the grant is held by a federal agency and the approval rules give federal
+// agencies access without a manual approval or a signed agreement
+func federalAccessApproved(grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) bool {
+	return grant.Agency != "" && rules.ApproveFederalDomains
+}
+
+// federalAccessGrantIDs returns the grants held by a federal agency whose trust center approves federal domains
+func federalAccessGrantIDs(ctx context.Context, client *generated.Client, grants []*generated.AccessGrant) ([]string, error) {
+	federal := lo.Filter(grants, func(g *generated.AccessGrant, _ int) bool { return g.Agency != "" })
+	if len(federal) == 0 {
+		return nil, nil
+	}
+
+	trustCenterIDs := lo.Uniq(lo.Map(federal, func(g *generated.AccessGrant, _ int) string { return g.TrustCenterID }))
+
+	settings, err := client.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.TrustCenterIDIn(trustCenterIDs...),
+		).
+		Select(trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldAccessApprovalRules).
+		All(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access approval rules of federal access grants")
+
+		return nil, err
+	}
+
+	rules := lo.SliceToMap(settings, func(s *generated.TrustCenterSetting) (string, models.TrustCenterNDARequestSetting) {
+		return s.TrustCenterID, s.AccessApprovalRules
+	})
+
+	return lo.FilterMap(federal, func(g *generated.AccessGrant, _ int) (string, bool) {
+		return g.ID, federalAccessApproved(g, rules[g.TrustCenterID])
+	}), nil
 }
 
 // accessGrantsFromMutation loads the grants an update or delete targets before the mutation runs
@@ -340,7 +405,8 @@ func approveAccessGrantDocuments(ctx context.Context, client *generated.Client, 
 }
 
 // settleAccessGrantDocuments is the only place a document of a grant becomes active: it is approved, protected and,
-// when it requires an agreement and the grant came from an access request, the agreement is signed.
+// when it requires an agreement and the grant came from an access request, the agreement is signed or waived for a
+// federal agency.
 // A pending grant becomes active with its first active document
 func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs []string) error {
 	if len(grantIDs) == 0 {
@@ -351,7 +417,7 @@ func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 
 	grants, err := client.AccessGrant.Query().
 		Where(accessgrant.IDIn(grantIDs...)).
-		Select(accessgrant.FieldID, accessgrant.FieldStatus, accessgrant.FieldAgreementSignedAt).
+		Select(accessgrant.FieldID, accessgrant.FieldStatus, accessgrant.FieldAgreementSignedAt, accessgrant.FieldAgency, accessgrant.FieldTrustCenterID).
 		All(readCtx)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grants to settle")
@@ -370,8 +436,13 @@ func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		return err
 	}
 
+	federal, err := federalAccessGrantIDs(ctx, client, grants)
+	if err != nil {
+		return err
+	}
+
 	agreed := lo.FilterMap(grants, func(g *generated.AccessGrant, _ int) (string, bool) {
-		return g.ID, g.AgreementSignedAt != nil || !lo.Contains(requested, g.ID)
+		return g.ID, g.AgreementSignedAt != nil || !lo.Contains(requested, g.ID) || lo.Contains(federal, g.ID)
 	})
 
 	agreementMet := accessgrantdocument.HasTrustCenterDocWith(trustcenterdoc.AgreementRequired(false))
@@ -523,6 +594,24 @@ func applyAccessGrantStatus(ctx context.Context, m *generated.AccessGrantMutatio
 
 		m.ClearRevokedAt()
 		m.ClearRevokedByUserID()
+	}
+
+	return nil
+}
+
+// revokeAccessGrantTokens consumes every outstanding token issued for the grants, so approving a revoked grant again
+// does not make them usable
+func revokeAccessGrantTokens(ctx context.Context, client *generated.Client, grantIDs []string) error {
+	if err := client.OauthToken.Update().
+		Where(
+			oauthtoken.AccessGrantIDIn(grantIDs...),
+			oauthtoken.ConsumedAtIsNil(),
+		).
+		SetConsumedAt(time.Now()).
+		Exec(auth.WithInternalOperationContext(ctx)); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to revoke access grant tokens")
+
+		return ErrInternalServerError
 	}
 
 	return nil

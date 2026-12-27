@@ -3320,12 +3320,14 @@ func (c *EnrichmentHistoryClient) GetX(ctx context.Context, id string) *Enrichme
 
 // Hooks returns the client hooks.
 func (c *EnrichmentHistoryClient) Hooks() []Hook {
-	return c.hooks.EnrichmentHistory
+	hooks := c.hooks.EnrichmentHistory
+	return append(hooks[:len(hooks):len(hooks)], enrichmenthistory.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *EnrichmentHistoryClient) Interceptors() []Interceptor {
-	return c.inters.EnrichmentHistory
+	inters := c.inters.EnrichmentHistory
+	return append(inters[:len(inters):len(inters)], enrichmenthistory.Interceptors[:]...)
 }
 
 func (c *EnrichmentHistoryClient) mutate(ctx context.Context, m *EnrichmentHistoryMutation) (Value, error) {

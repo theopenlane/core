@@ -1603,10 +1603,12 @@ type ComplexityRoot struct {
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
 		DiscussionID          func(childComplexity int) int
+		DisplayDate           func(childComplexity int) int
 		DisplayID             func(childComplexity int) int
 		HistoryTime           func(childComplexity int) int
 		ID                    func(childComplexity int) int
 		IsEdited              func(childComplexity int) int
+		IsPublic              func(childComplexity int) int
 		NoteRef               func(childComplexity int) int
 		NotifiedAt            func(childComplexity int) int
 		NotifySubscribers     func(childComplexity int) int
@@ -1617,6 +1619,7 @@ type ComplexityRoot struct {
 		TextJSON              func(childComplexity int) int
 		Title                 func(childComplexity int) int
 		TrustCenterID         func(childComplexity int) int
+		UpdateType            func(childComplexity int) int
 		UpdatedAt             func(childComplexity int) int
 		UpdatedBy             func(childComplexity int) int
 		UpdatedByImpersonator func(childComplexity int) int
@@ -2790,6 +2793,7 @@ type ComplexityRoot struct {
 	TrustCenterComplianceHistory struct {
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
+		DateAttained          func(childComplexity int) int
 		HistoryTime           func(childComplexity int) int
 		ID                    func(childComplexity int) int
 		Operation             func(childComplexity int) int
@@ -2821,6 +2825,7 @@ type ComplexityRoot struct {
 		FileID                 func(childComplexity int) int
 		HistoryTime            func(childComplexity int) int
 		ID                     func(childComplexity int) int
+		LastUpdated            func(childComplexity int) int
 		Operation              func(childComplexity int) int
 		OriginalFileID         func(childComplexity int) int
 		Ref                    func(childComplexity int) int
@@ -2979,17 +2984,24 @@ type ComplexityRoot struct {
 	}
 
 	TrustCenterSettingHistory struct {
+		APIAccessEnabled                      func(childComplexity int) int
 		AccentColor                           func(childComplexity int) int
 		AccessApprovalRules                   func(childComplexity int) int
 		AccessApproverGroupID                 func(childComplexity int) int
 		AllowSubscribers                      func(childComplexity int) int
 		AutoApprovalRules                     func(childComplexity int) int
 		BackgroundColor                       func(childComplexity int) int
+		BusinessCategory                      func(childComplexity int) int
+		CertificationClass                    func(childComplexity int) int
+		CertificationPath                     func(childComplexity int) int
+		CertificationType                     func(childComplexity int) int
 		CompanyDescription                    func(childComplexity int) int
 		CompanyDomain                         func(childComplexity int) int
 		CompanyName                           func(childComplexity int) int
+		Contacts                              func(childComplexity int) int
 		CreatedAt                             func(childComplexity int) int
 		CreatedBy                             func(childComplexity int) int
+		DeploymentModel                       func(childComplexity int) int
 		DisableDefaultDomain                  func(childComplexity int) int
 		EnableAutoApproval                    func(childComplexity int) int
 		Environment                           func(childComplexity int) int
@@ -3008,13 +3020,18 @@ type ComplexityRoot struct {
 		NotifySubscribersOnSubprocessorChange func(childComplexity int) int
 		Operation                             func(childComplexity int) int
 		Overview                              func(childComplexity int) int
-		PackageOverview                       func(childComplexity int) int
 		PrimaryColor                          func(childComplexity int) int
+		ProductURL                            func(childComplexity int) int
+		ProgrammaticAccessURL                 func(childComplexity int) int
 		Ref                                   func(childComplexity int) int
 		RemoveBranding                        func(childComplexity int) int
 		SecondaryBackgroundColor              func(childComplexity int) int
 		SecondaryForegroundColor              func(childComplexity int) int
+		SecureConfigurationURL                func(childComplexity int) int
 		SecurityContact                       func(childComplexity int) int
+		ServiceModel                          func(childComplexity int) int
+		ServiceOverview                       func(childComplexity int) int
+		Services                              func(childComplexity int) int
 		StatusPageURL                         func(childComplexity int) int
 		SubprocessorsNotifiedAt               func(childComplexity int) int
 		ThemeMode                             func(childComplexity int) int
@@ -11185,6 +11202,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NoteHistory.DiscussionID(childComplexity), true
+	case "NoteHistory.displayDate":
+		if e.ComplexityRoot.NoteHistory.DisplayDate == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NoteHistory.DisplayDate(childComplexity), true
 	case "NoteHistory.displayID":
 		if e.ComplexityRoot.NoteHistory.DisplayID == nil {
 			break
@@ -11209,6 +11232,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NoteHistory.IsEdited(childComplexity), true
+	case "NoteHistory.isPublic":
+		if e.ComplexityRoot.NoteHistory.IsPublic == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NoteHistory.IsPublic(childComplexity), true
 	case "NoteHistory.noteRef":
 		if e.ComplexityRoot.NoteHistory.NoteRef == nil {
 			break
@@ -11269,6 +11298,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.NoteHistory.TrustCenterID(childComplexity), true
+	case "NoteHistory.updateType":
+		if e.ComplexityRoot.NoteHistory.UpdateType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NoteHistory.UpdateType(childComplexity), true
 	case "NoteHistory.updatedAt":
 		if e.ComplexityRoot.NoteHistory.UpdatedAt == nil {
 			break
@@ -17476,6 +17511,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterComplianceHistory.CreatedBy(childComplexity), true
+	case "TrustCenterComplianceHistory.dateAttained":
+		if e.ComplexityRoot.TrustCenterComplianceHistory.DateAttained == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterComplianceHistory.DateAttained(childComplexity), true
 	case "TrustCenterComplianceHistory.historyTime":
 		if e.ComplexityRoot.TrustCenterComplianceHistory.HistoryTime == nil {
 			break
@@ -17611,6 +17652,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterDocHistory.ID(childComplexity), true
+	case "TrustCenterDocHistory.lastUpdated":
+		if e.ComplexityRoot.TrustCenterDocHistory.LastUpdated == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterDocHistory.LastUpdated(childComplexity), true
 	case "TrustCenterDocHistory.operation":
 		if e.ComplexityRoot.TrustCenterDocHistory.Operation == nil {
 			break
@@ -18304,6 +18351,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.TrustCenterNDARequestHistoryEdge.Node(childComplexity), true
 
+	case "TrustCenterSettingHistory.apiAccessEnabled":
+		if e.ComplexityRoot.TrustCenterSettingHistory.APIAccessEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.APIAccessEnabled(childComplexity), true
 	case "TrustCenterSettingHistory.accentColor":
 		if e.ComplexityRoot.TrustCenterSettingHistory.AccentColor == nil {
 			break
@@ -18340,6 +18393,30 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.BackgroundColor(childComplexity), true
+	case "TrustCenterSettingHistory.businessCategory":
+		if e.ComplexityRoot.TrustCenterSettingHistory.BusinessCategory == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.BusinessCategory(childComplexity), true
+	case "TrustCenterSettingHistory.certificationClass":
+		if e.ComplexityRoot.TrustCenterSettingHistory.CertificationClass == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.CertificationClass(childComplexity), true
+	case "TrustCenterSettingHistory.certificationPath":
+		if e.ComplexityRoot.TrustCenterSettingHistory.CertificationPath == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.CertificationPath(childComplexity), true
+	case "TrustCenterSettingHistory.certificationType":
+		if e.ComplexityRoot.TrustCenterSettingHistory.CertificationType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.CertificationType(childComplexity), true
 	case "TrustCenterSettingHistory.companyDescription":
 		if e.ComplexityRoot.TrustCenterSettingHistory.CompanyDescription == nil {
 			break
@@ -18358,6 +18435,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.CompanyName(childComplexity), true
+	case "TrustCenterSettingHistory.contacts":
+		if e.ComplexityRoot.TrustCenterSettingHistory.Contacts == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.Contacts(childComplexity), true
 	case "TrustCenterSettingHistory.createdAt":
 		if e.ComplexityRoot.TrustCenterSettingHistory.CreatedAt == nil {
 			break
@@ -18370,6 +18453,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.CreatedBy(childComplexity), true
+	case "TrustCenterSettingHistory.deploymentModel":
+		if e.ComplexityRoot.TrustCenterSettingHistory.DeploymentModel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.DeploymentModel(childComplexity), true
 	case "TrustCenterSettingHistory.disableDefaultDomain":
 		if e.ComplexityRoot.TrustCenterSettingHistory.DisableDefaultDomain == nil {
 			break
@@ -18478,18 +18567,24 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.Overview(childComplexity), true
-	case "TrustCenterSettingHistory.packageOverview":
-		if e.ComplexityRoot.TrustCenterSettingHistory.PackageOverview == nil {
-			break
-		}
-
-		return e.ComplexityRoot.TrustCenterSettingHistory.PackageOverview(childComplexity), true
 	case "TrustCenterSettingHistory.primaryColor":
 		if e.ComplexityRoot.TrustCenterSettingHistory.PrimaryColor == nil {
 			break
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.PrimaryColor(childComplexity), true
+	case "TrustCenterSettingHistory.productURL":
+		if e.ComplexityRoot.TrustCenterSettingHistory.ProductURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.ProductURL(childComplexity), true
+	case "TrustCenterSettingHistory.programmaticAccessURL":
+		if e.ComplexityRoot.TrustCenterSettingHistory.ProgrammaticAccessURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.ProgrammaticAccessURL(childComplexity), true
 	case "TrustCenterSettingHistory.ref":
 		if e.ComplexityRoot.TrustCenterSettingHistory.Ref == nil {
 			break
@@ -18514,12 +18609,36 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.SecondaryForegroundColor(childComplexity), true
+	case "TrustCenterSettingHistory.secureConfigurationURL":
+		if e.ComplexityRoot.TrustCenterSettingHistory.SecureConfigurationURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.SecureConfigurationURL(childComplexity), true
 	case "TrustCenterSettingHistory.securityContact":
 		if e.ComplexityRoot.TrustCenterSettingHistory.SecurityContact == nil {
 			break
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.SecurityContact(childComplexity), true
+	case "TrustCenterSettingHistory.serviceModel":
+		if e.ComplexityRoot.TrustCenterSettingHistory.ServiceModel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.ServiceModel(childComplexity), true
+	case "TrustCenterSettingHistory.serviceOverview":
+		if e.ComplexityRoot.TrustCenterSettingHistory.ServiceOverview == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.ServiceOverview(childComplexity), true
+	case "TrustCenterSettingHistory.services":
+		if e.ComplexityRoot.TrustCenterSettingHistory.Services == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.Services(childComplexity), true
 	case "TrustCenterSettingHistory.statusPageURL":
 		if e.ComplexityRoot.TrustCenterSettingHistory.StatusPageURL == nil {
 			break
@@ -20945,9 +21064,17 @@ EnrichmentContact JSON object
 """
 scalar EnrichmentContact
 """
-CertificationPackageOverview JSON object
+TrustCenterContact JSON object
 """
-scalar CertificationPackageOverview
+scalar TrustCenterContact
+"""
+TrustCenterServiceOverview JSON object
+"""
+scalar TrustCenterServiceOverview
+"""
+TrustCenterService JSON object
+"""
+scalar TrustCenterService
 """
 EnrichmentProduct JSON object
 """
@@ -21042,6 +21169,10 @@ scalar WorkflowProposedChanges
 Channel notifications will be sent to including in-app, slack, etc
 """
 scalar Channel
+"""
+TrustCenterUpdateType is a kind of update posted to a trust center and offered to its subscribers
+"""
+scalar TrustCenterUpdateType
 """
 ExportMetadata contains metadata for an export record
 """
@@ -31435,6 +31566,18 @@ type NoteHistory implements Node {
   """
   notifySubscribers: Boolean
   """
+  kind of update a trust center post is
+  """
+  updateType: NoteHistoryTrustCenterUpdateType
+  """
+  date shown with a trust center post, required for a compliance progress update as the date it was accomplished
+  """
+  displayDate: DateTime
+  """
+  whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
+  """
+  isPublic: Boolean
+  """
   when subscribers were notified about this post
   """
   notifiedAt: Time
@@ -31497,6 +31640,16 @@ enum NoteHistoryOrderField {
   history_time
   created_at
   updated_at
+}
+"""
+NoteHistoryTrustCenterUpdateType is enum for the field update_type
+"""
+enum NoteHistoryTrustCenterUpdateType @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterUpdateType") {
+  GENERAL
+  COMPLIANCE_PROGRESS
+  SECURITY
+  CHANGE
+  SUBPROCESSOR
 }
 """
 NoteHistoryWhereInput is used for filtering NoteHistory objects.
@@ -40563,6 +40716,10 @@ type TrustCenterComplianceHistory implements Node {
   ID of the trust center
   """
   trustCenterID: String
+  """
+  date the compliance with the standard was attained
+  """
+  dateAttained: DateTime
 }
 """
 A connection to a list of items.
@@ -40797,6 +40954,10 @@ type TrustCenterDocHistory implements Node {
   ID of the standard
   """
   standardID: String
+  """
+  date the document was last updated, shown alongside the document on the trust center
+  """
+  lastUpdated: DateTime
 }
 """
 TrustCenterDocHistoryAccessGrantApprovalMethod is enum for the field approval_method
@@ -42053,9 +42214,57 @@ type TrustCenterSettingHistory implements Node {
   """
   autoApprovalRules: TrustCenterNDARequestSetting
   """
-  published certification package overview
+  URL to the website of the product or service the trust center covers
   """
-  packageOverview: CertificationPackageOverview
+  productURL: String
+  """
+  URL to the guidance for configuring the product or service securely
+  """
+  secureConfigurationURL: String
+  """
+  URL to the programmatic access to the trust center
+  """
+  programmaticAccessURL: String
+  """
+  points of contact shown on the trust center
+  """
+  contacts: [TrustCenterContact!]
+  """
+  overview of the service offering the trust center represents
+  """
+  serviceOverview: TrustCenterServiceOverview
+  """
+  how the service offering is delivered
+  """
+  serviceModel: TrustCenterSettingHistoryTrustCenterServiceModel
+  """
+  where the service offering runs
+  """
+  deploymentModel: TrustCenterSettingHistoryTrustCenterDeploymentModel
+  """
+  business category the service offering falls in
+  """
+  businessCategory: TrustCenterSettingHistoryTrustCenterBusinessCategory
+  """
+  variant of the FedRAMP program the service offering is certified under
+  """
+  certificationType: TrustCenterSettingHistoryTrustCenterCertificationType
+  """
+  route the service offering takes through the FedRAMP program
+  """
+  certificationPath: TrustCenterSettingHistoryTrustCenterCertificationPath
+  """
+  class of the FedRAMP certification of the service offering
+  """
+  certificationClass: TrustCenterSettingHistoryTrustCenterCertificationClass
+  """
+  named services within the offering the trust center represents
+  """
+  services: [TrustCenterService!]
+  """
+  whether holders of an access grant can create API tokens and read the trust center documents programmatically
+  """
+  apiAccessEnabled: Boolean
   """
   if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
   """
@@ -42121,11 +42330,93 @@ enum TrustCenterSettingHistoryOrderField {
   updated_at
 }
 """
+TrustCenterSettingHistoryTrustCenterBusinessCategory is enum for the field business_category
+"""
+enum TrustCenterSettingHistoryTrustCenterBusinessCategory @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterBusinessCategory") {
+  ACCOUNTING
+  ANALYTICS
+  ARTIFICIAL_INTELLIGENCE
+  COLLABORATION
+  COMMUNICATION
+  CONSTRUCTION
+  CONTACT_CENTER
+  CONTENT_MANAGEMENT_SYSTEM
+  CUSTOMER_RELATIONS_MANAGEMENT
+  CUSTOMER_SERVICE
+  CYBERSECURITY_AND_RISK_MANAGEMENT
+  DATA_MANAGEMENT
+  DESIGN_AND_MULTIMEDIA
+  DEVELOPMENT_TOOLS
+  EDUCATION_AND_TRAINING
+  FINANCE
+  FLEET_MANAGEMENT
+  GOVERNANCE_RISK_AND_COMPLIANCE
+  GRANT_MANAGEMENT
+  HEALTH_AND_WELLNESS
+  HUMAN_RESOURCES
+  LAW_ENFORCEMENT
+  LEARNING_MANAGEMENT
+  LEGAL_AND_POLICY
+  MARKETING_AND_SALES
+  MEDIA
+  MOBILE_DEVICE_MANAGEMENT
+  NETWORK_MANAGEMENT
+  OPERATIONS_MANAGEMENT
+  RESEARCH
+  STORAGE
+  SYSTEM_ADMINISTRATION
+  TALENT_DEVELOPMENT
+  TALENT_MANAGEMENT
+  TRAVEL_MANAGEMENT
+  VIRTUAL_PRIVATE_NETWORK
+}
+"""
+TrustCenterSettingHistoryTrustCenterCertificationClass is enum for the field certification_class
+"""
+enum TrustCenterSettingHistoryTrustCenterCertificationClass @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationClass") {
+  A
+  B
+  C
+  D
+}
+"""
+TrustCenterSettingHistoryTrustCenterCertificationPath is enum for the field certification_path
+"""
+enum TrustCenterSettingHistoryTrustCenterCertificationPath @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationPath") {
+  PROGRAM
+  AGENCY
+}
+"""
+TrustCenterSettingHistoryTrustCenterCertificationType is enum for the field certification_type
+"""
+enum TrustCenterSettingHistoryTrustCenterCertificationType @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterCertificationType") {
+  TWENTY_X
+  REV5
+}
+"""
+TrustCenterSettingHistoryTrustCenterDeploymentModel is enum for the field deployment_model
+"""
+enum TrustCenterSettingHistoryTrustCenterDeploymentModel @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterDeploymentModel") {
+  PUBLIC_CLOUD
+  GOVERNMENT_ONLY_CLOUD
+  HYBRID_CLOUD
+  COMMUNITY_CLOUD
+  GOVERNMENT_COMMUNITY_CLOUD
+}
+"""
 TrustCenterSettingHistoryTrustCenterEnvironment is enum for the field environment
 """
 enum TrustCenterSettingHistoryTrustCenterEnvironment @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterEnvironment") {
   LIVE
   PREVIEW
+}
+"""
+TrustCenterSettingHistoryTrustCenterServiceModel is enum for the field service_model
+"""
+enum TrustCenterSettingHistoryTrustCenterServiceModel @goModel(model: "github.com/theopenlane/core/common/enums.TrustCenterServiceModel") {
+  SAAS
+  PAAS
+  IAAS
 }
 """
 TrustCenterSettingHistoryTrustCenterThemeMode is enum for the field theme_mode
@@ -48246,6 +48537,12 @@ func (ec *executionContext) childFields_NoteHistory(ctx context.Context, field g
 		return ec.fieldContext_NoteHistory_trustCenterID(ctx, field)
 	case "notifySubscribers":
 		return ec.fieldContext_NoteHistory_notifySubscribers(ctx, field)
+	case "updateType":
+		return ec.fieldContext_NoteHistory_updateType(ctx, field)
+	case "displayDate":
+		return ec.fieldContext_NoteHistory_displayDate(ctx, field)
+	case "isPublic":
+		return ec.fieldContext_NoteHistory_isPublic(ctx, field)
 	case "notifiedAt":
 		return ec.fieldContext_NoteHistory_notifiedAt(ctx, field)
 	}
@@ -50452,6 +50749,8 @@ func (ec *executionContext) childFields_TrustCenterComplianceHistory(ctx context
 		return ec.fieldContext_TrustCenterComplianceHistory_standardID(ctx, field)
 	case "trustCenterID":
 		return ec.fieldContext_TrustCenterComplianceHistory_trustCenterID(ctx, field)
+	case "dateAttained":
+		return ec.fieldContext_TrustCenterComplianceHistory_dateAttained(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type TrustCenterComplianceHistory", field.Name)
 }
@@ -50524,6 +50823,8 @@ func (ec *executionContext) childFields_TrustCenterDocHistory(ctx context.Contex
 		return ec.fieldContext_TrustCenterDocHistory_approvalMethod(ctx, field)
 	case "standardID":
 		return ec.fieldContext_TrustCenterDocHistory_standardID(ctx, field)
+	case "lastUpdated":
+		return ec.fieldContext_TrustCenterDocHistory_lastUpdated(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type TrustCenterDocHistory", field.Name)
 }
@@ -50894,8 +51195,32 @@ func (ec *executionContext) childFields_TrustCenterSettingHistory(ctx context.Co
 		return ec.fieldContext_TrustCenterSettingHistory_enableAutoApproval(ctx, field)
 	case "autoApprovalRules":
 		return ec.fieldContext_TrustCenterSettingHistory_autoApprovalRules(ctx, field)
-	case "packageOverview":
-		return ec.fieldContext_TrustCenterSettingHistory_packageOverview(ctx, field)
+	case "productURL":
+		return ec.fieldContext_TrustCenterSettingHistory_productURL(ctx, field)
+	case "secureConfigurationURL":
+		return ec.fieldContext_TrustCenterSettingHistory_secureConfigurationURL(ctx, field)
+	case "programmaticAccessURL":
+		return ec.fieldContext_TrustCenterSettingHistory_programmaticAccessURL(ctx, field)
+	case "contacts":
+		return ec.fieldContext_TrustCenterSettingHistory_contacts(ctx, field)
+	case "serviceOverview":
+		return ec.fieldContext_TrustCenterSettingHistory_serviceOverview(ctx, field)
+	case "serviceModel":
+		return ec.fieldContext_TrustCenterSettingHistory_serviceModel(ctx, field)
+	case "deploymentModel":
+		return ec.fieldContext_TrustCenterSettingHistory_deploymentModel(ctx, field)
+	case "businessCategory":
+		return ec.fieldContext_TrustCenterSettingHistory_businessCategory(ctx, field)
+	case "certificationType":
+		return ec.fieldContext_TrustCenterSettingHistory_certificationType(ctx, field)
+	case "certificationPath":
+		return ec.fieldContext_TrustCenterSettingHistory_certificationPath(ctx, field)
+	case "certificationClass":
+		return ec.fieldContext_TrustCenterSettingHistory_certificationClass(ctx, field)
+	case "services":
+		return ec.fieldContext_TrustCenterSettingHistory_services(ctx, field)
+	case "apiAccessEnabled":
+		return ec.fieldContext_TrustCenterSettingHistory_apiAccessEnabled(ctx, field)
 	case "disableDefaultDomain":
 		return ec.fieldContext_TrustCenterSettingHistory_disableDefaultDomain(ctx, field)
 	}

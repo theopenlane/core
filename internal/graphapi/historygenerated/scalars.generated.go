@@ -228,6 +228,26 @@ func (ec *executionContext) marshalNTestingProcedures2githubᚗcomᚋtheopenlane
 	return v
 }
 
+func (ec *executionContext) unmarshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx context.Context, v any) (models.TrustCenterContact, error) {
+	var res models.TrustCenterContact
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterContact) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx context.Context, v any) (models.TrustCenterService, error) {
+	var res models.TrustCenterService
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterService) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNVendorScoringQuestionsConfig2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVendorScoringQuestionsConfig(ctx context.Context, v any) (models.VendorScoringQuestionsConfig, error) {
 	var res models.VendorScoringQuestionsConfig
 	err := res.UnmarshalGQL(v)
@@ -360,16 +380,6 @@ func (ec *executionContext) unmarshalOAssignmentOutcome2githubᚗcomᚋtheopenla
 }
 
 func (ec *executionContext) marshalOAssignmentOutcome2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐAssignmentOutcome(ctx context.Context, sel ast.SelectionSet, v models.AssignmentOutcome) graphql.Marshaler {
-	return v
-}
-
-func (ec *executionContext) unmarshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, v any) (models.CertificationPackageOverview, error) {
-	var res models.CertificationPackageOverview
-	err := res.UnmarshalGQL(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx context.Context, sel ast.SelectionSet, v models.CertificationPackageOverview) graphql.Marshaler {
 	return v
 }
 
@@ -894,6 +904,41 @@ func (ec *executionContext) marshalOTestingProcedures2ᚕgithubᚗcomᚋtheopenl
 	return ret
 }
 
+func (ec *executionContext) unmarshalOTrustCenterContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContactᚄ(ctx context.Context, v any) ([]models.TrustCenterContact, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.TrustCenterContact, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOTrustCenterContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContactᚄ(ctx context.Context, sel ast.SelectionSet, v []models.TrustCenterContact) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNTrustCenterContact2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContact(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalOTrustCenterNDARequestSetting2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterNDARequestSetting(ctx context.Context, v any) (models.TrustCenterNDARequestSetting, error) {
 	var res models.TrustCenterNDARequestSetting
 	err := res.UnmarshalGQL(v)
@@ -901,6 +946,51 @@ func (ec *executionContext) unmarshalOTrustCenterNDARequestSetting2githubᚗcom�
 }
 
 func (ec *executionContext) marshalOTrustCenterNDARequestSetting2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterNDARequestSetting(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterNDARequestSetting) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterService2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceᚄ(ctx context.Context, v any) ([]models.TrustCenterService, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.TrustCenterService, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOTrustCenterService2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceᚄ(ctx context.Context, sel ast.SelectionSet, v []models.TrustCenterService) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNTrustCenterService2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterService(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalOTrustCenterServiceOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx context.Context, v any) (models.TrustCenterServiceOverview, error) {
+	var res models.TrustCenterServiceOverview
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterServiceOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx context.Context, sel ast.SelectionSet, v models.TrustCenterServiceOverview) graphql.Marshaler {
 	return v
 }
 

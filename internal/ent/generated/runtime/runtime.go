@@ -222,22 +222,22 @@ func init() {
 	}
 	accesseventMixinHooks0 := accesseventMixin[0].Hooks()
 	accesseventMixinHooks1 := accesseventMixin[1].Hooks()
-	accesseventMixinHooks5 := accesseventMixin[5].Hooks()
+	accesseventMixinHooks6 := accesseventMixin[6].Hooks()
 
 	accessevent.Hooks[1] = accesseventMixinHooks0[0]
 
 	accessevent.Hooks[2] = accesseventMixinHooks1[0]
 
-	accessevent.Hooks[3] = accesseventMixinHooks5[0]
-	accesseventMixinInters5 := accesseventMixin[5].Interceptors()
-	accessevent.Interceptors[0] = accesseventMixinInters5[0]
-	accessevent.Interceptors[1] = accesseventMixinInters5[1]
+	accessevent.Hooks[3] = accesseventMixinHooks6[0]
+	accesseventMixinInters6 := accesseventMixin[6].Interceptors()
+	accessevent.Interceptors[0] = accesseventMixinInters6[0]
+	accessevent.Interceptors[1] = accesseventMixinInters6[1]
 	accesseventMixinFields0 := accesseventMixin[0].Fields()
 	_ = accesseventMixinFields0
 	accesseventMixinFields3 := accesseventMixin[3].Fields()
 	_ = accesseventMixinFields3
-	accesseventMixinFields5 := accesseventMixin[5].Fields()
-	_ = accesseventMixinFields5
+	accesseventMixinFields6 := accesseventMixin[6].Fields()
+	_ = accesseventMixinFields6
 	accesseventFields := schema.AccessEvent{}.Fields()
 	_ = accesseventFields
 	// accesseventDescCreatedAt is the schema descriptor for created_at field.
@@ -251,7 +251,7 @@ func init() {
 	// accessevent.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	accessevent.UpdateDefaultUpdatedAt = accesseventDescUpdatedAt.UpdateDefault.(func() time.Time)
 	// accesseventDescOwnerID is the schema descriptor for owner_id field.
-	accesseventDescOwnerID := accesseventMixinFields5[0].Descriptor()
+	accesseventDescOwnerID := accesseventMixinFields6[0].Descriptor()
 	// accessevent.OwnerIDValidator is a validator for the "owner_id" field. It is called by the builders before save.
 	accessevent.OwnerIDValidator = accesseventDescOwnerID.Validators[0].(func(string) error)
 	// accesseventDescOccurredAt is the schema descriptor for occurred_at field.
@@ -2558,17 +2558,32 @@ func init() {
 	// emailverificationtoken.DefaultID holds the default value on creation for the id field.
 	emailverificationtoken.DefaultID = emailverificationtokenDescID.Default.(func() string)
 	enrichmentMixin := schema.Enrichment{}.Mixin()
+	enrichment.Policy = privacy.NewPolicies(schema.Enrichment{})
+	enrichment.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := enrichment.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
 	enrichmentMixinHooks0 := enrichmentMixin[0].Hooks()
 	enrichmentMixinHooks1 := enrichmentMixin[1].Hooks()
 	enrichmentMixinHooks3 := enrichmentMixin[3].Hooks()
 	enrichmentMixinHooks5 := enrichmentMixin[5].Hooks()
 	enrichmentMixinHooks7 := enrichmentMixin[7].Hooks()
-	enrichment.Hooks[0] = enrichmentMixinHooks0[0]
-	enrichment.Hooks[1] = enrichmentMixinHooks1[0]
-	enrichment.Hooks[2] = enrichmentMixinHooks3[0]
-	enrichment.Hooks[3] = enrichmentMixinHooks5[0]
-	enrichment.Hooks[4] = enrichmentMixinHooks7[0]
-	enrichment.Hooks[5] = enrichmentMixinHooks7[1]
+
+	enrichment.Hooks[1] = enrichmentMixinHooks0[0]
+
+	enrichment.Hooks[2] = enrichmentMixinHooks1[0]
+
+	enrichment.Hooks[3] = enrichmentMixinHooks3[0]
+
+	enrichment.Hooks[4] = enrichmentMixinHooks5[0]
+
+	enrichment.Hooks[5] = enrichmentMixinHooks7[0]
+
+	enrichment.Hooks[6] = enrichmentMixinHooks7[1]
 	enrichmentMixinInters3 := enrichmentMixin[3].Interceptors()
 	enrichmentMixinInters7 := enrichmentMixin[7].Interceptors()
 	enrichment.Interceptors[0] = enrichmentMixinInters3[0]
@@ -4743,6 +4758,8 @@ func init() {
 	note.Hooks[8] = noteHooks[1]
 
 	note.Hooks[9] = noteHooks[2]
+
+	note.Hooks[10] = noteHooks[3]
 	noteMixinInters3 := noteMixin[3].Interceptors()
 	noteMixinInters6 := noteMixin[6].Interceptors()
 	note.Interceptors[0] = noteMixinInters3[0]
@@ -4787,6 +4804,10 @@ func init() {
 	noteDescNotifySubscribers := noteFields[7].Descriptor()
 	// note.DefaultNotifySubscribers holds the default value on creation for the notify_subscribers field.
 	note.DefaultNotifySubscribers = noteDescNotifySubscribers.Default.(bool)
+	// noteDescIsPublic is the schema descriptor for is_public field.
+	noteDescIsPublic := noteFields[10].Descriptor()
+	// note.DefaultIsPublic holds the default value on creation for the is_public field.
+	note.DefaultIsPublic = noteDescIsPublic.Default.(bool)
 	// noteDescID is the schema descriptor for id field.
 	noteDescID := noteMixinFields4[0].Descriptor()
 	// note.DefaultID holds the default value on creation for the id field.
@@ -7751,6 +7772,8 @@ func init() {
 	subscriber.Hooks[6] = subscriberHooks[0]
 
 	subscriber.Hooks[7] = subscriberHooks[1]
+
+	subscriber.Hooks[8] = subscriberHooks[2]
 	subscriberMixinInters3 := subscriberMixin[3].Interceptors()
 	subscriberMixinInters7 := subscriberMixin[7].Interceptors()
 	subscriber.Interceptors[0] = subscriberMixinInters3[0]
@@ -8957,8 +8980,66 @@ func init() {
 	trustcentersettingDescAutoApprovalRules := trustcentersettingFields[32].Descriptor()
 	// trustcentersetting.DefaultAutoApprovalRules holds the default value on creation for the auto_approval_rules field.
 	trustcentersetting.DefaultAutoApprovalRules = trustcentersettingDescAutoApprovalRules.Default.(models.TrustCenterNDARequestSetting)
+	// trustcentersettingDescProductURL is the schema descriptor for product_url field.
+	trustcentersettingDescProductURL := trustcentersettingFields[33].Descriptor()
+	// trustcentersetting.ProductURLValidator is a validator for the "product_url" field. It is called by the builders before save.
+	trustcentersetting.ProductURLValidator = func() func(string) error {
+		validators := trustcentersettingDescProductURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(product_url string) error {
+			for _, fn := range fns {
+				if err := fn(product_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// trustcentersettingDescSecureConfigurationURL is the schema descriptor for secure_configuration_url field.
+	trustcentersettingDescSecureConfigurationURL := trustcentersettingFields[34].Descriptor()
+	// trustcentersetting.SecureConfigurationURLValidator is a validator for the "secure_configuration_url" field. It is called by the builders before save.
+	trustcentersetting.SecureConfigurationURLValidator = func() func(string) error {
+		validators := trustcentersettingDescSecureConfigurationURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(secure_configuration_url string) error {
+			for _, fn := range fns {
+				if err := fn(secure_configuration_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// trustcentersettingDescProgrammaticAccessURL is the schema descriptor for programmatic_access_url field.
+	trustcentersettingDescProgrammaticAccessURL := trustcentersettingFields[35].Descriptor()
+	// trustcentersetting.ProgrammaticAccessURLValidator is a validator for the "programmatic_access_url" field. It is called by the builders before save.
+	trustcentersetting.ProgrammaticAccessURLValidator = func() func(string) error {
+		validators := trustcentersettingDescProgrammaticAccessURL.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(programmatic_access_url string) error {
+			for _, fn := range fns {
+				if err := fn(programmatic_access_url); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// trustcentersettingDescAPIAccessEnabled is the schema descriptor for api_access_enabled field.
+	trustcentersettingDescAPIAccessEnabled := trustcentersettingFields[45].Descriptor()
+	// trustcentersetting.DefaultAPIAccessEnabled holds the default value on creation for the api_access_enabled field.
+	trustcentersetting.DefaultAPIAccessEnabled = trustcentersettingDescAPIAccessEnabled.Default.(bool)
 	// trustcentersettingDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[34].Descriptor()
+	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[46].Descriptor()
 	// trustcentersetting.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersetting.DefaultDisableDefaultDomain = trustcentersettingDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettingDescID is the schema descriptor for id field.

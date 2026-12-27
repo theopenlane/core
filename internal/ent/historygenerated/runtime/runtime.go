@@ -809,6 +809,17 @@ func init() {
 	emailtemplatehistoryDescID := emailtemplatehistoryFields[10].Descriptor()
 	// emailtemplatehistory.DefaultID holds the default value on creation for the id field.
 	emailtemplatehistory.DefaultID = emailtemplatehistoryDescID.Default.(func() string)
+	enrichmenthistory.Policy = privacy.NewPolicies(historyschema.EnrichmentHistory{})
+	enrichmenthistory.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := enrichmenthistory.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	enrichmenthistoryInters := historyschema.EnrichmentHistory{}.Interceptors()
+	enrichmenthistory.Interceptors[0] = enrichmenthistoryInters[0]
 	enrichmenthistoryFields := historyschema.EnrichmentHistory{}.Fields()
 	_ = enrichmenthistoryFields
 	// enrichmenthistoryDescHistoryTime is the schema descriptor for history_time field.
@@ -1535,6 +1546,10 @@ func init() {
 	notehistoryDescNotifySubscribers := notehistoryFields[20].Descriptor()
 	// notehistory.DefaultNotifySubscribers holds the default value on creation for the notify_subscribers field.
 	notehistory.DefaultNotifySubscribers = notehistoryDescNotifySubscribers.Default.(bool)
+	// notehistoryDescIsPublic is the schema descriptor for is_public field.
+	notehistoryDescIsPublic := notehistoryFields[23].Descriptor()
+	// notehistory.DefaultIsPublic holds the default value on creation for the is_public field.
+	notehistory.DefaultIsPublic = notehistoryDescIsPublic.Default.(bool)
 	// notehistoryDescID is the schema descriptor for id field.
 	notehistoryDescID := notehistoryFields[10].Descriptor()
 	// notehistory.DefaultID holds the default value on creation for the id field.
@@ -2732,8 +2747,12 @@ func init() {
 	trustcentersettinghistoryDescAutoApprovalRules := trustcentersettinghistoryFields[43].Descriptor()
 	// trustcentersettinghistory.DefaultAutoApprovalRules holds the default value on creation for the auto_approval_rules field.
 	trustcentersettinghistory.DefaultAutoApprovalRules = trustcentersettinghistoryDescAutoApprovalRules.Default.(models.TrustCenterNDARequestSetting)
+	// trustcentersettinghistoryDescAPIAccessEnabled is the schema descriptor for api_access_enabled field.
+	trustcentersettinghistoryDescAPIAccessEnabled := trustcentersettinghistoryFields[56].Descriptor()
+	// trustcentersettinghistory.DefaultAPIAccessEnabled holds the default value on creation for the api_access_enabled field.
+	trustcentersettinghistory.DefaultAPIAccessEnabled = trustcentersettinghistoryDescAPIAccessEnabled.Default.(bool)
 	// trustcentersettinghistoryDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[45].Descriptor()
+	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[57].Descriptor()
 	// trustcentersettinghistory.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersettinghistory.DefaultDisableDefaultDomain = trustcentersettinghistoryDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettinghistoryDescID is the schema descriptor for id field.

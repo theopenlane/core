@@ -165,6 +165,12 @@ func TestFixture(name, toEmail string, defaultBranding bool) json.RawMessage {
 			OrgName:       "SecureCorp",
 			AuthURL:       "https://trustcenter.example.com/securecorp?token=test",
 		},
+		"TrustCenterAccessRecordEmail": TrustCenterAccessRecordEmail{
+			RecipientInfo:    r,
+			OrgName:          "SecureCorp",
+			RecordURL:        "https://trustcenter.example.com/securecorp/access/events?token=test",
+			ExpiresInMinutes: 60, //nolint:mnd
+		},
 		"TrustCenterNDAApprovalRequestEmail": TrustCenterNDAApprovalRequestEmail{
 			Email: toEmail, Recipients: []string{toEmail}, FirstName: r.FirstName, LastName: r.LastName,
 			OrgName:        "SecureCorp",

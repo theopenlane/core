@@ -74,9 +74,17 @@ EnrichmentContact JSON object
 """
 scalar EnrichmentContact
 """
-CertificationPackageOverview JSON object
+TrustCenterContact JSON object
 """
-scalar CertificationPackageOverview
+scalar TrustCenterContact
+"""
+TrustCenterServiceOverview JSON object
+"""
+scalar TrustCenterServiceOverview
+"""
+TrustCenterService JSON object
+"""
+scalar TrustCenterService
 """
 EnrichmentProduct JSON object
 """
@@ -171,6 +179,10 @@ scalar WorkflowProposedChanges
 Channel notifications will be sent to including in-app, slack, etc
 """
 scalar Channel
+"""
+TrustCenterUpdateType is a kind of update posted to a trust center and offered to its subscribers
+"""
+scalar TrustCenterUpdateType
 """
 ExportMetadata contains metadata for an export record
 """

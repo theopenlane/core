@@ -2,9 +2,11 @@ package hooks
 
 import (
 	"context"
+	"fmt"
 
 	"entgo.io/ent"
 	"github.com/riverqueue/river"
+	"github.com/samber/lo"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/riverboat/pkg/riverqueue"
 
@@ -60,4 +62,19 @@ func enqueueJob(ctx context.Context, jobClient riverqueue.JobClient, args river.
 // workflowEngineEnabled reports whether the process-wide workflow engine is registered
 func workflowEngineEnabled() bool {
 	return engine.Enabled()
+}
+
+// validateEnumValues rejects a list holding a value its enum does not define
+func validateEnumValues[T interface {
+	~string
+	Values() []string
+}](values []T) error {
+	invalid, found := lo.Find(values, func(value T) bool {
+		return !lo.Contains(value.Values(), string(value))
+	})
+	if found {
+		return fmt.Errorf("%w: %s", ErrInvalidEnumValue, invalid)
+	}
+
+	return nil
 }

@@ -18,7 +18,12 @@ var EdgeAccessMap = map[string]map[string]EdgeAccess{"api_token": {"owner": {
 	CheckViewAccess:     false,
 	HasSystemOwnedField: false,
 },
-}, "access_event": {"owner": {
+}, "access_event": {"integration_runs": {
+	ObjectType:          "organization",
+	SkipEditCheck:       true,
+	CheckViewAccess:     true,
+	HasSystemOwnedField: false,
+}, "owner": {
 	ObjectType:          "organization",
 	SkipEditCheck:       true,
 	CheckViewAccess:     false,

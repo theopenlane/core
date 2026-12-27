@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
@@ -63,6 +64,8 @@ type TrustCenterDoc struct {
 	ApprovalMethod enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
 	// ID of the standard
 	StandardID string `json:"standard_id,omitempty"`
+	// date the document was last updated, shown alongside the document on the trust center
+	LastUpdated *models.DateTime `json:"last_updated,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the TrustCenterDocQuery when eager-loading is set.
 	Edges        TrustCenterDocEdges `json:"edges"`
@@ -209,6 +212,8 @@ func (*TrustCenterDoc) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case trustcenterdoc.FieldLastUpdated:
+			values[i] = &sql.NullScanner{S: new(models.DateTime)}
 		case trustcenterdoc.FieldTags:
 			values[i] = new([]byte)
 		case trustcenterdoc.FieldWatermarkingEnabled, trustcenterdoc.FieldAgreementRequired:
@@ -363,6 +368,13 @@ func (_m *TrustCenterDoc) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.StandardID = value.String
 			}
+		case trustcenterdoc.FieldLastUpdated:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field last_updated", values[i])
+			} else if value.Valid {
+				_m.LastUpdated = new(models.DateTime)
+				*_m.LastUpdated = *value.S.(*models.DateTime)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -514,6 +526,11 @@ func (_m *TrustCenterDoc) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("standard_id=")
 	builder.WriteString(_m.StandardID)
+	builder.WriteString(", ")
+	if v := _m.LastUpdated; v != nil {
+		builder.WriteString("last_updated=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

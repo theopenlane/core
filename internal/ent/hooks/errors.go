@@ -107,6 +107,10 @@ var (
 	ErrStatusApprovedNotAllowed = errors.New("you must be in the approver group to mark as approved")
 	// ErrInvalidChannel is returned when an invalid notification channel is provided
 	ErrInvalidChannel = errors.New("invalid channel")
+	// ErrInvalidEnumValue is returned when a value in a list is not one its enum defines
+	ErrInvalidEnumValue = errors.New("invalid value")
+	// ErrDisplayDateRequired is returned when a compliance progress update has no date it was accomplished
+	ErrDisplayDateRequired = errors.New("a compliance progress update requires the date it was accomplished")
 	// ErrTemplateIDRequired is returned when an assessment is created without a template
 	ErrTemplateIDRequired = errors.New("template id required when creating an assessment")
 	// ErrTemplateNotFound is returned when an assessment is created with a non existing template
@@ -284,6 +288,10 @@ var (
 	ErrQuestionnaireTransformInvalid = errors.New("questionnaire transform invalid")
 	// ErrClientResolveFailed indicates the ent client could not be resolved from the context
 	ErrClientResolveFailed = errors.New("client resolve failed")
+	// ErrAccessEventInvalid indicates a queued access event is missing a required field or names an unknown action
+	ErrAccessEventInvalid = errors.New("access event invalid")
+	// ErrAccessEventVersionUnsupported indicates a queued access event has a message version this build does not read
+	ErrAccessEventVersionUnsupported = errors.New("access event version unsupported")
 	// ErrShareLinkExternalSharingDisabled is returned when a share link is created in an organization that has not enabled external sharing
 	ErrShareLinkExternalSharingDisabled = errors.New("external sharing is not enabled for the organization")
 	// ErrShareLinkExpiryRequired is returned when a share link is created without an expiry

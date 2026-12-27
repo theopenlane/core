@@ -2,6 +2,7 @@ package hooks
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"entgo.io/ent"
@@ -267,4 +268,20 @@ func updateSubscriber(ctx context.Context,
 		SetSecret(secret).
 		SetTTL(ttl).
 		Save(ctx)
+}
+
+// HookSubscriberSubscriptionTypes rejects subscription types the trust center update type enum does not define
+func HookSubscriberSubscriptionTypes() ent.Hook {
+	return hook.On(func(next ent.Mutator) ent.Mutator {
+		return hook.SubscriberFunc(func(ctx context.Context, m *generated.SubscriberMutation) (generated.Value, error) {
+			subscriptionTypes, _ := m.SubscriptionTypes()
+			appendedSubscriptionTypes, _ := m.AppendedSubscriptionTypes()
+
+			if err := validateEnumValues(slices.Concat(subscriptionTypes, appendedSubscriptionTypes)); err != nil {
+				return nil, err
+			}
+
+			return next.Mutate(ctx, m)
+		})
+	}, ent.OpCreate|ent.OpUpdateOne|ent.OpUpdate)
 }

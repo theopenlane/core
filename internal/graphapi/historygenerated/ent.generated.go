@@ -35489,6 +35489,75 @@ func (ec *executionContext) fieldContext_NoteHistory_notifySubscribers(_ context
 	return graphql.NewScalarFieldContext("NoteHistory", field, false, false, "Boolean")
 }
 
+func (ec *executionContext) _NoteHistory_updateType(ctx context.Context, field graphql.CollectedField, obj *historygenerated.NoteHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NoteHistory_updateType(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UpdateType, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v enums.TrustCenterUpdateType) graphql.Marshaler {
+			return ec.marshalONoteHistoryTrustCenterUpdateType2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterUpdateType(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_NoteHistory_updateType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NoteHistory", field, false, false, "NoteHistoryTrustCenterUpdateType")
+}
+
+func (ec *executionContext) _NoteHistory_displayDate(ctx context.Context, field graphql.CollectedField, obj *historygenerated.NoteHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NoteHistory_displayDate(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DisplayDate, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *models.DateTime) graphql.Marshaler {
+			return ec.marshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_NoteHistory_displayDate(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NoteHistory", field, false, false, "DateTime")
+}
+
+func (ec *executionContext) _NoteHistory_isPublic(ctx context.Context, field graphql.CollectedField, obj *historygenerated.NoteHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NoteHistory_isPublic(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IsPublic, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_NoteHistory_isPublic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NoteHistory", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _NoteHistory_notifiedAt(ctx context.Context, field graphql.CollectedField, obj *historygenerated.NoteHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -60637,6 +60706,29 @@ func (ec *executionContext) fieldContext_TrustCenterComplianceHistory_trustCente
 	return graphql.NewScalarFieldContext("TrustCenterComplianceHistory", field, false, false, "String")
 }
 
+func (ec *executionContext) _TrustCenterComplianceHistory_dateAttained(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterComplianceHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterComplianceHistory_dateAttained(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DateAttained, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *models.DateTime) graphql.Marshaler {
+			return ec.marshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterComplianceHistory_dateAttained(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterComplianceHistory", field, false, false, "DateTime")
+}
+
 func (ec *executionContext) _TrustCenterComplianceHistoryConnection_edges(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterComplianceHistoryConnection) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -61283,6 +61375,29 @@ func (ec *executionContext) _TrustCenterDocHistory_standardID(ctx context.Contex
 }
 func (ec *executionContext) fieldContext_TrustCenterDocHistory_standardID(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("TrustCenterDocHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _TrustCenterDocHistory_lastUpdated(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterDocHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterDocHistory_lastUpdated(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LastUpdated, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *models.DateTime) graphql.Marshaler {
+			return ec.marshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterDocHistory_lastUpdated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterDocHistory", field, false, false, "DateTime")
 }
 
 func (ec *executionContext) _TrustCenterDocHistoryConnection_edges(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterDocHistoryConnection) (ret graphql.Marshaler) {
@@ -64694,27 +64809,303 @@ func (ec *executionContext) fieldContext_TrustCenterSettingHistory_autoApprovalR
 	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterNDARequestSetting")
 }
 
-func (ec *executionContext) _TrustCenterSettingHistory_packageOverview(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+func (ec *executionContext) _TrustCenterSettingHistory_productURL(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_TrustCenterSettingHistory_packageOverview(ctx, field)
+			return ec.fieldContext_TrustCenterSettingHistory_productURL(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.PackageOverview, nil
+			return obj.ProductURL, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v models.CertificationPackageOverview) graphql.Marshaler {
-			return ec.marshalOCertificationPackageOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐCertificationPackageOverview(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
 		},
 		true,
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_TrustCenterSettingHistory_packageOverview(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "CertificationPackageOverview")
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_productURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_secureConfigurationURL(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_secureConfigurationURL(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SecureConfigurationURL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_secureConfigurationURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_programmaticAccessURL(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_programmaticAccessURL(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ProgrammaticAccessURL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_programmaticAccessURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_contacts(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_contacts(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Contacts, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []models.TrustCenterContact) graphql.Marshaler {
+			return ec.marshalOTrustCenterContact2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterContactᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_contacts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterContact")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_serviceOverview(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_serviceOverview(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ServiceOverview, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v models.TrustCenterServiceOverview) graphql.Marshaler {
+			return ec.marshalOTrustCenterServiceOverview2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceOverview(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_serviceOverview(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterServiceOverview")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_serviceModel(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_serviceModel(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ServiceModel, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.TrustCenterServiceModel) graphql.Marshaler {
+			return ec.marshalOTrustCenterSettingHistoryTrustCenterServiceModel2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterServiceModel(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_serviceModel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterSettingHistoryTrustCenterServiceModel")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_deploymentModel(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_deploymentModel(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DeploymentModel, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.TrustCenterDeploymentModel) graphql.Marshaler {
+			return ec.marshalOTrustCenterSettingHistoryTrustCenterDeploymentModel2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterDeploymentModel(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_deploymentModel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterSettingHistoryTrustCenterDeploymentModel")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_businessCategory(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_businessCategory(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.BusinessCategory, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.TrustCenterBusinessCategory) graphql.Marshaler {
+			return ec.marshalOTrustCenterSettingHistoryTrustCenterBusinessCategory2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterBusinessCategory(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_businessCategory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterSettingHistoryTrustCenterBusinessCategory")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_certificationType(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_certificationType(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CertificationType, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.TrustCenterCertificationType) graphql.Marshaler {
+			return ec.marshalOTrustCenterSettingHistoryTrustCenterCertificationType2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationType(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_certificationType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterSettingHistoryTrustCenterCertificationType")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_certificationPath(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_certificationPath(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CertificationPath, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.TrustCenterCertificationPath) graphql.Marshaler {
+			return ec.marshalOTrustCenterSettingHistoryTrustCenterCertificationPath2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationPath(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_certificationPath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterSettingHistoryTrustCenterCertificationPath")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_certificationClass(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_certificationClass(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CertificationClass, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.TrustCenterCertificationClass) graphql.Marshaler {
+			return ec.marshalOTrustCenterSettingHistoryTrustCenterCertificationClass2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationClass(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_certificationClass(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterSettingHistoryTrustCenterCertificationClass")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_services(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_services(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Services, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []models.TrustCenterService) graphql.Marshaler {
+			return ec.marshalOTrustCenterService2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐTrustCenterServiceᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_services(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "TrustCenterService")
+}
+
+func (ec *executionContext) _TrustCenterSettingHistory_apiAccessEnabled(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_apiAccessEnabled(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.APIAccessEnabled, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_apiAccessEnabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _TrustCenterSettingHistory_disableDefaultDomain(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
@@ -132298,6 +132689,21 @@ func (ec *executionContext) _NoteHistory(ctx context.Context, sel ast.SelectionS
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "updateType":
+			out.Values[i] = ec._NoteHistory_updateType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "displayDate":
+			out.Values[i] = ec._NoteHistory_displayDate(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "isPublic":
+			out.Values[i] = ec._NoteHistory_isPublic(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "notifiedAt":
 			out.Values[i] = ec._NoteHistory_notifiedAt(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -139223,6 +139629,11 @@ func (ec *executionContext) _TrustCenterComplianceHistory(ctx context.Context, s
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "dateAttained":
+			out.Values[i] = ec._TrustCenterComplianceHistory_dateAttained(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -139439,6 +139850,11 @@ func (ec *executionContext) _TrustCenterDocHistory(ctx context.Context, sel ast.
 			}
 		case "standardID":
 			out.Values[i] = ec._TrustCenterDocHistory_standardID(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "lastUpdated":
+			out.Values[i] = ec._TrustCenterDocHistory_lastUpdated(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -140562,8 +140978,68 @@ func (ec *executionContext) _TrustCenterSettingHistory(ctx context.Context, sel 
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
-		case "packageOverview":
-			out.Values[i] = ec._TrustCenterSettingHistory_packageOverview(ctx, field, obj)
+		case "productURL":
+			out.Values[i] = ec._TrustCenterSettingHistory_productURL(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "secureConfigurationURL":
+			out.Values[i] = ec._TrustCenterSettingHistory_secureConfigurationURL(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "programmaticAccessURL":
+			out.Values[i] = ec._TrustCenterSettingHistory_programmaticAccessURL(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "contacts":
+			out.Values[i] = ec._TrustCenterSettingHistory_contacts(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "serviceOverview":
+			out.Values[i] = ec._TrustCenterSettingHistory_serviceOverview(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "serviceModel":
+			out.Values[i] = ec._TrustCenterSettingHistory_serviceModel(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "deploymentModel":
+			out.Values[i] = ec._TrustCenterSettingHistory_deploymentModel(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "businessCategory":
+			out.Values[i] = ec._TrustCenterSettingHistory_businessCategory(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "certificationType":
+			out.Values[i] = ec._TrustCenterSettingHistory_certificationType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "certificationPath":
+			out.Values[i] = ec._TrustCenterSettingHistory_certificationPath(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "certificationClass":
+			out.Values[i] = ec._TrustCenterSettingHistory_certificationClass(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "services":
+			out.Values[i] = ec._TrustCenterSettingHistory_services(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "apiAccessEnabled":
+			out.Values[i] = ec._TrustCenterSettingHistory_apiAccessEnabled(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -150488,6 +150964,16 @@ func (ec *executionContext) unmarshalONoteHistoryOrder2ᚖgithubᚗcomᚋtheopen
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalONoteHistoryTrustCenterUpdateType2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterUpdateType(ctx context.Context, v any) (enums.TrustCenterUpdateType, error) {
+	var res enums.TrustCenterUpdateType
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalONoteHistoryTrustCenterUpdateType2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterUpdateType(ctx context.Context, sel ast.SelectionSet, v enums.TrustCenterUpdateType) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalONoteHistoryWhereInput2ᚕᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋhistorygeneratedᚐNoteHistoryWhereInputᚄ(ctx context.Context, v any) ([]*historygenerated.NoteHistoryWhereInput, error) {
 	if v == nil {
 		return nil, nil
@@ -154084,6 +154570,86 @@ func (ec *executionContext) unmarshalOTrustCenterSettingHistoryOrder2ᚖgithub�
 	return &res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterBusinessCategory2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterBusinessCategory(ctx context.Context, v any) (*enums.TrustCenterBusinessCategory, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.TrustCenterBusinessCategory)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterBusinessCategory2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterBusinessCategory(ctx context.Context, sel ast.SelectionSet, v *enums.TrustCenterBusinessCategory) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterCertificationClass2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationClass(ctx context.Context, v any) (*enums.TrustCenterCertificationClass, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.TrustCenterCertificationClass)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterCertificationClass2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationClass(ctx context.Context, sel ast.SelectionSet, v *enums.TrustCenterCertificationClass) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterCertificationPath2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationPath(ctx context.Context, v any) (*enums.TrustCenterCertificationPath, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.TrustCenterCertificationPath)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterCertificationPath2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationPath(ctx context.Context, sel ast.SelectionSet, v *enums.TrustCenterCertificationPath) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterCertificationType2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationType(ctx context.Context, v any) (*enums.TrustCenterCertificationType, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.TrustCenterCertificationType)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterCertificationType2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterCertificationType(ctx context.Context, sel ast.SelectionSet, v *enums.TrustCenterCertificationType) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterDeploymentModel2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterDeploymentModel(ctx context.Context, v any) (*enums.TrustCenterDeploymentModel, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.TrustCenterDeploymentModel)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterDeploymentModel2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterDeploymentModel(ctx context.Context, sel ast.SelectionSet, v *enums.TrustCenterDeploymentModel) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
 func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterEnvironment2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterEnvironment(ctx context.Context, v any) (enums.TrustCenterEnvironment, error) {
 	var res enums.TrustCenterEnvironment
 	err := res.UnmarshalGQL(v)
@@ -154091,6 +154657,22 @@ func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterEnviro
 }
 
 func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterEnvironment2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterEnvironment(ctx context.Context, sel ast.SelectionSet, v enums.TrustCenterEnvironment) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOTrustCenterSettingHistoryTrustCenterServiceModel2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterServiceModel(ctx context.Context, v any) (*enums.TrustCenterServiceModel, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.TrustCenterServiceModel)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOTrustCenterSettingHistoryTrustCenterServiceModel2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐTrustCenterServiceModel(ctx context.Context, sel ast.SelectionSet, v *enums.TrustCenterServiceModel) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
 	return v
 }
 

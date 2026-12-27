@@ -12,6 +12,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcentercompliancehistory"
 	"github.com/theopenlane/entx/history"
 )
@@ -177,6 +178,20 @@ func (_c *TrustCenterComplianceHistoryCreate) SetTrustCenterID(v string) *TrustC
 func (_c *TrustCenterComplianceHistoryCreate) SetNillableTrustCenterID(v *string) *TrustCenterComplianceHistoryCreate {
 	if v != nil {
 		_c.SetTrustCenterID(*v)
+	}
+	return _c
+}
+
+// SetDateAttained sets the "date_attained" field.
+func (_c *TrustCenterComplianceHistoryCreate) SetDateAttained(v models.DateTime) *TrustCenterComplianceHistoryCreate {
+	_c.mutation.SetDateAttained(v)
+	return _c
+}
+
+// SetNillableDateAttained sets the "date_attained" field if the given value is not nil.
+func (_c *TrustCenterComplianceHistoryCreate) SetNillableDateAttained(v *models.DateTime) *TrustCenterComplianceHistoryCreate {
+	if v != nil {
+		_c.SetDateAttained(*v)
 	}
 	return _c
 }
@@ -369,6 +384,10 @@ func (_c *TrustCenterComplianceHistoryCreate) createSpec() (*TrustCenterComplian
 	if value, ok := _c.mutation.TrustCenterID(); ok {
 		_spec.SetField(trustcentercompliancehistory.FieldTrustCenterID, field.TypeString, value)
 		_node.TrustCenterID = value
+	}
+	if value, ok := _c.mutation.DateAttained(); ok {
+		_spec.SetField(trustcentercompliancehistory.FieldDateAttained, field.TypeTime, value)
+		_node.DateAttained = &value
 	}
 	return _node, _spec
 }

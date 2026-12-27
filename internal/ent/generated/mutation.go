@@ -2047,38 +2047,47 @@ func (m *APITokenMutation) ResetEdge(name string) error {
 // AccessEventMutation represents an operation that mutates the AccessEvent nodes in the graph.
 type AccessEventMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	event_id                *string
-	occurred_at             *time.Time
-	action                  *enums.AccessEventAction
-	token_id                *string
-	resource_type           *string
-	resource_id             *string
-	resource_path           *string
-	file_id                 *string
-	subject_id              *string
-	subject_name            *string
-	subject_email           *string
-	host                    *string
-	ip_address              *string
-	user_agent              *string
-	clearedFields           map[string]struct{}
-	owner                   *string
-	clearedowner            bool
-	trust_center            *string
-	clearedtrust_center     bool
-	access_grant            *string
-	clearedaccess_grant     bool
-	done                    bool
-	oldValue                func(context.Context) (*AccessEvent, error)
-	predicates              []predicate.AccessEvent
+	op                        Op
+	typ                       string
+	id                        *string
+	created_at                *time.Time
+	updated_at                *time.Time
+	created_by                *string
+	updated_by                *string
+	updated_by_impersonator   *string
+	source_definition_id      *string
+	source_definition_version *string
+	source_instance_id        *string
+	managed_by                *string
+	integration_run_id        *string
+	source_key                *string
+	event_id                  *string
+	occurred_at               *time.Time
+	action                    *enums.AccessEventAction
+	token_id                  *string
+	resource_type             *string
+	resource_id               *string
+	resource_path             *string
+	file_id                   *string
+	subject_id                *string
+	subject_name              *string
+	subject_email             *string
+	host                      *string
+	ip_address                *string
+	user_agent                *string
+	clearedFields             map[string]struct{}
+	integration_runs          map[string]struct{}
+	removedintegration_runs   map[string]struct{}
+	clearedintegration_runs   bool
+	owner                     *string
+	clearedowner              bool
+	trust_center              *string
+	clearedtrust_center       bool
+	access_grant              *string
+	clearedaccess_grant       bool
+	done                      bool
+	oldValue                  func(context.Context) (*AccessEvent, error)
+	predicates                []predicate.AccessEvent
 }
 
 var _ ent.Mutation = (*AccessEventMutation)(nil)
@@ -2428,6 +2437,300 @@ func (m *AccessEventMutation) UpdatedByImpersonatorCleared() bool {
 func (m *AccessEventMutation) ResetUpdatedByImpersonator() {
 	m.updated_by_impersonator = nil
 	delete(m.clearedFields, accessevent.FieldUpdatedByImpersonator)
+}
+
+// SetSourceDefinitionID sets the "source_definition_id" field.
+func (m *AccessEventMutation) SetSourceDefinitionID(s string) {
+	m.source_definition_id = &s
+}
+
+// SourceDefinitionID returns the value of the "source_definition_id" field in the mutation.
+func (m *AccessEventMutation) SourceDefinitionID() (r string, exists bool) {
+	v := m.source_definition_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionID returns the old "source_definition_id" field's value of the AccessEvent entity.
+// If the AccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessEventMutation) OldSourceDefinitionID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionID: %w", err)
+	}
+	return oldValue.SourceDefinitionID, nil
+}
+
+// ClearSourceDefinitionID clears the value of the "source_definition_id" field.
+func (m *AccessEventMutation) ClearSourceDefinitionID() {
+	m.source_definition_id = nil
+	m.clearedFields[accessevent.FieldSourceDefinitionID] = struct{}{}
+}
+
+// SourceDefinitionIDCleared returns if the "source_definition_id" field was cleared in this mutation.
+func (m *AccessEventMutation) SourceDefinitionIDCleared() bool {
+	_, ok := m.clearedFields[accessevent.FieldSourceDefinitionID]
+	return ok
+}
+
+// ResetSourceDefinitionID resets all changes to the "source_definition_id" field.
+func (m *AccessEventMutation) ResetSourceDefinitionID() {
+	m.source_definition_id = nil
+	delete(m.clearedFields, accessevent.FieldSourceDefinitionID)
+}
+
+// SetSourceDefinitionVersion sets the "source_definition_version" field.
+func (m *AccessEventMutation) SetSourceDefinitionVersion(s string) {
+	m.source_definition_version = &s
+}
+
+// SourceDefinitionVersion returns the value of the "source_definition_version" field in the mutation.
+func (m *AccessEventMutation) SourceDefinitionVersion() (r string, exists bool) {
+	v := m.source_definition_version
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceDefinitionVersion returns the old "source_definition_version" field's value of the AccessEvent entity.
+// If the AccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessEventMutation) OldSourceDefinitionVersion(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceDefinitionVersion is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceDefinitionVersion requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceDefinitionVersion: %w", err)
+	}
+	return oldValue.SourceDefinitionVersion, nil
+}
+
+// ClearSourceDefinitionVersion clears the value of the "source_definition_version" field.
+func (m *AccessEventMutation) ClearSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	m.clearedFields[accessevent.FieldSourceDefinitionVersion] = struct{}{}
+}
+
+// SourceDefinitionVersionCleared returns if the "source_definition_version" field was cleared in this mutation.
+func (m *AccessEventMutation) SourceDefinitionVersionCleared() bool {
+	_, ok := m.clearedFields[accessevent.FieldSourceDefinitionVersion]
+	return ok
+}
+
+// ResetSourceDefinitionVersion resets all changes to the "source_definition_version" field.
+func (m *AccessEventMutation) ResetSourceDefinitionVersion() {
+	m.source_definition_version = nil
+	delete(m.clearedFields, accessevent.FieldSourceDefinitionVersion)
+}
+
+// SetSourceInstanceID sets the "source_instance_id" field.
+func (m *AccessEventMutation) SetSourceInstanceID(s string) {
+	m.source_instance_id = &s
+}
+
+// SourceInstanceID returns the value of the "source_instance_id" field in the mutation.
+func (m *AccessEventMutation) SourceInstanceID() (r string, exists bool) {
+	v := m.source_instance_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceInstanceID returns the old "source_instance_id" field's value of the AccessEvent entity.
+// If the AccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessEventMutation) OldSourceInstanceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceInstanceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceInstanceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceInstanceID: %w", err)
+	}
+	return oldValue.SourceInstanceID, nil
+}
+
+// ClearSourceInstanceID clears the value of the "source_instance_id" field.
+func (m *AccessEventMutation) ClearSourceInstanceID() {
+	m.source_instance_id = nil
+	m.clearedFields[accessevent.FieldSourceInstanceID] = struct{}{}
+}
+
+// SourceInstanceIDCleared returns if the "source_instance_id" field was cleared in this mutation.
+func (m *AccessEventMutation) SourceInstanceIDCleared() bool {
+	_, ok := m.clearedFields[accessevent.FieldSourceInstanceID]
+	return ok
+}
+
+// ResetSourceInstanceID resets all changes to the "source_instance_id" field.
+func (m *AccessEventMutation) ResetSourceInstanceID() {
+	m.source_instance_id = nil
+	delete(m.clearedFields, accessevent.FieldSourceInstanceID)
+}
+
+// SetManagedBy sets the "managed_by" field.
+func (m *AccessEventMutation) SetManagedBy(s string) {
+	m.managed_by = &s
+}
+
+// ManagedBy returns the value of the "managed_by" field in the mutation.
+func (m *AccessEventMutation) ManagedBy() (r string, exists bool) {
+	v := m.managed_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldManagedBy returns the old "managed_by" field's value of the AccessEvent entity.
+// If the AccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessEventMutation) OldManagedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldManagedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldManagedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldManagedBy: %w", err)
+	}
+	return oldValue.ManagedBy, nil
+}
+
+// ClearManagedBy clears the value of the "managed_by" field.
+func (m *AccessEventMutation) ClearManagedBy() {
+	m.managed_by = nil
+	m.clearedFields[accessevent.FieldManagedBy] = struct{}{}
+}
+
+// ManagedByCleared returns if the "managed_by" field was cleared in this mutation.
+func (m *AccessEventMutation) ManagedByCleared() bool {
+	_, ok := m.clearedFields[accessevent.FieldManagedBy]
+	return ok
+}
+
+// ResetManagedBy resets all changes to the "managed_by" field.
+func (m *AccessEventMutation) ResetManagedBy() {
+	m.managed_by = nil
+	delete(m.clearedFields, accessevent.FieldManagedBy)
+}
+
+// SetIntegrationRunID sets the "integration_run_id" field.
+func (m *AccessEventMutation) SetIntegrationRunID(s string) {
+	m.integration_run_id = &s
+}
+
+// IntegrationRunID returns the value of the "integration_run_id" field in the mutation.
+func (m *AccessEventMutation) IntegrationRunID() (r string, exists bool) {
+	v := m.integration_run_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIntegrationRunID returns the old "integration_run_id" field's value of the AccessEvent entity.
+// If the AccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessEventMutation) OldIntegrationRunID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIntegrationRunID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIntegrationRunID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIntegrationRunID: %w", err)
+	}
+	return oldValue.IntegrationRunID, nil
+}
+
+// ClearIntegrationRunID clears the value of the "integration_run_id" field.
+func (m *AccessEventMutation) ClearIntegrationRunID() {
+	m.integration_run_id = nil
+	m.clearedFields[accessevent.FieldIntegrationRunID] = struct{}{}
+}
+
+// IntegrationRunIDCleared returns if the "integration_run_id" field was cleared in this mutation.
+func (m *AccessEventMutation) IntegrationRunIDCleared() bool {
+	_, ok := m.clearedFields[accessevent.FieldIntegrationRunID]
+	return ok
+}
+
+// ResetIntegrationRunID resets all changes to the "integration_run_id" field.
+func (m *AccessEventMutation) ResetIntegrationRunID() {
+	m.integration_run_id = nil
+	delete(m.clearedFields, accessevent.FieldIntegrationRunID)
+}
+
+// SetSourceKey sets the "source_key" field.
+func (m *AccessEventMutation) SetSourceKey(s string) {
+	m.source_key = &s
+}
+
+// SourceKey returns the value of the "source_key" field in the mutation.
+func (m *AccessEventMutation) SourceKey() (r string, exists bool) {
+	v := m.source_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSourceKey returns the old "source_key" field's value of the AccessEvent entity.
+// If the AccessEvent object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *AccessEventMutation) OldSourceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSourceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSourceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSourceKey: %w", err)
+	}
+	return oldValue.SourceKey, nil
+}
+
+// ClearSourceKey clears the value of the "source_key" field.
+func (m *AccessEventMutation) ClearSourceKey() {
+	m.source_key = nil
+	m.clearedFields[accessevent.FieldSourceKey] = struct{}{}
+}
+
+// SourceKeyCleared returns if the "source_key" field was cleared in this mutation.
+func (m *AccessEventMutation) SourceKeyCleared() bool {
+	_, ok := m.clearedFields[accessevent.FieldSourceKey]
+	return ok
+}
+
+// ResetSourceKey resets all changes to the "source_key" field.
+func (m *AccessEventMutation) ResetSourceKey() {
+	m.source_key = nil
+	delete(m.clearedFields, accessevent.FieldSourceKey)
 }
 
 // SetOwnerID sets the "owner_id" field.
@@ -3237,6 +3540,60 @@ func (m *AccessEventMutation) ResetUserAgent() {
 	delete(m.clearedFields, accessevent.FieldUserAgent)
 }
 
+// AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by ids.
+func (m *AccessEventMutation) AddIntegrationRunIDs(ids ...string) {
+	if m.integration_runs == nil {
+		m.integration_runs = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.integration_runs[ids[i]] = struct{}{}
+	}
+}
+
+// ClearIntegrationRuns clears the "integration_runs" edge to the IntegrationRun entity.
+func (m *AccessEventMutation) ClearIntegrationRuns() {
+	m.clearedintegration_runs = true
+}
+
+// IntegrationRunsCleared reports if the "integration_runs" edge to the IntegrationRun entity was cleared.
+func (m *AccessEventMutation) IntegrationRunsCleared() bool {
+	return m.clearedintegration_runs
+}
+
+// RemoveIntegrationRunIDs removes the "integration_runs" edge to the IntegrationRun entity by IDs.
+func (m *AccessEventMutation) RemoveIntegrationRunIDs(ids ...string) {
+	if m.removedintegration_runs == nil {
+		m.removedintegration_runs = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.integration_runs, ids[i])
+		m.removedintegration_runs[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedIntegrationRuns returns the removed IDs of the "integration_runs" edge to the IntegrationRun entity.
+func (m *AccessEventMutation) RemovedIntegrationRunsIDs() (ids []string) {
+	for id := range m.removedintegration_runs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// IntegrationRunsIDs returns the "integration_runs" edge IDs in the mutation.
+func (m *AccessEventMutation) IntegrationRunsIDs() (ids []string) {
+	for id := range m.integration_runs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetIntegrationRuns resets all changes to the "integration_runs" edge.
+func (m *AccessEventMutation) ResetIntegrationRuns() {
+	m.integration_runs = nil
+	m.clearedintegration_runs = false
+	m.removedintegration_runs = nil
+}
+
 // ClearOwner clears the "owner" edge to the Organization entity.
 func (m *AccessEventMutation) ClearOwner() {
 	m.clearedowner = true
@@ -3352,7 +3709,7 @@ func (m *AccessEventMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *AccessEventMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 28)
 	if m.created_at != nil {
 		fields = append(fields, accessevent.FieldCreatedAt)
 	}
@@ -3367,6 +3724,24 @@ func (m *AccessEventMutation) Fields() []string {
 	}
 	if m.updated_by_impersonator != nil {
 		fields = append(fields, accessevent.FieldUpdatedByImpersonator)
+	}
+	if m.source_definition_id != nil {
+		fields = append(fields, accessevent.FieldSourceDefinitionID)
+	}
+	if m.source_definition_version != nil {
+		fields = append(fields, accessevent.FieldSourceDefinitionVersion)
+	}
+	if m.source_instance_id != nil {
+		fields = append(fields, accessevent.FieldSourceInstanceID)
+	}
+	if m.managed_by != nil {
+		fields = append(fields, accessevent.FieldManagedBy)
+	}
+	if m.integration_run_id != nil {
+		fields = append(fields, accessevent.FieldIntegrationRunID)
+	}
+	if m.source_key != nil {
+		fields = append(fields, accessevent.FieldSourceKey)
 	}
 	if m.owner != nil {
 		fields = append(fields, accessevent.FieldOwnerID)
@@ -3437,6 +3812,18 @@ func (m *AccessEventMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedBy()
 	case accessevent.FieldUpdatedByImpersonator:
 		return m.UpdatedByImpersonator()
+	case accessevent.FieldSourceDefinitionID:
+		return m.SourceDefinitionID()
+	case accessevent.FieldSourceDefinitionVersion:
+		return m.SourceDefinitionVersion()
+	case accessevent.FieldSourceInstanceID:
+		return m.SourceInstanceID()
+	case accessevent.FieldManagedBy:
+		return m.ManagedBy()
+	case accessevent.FieldIntegrationRunID:
+		return m.IntegrationRunID()
+	case accessevent.FieldSourceKey:
+		return m.SourceKey()
 	case accessevent.FieldOwnerID:
 		return m.OwnerID()
 	case accessevent.FieldEventID:
@@ -3490,6 +3877,18 @@ func (m *AccessEventMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldUpdatedBy(ctx)
 	case accessevent.FieldUpdatedByImpersonator:
 		return m.OldUpdatedByImpersonator(ctx)
+	case accessevent.FieldSourceDefinitionID:
+		return m.OldSourceDefinitionID(ctx)
+	case accessevent.FieldSourceDefinitionVersion:
+		return m.OldSourceDefinitionVersion(ctx)
+	case accessevent.FieldSourceInstanceID:
+		return m.OldSourceInstanceID(ctx)
+	case accessevent.FieldManagedBy:
+		return m.OldManagedBy(ctx)
+	case accessevent.FieldIntegrationRunID:
+		return m.OldIntegrationRunID(ctx)
+	case accessevent.FieldSourceKey:
+		return m.OldSourceKey(ctx)
 	case accessevent.FieldOwnerID:
 		return m.OldOwnerID(ctx)
 	case accessevent.FieldEventID:
@@ -3567,6 +3966,48 @@ func (m *AccessEventMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedByImpersonator(v)
+		return nil
+	case accessevent.FieldSourceDefinitionID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionID(v)
+		return nil
+	case accessevent.FieldSourceDefinitionVersion:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceDefinitionVersion(v)
+		return nil
+	case accessevent.FieldSourceInstanceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceInstanceID(v)
+		return nil
+	case accessevent.FieldManagedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetManagedBy(v)
+		return nil
+	case accessevent.FieldIntegrationRunID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIntegrationRunID(v)
+		return nil
+	case accessevent.FieldSourceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSourceKey(v)
 		return nil
 	case accessevent.FieldOwnerID:
 		v, ok := value.(string)
@@ -3732,6 +4173,24 @@ func (m *AccessEventMutation) ClearedFields() []string {
 	if m.FieldCleared(accessevent.FieldUpdatedByImpersonator) {
 		fields = append(fields, accessevent.FieldUpdatedByImpersonator)
 	}
+	if m.FieldCleared(accessevent.FieldSourceDefinitionID) {
+		fields = append(fields, accessevent.FieldSourceDefinitionID)
+	}
+	if m.FieldCleared(accessevent.FieldSourceDefinitionVersion) {
+		fields = append(fields, accessevent.FieldSourceDefinitionVersion)
+	}
+	if m.FieldCleared(accessevent.FieldSourceInstanceID) {
+		fields = append(fields, accessevent.FieldSourceInstanceID)
+	}
+	if m.FieldCleared(accessevent.FieldManagedBy) {
+		fields = append(fields, accessevent.FieldManagedBy)
+	}
+	if m.FieldCleared(accessevent.FieldIntegrationRunID) {
+		fields = append(fields, accessevent.FieldIntegrationRunID)
+	}
+	if m.FieldCleared(accessevent.FieldSourceKey) {
+		fields = append(fields, accessevent.FieldSourceKey)
+	}
 	if m.FieldCleared(accessevent.FieldOwnerID) {
 		fields = append(fields, accessevent.FieldOwnerID)
 	}
@@ -3806,6 +4265,24 @@ func (m *AccessEventMutation) ClearField(name string) error {
 	case accessevent.FieldUpdatedByImpersonator:
 		m.ClearUpdatedByImpersonator()
 		return nil
+	case accessevent.FieldSourceDefinitionID:
+		m.ClearSourceDefinitionID()
+		return nil
+	case accessevent.FieldSourceDefinitionVersion:
+		m.ClearSourceDefinitionVersion()
+		return nil
+	case accessevent.FieldSourceInstanceID:
+		m.ClearSourceInstanceID()
+		return nil
+	case accessevent.FieldManagedBy:
+		m.ClearManagedBy()
+		return nil
+	case accessevent.FieldIntegrationRunID:
+		m.ClearIntegrationRunID()
+		return nil
+	case accessevent.FieldSourceKey:
+		m.ClearSourceKey()
+		return nil
 	case accessevent.FieldOwnerID:
 		m.ClearOwnerID()
 		return nil
@@ -3874,6 +4351,24 @@ func (m *AccessEventMutation) ResetField(name string) error {
 	case accessevent.FieldUpdatedByImpersonator:
 		m.ResetUpdatedByImpersonator()
 		return nil
+	case accessevent.FieldSourceDefinitionID:
+		m.ResetSourceDefinitionID()
+		return nil
+	case accessevent.FieldSourceDefinitionVersion:
+		m.ResetSourceDefinitionVersion()
+		return nil
+	case accessevent.FieldSourceInstanceID:
+		m.ResetSourceInstanceID()
+		return nil
+	case accessevent.FieldManagedBy:
+		m.ResetManagedBy()
+		return nil
+	case accessevent.FieldIntegrationRunID:
+		m.ResetIntegrationRunID()
+		return nil
+	case accessevent.FieldSourceKey:
+		m.ResetSourceKey()
+		return nil
 	case accessevent.FieldOwnerID:
 		m.ResetOwnerID()
 		return nil
@@ -3931,7 +4426,10 @@ func (m *AccessEventMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *AccessEventMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.integration_runs != nil {
+		edges = append(edges, accessevent.EdgeIntegrationRuns)
+	}
 	if m.owner != nil {
 		edges = append(edges, accessevent.EdgeOwner)
 	}
@@ -3948,6 +4446,12 @@ func (m *AccessEventMutation) AddedEdges() []string {
 // name in this mutation.
 func (m *AccessEventMutation) AddedIDs(name string) []ent.Value {
 	switch name {
+	case accessevent.EdgeIntegrationRuns:
+		ids := make([]ent.Value, 0, len(m.integration_runs))
+		for id := range m.integration_runs {
+			ids = append(ids, id)
+		}
+		return ids
 	case accessevent.EdgeOwner:
 		if id := m.owner; id != nil {
 			return []ent.Value{*id}
@@ -3966,19 +4470,33 @@ func (m *AccessEventMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *AccessEventMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.removedintegration_runs != nil {
+		edges = append(edges, accessevent.EdgeIntegrationRuns)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *AccessEventMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case accessevent.EdgeIntegrationRuns:
+		ids := make([]ent.Value, 0, len(m.removedintegration_runs))
+		for id := range m.removedintegration_runs {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *AccessEventMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.clearedintegration_runs {
+		edges = append(edges, accessevent.EdgeIntegrationRuns)
+	}
 	if m.clearedowner {
 		edges = append(edges, accessevent.EdgeOwner)
 	}
@@ -3995,6 +4513,8 @@ func (m *AccessEventMutation) ClearedEdges() []string {
 // was cleared in this mutation.
 func (m *AccessEventMutation) EdgeCleared(name string) bool {
 	switch name {
+	case accessevent.EdgeIntegrationRuns:
+		return m.clearedintegration_runs
 	case accessevent.EdgeOwner:
 		return m.clearedowner
 	case accessevent.EdgeTrustCenter:
@@ -4026,6 +4546,9 @@ func (m *AccessEventMutation) ClearEdge(name string) error {
 // It returns an error if the edge is not defined in the schema.
 func (m *AccessEventMutation) ResetEdge(name string) error {
 	switch name {
+	case accessevent.EdgeIntegrationRuns:
+		m.ResetIntegrationRuns()
+		return nil
 	case accessevent.EdgeOwner:
 		m.ResetOwner()
 		return nil
@@ -162965,6 +163488,9 @@ type NoteMutation struct {
 	note_ref                      *string
 	is_edited                     *bool
 	notify_subscribers            *bool
+	update_type                   *enums.TrustCenterUpdateType
+	display_date                  *models.DateTime
+	is_public                     *bool
 	notified_at                   *time.Time
 	clearedFields                 map[string]struct{}
 	owner                         *string
@@ -163920,6 +164446,153 @@ func (m *NoteMutation) ResetNotifySubscribers() {
 	delete(m.clearedFields, note.FieldNotifySubscribers)
 }
 
+// SetUpdateType sets the "update_type" field.
+func (m *NoteMutation) SetUpdateType(ecut enums.TrustCenterUpdateType) {
+	m.update_type = &ecut
+}
+
+// UpdateType returns the value of the "update_type" field in the mutation.
+func (m *NoteMutation) UpdateType() (r enums.TrustCenterUpdateType, exists bool) {
+	v := m.update_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdateType returns the old "update_type" field's value of the Note entity.
+// If the Note object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoteMutation) OldUpdateType(ctx context.Context) (v enums.TrustCenterUpdateType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdateType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdateType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdateType: %w", err)
+	}
+	return oldValue.UpdateType, nil
+}
+
+// ClearUpdateType clears the value of the "update_type" field.
+func (m *NoteMutation) ClearUpdateType() {
+	m.update_type = nil
+	m.clearedFields[note.FieldUpdateType] = struct{}{}
+}
+
+// UpdateTypeCleared returns if the "update_type" field was cleared in this mutation.
+func (m *NoteMutation) UpdateTypeCleared() bool {
+	_, ok := m.clearedFields[note.FieldUpdateType]
+	return ok
+}
+
+// ResetUpdateType resets all changes to the "update_type" field.
+func (m *NoteMutation) ResetUpdateType() {
+	m.update_type = nil
+	delete(m.clearedFields, note.FieldUpdateType)
+}
+
+// SetDisplayDate sets the "display_date" field.
+func (m *NoteMutation) SetDisplayDate(mt models.DateTime) {
+	m.display_date = &mt
+}
+
+// DisplayDate returns the value of the "display_date" field in the mutation.
+func (m *NoteMutation) DisplayDate() (r models.DateTime, exists bool) {
+	v := m.display_date
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisplayDate returns the old "display_date" field's value of the Note entity.
+// If the Note object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoteMutation) OldDisplayDate(ctx context.Context) (v *models.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisplayDate is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisplayDate requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisplayDate: %w", err)
+	}
+	return oldValue.DisplayDate, nil
+}
+
+// ClearDisplayDate clears the value of the "display_date" field.
+func (m *NoteMutation) ClearDisplayDate() {
+	m.display_date = nil
+	m.clearedFields[note.FieldDisplayDate] = struct{}{}
+}
+
+// DisplayDateCleared returns if the "display_date" field was cleared in this mutation.
+func (m *NoteMutation) DisplayDateCleared() bool {
+	_, ok := m.clearedFields[note.FieldDisplayDate]
+	return ok
+}
+
+// ResetDisplayDate resets all changes to the "display_date" field.
+func (m *NoteMutation) ResetDisplayDate() {
+	m.display_date = nil
+	delete(m.clearedFields, note.FieldDisplayDate)
+}
+
+// SetIsPublic sets the "is_public" field.
+func (m *NoteMutation) SetIsPublic(b bool) {
+	m.is_public = &b
+}
+
+// IsPublic returns the value of the "is_public" field in the mutation.
+func (m *NoteMutation) IsPublic() (r bool, exists bool) {
+	v := m.is_public
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldIsPublic returns the old "is_public" field's value of the Note entity.
+// If the Note object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoteMutation) OldIsPublic(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldIsPublic is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldIsPublic requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldIsPublic: %w", err)
+	}
+	return oldValue.IsPublic, nil
+}
+
+// ClearIsPublic clears the value of the "is_public" field.
+func (m *NoteMutation) ClearIsPublic() {
+	m.is_public = nil
+	m.clearedFields[note.FieldIsPublic] = struct{}{}
+}
+
+// IsPublicCleared returns if the "is_public" field was cleared in this mutation.
+func (m *NoteMutation) IsPublicCleared() bool {
+	_, ok := m.clearedFields[note.FieldIsPublic]
+	return ok
+}
+
+// ResetIsPublic resets all changes to the "is_public" field.
+func (m *NoteMutation) ResetIsPublic() {
+	m.is_public = nil
+	delete(m.clearedFields, note.FieldIsPublic)
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (m *NoteMutation) SetNotifiedAt(t time.Time) {
 	m.notified_at = &t
@@ -164621,7 +165294,7 @@ func (m *NoteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NoteMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, note.FieldCreatedAt)
 	}
@@ -164673,6 +165346,15 @@ func (m *NoteMutation) Fields() []string {
 	if m.notify_subscribers != nil {
 		fields = append(fields, note.FieldNotifySubscribers)
 	}
+	if m.update_type != nil {
+		fields = append(fields, note.FieldUpdateType)
+	}
+	if m.display_date != nil {
+		fields = append(fields, note.FieldDisplayDate)
+	}
+	if m.is_public != nil {
+		fields = append(fields, note.FieldIsPublic)
+	}
 	if m.notified_at != nil {
 		fields = append(fields, note.FieldNotifiedAt)
 	}
@@ -164718,6 +165400,12 @@ func (m *NoteMutation) Field(name string) (ent.Value, bool) {
 		return m.TrustCenterID()
 	case note.FieldNotifySubscribers:
 		return m.NotifySubscribers()
+	case note.FieldUpdateType:
+		return m.UpdateType()
+	case note.FieldDisplayDate:
+		return m.DisplayDate()
+	case note.FieldIsPublic:
+		return m.IsPublic()
 	case note.FieldNotifiedAt:
 		return m.NotifiedAt()
 	}
@@ -164763,6 +165451,12 @@ func (m *NoteMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldTrustCenterID(ctx)
 	case note.FieldNotifySubscribers:
 		return m.OldNotifySubscribers(ctx)
+	case note.FieldUpdateType:
+		return m.OldUpdateType(ctx)
+	case note.FieldDisplayDate:
+		return m.OldDisplayDate(ctx)
+	case note.FieldIsPublic:
+		return m.OldIsPublic(ctx)
 	case note.FieldNotifiedAt:
 		return m.OldNotifiedAt(ctx)
 	}
@@ -164893,6 +165587,27 @@ func (m *NoteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetNotifySubscribers(v)
 		return nil
+	case note.FieldUpdateType:
+		v, ok := value.(enums.TrustCenterUpdateType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdateType(v)
+		return nil
+	case note.FieldDisplayDate:
+		v, ok := value.(models.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisplayDate(v)
+		return nil
+	case note.FieldIsPublic:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetIsPublic(v)
+		return nil
 	case note.FieldNotifiedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -164972,6 +165687,15 @@ func (m *NoteMutation) ClearedFields() []string {
 	if m.FieldCleared(note.FieldNotifySubscribers) {
 		fields = append(fields, note.FieldNotifySubscribers)
 	}
+	if m.FieldCleared(note.FieldUpdateType) {
+		fields = append(fields, note.FieldUpdateType)
+	}
+	if m.FieldCleared(note.FieldDisplayDate) {
+		fields = append(fields, note.FieldDisplayDate)
+	}
+	if m.FieldCleared(note.FieldIsPublic) {
+		fields = append(fields, note.FieldIsPublic)
+	}
 	if m.FieldCleared(note.FieldNotifiedAt) {
 		fields = append(fields, note.FieldNotifiedAt)
 	}
@@ -165030,6 +165754,15 @@ func (m *NoteMutation) ClearField(name string) error {
 		return nil
 	case note.FieldNotifySubscribers:
 		m.ClearNotifySubscribers()
+		return nil
+	case note.FieldUpdateType:
+		m.ClearUpdateType()
+		return nil
+	case note.FieldDisplayDate:
+		m.ClearDisplayDate()
+		return nil
+	case note.FieldIsPublic:
+		m.ClearIsPublic()
 		return nil
 	case note.FieldNotifiedAt:
 		m.ClearNotifiedAt()
@@ -165092,6 +165825,15 @@ func (m *NoteMutation) ResetField(name string) error {
 		return nil
 	case note.FieldNotifySubscribers:
 		m.ResetNotifySubscribers()
+		return nil
+	case note.FieldUpdateType:
+		m.ResetUpdateType()
+		return nil
+	case note.FieldDisplayDate:
+		m.ResetDisplayDate()
+		return nil
+	case note.FieldIsPublic:
+		m.ResetIsPublic()
 		return nil
 	case note.FieldNotifiedAt:
 		m.ResetNotifiedAt()
@@ -273519,47 +274261,49 @@ func (m *SubprocessorMutation) ResetEdge(name string) error {
 // SubscriberMutation represents an operation that mutates the Subscriber nodes in the graph.
 type SubscriberMutation struct {
 	config
-	op                      Op
-	typ                     string
-	id                      *string
-	created_at              *time.Time
-	updated_at              *time.Time
-	created_by              *string
-	updated_by              *string
-	updated_by_impersonator *string
-	deleted_at              *time.Time
-	deleted_by              *string
-	tags                    *[]string
-	appendtags              []string
-	email                   *string
-	phone_number            *string
-	verified_email          *bool
-	verified_phone          *bool
-	active                  *bool
-	token                   *string
-	ttl                     *time.Time
-	secret                  *[]byte
-	unsubscribed            *bool
-	send_attempts           *int
-	addsend_attempts        *int
-	clearedFields           map[string]struct{}
-	owner                   *string
-	clearedowner            bool
-	events                  map[string]struct{}
-	removedevents           map[string]struct{}
-	clearedevents           bool
-	trust_center            *string
-	clearedtrust_center     bool
-	campaign_targets        map[string]struct{}
-	removedcampaign_targets map[string]struct{}
-	clearedcampaign_targets bool
-	contact                 *string
-	clearedcontact          bool
-	user                    *string
-	cleareduser             bool
-	done                    bool
-	oldValue                func(context.Context) (*Subscriber, error)
-	predicates              []predicate.Subscriber
+	op                       Op
+	typ                      string
+	id                       *string
+	created_at               *time.Time
+	updated_at               *time.Time
+	created_by               *string
+	updated_by               *string
+	updated_by_impersonator  *string
+	deleted_at               *time.Time
+	deleted_by               *string
+	tags                     *[]string
+	appendtags               []string
+	email                    *string
+	phone_number             *string
+	verified_email           *bool
+	verified_phone           *bool
+	active                   *bool
+	token                    *string
+	ttl                      *time.Time
+	secret                   *[]byte
+	unsubscribed             *bool
+	send_attempts            *int
+	addsend_attempts         *int
+	subscription_types       *[]enums.TrustCenterUpdateType
+	appendsubscription_types []enums.TrustCenterUpdateType
+	clearedFields            map[string]struct{}
+	owner                    *string
+	clearedowner             bool
+	events                   map[string]struct{}
+	removedevents            map[string]struct{}
+	clearedevents            bool
+	trust_center             *string
+	clearedtrust_center      bool
+	campaign_targets         map[string]struct{}
+	removedcampaign_targets  map[string]struct{}
+	clearedcampaign_targets  bool
+	contact                  *string
+	clearedcontact           bool
+	user                     *string
+	cleareduser              bool
+	done                     bool
+	oldValue                 func(context.Context) (*Subscriber, error)
+	predicates               []predicate.Subscriber
 }
 
 var _ ent.Mutation = (*SubscriberMutation)(nil)
@@ -274565,6 +275309,71 @@ func (m *SubscriberMutation) ResetSendAttempts() {
 	m.addsend_attempts = nil
 }
 
+// SetSubscriptionTypes sets the "subscription_types" field.
+func (m *SubscriberMutation) SetSubscriptionTypes(ecut []enums.TrustCenterUpdateType) {
+	m.subscription_types = &ecut
+	m.appendsubscription_types = nil
+}
+
+// SubscriptionTypes returns the value of the "subscription_types" field in the mutation.
+func (m *SubscriberMutation) SubscriptionTypes() (r []enums.TrustCenterUpdateType, exists bool) {
+	v := m.subscription_types
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSubscriptionTypes returns the old "subscription_types" field's value of the Subscriber entity.
+// If the Subscriber object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SubscriberMutation) OldSubscriptionTypes(ctx context.Context) (v []enums.TrustCenterUpdateType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSubscriptionTypes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSubscriptionTypes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSubscriptionTypes: %w", err)
+	}
+	return oldValue.SubscriptionTypes, nil
+}
+
+// AppendSubscriptionTypes adds ecut to the "subscription_types" field.
+func (m *SubscriberMutation) AppendSubscriptionTypes(ecut []enums.TrustCenterUpdateType) {
+	m.appendsubscription_types = append(m.appendsubscription_types, ecut...)
+}
+
+// AppendedSubscriptionTypes returns the list of values that were appended to the "subscription_types" field in this mutation.
+func (m *SubscriberMutation) AppendedSubscriptionTypes() ([]enums.TrustCenterUpdateType, bool) {
+	if len(m.appendsubscription_types) == 0 {
+		return nil, false
+	}
+	return m.appendsubscription_types, true
+}
+
+// ClearSubscriptionTypes clears the value of the "subscription_types" field.
+func (m *SubscriberMutation) ClearSubscriptionTypes() {
+	m.subscription_types = nil
+	m.appendsubscription_types = nil
+	m.clearedFields[subscriber.FieldSubscriptionTypes] = struct{}{}
+}
+
+// SubscriptionTypesCleared returns if the "subscription_types" field was cleared in this mutation.
+func (m *SubscriberMutation) SubscriptionTypesCleared() bool {
+	_, ok := m.clearedFields[subscriber.FieldSubscriptionTypes]
+	return ok
+}
+
+// ResetSubscriptionTypes resets all changes to the "subscription_types" field.
+func (m *SubscriberMutation) ResetSubscriptionTypes() {
+	m.subscription_types = nil
+	m.appendsubscription_types = nil
+	delete(m.clearedFields, subscriber.FieldSubscriptionTypes)
+}
+
 // SetContactID sets the "contact_id" field.
 func (m *SubscriberMutation) SetContactID(s string) {
 	m.contact = &s
@@ -274913,7 +275722,7 @@ func (m *SubscriberMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SubscriberMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 23)
 	if m.created_at != nil {
 		fields = append(fields, subscriber.FieldCreatedAt)
 	}
@@ -274974,6 +275783,9 @@ func (m *SubscriberMutation) Fields() []string {
 	if m.send_attempts != nil {
 		fields = append(fields, subscriber.FieldSendAttempts)
 	}
+	if m.subscription_types != nil {
+		fields = append(fields, subscriber.FieldSubscriptionTypes)
+	}
 	if m.contact != nil {
 		fields = append(fields, subscriber.FieldContactID)
 	}
@@ -275028,6 +275840,8 @@ func (m *SubscriberMutation) Field(name string) (ent.Value, bool) {
 		return m.Unsubscribed()
 	case subscriber.FieldSendAttempts:
 		return m.SendAttempts()
+	case subscriber.FieldSubscriptionTypes:
+		return m.SubscriptionTypes()
 	case subscriber.FieldContactID:
 		return m.ContactID()
 	case subscriber.FieldUserID:
@@ -275081,6 +275895,8 @@ func (m *SubscriberMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldUnsubscribed(ctx)
 	case subscriber.FieldSendAttempts:
 		return m.OldSendAttempts(ctx)
+	case subscriber.FieldSubscriptionTypes:
+		return m.OldSubscriptionTypes(ctx)
 	case subscriber.FieldContactID:
 		return m.OldContactID(ctx)
 	case subscriber.FieldUserID:
@@ -275234,6 +276050,13 @@ func (m *SubscriberMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSendAttempts(v)
 		return nil
+	case subscriber.FieldSubscriptionTypes:
+		v, ok := value.([]enums.TrustCenterUpdateType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSubscriptionTypes(v)
+		return nil
 	case subscriber.FieldContactID:
 		v, ok := value.(string)
 		if !ok {
@@ -275326,6 +276149,9 @@ func (m *SubscriberMutation) ClearedFields() []string {
 	if m.FieldCleared(subscriber.FieldPhoneNumber) {
 		fields = append(fields, subscriber.FieldPhoneNumber)
 	}
+	if m.FieldCleared(subscriber.FieldSubscriptionTypes) {
+		fields = append(fields, subscriber.FieldSubscriptionTypes)
+	}
 	if m.FieldCleared(subscriber.FieldContactID) {
 		fields = append(fields, subscriber.FieldContactID)
 	}
@@ -275378,6 +276204,9 @@ func (m *SubscriberMutation) ClearField(name string) error {
 		return nil
 	case subscriber.FieldPhoneNumber:
 		m.ClearPhoneNumber()
+		return nil
+	case subscriber.FieldSubscriptionTypes:
+		m.ClearSubscriptionTypes()
 		return nil
 	case subscriber.FieldContactID:
 		m.ClearContactID()
@@ -275452,6 +276281,9 @@ func (m *SubscriberMutation) ResetField(name string) error {
 		return nil
 	case subscriber.FieldSendAttempts:
 		m.ResetSendAttempts()
+		return nil
+	case subscriber.FieldSubscriptionTypes:
+		m.ResetSubscriptionTypes()
 		return nil
 	case subscriber.FieldContactID:
 		m.ResetContactID()
@@ -293462,6 +294294,7 @@ type TrustCenterComplianceMutation struct {
 	deleted_by              *string
 	tags                    *[]string
 	appendtags              []string
+	date_attained           *models.DateTime
 	clearedFields           map[string]struct{}
 	blocked_groups          map[string]struct{}
 	removedblocked_groups   map[string]struct{}
@@ -294075,6 +294908,55 @@ func (m *TrustCenterComplianceMutation) ResetTrustCenterID() {
 	delete(m.clearedFields, trustcentercompliance.FieldTrustCenterID)
 }
 
+// SetDateAttained sets the "date_attained" field.
+func (m *TrustCenterComplianceMutation) SetDateAttained(mt models.DateTime) {
+	m.date_attained = &mt
+}
+
+// DateAttained returns the value of the "date_attained" field in the mutation.
+func (m *TrustCenterComplianceMutation) DateAttained() (r models.DateTime, exists bool) {
+	v := m.date_attained
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDateAttained returns the old "date_attained" field's value of the TrustCenterCompliance entity.
+// If the TrustCenterCompliance object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterComplianceMutation) OldDateAttained(ctx context.Context) (v *models.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDateAttained is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDateAttained requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDateAttained: %w", err)
+	}
+	return oldValue.DateAttained, nil
+}
+
+// ClearDateAttained clears the value of the "date_attained" field.
+func (m *TrustCenterComplianceMutation) ClearDateAttained() {
+	m.date_attained = nil
+	m.clearedFields[trustcentercompliance.FieldDateAttained] = struct{}{}
+}
+
+// DateAttainedCleared returns if the "date_attained" field was cleared in this mutation.
+func (m *TrustCenterComplianceMutation) DateAttainedCleared() bool {
+	_, ok := m.clearedFields[trustcentercompliance.FieldDateAttained]
+	return ok
+}
+
+// ResetDateAttained resets all changes to the "date_attained" field.
+func (m *TrustCenterComplianceMutation) ResetDateAttained() {
+	m.date_attained = nil
+	delete(m.clearedFields, trustcentercompliance.FieldDateAttained)
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by ids.
 func (m *TrustCenterComplianceMutation) AddBlockedGroupIDs(ids ...string) {
 	if m.blocked_groups == nil {
@@ -294271,7 +295153,7 @@ func (m *TrustCenterComplianceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterComplianceMutation) Fields() []string {
-	fields := make([]string, 0, 10)
+	fields := make([]string, 0, 11)
 	if m.created_at != nil {
 		fields = append(fields, trustcentercompliance.FieldCreatedAt)
 	}
@@ -294302,6 +295184,9 @@ func (m *TrustCenterComplianceMutation) Fields() []string {
 	if m.trust_center != nil {
 		fields = append(fields, trustcentercompliance.FieldTrustCenterID)
 	}
+	if m.date_attained != nil {
+		fields = append(fields, trustcentercompliance.FieldDateAttained)
+	}
 	return fields
 }
 
@@ -294330,6 +295215,8 @@ func (m *TrustCenterComplianceMutation) Field(name string) (ent.Value, bool) {
 		return m.StandardID()
 	case trustcentercompliance.FieldTrustCenterID:
 		return m.TrustCenterID()
+	case trustcentercompliance.FieldDateAttained:
+		return m.DateAttained()
 	}
 	return nil, false
 }
@@ -294359,6 +295246,8 @@ func (m *TrustCenterComplianceMutation) OldField(ctx context.Context, name strin
 		return m.OldStandardID(ctx)
 	case trustcentercompliance.FieldTrustCenterID:
 		return m.OldTrustCenterID(ctx)
+	case trustcentercompliance.FieldDateAttained:
+		return m.OldDateAttained(ctx)
 	}
 	return nil, fmt.Errorf("unknown TrustCenterCompliance field %s", name)
 }
@@ -294438,6 +295327,13 @@ func (m *TrustCenterComplianceMutation) SetField(name string, value ent.Value) e
 		}
 		m.SetTrustCenterID(v)
 		return nil
+	case trustcentercompliance.FieldDateAttained:
+		v, ok := value.(models.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDateAttained(v)
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterCompliance field %s", name)
 }
@@ -294495,6 +295391,9 @@ func (m *TrustCenterComplianceMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentercompliance.FieldTrustCenterID) {
 		fields = append(fields, trustcentercompliance.FieldTrustCenterID)
 	}
+	if m.FieldCleared(trustcentercompliance.FieldDateAttained) {
+		fields = append(fields, trustcentercompliance.FieldDateAttained)
+	}
 	return fields
 }
 
@@ -294536,6 +295435,9 @@ func (m *TrustCenterComplianceMutation) ClearField(name string) error {
 	case trustcentercompliance.FieldTrustCenterID:
 		m.ClearTrustCenterID()
 		return nil
+	case trustcentercompliance.FieldDateAttained:
+		m.ClearDateAttained()
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterCompliance nullable field %s", name)
 }
@@ -294573,6 +295475,9 @@ func (m *TrustCenterComplianceMutation) ResetField(name string) error {
 		return nil
 	case trustcentercompliance.FieldTrustCenterID:
 		m.ResetTrustCenterID()
+		return nil
+	case trustcentercompliance.FieldDateAttained:
+		m.ResetDateAttained()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterCompliance field %s", name)
@@ -294746,6 +295651,7 @@ type TrustCenterDocMutation struct {
 	visibility                       *enums.TrustCenterDocumentVisibility
 	agreement_required               *bool
 	approval_method                  *enums.AccessGrantApprovalMethod
+	last_updated                     *models.DateTime
 	clearedFields                    map[string]struct{}
 	trust_center_doc_kind            *string
 	clearedtrust_center_doc_kind     bool
@@ -295838,6 +296744,55 @@ func (m *TrustCenterDocMutation) ResetStandardID() {
 	delete(m.clearedFields, trustcenterdoc.FieldStandardID)
 }
 
+// SetLastUpdated sets the "last_updated" field.
+func (m *TrustCenterDocMutation) SetLastUpdated(mt models.DateTime) {
+	m.last_updated = &mt
+}
+
+// LastUpdated returns the value of the "last_updated" field in the mutation.
+func (m *TrustCenterDocMutation) LastUpdated() (r models.DateTime, exists bool) {
+	v := m.last_updated
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastUpdated returns the old "last_updated" field's value of the TrustCenterDoc entity.
+// If the TrustCenterDoc object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterDocMutation) OldLastUpdated(ctx context.Context) (v *models.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastUpdated is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastUpdated requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastUpdated: %w", err)
+	}
+	return oldValue.LastUpdated, nil
+}
+
+// ClearLastUpdated clears the value of the "last_updated" field.
+func (m *TrustCenterDocMutation) ClearLastUpdated() {
+	m.last_updated = nil
+	m.clearedFields[trustcenterdoc.FieldLastUpdated] = struct{}{}
+}
+
+// LastUpdatedCleared returns if the "last_updated" field was cleared in this mutation.
+func (m *TrustCenterDocMutation) LastUpdatedCleared() bool {
+	_, ok := m.clearedFields[trustcenterdoc.FieldLastUpdated]
+	return ok
+}
+
+// ResetLastUpdated resets all changes to the "last_updated" field.
+func (m *TrustCenterDocMutation) ResetLastUpdated() {
+	m.last_updated = nil
+	delete(m.clearedFields, trustcenterdoc.FieldLastUpdated)
+}
+
 // ClearTrustCenterDocKind clears the "trust_center_doc_kind" edge to the CustomTypeEnum entity.
 func (m *TrustCenterDocMutation) ClearTrustCenterDocKind() {
 	m.clearedtrust_center_doc_kind = true
@@ -296277,7 +297232,7 @@ func (m *TrustCenterDocMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterDocMutation) Fields() []string {
-	fields := make([]string, 0, 20)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, trustcenterdoc.FieldCreatedAt)
 	}
@@ -296338,6 +297293,9 @@ func (m *TrustCenterDocMutation) Fields() []string {
 	if m.standard != nil {
 		fields = append(fields, trustcenterdoc.FieldStandardID)
 	}
+	if m.last_updated != nil {
+		fields = append(fields, trustcenterdoc.FieldLastUpdated)
+	}
 	return fields
 }
 
@@ -296386,6 +297344,8 @@ func (m *TrustCenterDocMutation) Field(name string) (ent.Value, bool) {
 		return m.ApprovalMethod()
 	case trustcenterdoc.FieldStandardID:
 		return m.StandardID()
+	case trustcenterdoc.FieldLastUpdated:
+		return m.LastUpdated()
 	}
 	return nil, false
 }
@@ -296435,6 +297395,8 @@ func (m *TrustCenterDocMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldApprovalMethod(ctx)
 	case trustcenterdoc.FieldStandardID:
 		return m.OldStandardID(ctx)
+	case trustcenterdoc.FieldLastUpdated:
+		return m.OldLastUpdated(ctx)
 	}
 	return nil, fmt.Errorf("unknown TrustCenterDoc field %s", name)
 }
@@ -296584,6 +297546,13 @@ func (m *TrustCenterDocMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetStandardID(v)
 		return nil
+	case trustcenterdoc.FieldLastUpdated:
+		v, ok := value.(models.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastUpdated(v)
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterDoc field %s", name)
 }
@@ -296665,6 +297634,9 @@ func (m *TrustCenterDocMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcenterdoc.FieldStandardID) {
 		fields = append(fields, trustcenterdoc.FieldStandardID)
 	}
+	if m.FieldCleared(trustcenterdoc.FieldLastUpdated) {
+		fields = append(fields, trustcenterdoc.FieldLastUpdated)
+	}
 	return fields
 }
 
@@ -296729,6 +297701,9 @@ func (m *TrustCenterDocMutation) ClearField(name string) error {
 		return nil
 	case trustcenterdoc.FieldStandardID:
 		m.ClearStandardID()
+		return nil
+	case trustcenterdoc.FieldLastUpdated:
+		m.ClearLastUpdated()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterDoc nullable field %s", name)
@@ -296797,6 +297772,9 @@ func (m *TrustCenterDocMutation) ResetField(name string) error {
 		return nil
 	case trustcenterdoc.FieldStandardID:
 		m.ResetStandardID()
+		return nil
+	case trustcenterdoc.FieldLastUpdated:
+		m.ResetLastUpdated()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterDoc field %s", name)
@@ -302557,7 +303535,21 @@ type TrustCenterSettingMutation struct {
 	noindex_default_domain                    *bool
 	enable_auto_approval                      *bool
 	auto_approval_rules                       *models.TrustCenterNDARequestSetting
-	package_overview                          *models.CertificationPackageOverview
+	product_url                               *string
+	secure_configuration_url                  *string
+	programmatic_access_url                   *string
+	contacts                                  *[]models.TrustCenterContact
+	appendcontacts                            []models.TrustCenterContact
+	service_overview                          *models.TrustCenterServiceOverview
+	service_model                             *enums.TrustCenterServiceModel
+	deployment_model                          *enums.TrustCenterDeploymentModel
+	business_category                         *enums.TrustCenterBusinessCategory
+	certification_type                        *enums.TrustCenterCertificationType
+	certification_path                        *enums.TrustCenterCertificationPath
+	certification_class                       *enums.TrustCenterCertificationClass
+	services                                  *[]models.TrustCenterService
+	appendservices                            []models.TrustCenterService
+	api_access_enabled                        *bool
 	disable_default_domain                    *bool
 	clearedFields                             map[string]struct{}
 	blocked_groups                            map[string]struct{}
@@ -304645,53 +305637,673 @@ func (m *TrustCenterSettingMutation) ResetAutoApprovalRules() {
 	delete(m.clearedFields, trustcentersetting.FieldAutoApprovalRules)
 }
 
-// SetPackageOverview sets the "package_overview" field.
-func (m *TrustCenterSettingMutation) SetPackageOverview(mpo models.CertificationPackageOverview) {
-	m.package_overview = &mpo
+// SetProductURL sets the "product_url" field.
+func (m *TrustCenterSettingMutation) SetProductURL(s string) {
+	m.product_url = &s
 }
 
-// PackageOverview returns the value of the "package_overview" field in the mutation.
-func (m *TrustCenterSettingMutation) PackageOverview() (r models.CertificationPackageOverview, exists bool) {
-	v := m.package_overview
+// ProductURL returns the value of the "product_url" field in the mutation.
+func (m *TrustCenterSettingMutation) ProductURL() (r string, exists bool) {
+	v := m.product_url
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldPackageOverview returns the old "package_overview" field's value of the TrustCenterSetting entity.
+// OldProductURL returns the old "product_url" field's value of the TrustCenterSetting entity.
 // If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TrustCenterSettingMutation) OldPackageOverview(ctx context.Context) (v models.CertificationPackageOverview, err error) {
+func (m *TrustCenterSettingMutation) OldProductURL(ctx context.Context) (v *string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldPackageOverview is only allowed on UpdateOne operations")
+		return v, errors.New("OldProductURL is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldPackageOverview requires an ID field in the mutation")
+		return v, errors.New("OldProductURL requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldPackageOverview: %w", err)
+		return v, fmt.Errorf("querying old value for OldProductURL: %w", err)
 	}
-	return oldValue.PackageOverview, nil
+	return oldValue.ProductURL, nil
 }
 
-// ClearPackageOverview clears the value of the "package_overview" field.
-func (m *TrustCenterSettingMutation) ClearPackageOverview() {
-	m.package_overview = nil
-	m.clearedFields[trustcentersetting.FieldPackageOverview] = struct{}{}
+// ClearProductURL clears the value of the "product_url" field.
+func (m *TrustCenterSettingMutation) ClearProductURL() {
+	m.product_url = nil
+	m.clearedFields[trustcentersetting.FieldProductURL] = struct{}{}
 }
 
-// PackageOverviewCleared returns if the "package_overview" field was cleared in this mutation.
-func (m *TrustCenterSettingMutation) PackageOverviewCleared() bool {
-	_, ok := m.clearedFields[trustcentersetting.FieldPackageOverview]
+// ProductURLCleared returns if the "product_url" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) ProductURLCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldProductURL]
 	return ok
 }
 
-// ResetPackageOverview resets all changes to the "package_overview" field.
-func (m *TrustCenterSettingMutation) ResetPackageOverview() {
-	m.package_overview = nil
-	delete(m.clearedFields, trustcentersetting.FieldPackageOverview)
+// ResetProductURL resets all changes to the "product_url" field.
+func (m *TrustCenterSettingMutation) ResetProductURL() {
+	m.product_url = nil
+	delete(m.clearedFields, trustcentersetting.FieldProductURL)
+}
+
+// SetSecureConfigurationURL sets the "secure_configuration_url" field.
+func (m *TrustCenterSettingMutation) SetSecureConfigurationURL(s string) {
+	m.secure_configuration_url = &s
+}
+
+// SecureConfigurationURL returns the value of the "secure_configuration_url" field in the mutation.
+func (m *TrustCenterSettingMutation) SecureConfigurationURL() (r string, exists bool) {
+	v := m.secure_configuration_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSecureConfigurationURL returns the old "secure_configuration_url" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldSecureConfigurationURL(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSecureConfigurationURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSecureConfigurationURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSecureConfigurationURL: %w", err)
+	}
+	return oldValue.SecureConfigurationURL, nil
+}
+
+// ClearSecureConfigurationURL clears the value of the "secure_configuration_url" field.
+func (m *TrustCenterSettingMutation) ClearSecureConfigurationURL() {
+	m.secure_configuration_url = nil
+	m.clearedFields[trustcentersetting.FieldSecureConfigurationURL] = struct{}{}
+}
+
+// SecureConfigurationURLCleared returns if the "secure_configuration_url" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) SecureConfigurationURLCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldSecureConfigurationURL]
+	return ok
+}
+
+// ResetSecureConfigurationURL resets all changes to the "secure_configuration_url" field.
+func (m *TrustCenterSettingMutation) ResetSecureConfigurationURL() {
+	m.secure_configuration_url = nil
+	delete(m.clearedFields, trustcentersetting.FieldSecureConfigurationURL)
+}
+
+// SetProgrammaticAccessURL sets the "programmatic_access_url" field.
+func (m *TrustCenterSettingMutation) SetProgrammaticAccessURL(s string) {
+	m.programmatic_access_url = &s
+}
+
+// ProgrammaticAccessURL returns the value of the "programmatic_access_url" field in the mutation.
+func (m *TrustCenterSettingMutation) ProgrammaticAccessURL() (r string, exists bool) {
+	v := m.programmatic_access_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProgrammaticAccessURL returns the old "programmatic_access_url" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldProgrammaticAccessURL(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProgrammaticAccessURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProgrammaticAccessURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProgrammaticAccessURL: %w", err)
+	}
+	return oldValue.ProgrammaticAccessURL, nil
+}
+
+// ClearProgrammaticAccessURL clears the value of the "programmatic_access_url" field.
+func (m *TrustCenterSettingMutation) ClearProgrammaticAccessURL() {
+	m.programmatic_access_url = nil
+	m.clearedFields[trustcentersetting.FieldProgrammaticAccessURL] = struct{}{}
+}
+
+// ProgrammaticAccessURLCleared returns if the "programmatic_access_url" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) ProgrammaticAccessURLCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldProgrammaticAccessURL]
+	return ok
+}
+
+// ResetProgrammaticAccessURL resets all changes to the "programmatic_access_url" field.
+func (m *TrustCenterSettingMutation) ResetProgrammaticAccessURL() {
+	m.programmatic_access_url = nil
+	delete(m.clearedFields, trustcentersetting.FieldProgrammaticAccessURL)
+}
+
+// SetContacts sets the "contacts" field.
+func (m *TrustCenterSettingMutation) SetContacts(mcc []models.TrustCenterContact) {
+	m.contacts = &mcc
+	m.appendcontacts = nil
+}
+
+// Contacts returns the value of the "contacts" field in the mutation.
+func (m *TrustCenterSettingMutation) Contacts() (r []models.TrustCenterContact, exists bool) {
+	v := m.contacts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContacts returns the old "contacts" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldContacts(ctx context.Context) (v []models.TrustCenterContact, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContacts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContacts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContacts: %w", err)
+	}
+	return oldValue.Contacts, nil
+}
+
+// AppendContacts adds mcc to the "contacts" field.
+func (m *TrustCenterSettingMutation) AppendContacts(mcc []models.TrustCenterContact) {
+	m.appendcontacts = append(m.appendcontacts, mcc...)
+}
+
+// AppendedContacts returns the list of values that were appended to the "contacts" field in this mutation.
+func (m *TrustCenterSettingMutation) AppendedContacts() ([]models.TrustCenterContact, bool) {
+	if len(m.appendcontacts) == 0 {
+		return nil, false
+	}
+	return m.appendcontacts, true
+}
+
+// ClearContacts clears the value of the "contacts" field.
+func (m *TrustCenterSettingMutation) ClearContacts() {
+	m.contacts = nil
+	m.appendcontacts = nil
+	m.clearedFields[trustcentersetting.FieldContacts] = struct{}{}
+}
+
+// ContactsCleared returns if the "contacts" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) ContactsCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldContacts]
+	return ok
+}
+
+// ResetContacts resets all changes to the "contacts" field.
+func (m *TrustCenterSettingMutation) ResetContacts() {
+	m.contacts = nil
+	m.appendcontacts = nil
+	delete(m.clearedFields, trustcentersetting.FieldContacts)
+}
+
+// SetServiceOverview sets the "service_overview" field.
+func (m *TrustCenterSettingMutation) SetServiceOverview(mcso models.TrustCenterServiceOverview) {
+	m.service_overview = &mcso
+}
+
+// ServiceOverview returns the value of the "service_overview" field in the mutation.
+func (m *TrustCenterSettingMutation) ServiceOverview() (r models.TrustCenterServiceOverview, exists bool) {
+	v := m.service_overview
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServiceOverview returns the old "service_overview" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldServiceOverview(ctx context.Context) (v models.TrustCenterServiceOverview, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServiceOverview is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServiceOverview requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServiceOverview: %w", err)
+	}
+	return oldValue.ServiceOverview, nil
+}
+
+// ClearServiceOverview clears the value of the "service_overview" field.
+func (m *TrustCenterSettingMutation) ClearServiceOverview() {
+	m.service_overview = nil
+	m.clearedFields[trustcentersetting.FieldServiceOverview] = struct{}{}
+}
+
+// ServiceOverviewCleared returns if the "service_overview" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) ServiceOverviewCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldServiceOverview]
+	return ok
+}
+
+// ResetServiceOverview resets all changes to the "service_overview" field.
+func (m *TrustCenterSettingMutation) ResetServiceOverview() {
+	m.service_overview = nil
+	delete(m.clearedFields, trustcentersetting.FieldServiceOverview)
+}
+
+// SetServiceModel sets the "service_model" field.
+func (m *TrustCenterSettingMutation) SetServiceModel(ecsm enums.TrustCenterServiceModel) {
+	m.service_model = &ecsm
+}
+
+// ServiceModel returns the value of the "service_model" field in the mutation.
+func (m *TrustCenterSettingMutation) ServiceModel() (r enums.TrustCenterServiceModel, exists bool) {
+	v := m.service_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServiceModel returns the old "service_model" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldServiceModel(ctx context.Context) (v *enums.TrustCenterServiceModel, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServiceModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServiceModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServiceModel: %w", err)
+	}
+	return oldValue.ServiceModel, nil
+}
+
+// ClearServiceModel clears the value of the "service_model" field.
+func (m *TrustCenterSettingMutation) ClearServiceModel() {
+	m.service_model = nil
+	m.clearedFields[trustcentersetting.FieldServiceModel] = struct{}{}
+}
+
+// ServiceModelCleared returns if the "service_model" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) ServiceModelCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldServiceModel]
+	return ok
+}
+
+// ResetServiceModel resets all changes to the "service_model" field.
+func (m *TrustCenterSettingMutation) ResetServiceModel() {
+	m.service_model = nil
+	delete(m.clearedFields, trustcentersetting.FieldServiceModel)
+}
+
+// SetDeploymentModel sets the "deployment_model" field.
+func (m *TrustCenterSettingMutation) SetDeploymentModel(ecdm enums.TrustCenterDeploymentModel) {
+	m.deployment_model = &ecdm
+}
+
+// DeploymentModel returns the value of the "deployment_model" field in the mutation.
+func (m *TrustCenterSettingMutation) DeploymentModel() (r enums.TrustCenterDeploymentModel, exists bool) {
+	v := m.deployment_model
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDeploymentModel returns the old "deployment_model" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldDeploymentModel(ctx context.Context) (v *enums.TrustCenterDeploymentModel, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDeploymentModel is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDeploymentModel requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDeploymentModel: %w", err)
+	}
+	return oldValue.DeploymentModel, nil
+}
+
+// ClearDeploymentModel clears the value of the "deployment_model" field.
+func (m *TrustCenterSettingMutation) ClearDeploymentModel() {
+	m.deployment_model = nil
+	m.clearedFields[trustcentersetting.FieldDeploymentModel] = struct{}{}
+}
+
+// DeploymentModelCleared returns if the "deployment_model" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) DeploymentModelCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldDeploymentModel]
+	return ok
+}
+
+// ResetDeploymentModel resets all changes to the "deployment_model" field.
+func (m *TrustCenterSettingMutation) ResetDeploymentModel() {
+	m.deployment_model = nil
+	delete(m.clearedFields, trustcentersetting.FieldDeploymentModel)
+}
+
+// SetBusinessCategory sets the "business_category" field.
+func (m *TrustCenterSettingMutation) SetBusinessCategory(ecbc enums.TrustCenterBusinessCategory) {
+	m.business_category = &ecbc
+}
+
+// BusinessCategory returns the value of the "business_category" field in the mutation.
+func (m *TrustCenterSettingMutation) BusinessCategory() (r enums.TrustCenterBusinessCategory, exists bool) {
+	v := m.business_category
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBusinessCategory returns the old "business_category" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldBusinessCategory(ctx context.Context) (v *enums.TrustCenterBusinessCategory, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBusinessCategory is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBusinessCategory requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBusinessCategory: %w", err)
+	}
+	return oldValue.BusinessCategory, nil
+}
+
+// ClearBusinessCategory clears the value of the "business_category" field.
+func (m *TrustCenterSettingMutation) ClearBusinessCategory() {
+	m.business_category = nil
+	m.clearedFields[trustcentersetting.FieldBusinessCategory] = struct{}{}
+}
+
+// BusinessCategoryCleared returns if the "business_category" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) BusinessCategoryCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldBusinessCategory]
+	return ok
+}
+
+// ResetBusinessCategory resets all changes to the "business_category" field.
+func (m *TrustCenterSettingMutation) ResetBusinessCategory() {
+	m.business_category = nil
+	delete(m.clearedFields, trustcentersetting.FieldBusinessCategory)
+}
+
+// SetCertificationType sets the "certification_type" field.
+func (m *TrustCenterSettingMutation) SetCertificationType(ecct enums.TrustCenterCertificationType) {
+	m.certification_type = &ecct
+}
+
+// CertificationType returns the value of the "certification_type" field in the mutation.
+func (m *TrustCenterSettingMutation) CertificationType() (r enums.TrustCenterCertificationType, exists bool) {
+	v := m.certification_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCertificationType returns the old "certification_type" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldCertificationType(ctx context.Context) (v *enums.TrustCenterCertificationType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCertificationType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCertificationType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCertificationType: %w", err)
+	}
+	return oldValue.CertificationType, nil
+}
+
+// ClearCertificationType clears the value of the "certification_type" field.
+func (m *TrustCenterSettingMutation) ClearCertificationType() {
+	m.certification_type = nil
+	m.clearedFields[trustcentersetting.FieldCertificationType] = struct{}{}
+}
+
+// CertificationTypeCleared returns if the "certification_type" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) CertificationTypeCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldCertificationType]
+	return ok
+}
+
+// ResetCertificationType resets all changes to the "certification_type" field.
+func (m *TrustCenterSettingMutation) ResetCertificationType() {
+	m.certification_type = nil
+	delete(m.clearedFields, trustcentersetting.FieldCertificationType)
+}
+
+// SetCertificationPath sets the "certification_path" field.
+func (m *TrustCenterSettingMutation) SetCertificationPath(eccp enums.TrustCenterCertificationPath) {
+	m.certification_path = &eccp
+}
+
+// CertificationPath returns the value of the "certification_path" field in the mutation.
+func (m *TrustCenterSettingMutation) CertificationPath() (r enums.TrustCenterCertificationPath, exists bool) {
+	v := m.certification_path
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCertificationPath returns the old "certification_path" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldCertificationPath(ctx context.Context) (v *enums.TrustCenterCertificationPath, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCertificationPath is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCertificationPath requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCertificationPath: %w", err)
+	}
+	return oldValue.CertificationPath, nil
+}
+
+// ClearCertificationPath clears the value of the "certification_path" field.
+func (m *TrustCenterSettingMutation) ClearCertificationPath() {
+	m.certification_path = nil
+	m.clearedFields[trustcentersetting.FieldCertificationPath] = struct{}{}
+}
+
+// CertificationPathCleared returns if the "certification_path" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) CertificationPathCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldCertificationPath]
+	return ok
+}
+
+// ResetCertificationPath resets all changes to the "certification_path" field.
+func (m *TrustCenterSettingMutation) ResetCertificationPath() {
+	m.certification_path = nil
+	delete(m.clearedFields, trustcentersetting.FieldCertificationPath)
+}
+
+// SetCertificationClass sets the "certification_class" field.
+func (m *TrustCenterSettingMutation) SetCertificationClass(eccc enums.TrustCenterCertificationClass) {
+	m.certification_class = &eccc
+}
+
+// CertificationClass returns the value of the "certification_class" field in the mutation.
+func (m *TrustCenterSettingMutation) CertificationClass() (r enums.TrustCenterCertificationClass, exists bool) {
+	v := m.certification_class
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCertificationClass returns the old "certification_class" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldCertificationClass(ctx context.Context) (v *enums.TrustCenterCertificationClass, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCertificationClass is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCertificationClass requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCertificationClass: %w", err)
+	}
+	return oldValue.CertificationClass, nil
+}
+
+// ClearCertificationClass clears the value of the "certification_class" field.
+func (m *TrustCenterSettingMutation) ClearCertificationClass() {
+	m.certification_class = nil
+	m.clearedFields[trustcentersetting.FieldCertificationClass] = struct{}{}
+}
+
+// CertificationClassCleared returns if the "certification_class" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) CertificationClassCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldCertificationClass]
+	return ok
+}
+
+// ResetCertificationClass resets all changes to the "certification_class" field.
+func (m *TrustCenterSettingMutation) ResetCertificationClass() {
+	m.certification_class = nil
+	delete(m.clearedFields, trustcentersetting.FieldCertificationClass)
+}
+
+// SetServices sets the "services" field.
+func (m *TrustCenterSettingMutation) SetServices(mcs []models.TrustCenterService) {
+	m.services = &mcs
+	m.appendservices = nil
+}
+
+// Services returns the value of the "services" field in the mutation.
+func (m *TrustCenterSettingMutation) Services() (r []models.TrustCenterService, exists bool) {
+	v := m.services
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldServices returns the old "services" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldServices(ctx context.Context) (v []models.TrustCenterService, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldServices is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldServices requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldServices: %w", err)
+	}
+	return oldValue.Services, nil
+}
+
+// AppendServices adds mcs to the "services" field.
+func (m *TrustCenterSettingMutation) AppendServices(mcs []models.TrustCenterService) {
+	m.appendservices = append(m.appendservices, mcs...)
+}
+
+// AppendedServices returns the list of values that were appended to the "services" field in this mutation.
+func (m *TrustCenterSettingMutation) AppendedServices() ([]models.TrustCenterService, bool) {
+	if len(m.appendservices) == 0 {
+		return nil, false
+	}
+	return m.appendservices, true
+}
+
+// ClearServices clears the value of the "services" field.
+func (m *TrustCenterSettingMutation) ClearServices() {
+	m.services = nil
+	m.appendservices = nil
+	m.clearedFields[trustcentersetting.FieldServices] = struct{}{}
+}
+
+// ServicesCleared returns if the "services" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) ServicesCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldServices]
+	return ok
+}
+
+// ResetServices resets all changes to the "services" field.
+func (m *TrustCenterSettingMutation) ResetServices() {
+	m.services = nil
+	m.appendservices = nil
+	delete(m.clearedFields, trustcentersetting.FieldServices)
+}
+
+// SetAPIAccessEnabled sets the "api_access_enabled" field.
+func (m *TrustCenterSettingMutation) SetAPIAccessEnabled(b bool) {
+	m.api_access_enabled = &b
+}
+
+// APIAccessEnabled returns the value of the "api_access_enabled" field in the mutation.
+func (m *TrustCenterSettingMutation) APIAccessEnabled() (r bool, exists bool) {
+	v := m.api_access_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAPIAccessEnabled returns the old "api_access_enabled" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldAPIAccessEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAPIAccessEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAPIAccessEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAPIAccessEnabled: %w", err)
+	}
+	return oldValue.APIAccessEnabled, nil
+}
+
+// ClearAPIAccessEnabled clears the value of the "api_access_enabled" field.
+func (m *TrustCenterSettingMutation) ClearAPIAccessEnabled() {
+	m.api_access_enabled = nil
+	m.clearedFields[trustcentersetting.FieldAPIAccessEnabled] = struct{}{}
+}
+
+// APIAccessEnabledCleared returns if the "api_access_enabled" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) APIAccessEnabledCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldAPIAccessEnabled]
+	return ok
+}
+
+// ResetAPIAccessEnabled resets all changes to the "api_access_enabled" field.
+func (m *TrustCenterSettingMutation) ResetAPIAccessEnabled() {
+	m.api_access_enabled = nil
+	delete(m.clearedFields, trustcentersetting.FieldAPIAccessEnabled)
 }
 
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
@@ -305059,7 +306671,7 @@ func (m *TrustCenterSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingMutation) Fields() []string {
-	fields := make([]string, 0, 42)
+	fields := make([]string, 0, 54)
 	if m.created_at != nil {
 		fields = append(fields, trustcentersetting.FieldCreatedAt)
 	}
@@ -305180,8 +306792,44 @@ func (m *TrustCenterSettingMutation) Fields() []string {
 	if m.auto_approval_rules != nil {
 		fields = append(fields, trustcentersetting.FieldAutoApprovalRules)
 	}
-	if m.package_overview != nil {
-		fields = append(fields, trustcentersetting.FieldPackageOverview)
+	if m.product_url != nil {
+		fields = append(fields, trustcentersetting.FieldProductURL)
+	}
+	if m.secure_configuration_url != nil {
+		fields = append(fields, trustcentersetting.FieldSecureConfigurationURL)
+	}
+	if m.programmatic_access_url != nil {
+		fields = append(fields, trustcentersetting.FieldProgrammaticAccessURL)
+	}
+	if m.contacts != nil {
+		fields = append(fields, trustcentersetting.FieldContacts)
+	}
+	if m.service_overview != nil {
+		fields = append(fields, trustcentersetting.FieldServiceOverview)
+	}
+	if m.service_model != nil {
+		fields = append(fields, trustcentersetting.FieldServiceModel)
+	}
+	if m.deployment_model != nil {
+		fields = append(fields, trustcentersetting.FieldDeploymentModel)
+	}
+	if m.business_category != nil {
+		fields = append(fields, trustcentersetting.FieldBusinessCategory)
+	}
+	if m.certification_type != nil {
+		fields = append(fields, trustcentersetting.FieldCertificationType)
+	}
+	if m.certification_path != nil {
+		fields = append(fields, trustcentersetting.FieldCertificationPath)
+	}
+	if m.certification_class != nil {
+		fields = append(fields, trustcentersetting.FieldCertificationClass)
+	}
+	if m.services != nil {
+		fields = append(fields, trustcentersetting.FieldServices)
+	}
+	if m.api_access_enabled != nil {
+		fields = append(fields, trustcentersetting.FieldAPIAccessEnabled)
 	}
 	if m.disable_default_domain != nil {
 		fields = append(fields, trustcentersetting.FieldDisableDefaultDomain)
@@ -305274,8 +306922,32 @@ func (m *TrustCenterSettingMutation) Field(name string) (ent.Value, bool) {
 		return m.EnableAutoApproval()
 	case trustcentersetting.FieldAutoApprovalRules:
 		return m.AutoApprovalRules()
-	case trustcentersetting.FieldPackageOverview:
-		return m.PackageOverview()
+	case trustcentersetting.FieldProductURL:
+		return m.ProductURL()
+	case trustcentersetting.FieldSecureConfigurationURL:
+		return m.SecureConfigurationURL()
+	case trustcentersetting.FieldProgrammaticAccessURL:
+		return m.ProgrammaticAccessURL()
+	case trustcentersetting.FieldContacts:
+		return m.Contacts()
+	case trustcentersetting.FieldServiceOverview:
+		return m.ServiceOverview()
+	case trustcentersetting.FieldServiceModel:
+		return m.ServiceModel()
+	case trustcentersetting.FieldDeploymentModel:
+		return m.DeploymentModel()
+	case trustcentersetting.FieldBusinessCategory:
+		return m.BusinessCategory()
+	case trustcentersetting.FieldCertificationType:
+		return m.CertificationType()
+	case trustcentersetting.FieldCertificationPath:
+		return m.CertificationPath()
+	case trustcentersetting.FieldCertificationClass:
+		return m.CertificationClass()
+	case trustcentersetting.FieldServices:
+		return m.Services()
+	case trustcentersetting.FieldAPIAccessEnabled:
+		return m.APIAccessEnabled()
 	case trustcentersetting.FieldDisableDefaultDomain:
 		return m.DisableDefaultDomain()
 	}
@@ -305367,8 +307039,32 @@ func (m *TrustCenterSettingMutation) OldField(ctx context.Context, name string) 
 		return m.OldEnableAutoApproval(ctx)
 	case trustcentersetting.FieldAutoApprovalRules:
 		return m.OldAutoApprovalRules(ctx)
-	case trustcentersetting.FieldPackageOverview:
-		return m.OldPackageOverview(ctx)
+	case trustcentersetting.FieldProductURL:
+		return m.OldProductURL(ctx)
+	case trustcentersetting.FieldSecureConfigurationURL:
+		return m.OldSecureConfigurationURL(ctx)
+	case trustcentersetting.FieldProgrammaticAccessURL:
+		return m.OldProgrammaticAccessURL(ctx)
+	case trustcentersetting.FieldContacts:
+		return m.OldContacts(ctx)
+	case trustcentersetting.FieldServiceOverview:
+		return m.OldServiceOverview(ctx)
+	case trustcentersetting.FieldServiceModel:
+		return m.OldServiceModel(ctx)
+	case trustcentersetting.FieldDeploymentModel:
+		return m.OldDeploymentModel(ctx)
+	case trustcentersetting.FieldBusinessCategory:
+		return m.OldBusinessCategory(ctx)
+	case trustcentersetting.FieldCertificationType:
+		return m.OldCertificationType(ctx)
+	case trustcentersetting.FieldCertificationPath:
+		return m.OldCertificationPath(ctx)
+	case trustcentersetting.FieldCertificationClass:
+		return m.OldCertificationClass(ctx)
+	case trustcentersetting.FieldServices:
+		return m.OldServices(ctx)
+	case trustcentersetting.FieldAPIAccessEnabled:
+		return m.OldAPIAccessEnabled(ctx)
 	case trustcentersetting.FieldDisableDefaultDomain:
 		return m.OldDisableDefaultDomain(ctx)
 	}
@@ -305660,12 +307356,96 @@ func (m *TrustCenterSettingMutation) SetField(name string, value ent.Value) erro
 		}
 		m.SetAutoApprovalRules(v)
 		return nil
-	case trustcentersetting.FieldPackageOverview:
-		v, ok := value.(models.CertificationPackageOverview)
+	case trustcentersetting.FieldProductURL:
+		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetPackageOverview(v)
+		m.SetProductURL(v)
+		return nil
+	case trustcentersetting.FieldSecureConfigurationURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSecureConfigurationURL(v)
+		return nil
+	case trustcentersetting.FieldProgrammaticAccessURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProgrammaticAccessURL(v)
+		return nil
+	case trustcentersetting.FieldContacts:
+		v, ok := value.([]models.TrustCenterContact)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContacts(v)
+		return nil
+	case trustcentersetting.FieldServiceOverview:
+		v, ok := value.(models.TrustCenterServiceOverview)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServiceOverview(v)
+		return nil
+	case trustcentersetting.FieldServiceModel:
+		v, ok := value.(enums.TrustCenterServiceModel)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServiceModel(v)
+		return nil
+	case trustcentersetting.FieldDeploymentModel:
+		v, ok := value.(enums.TrustCenterDeploymentModel)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDeploymentModel(v)
+		return nil
+	case trustcentersetting.FieldBusinessCategory:
+		v, ok := value.(enums.TrustCenterBusinessCategory)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBusinessCategory(v)
+		return nil
+	case trustcentersetting.FieldCertificationType:
+		v, ok := value.(enums.TrustCenterCertificationType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCertificationType(v)
+		return nil
+	case trustcentersetting.FieldCertificationPath:
+		v, ok := value.(enums.TrustCenterCertificationPath)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCertificationPath(v)
+		return nil
+	case trustcentersetting.FieldCertificationClass:
+		v, ok := value.(enums.TrustCenterCertificationClass)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCertificationClass(v)
+		return nil
+	case trustcentersetting.FieldServices:
+		v, ok := value.([]models.TrustCenterService)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetServices(v)
+		return nil
+	case trustcentersetting.FieldAPIAccessEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAPIAccessEnabled(v)
 		return nil
 	case trustcentersetting.FieldDisableDefaultDomain:
 		v, ok := value.(bool)
@@ -305824,8 +307604,44 @@ func (m *TrustCenterSettingMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersetting.FieldAutoApprovalRules) {
 		fields = append(fields, trustcentersetting.FieldAutoApprovalRules)
 	}
-	if m.FieldCleared(trustcentersetting.FieldPackageOverview) {
-		fields = append(fields, trustcentersetting.FieldPackageOverview)
+	if m.FieldCleared(trustcentersetting.FieldProductURL) {
+		fields = append(fields, trustcentersetting.FieldProductURL)
+	}
+	if m.FieldCleared(trustcentersetting.FieldSecureConfigurationURL) {
+		fields = append(fields, trustcentersetting.FieldSecureConfigurationURL)
+	}
+	if m.FieldCleared(trustcentersetting.FieldProgrammaticAccessURL) {
+		fields = append(fields, trustcentersetting.FieldProgrammaticAccessURL)
+	}
+	if m.FieldCleared(trustcentersetting.FieldContacts) {
+		fields = append(fields, trustcentersetting.FieldContacts)
+	}
+	if m.FieldCleared(trustcentersetting.FieldServiceOverview) {
+		fields = append(fields, trustcentersetting.FieldServiceOverview)
+	}
+	if m.FieldCleared(trustcentersetting.FieldServiceModel) {
+		fields = append(fields, trustcentersetting.FieldServiceModel)
+	}
+	if m.FieldCleared(trustcentersetting.FieldDeploymentModel) {
+		fields = append(fields, trustcentersetting.FieldDeploymentModel)
+	}
+	if m.FieldCleared(trustcentersetting.FieldBusinessCategory) {
+		fields = append(fields, trustcentersetting.FieldBusinessCategory)
+	}
+	if m.FieldCleared(trustcentersetting.FieldCertificationType) {
+		fields = append(fields, trustcentersetting.FieldCertificationType)
+	}
+	if m.FieldCleared(trustcentersetting.FieldCertificationPath) {
+		fields = append(fields, trustcentersetting.FieldCertificationPath)
+	}
+	if m.FieldCleared(trustcentersetting.FieldCertificationClass) {
+		fields = append(fields, trustcentersetting.FieldCertificationClass)
+	}
+	if m.FieldCleared(trustcentersetting.FieldServices) {
+		fields = append(fields, trustcentersetting.FieldServices)
+	}
+	if m.FieldCleared(trustcentersetting.FieldAPIAccessEnabled) {
+		fields = append(fields, trustcentersetting.FieldAPIAccessEnabled)
 	}
 	if m.FieldCleared(trustcentersetting.FieldDisableDefaultDomain) {
 		fields = append(fields, trustcentersetting.FieldDisableDefaultDomain)
@@ -305964,8 +307780,44 @@ func (m *TrustCenterSettingMutation) ClearField(name string) error {
 	case trustcentersetting.FieldAutoApprovalRules:
 		m.ClearAutoApprovalRules()
 		return nil
-	case trustcentersetting.FieldPackageOverview:
-		m.ClearPackageOverview()
+	case trustcentersetting.FieldProductURL:
+		m.ClearProductURL()
+		return nil
+	case trustcentersetting.FieldSecureConfigurationURL:
+		m.ClearSecureConfigurationURL()
+		return nil
+	case trustcentersetting.FieldProgrammaticAccessURL:
+		m.ClearProgrammaticAccessURL()
+		return nil
+	case trustcentersetting.FieldContacts:
+		m.ClearContacts()
+		return nil
+	case trustcentersetting.FieldServiceOverview:
+		m.ClearServiceOverview()
+		return nil
+	case trustcentersetting.FieldServiceModel:
+		m.ClearServiceModel()
+		return nil
+	case trustcentersetting.FieldDeploymentModel:
+		m.ClearDeploymentModel()
+		return nil
+	case trustcentersetting.FieldBusinessCategory:
+		m.ClearBusinessCategory()
+		return nil
+	case trustcentersetting.FieldCertificationType:
+		m.ClearCertificationType()
+		return nil
+	case trustcentersetting.FieldCertificationPath:
+		m.ClearCertificationPath()
+		return nil
+	case trustcentersetting.FieldCertificationClass:
+		m.ClearCertificationClass()
+		return nil
+	case trustcentersetting.FieldServices:
+		m.ClearServices()
+		return nil
+	case trustcentersetting.FieldAPIAccessEnabled:
+		m.ClearAPIAccessEnabled()
 		return nil
 	case trustcentersetting.FieldDisableDefaultDomain:
 		m.ClearDisableDefaultDomain()
@@ -306098,8 +307950,44 @@ func (m *TrustCenterSettingMutation) ResetField(name string) error {
 	case trustcentersetting.FieldAutoApprovalRules:
 		m.ResetAutoApprovalRules()
 		return nil
-	case trustcentersetting.FieldPackageOverview:
-		m.ResetPackageOverview()
+	case trustcentersetting.FieldProductURL:
+		m.ResetProductURL()
+		return nil
+	case trustcentersetting.FieldSecureConfigurationURL:
+		m.ResetSecureConfigurationURL()
+		return nil
+	case trustcentersetting.FieldProgrammaticAccessURL:
+		m.ResetProgrammaticAccessURL()
+		return nil
+	case trustcentersetting.FieldContacts:
+		m.ResetContacts()
+		return nil
+	case trustcentersetting.FieldServiceOverview:
+		m.ResetServiceOverview()
+		return nil
+	case trustcentersetting.FieldServiceModel:
+		m.ResetServiceModel()
+		return nil
+	case trustcentersetting.FieldDeploymentModel:
+		m.ResetDeploymentModel()
+		return nil
+	case trustcentersetting.FieldBusinessCategory:
+		m.ResetBusinessCategory()
+		return nil
+	case trustcentersetting.FieldCertificationType:
+		m.ResetCertificationType()
+		return nil
+	case trustcentersetting.FieldCertificationPath:
+		m.ResetCertificationPath()
+		return nil
+	case trustcentersetting.FieldCertificationClass:
+		m.ResetCertificationClass()
+		return nil
+	case trustcentersetting.FieldServices:
+		m.ResetServices()
+		return nil
+	case trustcentersetting.FieldAPIAccessEnabled:
+		m.ResetAPIAccessEnabled()
 		return nil
 	case trustcentersetting.FieldDisableDefaultDomain:
 		m.ResetDisableDefaultDomain()

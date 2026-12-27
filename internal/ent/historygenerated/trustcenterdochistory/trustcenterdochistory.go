@@ -66,6 +66,8 @@ const (
 	FieldApprovalMethod = "approval_method"
 	// FieldStandardID holds the string denoting the standard_id field in the database.
 	FieldStandardID = "standard_id"
+	// FieldLastUpdated holds the string denoting the last_updated field in the database.
+	FieldLastUpdated = "last_updated"
 	// Table holds the table name of the trustcenterdochistory in the database.
 	Table = "trust_center_doc_history"
 )
@@ -96,6 +98,7 @@ var Columns = []string{
 	FieldAgreementRequired,
 	FieldApprovalMethod,
 	FieldStandardID,
+	FieldLastUpdated,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -293,6 +296,11 @@ func ByApprovalMethod(opts ...sql.OrderTermOption) OrderOption {
 // ByStandardID orders the results by the standard_id field.
 func ByStandardID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStandardID, opts...).ToFunc()
+}
+
+// ByLastUpdated orders the results by the last_updated field.
+func ByLastUpdated(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLastUpdated, opts...).ToFunc()
 }
 
 var (

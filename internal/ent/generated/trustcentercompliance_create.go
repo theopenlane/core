@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
@@ -143,6 +144,20 @@ func (_c *TrustCenterComplianceCreate) SetTrustCenterID(v string) *TrustCenterCo
 func (_c *TrustCenterComplianceCreate) SetNillableTrustCenterID(v *string) *TrustCenterComplianceCreate {
 	if v != nil {
 		_c.SetTrustCenterID(*v)
+	}
+	return _c
+}
+
+// SetDateAttained sets the "date_attained" field.
+func (_c *TrustCenterComplianceCreate) SetDateAttained(v models.DateTime) *TrustCenterComplianceCreate {
+	_c.mutation.SetDateAttained(v)
+	return _c
+}
+
+// SetNillableDateAttained sets the "date_attained" field if the given value is not nil.
+func (_c *TrustCenterComplianceCreate) SetNillableDateAttained(v *models.DateTime) *TrustCenterComplianceCreate {
+	if v != nil {
+		_c.SetDateAttained(*v)
 	}
 	return _c
 }
@@ -350,6 +365,10 @@ func (_c *TrustCenterComplianceCreate) createSpec() (*TrustCenterCompliance, *sq
 	if value, ok := _c.mutation.Tags(); ok {
 		_spec.SetField(trustcentercompliance.FieldTags, field.TypeJSON, value)
 		_node.Tags = value
+	}
+	if value, ok := _c.mutation.DateAttained(); ok {
+		_spec.SetField(trustcentercompliance.FieldDateAttained, field.TypeTime, value)
+		_node.DateAttained = &value
 	}
 	if nodes := _c.mutation.BlockedGroupsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

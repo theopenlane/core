@@ -41,6 +41,7 @@ func TestSystemEmailSubjects(t *testing.T) {
 	tcNDARequest := testDispatcher[TrustCenterNDARequestEmail](t, "TrustCenterNDARequestEmail")
 	tcNDASigned := testDispatcher[TrustCenterNDASignedEmail](t, "TrustCenterNDASignedEmail")
 	tcAuth := testDispatcher[TrustCenterAuthEmail](t, "TrustCenterAuthEmail")
+	tcAccessRecord := testDispatcher[TrustCenterAccessRecordEmail](t, "TrustCenterAccessRecordEmail")
 	questionnaireAuth := testDispatcher[QuestionnaireAuthEmail](t, "QuestionnaireAuthEmail")
 	billingChanged := testDispatcher[BillingEmailChangedEmail](t, "BillingEmailChangedEmail")
 	orgDeletion := testDispatcher[OrgDeletionNoticeEmail](t, "OrgDeletionNoticeEmail")
@@ -125,6 +126,13 @@ func TestSystemEmailSubjects(t *testing.T) {
 				OrgName: "SecureCorp",
 			}),
 			contains: []string{"SecureCorp", "Trust Center"},
+		},
+		{
+			name: "tc access record",
+			subject: tcAccessRecord.Subject(cfg, TrustCenterAccessRecordEmail{
+				OrgName: "SecureCorp",
+			}),
+			contains: []string{"SecureCorp", "record of access"},
 		},
 		{
 			name: "questionnaire auth",
@@ -516,6 +524,27 @@ func TestOrgDeletionNoticeContent(t *testing.T) {
 	assert.Check(t, is.Equal("https://app.testco.com"+billingPath, body.Actions[0].Button.Link))
 	assert.Check(t, is.Equal("Add Payment Method", body.Actions[0].Button.Text))
 	// matches the questionnaire email treatment: trust center teal button on the base theme
+	assert.Check(t, is.Equal(tcButtonColor, body.Actions[0].Button.Color))
+	assert.Check(t, is.Equal(tcButtonTextColor, body.Actions[0].Button.TextColor))
+}
+
+// TestTrustCenterAccessRecordBody verifies the access record email links its button to the record and tells how long the link lasts
+func TestTrustCenterAccessRecordBody(t *testing.T) {
+	op := testDispatcher[TrustCenterAccessRecordEmail](t, "TrustCenterAccessRecordEmail")
+
+	body := op.Build(RuntimeEmailConfig{}, TrustCenterAccessRecordEmail{
+		OrgName:          "SecureCorp",
+		RecordURL:        "https://trust.securecorp.com/access/events?token=tok",
+		ExpiresInMinutes: 60,
+	})
+
+	assert.Check(t, is.Contains(body.Title, "SecureCorp"))
+	assert.Check(t, is.Contains(body.Intros.Paragraphs[0], "record of the access this email address had"))
+
+	assert.Assert(t, is.Len(body.Actions, 1))
+	assert.Check(t, is.Contains(body.Actions[0].Instructions, "60 minutes"))
+	assert.Check(t, is.Equal("Download Access Record", body.Actions[0].Button.Text))
+	assert.Check(t, is.Equal("https://trust.securecorp.com/access/events?token=tok", body.Actions[0].Button.Link))
 	assert.Check(t, is.Equal(tcButtonColor, body.Actions[0].Button.Color))
 	assert.Check(t, is.Equal(tcButtonTextColor, body.Actions[0].Button.TextColor))
 }

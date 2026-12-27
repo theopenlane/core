@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -263,6 +264,12 @@ func (_c *SubscriberCreate) SetNillableSendAttempts(v *int) *SubscriberCreate {
 	if v != nil {
 		_c.SetSendAttempts(*v)
 	}
+	return _c
+}
+
+// SetSubscriptionTypes sets the "subscription_types" field.
+func (_c *SubscriberCreate) SetSubscriptionTypes(v []enums.TrustCenterUpdateType) *SubscriberCreate {
+	_c.mutation.SetSubscriptionTypes(v)
 	return _c
 }
 
@@ -598,6 +605,10 @@ func (_c *SubscriberCreate) createSpec() (*Subscriber, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SendAttempts(); ok {
 		_spec.SetField(subscriber.FieldSendAttempts, field.TypeInt, value)
 		_node.SendAttempts = value
+	}
+	if value, ok := _c.mutation.SubscriptionTypes(); ok {
+		_spec.SetField(subscriber.FieldSubscriptionTypes, field.TypeJSON, value)
+		_node.SubscriptionTypes = value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

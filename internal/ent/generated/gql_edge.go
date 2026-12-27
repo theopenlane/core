@@ -16,6 +16,27 @@ func (_m *APIToken) Owner(ctx context.Context) (*Organization, error) {
 	return result, MaskNotFound(err)
 }
 
+func (_m *AccessEvent) IntegrationRuns(
+	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy *IntegrationRunOrder, where *IntegrationRunWhereInput,
+) (*IntegrationRunConnection, error) {
+	opts := []IntegrationRunPaginateOption{
+		WithIntegrationRunOrder(orderBy),
+		WithIntegrationRunFilter(where.Filter),
+	}
+	alias := graphql.GetFieldContext(ctx).Field.Alias
+	totalCount, hasTotalCount := _m.Edges.totalCount[0][alias]
+	if nodes, err := _m.NamedIntegrationRuns(alias); err == nil || hasTotalCount {
+		pager, err := newIntegrationRunPager(opts, last != nil)
+		if err != nil {
+			return nil, err
+		}
+		conn := &IntegrationRunConnection{Edges: []*IntegrationRunEdge{}, TotalCount: totalCount}
+		conn.build(nodes, pager, after, first, before, last)
+		return conn, nil
+	}
+	return _m.QueryIntegrationRuns().Paginate(ctx, after, first, before, last, opts...)
+}
+
 func (_m *AccessEvent) Owner(ctx context.Context) (*Organization, error) {
 	result, err := _m.Edges.OwnerOrErr()
 	if IsNotLoaded(err) {

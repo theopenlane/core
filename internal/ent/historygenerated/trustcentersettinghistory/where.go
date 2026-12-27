@@ -258,6 +258,26 @@ func EnableAutoApproval(v bool) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldEnableAutoApproval, v))
 }
 
+// ProductURL applies equality check predicate on the "product_url" field. It's identical to ProductURLEQ.
+func ProductURL(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldProductURL, v))
+}
+
+// SecureConfigurationURL applies equality check predicate on the "secure_configuration_url" field. It's identical to SecureConfigurationURLEQ.
+func SecureConfigurationURL(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldSecureConfigurationURL, v))
+}
+
+// ProgrammaticAccessURL applies equality check predicate on the "programmatic_access_url" field. It's identical to ProgrammaticAccessURLEQ.
+func ProgrammaticAccessURL(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldProgrammaticAccessURL, v))
+}
+
+// APIAccessEnabled applies equality check predicate on the "api_access_enabled" field. It's identical to APIAccessEnabledEQ.
+func APIAccessEnabled(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldAPIAccessEnabled, v))
+}
+
 // DisableDefaultDomain applies equality check predicate on the "disable_default_domain" field. It's identical to DisableDefaultDomainEQ.
 func DisableDefaultDomain(v bool) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldDisableDefaultDomain, v))
@@ -2768,14 +2788,519 @@ func AutoApprovalRulesNotNil() predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldAutoApprovalRules))
 }
 
-// PackageOverviewIsNil applies the IsNil predicate on the "package_overview" field.
-func PackageOverviewIsNil() predicate.TrustCenterSettingHistory {
-	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldPackageOverview))
+// ProductURLEQ applies the EQ predicate on the "product_url" field.
+func ProductURLEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldProductURL, v))
 }
 
-// PackageOverviewNotNil applies the NotNil predicate on the "package_overview" field.
-func PackageOverviewNotNil() predicate.TrustCenterSettingHistory {
-	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldPackageOverview))
+// ProductURLNEQ applies the NEQ predicate on the "product_url" field.
+func ProductURLNEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldProductURL, v))
+}
+
+// ProductURLIn applies the In predicate on the "product_url" field.
+func ProductURLIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldProductURL, vs...))
+}
+
+// ProductURLNotIn applies the NotIn predicate on the "product_url" field.
+func ProductURLNotIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldProductURL, vs...))
+}
+
+// ProductURLGT applies the GT predicate on the "product_url" field.
+func ProductURLGT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGT(FieldProductURL, v))
+}
+
+// ProductURLGTE applies the GTE predicate on the "product_url" field.
+func ProductURLGTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGTE(FieldProductURL, v))
+}
+
+// ProductURLLT applies the LT predicate on the "product_url" field.
+func ProductURLLT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLT(FieldProductURL, v))
+}
+
+// ProductURLLTE applies the LTE predicate on the "product_url" field.
+func ProductURLLTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLTE(FieldProductURL, v))
+}
+
+// ProductURLContains applies the Contains predicate on the "product_url" field.
+func ProductURLContains(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContains(FieldProductURL, v))
+}
+
+// ProductURLHasPrefix applies the HasPrefix predicate on the "product_url" field.
+func ProductURLHasPrefix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasPrefix(FieldProductURL, v))
+}
+
+// ProductURLHasSuffix applies the HasSuffix predicate on the "product_url" field.
+func ProductURLHasSuffix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasSuffix(FieldProductURL, v))
+}
+
+// ProductURLIsNil applies the IsNil predicate on the "product_url" field.
+func ProductURLIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldProductURL))
+}
+
+// ProductURLNotNil applies the NotNil predicate on the "product_url" field.
+func ProductURLNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldProductURL))
+}
+
+// ProductURLEqualFold applies the EqualFold predicate on the "product_url" field.
+func ProductURLEqualFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEqualFold(FieldProductURL, v))
+}
+
+// ProductURLContainsFold applies the ContainsFold predicate on the "product_url" field.
+func ProductURLContainsFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContainsFold(FieldProductURL, v))
+}
+
+// SecureConfigurationURLEQ applies the EQ predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLNEQ applies the NEQ predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLNEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLIn applies the In predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldSecureConfigurationURL, vs...))
+}
+
+// SecureConfigurationURLNotIn applies the NotIn predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLNotIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldSecureConfigurationURL, vs...))
+}
+
+// SecureConfigurationURLGT applies the GT predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLGT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGT(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLGTE applies the GTE predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLGTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGTE(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLLT applies the LT predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLLT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLT(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLLTE applies the LTE predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLLTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLTE(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLContains applies the Contains predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLContains(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContains(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLHasPrefix applies the HasPrefix predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLHasPrefix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasPrefix(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLHasSuffix applies the HasSuffix predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLHasSuffix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasSuffix(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLIsNil applies the IsNil predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldSecureConfigurationURL))
+}
+
+// SecureConfigurationURLNotNil applies the NotNil predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldSecureConfigurationURL))
+}
+
+// SecureConfigurationURLEqualFold applies the EqualFold predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLEqualFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEqualFold(FieldSecureConfigurationURL, v))
+}
+
+// SecureConfigurationURLContainsFold applies the ContainsFold predicate on the "secure_configuration_url" field.
+func SecureConfigurationURLContainsFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContainsFold(FieldSecureConfigurationURL, v))
+}
+
+// ProgrammaticAccessURLEQ applies the EQ predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLNEQ applies the NEQ predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLNEQ(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLIn applies the In predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldProgrammaticAccessURL, vs...))
+}
+
+// ProgrammaticAccessURLNotIn applies the NotIn predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLNotIn(vs ...string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldProgrammaticAccessURL, vs...))
+}
+
+// ProgrammaticAccessURLGT applies the GT predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLGT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGT(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLGTE applies the GTE predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLGTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldGTE(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLLT applies the LT predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLLT(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLT(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLLTE applies the LTE predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLLTE(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldLTE(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLContains applies the Contains predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLContains(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContains(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLHasPrefix applies the HasPrefix predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLHasPrefix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasPrefix(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLHasSuffix applies the HasSuffix predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLHasSuffix(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldHasSuffix(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLIsNil applies the IsNil predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldProgrammaticAccessURL))
+}
+
+// ProgrammaticAccessURLNotNil applies the NotNil predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldProgrammaticAccessURL))
+}
+
+// ProgrammaticAccessURLEqualFold applies the EqualFold predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLEqualFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEqualFold(FieldProgrammaticAccessURL, v))
+}
+
+// ProgrammaticAccessURLContainsFold applies the ContainsFold predicate on the "programmatic_access_url" field.
+func ProgrammaticAccessURLContainsFold(v string) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldContainsFold(FieldProgrammaticAccessURL, v))
+}
+
+// ContactsIsNil applies the IsNil predicate on the "contacts" field.
+func ContactsIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldContacts))
+}
+
+// ContactsNotNil applies the NotNil predicate on the "contacts" field.
+func ContactsNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldContacts))
+}
+
+// ServiceOverviewIsNil applies the IsNil predicate on the "service_overview" field.
+func ServiceOverviewIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldServiceOverview))
+}
+
+// ServiceOverviewNotNil applies the NotNil predicate on the "service_overview" field.
+func ServiceOverviewNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldServiceOverview))
+}
+
+// ServiceModelEQ applies the EQ predicate on the "service_model" field.
+func ServiceModelEQ(v enums.TrustCenterServiceModel) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldServiceModel, vc))
+}
+
+// ServiceModelNEQ applies the NEQ predicate on the "service_model" field.
+func ServiceModelNEQ(v enums.TrustCenterServiceModel) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldServiceModel, vc))
+}
+
+// ServiceModelIn applies the In predicate on the "service_model" field.
+func ServiceModelIn(vs ...enums.TrustCenterServiceModel) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldServiceModel, v...))
+}
+
+// ServiceModelNotIn applies the NotIn predicate on the "service_model" field.
+func ServiceModelNotIn(vs ...enums.TrustCenterServiceModel) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldServiceModel, v...))
+}
+
+// ServiceModelIsNil applies the IsNil predicate on the "service_model" field.
+func ServiceModelIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldServiceModel))
+}
+
+// ServiceModelNotNil applies the NotNil predicate on the "service_model" field.
+func ServiceModelNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldServiceModel))
+}
+
+// DeploymentModelEQ applies the EQ predicate on the "deployment_model" field.
+func DeploymentModelEQ(v enums.TrustCenterDeploymentModel) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldDeploymentModel, vc))
+}
+
+// DeploymentModelNEQ applies the NEQ predicate on the "deployment_model" field.
+func DeploymentModelNEQ(v enums.TrustCenterDeploymentModel) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldDeploymentModel, vc))
+}
+
+// DeploymentModelIn applies the In predicate on the "deployment_model" field.
+func DeploymentModelIn(vs ...enums.TrustCenterDeploymentModel) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldDeploymentModel, v...))
+}
+
+// DeploymentModelNotIn applies the NotIn predicate on the "deployment_model" field.
+func DeploymentModelNotIn(vs ...enums.TrustCenterDeploymentModel) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldDeploymentModel, v...))
+}
+
+// DeploymentModelIsNil applies the IsNil predicate on the "deployment_model" field.
+func DeploymentModelIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldDeploymentModel))
+}
+
+// DeploymentModelNotNil applies the NotNil predicate on the "deployment_model" field.
+func DeploymentModelNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldDeploymentModel))
+}
+
+// BusinessCategoryEQ applies the EQ predicate on the "business_category" field.
+func BusinessCategoryEQ(v enums.TrustCenterBusinessCategory) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldBusinessCategory, vc))
+}
+
+// BusinessCategoryNEQ applies the NEQ predicate on the "business_category" field.
+func BusinessCategoryNEQ(v enums.TrustCenterBusinessCategory) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldBusinessCategory, vc))
+}
+
+// BusinessCategoryIn applies the In predicate on the "business_category" field.
+func BusinessCategoryIn(vs ...enums.TrustCenterBusinessCategory) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldBusinessCategory, v...))
+}
+
+// BusinessCategoryNotIn applies the NotIn predicate on the "business_category" field.
+func BusinessCategoryNotIn(vs ...enums.TrustCenterBusinessCategory) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldBusinessCategory, v...))
+}
+
+// BusinessCategoryIsNil applies the IsNil predicate on the "business_category" field.
+func BusinessCategoryIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldBusinessCategory))
+}
+
+// BusinessCategoryNotNil applies the NotNil predicate on the "business_category" field.
+func BusinessCategoryNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldBusinessCategory))
+}
+
+// CertificationTypeEQ applies the EQ predicate on the "certification_type" field.
+func CertificationTypeEQ(v enums.TrustCenterCertificationType) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldCertificationType, vc))
+}
+
+// CertificationTypeNEQ applies the NEQ predicate on the "certification_type" field.
+func CertificationTypeNEQ(v enums.TrustCenterCertificationType) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldCertificationType, vc))
+}
+
+// CertificationTypeIn applies the In predicate on the "certification_type" field.
+func CertificationTypeIn(vs ...enums.TrustCenterCertificationType) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldCertificationType, v...))
+}
+
+// CertificationTypeNotIn applies the NotIn predicate on the "certification_type" field.
+func CertificationTypeNotIn(vs ...enums.TrustCenterCertificationType) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldCertificationType, v...))
+}
+
+// CertificationTypeIsNil applies the IsNil predicate on the "certification_type" field.
+func CertificationTypeIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldCertificationType))
+}
+
+// CertificationTypeNotNil applies the NotNil predicate on the "certification_type" field.
+func CertificationTypeNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldCertificationType))
+}
+
+// CertificationPathEQ applies the EQ predicate on the "certification_path" field.
+func CertificationPathEQ(v enums.TrustCenterCertificationPath) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldCertificationPath, vc))
+}
+
+// CertificationPathNEQ applies the NEQ predicate on the "certification_path" field.
+func CertificationPathNEQ(v enums.TrustCenterCertificationPath) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldCertificationPath, vc))
+}
+
+// CertificationPathIn applies the In predicate on the "certification_path" field.
+func CertificationPathIn(vs ...enums.TrustCenterCertificationPath) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldCertificationPath, v...))
+}
+
+// CertificationPathNotIn applies the NotIn predicate on the "certification_path" field.
+func CertificationPathNotIn(vs ...enums.TrustCenterCertificationPath) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldCertificationPath, v...))
+}
+
+// CertificationPathIsNil applies the IsNil predicate on the "certification_path" field.
+func CertificationPathIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldCertificationPath))
+}
+
+// CertificationPathNotNil applies the NotNil predicate on the "certification_path" field.
+func CertificationPathNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldCertificationPath))
+}
+
+// CertificationClassEQ applies the EQ predicate on the "certification_class" field.
+func CertificationClassEQ(v enums.TrustCenterCertificationClass) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldCertificationClass, vc))
+}
+
+// CertificationClassNEQ applies the NEQ predicate on the "certification_class" field.
+func CertificationClassNEQ(v enums.TrustCenterCertificationClass) predicate.TrustCenterSettingHistory {
+	vc := v
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldCertificationClass, vc))
+}
+
+// CertificationClassIn applies the In predicate on the "certification_class" field.
+func CertificationClassIn(vs ...enums.TrustCenterCertificationClass) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldIn(FieldCertificationClass, v...))
+}
+
+// CertificationClassNotIn applies the NotIn predicate on the "certification_class" field.
+func CertificationClassNotIn(vs ...enums.TrustCenterCertificationClass) predicate.TrustCenterSettingHistory {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.TrustCenterSettingHistory(sql.FieldNotIn(FieldCertificationClass, v...))
+}
+
+// CertificationClassIsNil applies the IsNil predicate on the "certification_class" field.
+func CertificationClassIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldCertificationClass))
+}
+
+// CertificationClassNotNil applies the NotNil predicate on the "certification_class" field.
+func CertificationClassNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldCertificationClass))
+}
+
+// ServicesIsNil applies the IsNil predicate on the "services" field.
+func ServicesIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldServices))
+}
+
+// ServicesNotNil applies the NotNil predicate on the "services" field.
+func ServicesNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldServices))
+}
+
+// APIAccessEnabledEQ applies the EQ predicate on the "api_access_enabled" field.
+func APIAccessEnabledEQ(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldAPIAccessEnabled, v))
+}
+
+// APIAccessEnabledNEQ applies the NEQ predicate on the "api_access_enabled" field.
+func APIAccessEnabledNEQ(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldAPIAccessEnabled, v))
+}
+
+// APIAccessEnabledIsNil applies the IsNil predicate on the "api_access_enabled" field.
+func APIAccessEnabledIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldAPIAccessEnabled))
+}
+
+// APIAccessEnabledNotNil applies the NotNil predicate on the "api_access_enabled" field.
+func APIAccessEnabledNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldAPIAccessEnabled))
 }
 
 // DisableDefaultDomainEQ applies the EQ predicate on the "disable_default_domain" field.
