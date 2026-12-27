@@ -337,8 +337,8 @@ github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0 h1:X1sLctw+2
 github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0/go.mod h1:Rj52vWFF9chfJCWqbsfmZz3yxnHLs27eFZqa8lK2PPw=
 github.com/theopenlane/core/common v1.2.7 h1:ugPExMBuvH7R/yKGdIq9dPk8KM0sTbdZaR+FQt9n9YA=
 github.com/theopenlane/core/common v1.2.7/go.mod h1:T9Yvkt0e5MIq73wDdqz9lwyAd7Zq2CpN1VDwzrFwMys=
-github.com/theopenlane/core/v2 v2.23.0 h1:pCEip5n4+lsgP7VhHdyOSunZj3IvrmifIeu0mk/mFOg=
-github.com/theopenlane/core/v2 v2.23.0/go.mod h1:K+YBN8OVyTWjdb1CbcQaHVvmJLrrRuDepd/vqVbWSKQ=
+github.com/theopenlane/core/v2 v2.24.0 h1:6BWa2mQ49aRmjd09Z4MnrCOUzw+PmVAJ1iQzUpQAmb8=
+github.com/theopenlane/core/v2 v2.24.0/go.mod h1:DV/AoWLuVX100ZSvuOWYJE5gespehpsxZguUNDr78UI=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
 github.com/theopenlane/echox v0.4.1/go.mod h1:gWLMT8AP2ne9kMc2+X2V0/O5/LyyEcVh+BaytBzv6y0=
 github.com/theopenlane/go-client v0.17.5 h1:wQoNQ6OhLlYWZbaMBZ6YCRnNVMEvEaxZx1L9Uc+Ep04=
