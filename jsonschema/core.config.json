@@ -241,6 +241,32 @@
       "additionalProperties": false,
       "type": "object"
     },
+    "cloudflare.QueueListen": {
+      "properties": {
+        "batchsize": {
+          "type": "integer",
+          "description": "Messages requested per pull; the Queues API returns at most 100",
+          "default": 100
+        },
+        "maxbatches": {
+          "type": "integer",
+          "description": "Maximum batches pulled from one queue per cycle",
+          "default": 10
+        },
+        "visibilitytimeout": {
+          "type": "integer",
+          "description": "Seconds a pulled batch stays leased before the queue delivers it again",
+          "default": 120
+        },
+        "retrydelay": {
+          "type": "integer",
+          "description": "Seconds the queue holds back a message that could not be handed to its listeners",
+          "default": 300
+        }
+      },
+      "additionalProperties": false,
+      "type": "object"
+    },
     "cloudflare.RuntimeConfig": {
       "properties": {
         "apitoken": {
@@ -254,6 +280,10 @@
         "domainscan": {
           "$ref": "#/$defs/domainscan.ReportConfig",
           "description": "Vendor/technology classification and enrichment behavior for onboarding domain scan reports"
+        },
+        "queuelisten": {
+          "$ref": "#/$defs/cloudflare.QueueListen",
+          "description": "Listen cycle over the Cloudflare Queues of the operator-owned account that have a registered listener; each queue needs an HTTP pull consumer and the API token needs Queues Edit"
         }
       },
       "additionalProperties": false,

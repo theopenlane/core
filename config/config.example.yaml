@@ -217,6 +217,11 @@ integrations:
                 - JavaScript libraries
                 - Static site generator
             scanttl: 86400
+        queuelisten:
+            batchsize: 100
+            maxbatches: 10
+            retrydelay: 300
+            visibilitytimeout: 120
     consoleintegrationpath: /organization-settings/integrations
     email:
         apiurl: https://api.theopenlane.io
