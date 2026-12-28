@@ -231,6 +231,8 @@ type TestGraphClient interface {
 	DeleteEntity(ctx context.Context, deleteEntityID string, interceptors ...clientv2.RequestInterceptor) (*DeleteEntity, error)
 	GetAllEntities(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*GetAllEntities, error)
 	GetEntities(ctx context.Context, where *EntityWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEntities, error)
+	GetEntitiesCatalog(ctx context.Context, where *EntityWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEntitiesCatalog, error)
+	GetEntitiesCatalogAdopted(ctx context.Context, where *EntityWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEntitiesCatalogAdopted, error)
 	GetEntityByID(ctx context.Context, entityID string, interceptors ...clientv2.RequestInterceptor) (*GetEntityByID, error)
 	UpdateEntity(ctx context.Context, updateEntityID string, input UpdateEntityInput, entityFiles []*graphql.Upload, entityFilesMetadata []*FileMetadataInput, logoFile *graphql.Upload, logoFileMetadata *FileMetadataInput, interceptors ...clientv2.RequestInterceptor) (*UpdateEntity, error)
 	CreateBulkCSVEntityType(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVEntityType, error)
@@ -47895,6 +47897,196 @@ type GetEntities_Entities struct {
 func (t *GetEntities_Entities) GetEdges() []*GetEntities_Entities_Edges {
 	if t == nil {
 		t = &GetEntities_Entities{}
+	}
+	return t.Edges
+}
+
+type GetEntitiesCatalog_EntitiesCatalog_Edges_Node struct {
+	ID string `json:"id" graphql:"id"`
+}
+
+func (t *GetEntitiesCatalog_EntitiesCatalog_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetEntitiesCatalog_EntitiesCatalog_Edges_Node{}
+	}
+	return t.ID
+}
+
+type GetEntitiesCatalog_EntitiesCatalog_Edges struct {
+	Node *GetEntitiesCatalog_EntitiesCatalog_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetEntitiesCatalog_EntitiesCatalog_Edges) GetNode() *GetEntitiesCatalog_EntitiesCatalog_Edges_Node {
+	if t == nil {
+		t = &GetEntitiesCatalog_EntitiesCatalog_Edges{}
+	}
+	return t.Node
+}
+
+type GetEntitiesCatalog_EntitiesCatalog struct {
+	Edges []*GetEntitiesCatalog_EntitiesCatalog_Edges `json:"edges,omitempty" graphql:"edges"`
+}
+
+func (t *GetEntitiesCatalog_EntitiesCatalog) GetEdges() []*GetEntitiesCatalog_EntitiesCatalog_Edges {
+	if t == nil {
+		t = &GetEntitiesCatalog_EntitiesCatalog{}
+	}
+	return t.Edges
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges_Node struct {
+	ID string `json:"id" graphql:"id"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges_Node{}
+	}
+	return t.ID
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges struct {
+	Node *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges) GetNode() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges_Node {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges{}
+	}
+	return t.Node
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations struct {
+	Edges []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges `json:"edges,omitempty" graphql:"edges"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations) GetEdges() []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations_Edges {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations{}
+	}
+	return t.Edges
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node struct {
+	Organizations GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations `json:"organizations" graphql:"organizations"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node) GetOrganizations() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node_Organizations {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node{}
+	}
+	return &t.Organizations
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges struct {
+	Node *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges) GetNode() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges_Node {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges{}
+	}
+	return t.Node
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users struct {
+	Edges []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges `json:"edges,omitempty" graphql:"edges"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users) GetEdges() []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users_Edges {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users{}
+	}
+	return t.Edges
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner struct {
+	Users GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users `json:"users" graphql:"users"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner) GetUsers() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner_Users {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner{}
+	}
+	return &t.Users
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node struct {
+	ID    string                                                                         `json:"id" graphql:"id"`
+	Owner *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner `json:"owner,omitempty" graphql:"owner"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node) GetOwner() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node_Owner {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node{}
+	}
+	return t.Owner
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges struct {
+	Node *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges) GetNode() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges_Node {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges{}
+	}
+	return t.Node
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted struct {
+	Edges []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges `json:"edges,omitempty" graphql:"edges"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted) GetEdges() []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted_Edges {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted{}
+	}
+	return t.Edges
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node struct {
+	Adopted GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted `json:"adopted" graphql:"adopted"`
+	ID      string                                                       `json:"id" graphql:"id"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node) GetAdopted() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node_Adopted {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node{}
+	}
+	return &t.Adopted
+}
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node{}
+	}
+	return t.ID
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog_Edges struct {
+	Node *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges) GetNode() *GetEntitiesCatalogAdopted_EntitiesCatalog_Edges_Node {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog_Edges{}
+	}
+	return t.Node
+}
+
+type GetEntitiesCatalogAdopted_EntitiesCatalog struct {
+	Edges []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges `json:"edges,omitempty" graphql:"edges"`
+}
+
+func (t *GetEntitiesCatalogAdopted_EntitiesCatalog) GetEdges() []*GetEntitiesCatalogAdopted_EntitiesCatalog_Edges {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted_EntitiesCatalog{}
 	}
 	return t.Edges
 }
@@ -182888,6 +183080,28 @@ func (t *GetEntities) GetEntities() *GetEntities_Entities {
 	return &t.Entities
 }
 
+type GetEntitiesCatalog struct {
+	EntitiesCatalog GetEntitiesCatalog_EntitiesCatalog `json:"entitiesCatalog" graphql:"entitiesCatalog"`
+}
+
+func (t *GetEntitiesCatalog) GetEntitiesCatalog() *GetEntitiesCatalog_EntitiesCatalog {
+	if t == nil {
+		t = &GetEntitiesCatalog{}
+	}
+	return &t.EntitiesCatalog
+}
+
+type GetEntitiesCatalogAdopted struct {
+	EntitiesCatalog GetEntitiesCatalogAdopted_EntitiesCatalog `json:"entitiesCatalog" graphql:"entitiesCatalog"`
+}
+
+func (t *GetEntitiesCatalogAdopted) GetEntitiesCatalog() *GetEntitiesCatalogAdopted_EntitiesCatalog {
+	if t == nil {
+		t = &GetEntitiesCatalogAdopted{}
+	}
+	return &t.EntitiesCatalog
+}
+
 type GetEntityByID struct {
 	Entity GetEntityByID_Entity `json:"entity" graphql:"entity"`
 }
@@ -201241,6 +201455,84 @@ func (c *Client) GetEntities(ctx context.Context, where *EntityWhereInput, inter
 
 	var res GetEntities
 	if err := c.Client.Post(ctx, "GetEntities", GetEntitiesDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetEntitiesCatalogDocument = `query GetEntitiesCatalog ($where: EntityWhereInput) {
+	entitiesCatalog(where: $where) {
+		edges {
+			node {
+				id
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetEntitiesCatalog(ctx context.Context, where *EntityWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEntitiesCatalog, error) {
+	vars := map[string]any{
+		"where": where,
+	}
+
+	var res GetEntitiesCatalog
+	if err := c.Client.Post(ctx, "GetEntitiesCatalog", GetEntitiesCatalogDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetEntitiesCatalogAdoptedDocument = `query GetEntitiesCatalogAdopted ($where: EntityWhereInput) {
+	entitiesCatalog(where: $where) {
+		edges {
+			node {
+				id
+				adopted {
+					edges {
+						node {
+							id
+							owner {
+								users {
+									edges {
+										node {
+											organizations {
+												edges {
+													node {
+														id
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetEntitiesCatalogAdopted(ctx context.Context, where *EntityWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEntitiesCatalogAdopted, error) {
+	vars := map[string]any{
+		"where": where,
+	}
+
+	var res GetEntitiesCatalogAdopted
+	if err := c.Client.Post(ctx, "GetEntitiesCatalogAdopted", GetEntitiesCatalogAdoptedDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -234849,6 +235141,8 @@ var DocumentOperationNames = map[string]string{
 	DeleteEntityDocument:                                "DeleteEntity",
 	GetAllEntitiesDocument:                              "GetAllEntities",
 	GetEntitiesDocument:                                 "GetEntities",
+	GetEntitiesCatalogDocument:                          "GetEntitiesCatalog",
+	GetEntitiesCatalogAdoptedDocument:                   "GetEntitiesCatalogAdopted",
 	GetEntityByIDDocument:                               "GetEntityByID",
 	UpdateEntityDocument:                                "UpdateEntity",
 	CreateBulkCSVEntityTypeDocument:                     "CreateBulkCSVEntityType",
