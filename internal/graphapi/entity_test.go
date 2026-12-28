@@ -18,6 +18,44 @@ import (
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 )
 
+const entitiesCatalogNestedQuery = `query GetEntitiesCatalog($where: EntityWhereInput) {
+  entitiesCatalog(where: $where) {
+    edges { node { id adopted { edges { node { id owner { users { edges { node { organizations { edges { node { id } } } } } } } } } } } }
+  }
+}`
+
+type entitiesCatalogNestedResponse struct {
+	EntitiesCatalog struct {
+		Edges []struct {
+			Node struct {
+				ID      string `json:"id"`
+				Adopted struct {
+					Edges []struct {
+						Node struct {
+							ID    string `json:"id"`
+							Owner struct {
+								Users struct {
+									Edges []struct {
+										Node struct {
+											Organizations struct {
+												Edges []struct {
+													Node struct {
+														ID string `json:"id"`
+													} `json:"node"`
+												} `json:"edges"`
+											} `json:"organizations"`
+										} `json:"node"`
+									} `json:"edges"`
+								} `json:"users"`
+							} `json:"owner"`
+						} `json:"node"`
+					} `json:"edges"`
+				} `json:"adopted"`
+			} `json:"node"`
+		} `json:"edges"`
+	} `json:"entitiesCatalog"`
+}
+
 func TestQueryEntity(t *testing.T) {
 	entity := (&th.EntityBuilder{Client: suite.Client}).MustNew(th.SharedTestUser1.UserCtx, t)
 	anonymousContext := th.CreateAnonymousTrustCenterContext(ulids.New().String(), th.SharedTestUser1.OrganizationID)
@@ -133,6 +171,50 @@ func TestQueryEntities(t *testing.T) {
 
 	(&th.Cleanup[*generated.EntityDeleteOne]{Client: suite.Client.DB.Entity, IDs: []string{entity1.ID, entity2.ID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
 	(&th.Cleanup[*generated.EntityTypeDeleteOne]{Client: suite.Client.DB.EntityType, IDs: []string{entity1.EntityTypeID, entity2.EntityTypeID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
+}
+
+func TestQueryEntitiesCatalogLimitsNestedEdges(t *testing.T) {
+	users := suite.SeedFreshMinimalOrgUsers(t, false)
+	otherOrgUser := suite.UserBuilder(context.Background(), t)
+
+	visible := (&th.EntityBuilder{Client: suite.Client, ExternallyVisible: true}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+	hidden := (&th.EntityBuilder{Client: suite.Client}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.EntityDeleteOne]{Client: suite.Client.DB.Entity, IDs: []string{visible.ID, hidden.ID}}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+		(&th.Cleanup[*generated.EntityTypeDeleteOne]{Client: suite.Client.DB.EntityType, IDs: []string{visible.EntityTypeID, hidden.EntityTypeID}}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	adopted := (&th.EntityBuilder{Client: suite.Client, CatalogID: visible.ID}).MustNew(users.Owner.UserCtx, t)
+	(&th.EntityBuilder{Client: suite.Client, CatalogID: visible.ID}).MustNew(otherOrgUser.UserCtx, t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(users.Owner.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(otherOrgUser.UserCtx, t)
+	})
+
+	concreteClient, ok := suite.Client.API.TestGraphClient.(*testclient.Client)
+	assert.Assert(t, ok)
+
+	vars := map[string]any{"where": map[string]any{"idIn": []string{visible.ID, hidden.ID}}}
+
+	var resp entitiesCatalogNestedResponse
+	err := concreteClient.Client.Post(users.Member.UserCtx, "GetEntitiesCatalog", entitiesCatalogNestedQuery, &resp, vars)
+	assert.NilError(t, err)
+	assert.Assert(t, is.Len(resp.EntitiesCatalog.Edges, 1))
+
+	catalogRow := resp.EntitiesCatalog.Edges[0].Node
+	assert.Check(t, is.Equal(catalogRow.ID, visible.ID))
+	assert.Assert(t, is.Len(catalogRow.Adopted.Edges, 1))
+
+	adoptedRow := catalogRow.Adopted.Edges[0].Node
+	assert.Check(t, is.Equal(adoptedRow.ID, adopted.ID))
+	assert.Check(t, is.Len(adoptedRow.Owner.Users.Edges, 3))
+
+	for _, member := range adoptedRow.Owner.Users.Edges {
+		assert.Assert(t, is.Len(member.Node.Organizations.Edges, 1))
+		assert.Check(t, is.Equal(member.Node.Organizations.Edges[0].Node.ID, users.Owner.OrganizationID))
+	}
 }
 
 func TestMutationCreateEntity(t *testing.T) {
