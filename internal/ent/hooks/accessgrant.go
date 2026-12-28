@@ -56,7 +56,7 @@ func AccessGrantSubject(grantID string) string {
 	return authmanager.AnonAccessGrantJWTPrefix + grantID
 }
 
-// HookAccessGrant validates the documents of an access grant, records status changes and document decisions, and syncs its tuples
+// HookAccessGrant validates access grant documents and syncs their tuples
 func HookAccessGrant() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.AccessGrantFunc(func(ctx context.Context, m *generated.AccessGrantMutation) (generated.Value, error) {
@@ -128,7 +128,7 @@ func HookAccessGrant() ent.Hook {
 	}, ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne|ent.OpDelete|ent.OpDeleteOne)
 }
 
-// setAccessGrantAgency records the federal agency the email domain of a new grant is registered to
+// setAccessGrantAgency records the federal agency of a new grant's email domain
 func setAccessGrantAgency(m *generated.AccessGrantMutation, email string) {
 	agency, federal := federaldomains.Lookup(ssoutils.EmailDomain(email))
 	if !federal {
@@ -142,13 +142,12 @@ func setAccessGrantAgency(m *generated.AccessGrantMutation, email string) {
 	}
 }
 
-// federalAccessApproved reports whether the grant is held by a federal agency and the approval rules give federal
-// agencies access without a manual approval or a signed agreement
+// federalAccessApproved reports whether a federal agency grant skips manual approval
 func federalAccessApproved(grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) bool {
 	return grant.Agency != "" && rules.ApproveFederalDomains
 }
 
-// federalAccessGrantIDs returns the grants held by a federal agency whose trust center approves federal domains
+// federalAccessGrantIDs returns grants held by federal agencies on trust centers approving them
 func federalAccessGrantIDs(ctx context.Context, client *generated.Client, grants []*generated.AccessGrant) ([]string, error) {
 	federal := lo.Filter(grants, func(g *generated.AccessGrant, _ int) bool { return g.Agency != "" })
 	if len(federal) == 0 {
@@ -223,20 +222,20 @@ type AccessGrantDocumentApproval struct {
 	UserID *string
 }
 
-// AccessGrantDocumentChange is what a flow decides for documents of the one access grant it updates
+// AccessGrantDocumentChange is the document decisions of one access grant update
 type AccessGrantDocumentChange struct {
-	// Request are the documents asked for, they wait for a user unless they are approved as well
+	// Request lists the documents asked for
 	Request []string
-	// Approve are the documents approved for the grant
+	// Approve lists the approved documents
 	Approve []string
-	// Decline are the documents declined or revoked for the grant
+	// Decline lists the declined or revoked documents
 	Decline []string
 }
 
-// accessGrantPromotion marks the update that activates a grant because one of its documents became active
+// accessGrantPromotion marks the update that activates a grant
 type accessGrantPromotion struct{}
 
-// accessGrantDocumentApproval returns how documents approved by the mutation are recorded
+// accessGrantDocumentApproval returns how approved documents are recorded
 func accessGrantDocumentApproval(ctx context.Context) AccessGrantDocumentApproval {
 	if approval, ok := contextx.From[AccessGrantDocumentApproval](ctx); ok {
 		return approval
@@ -249,8 +248,7 @@ func accessGrantDocumentApproval(ctx context.Context) AccessGrantDocumentApprova
 	return AccessGrantDocumentApproval{Method: enums.AccessGrantApprovalMethodAutomatic}
 }
 
-// detachAddedAccessGrantDocuments takes the documents a mutation adds off the mutation and returns them.
-// The generated edge writes every row it adds in one mutation with the same id, so the hook adds them itself
+// detachAddedAccessGrantDocuments returns added documents, which the edge would write with one shared id
 func detachAddedAccessGrantDocuments(m *generated.AccessGrantMutation) []string {
 	added := m.TrustCenterDocsIDs()
 	if len(added) == 0 {
@@ -269,7 +267,7 @@ func detachAddedAccessGrantDocuments(m *generated.AccessGrantMutation) []string 
 	return added
 }
 
-// addAccessGrantDocuments names the documents on every grant, each as a row of its own
+// addAccessGrantDocuments adds each document as its own row
 func addAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs, docIDs []string) error {
 	if len(grantIDs) == 0 || len(docIDs) == 0 {
 		return nil
@@ -290,9 +288,8 @@ func addAccessGrantDocuments(ctx context.Context, client *generated.Client, gran
 	return nil
 }
 
-// applyAccessGrantDocumentChanges records the document decisions a grant mutation carries, added are the documents it added
+// applyAccessGrantDocumentChanges records the document decisions of a grant mutation
 func applyAccessGrantDocumentChanges(ctx context.Context, m *generated.AccessGrantMutation, grantIDs, added []string) error {
-	// activating a grant for its first active document decides nothing about the other documents
 	if _, promoted := contextx.From[accessGrantPromotion](ctx); promoted || len(grantIDs) == 0 {
 		return nil
 	}
@@ -301,7 +298,6 @@ func applyAccessGrantDocumentChanges(ctx context.Context, m *generated.AccessGra
 		return decideAccessGrantDocuments(ctx, m.Client(), grantIDs, change)
 	}
 
-	// without a decision, an active grant approves its documents as they are added and all of them when it is approved
 	status, statusSet := m.Status()
 	approved := statusSet && status == enums.AccessGrantStatusActive
 
@@ -321,7 +317,7 @@ func applyAccessGrantDocumentChanges(ctx context.Context, m *generated.AccessGra
 	return approveAccessGrantDocuments(ctx, m.Client(), waiting...)
 }
 
-// decideAccessGrantDocuments returns revoked documents that are asked for again to pending, then approves and declines documents
+// decideAccessGrantDocuments resets re-requested documents, then approves and declines
 func decideAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs []string, change AccessGrantDocumentChange) error {
 	internalCtx := auth.WithInternalOperationContext(ctx)
 
@@ -381,7 +377,7 @@ func decideAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 	return nil
 }
 
-// approveAccessGrantDocuments records the approval of the matching documents that still wait for one
+// approveAccessGrantDocuments approves matching documents that still wait
 func approveAccessGrantDocuments(ctx context.Context, client *generated.Client, waiting ...predicate.AccessGrantDocument) error {
 	approval := accessGrantDocumentApproval(ctx)
 
@@ -404,10 +400,7 @@ func approveAccessGrantDocuments(ctx context.Context, client *generated.Client, 
 	return nil
 }
 
-// settleAccessGrantDocuments is the only place a document of a grant becomes active: it is approved, protected and,
-// when it requires an agreement and the grant came from an access request, the agreement is signed or waived for a
-// federal agency.
-// A pending grant becomes active with its first active document
+// settleAccessGrantDocuments activates grant documents, signing or waiving the agreement
 func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs []string) error {
 	if len(grantIDs) == 0 {
 		return nil
@@ -425,7 +418,6 @@ func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		return err
 	}
 
-	// a grant an access request led to waits for the signature of the requester, any other grant was given by a user directly
 	requested, err := client.TrustCenterNDARequest.Query().
 		Where(trustcenterndarequest.AccessGrantIDIn(grantIDs...)).
 		Select(trustcenterndarequest.FieldAccessGrantID).
@@ -479,7 +471,7 @@ func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 	return nil
 }
 
-// promoteAccessGrant activates a pending grant that has an active document, approved the way that document was
+// promoteAccessGrant activates a pending grant that has an active document
 func promoteAccessGrant(ctx context.Context, client *generated.Client, grantID string) error {
 	first, err := client.AccessGrantDocument.Query().
 		Where(
@@ -599,8 +591,7 @@ func applyAccessGrantStatus(ctx context.Context, m *generated.AccessGrantMutatio
 	return nil
 }
 
-// revokeAccessGrantTokens consumes every outstanding token issued for the grants, so approving a revoked grant again
-// does not make them usable
+// revokeAccessGrantTokens consumes outstanding tokens of the grants
 func revokeAccessGrantTokens(ctx context.Context, client *generated.Client, grantIDs []string) error {
 	if err := client.OauthToken.Update().
 		Where(

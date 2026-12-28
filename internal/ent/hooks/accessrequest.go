@@ -27,24 +27,17 @@ import (
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
 )
 
-const (
-	// accessGrantApprovalKeyPrefix scopes the cooldown of the approver notification to one grant
-	accessGrantApprovalKeyPrefix = "accessgrant:approval:"
-)
-
-// AccessRequestState is what a confirmed access request still waits for
+// AccessRequestState is what a confirmed access request waits for
 type AccessRequestState struct {
-	// SignatureRequired reports that requested documents wait for the agreement, which the requester can sign now
+	// SignatureRequired reports requested documents wait for the agreement
 	SignatureRequired bool
-	// AwaitingApproval reports that the requester or a requested document waits for a user to approve it
+	// AwaitingApproval reports a user must approve the requester or a document
 	AwaitingApproval bool
-	// AccessGranted reports that the access grant of the requester gives access
+	// AccessGranted reports the requester's grant gives access
 	AccessGranted bool
 }
 
-// ConfirmAccessRequest records that the holder of a link sent for an access request controls its email address,
-// moves the requested documents onto the access grant of that address and approves the ones that need no user.
-// The subject is the one the link carries, of the request or of the access grant the request led to
+// ConfirmAccessRequest confirms the email of an access request link and applies its documents
 func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subjectID, trustCenterID, email string) (*AccessRequestState, error) {
 	linked, ok := accessRequestOfSubject(subjectID)
 	if !ok {
@@ -56,7 +49,6 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 		return nil, err
 	}
 
-	// the requester is anonymous and cannot read requests, grants or settings
 	readCtx := utils.WithOrgInternalReadCaller(ctx, ownerID)
 
 	request, err := client.TrustCenterNDARequest.Query().
@@ -93,7 +85,6 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 		return nil, err
 	}
 
-	// the grant is written as the owning organization
 	writeCtx := auth.WithOrgInternalCaller(ctx, ownerID)
 
 	grant, err := confirmedAccessGrant(writeCtx, client, request, ownerID)
@@ -101,7 +92,7 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 		return nil, err
 	}
 
-	// linked before the documents are added, a grant an access request led to waits for the signature
+	// link before adding documents so the grant waits for the signature
 	if err := linkNDAAccessGrant(ctx, client, request, grant.ID); err != nil {
 		return nil, err
 	}
@@ -119,7 +110,6 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 		}
 	}
 
-	// the grant is read again, its first active document activates it after the update returns
 	grant, err = client.AccessGrant.Get(readCtx, grant.ID)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant of confirmed access request")
@@ -141,9 +131,10 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 		return nil, err
 	}
 
+	federal := federalAccessApproved(grant, setting.AccessApprovalRules)
 	agreementNeeded := false
 
-	if grant.AgreementSignedAt == nil && !federalAccessApproved(grant, setting.AccessApprovalRules) {
+	if grant.AgreementSignedAt == nil && !federal {
 		agreementNeeded, err = client.AccessGrantDocument.Query().
 			Where(pending, accessgrantdocument.HasTrustCenterDocWith(trustcenterdoc.AgreementRequired(true))).
 			Exist(readCtx)
@@ -163,10 +154,8 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 		return nil, err
 	}
 
-	// documents that need no agreement leave the request as it is, approving it would let its requester sign
-	// without the approval the nda settings ask for. A request that led to no document can still be signed
-	if agreementNeeded || !named {
-		request, err = settleNDARequestApproval(writeCtx, client, request, setting)
+	if agreementNeeded || !named || federal {
+		request, err = settleNDARequestApproval(writeCtx, client, request, setting, federal && grant.Status != enums.AccessGrantStatusRevoked)
 		if err != nil {
 			return nil, err
 		}
@@ -181,8 +170,7 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 	}, nil
 }
 
-// accessRequestOfSubject matches the access request a link was sent for; a link sent after the request was
-// signed is presented as a credential of the access grant the request led to
+// accessRequestOfSubject matches the access request a link was sent for
 func accessRequestOfSubject(subjectID string) (predicate.TrustCenterNDARequest, bool) {
 	if requestID, ok := strings.CutPrefix(subjectID, authmanager.AnonTrustCenterJWTPrefix); ok {
 		return trustcenterndarequest.ID(requestID), true
@@ -195,8 +183,7 @@ func accessRequestOfSubject(subjectID string) (predicate.TrustCenterNDARequest, 
 	return nil, false
 }
 
-// confirmedAccessGrant returns the access grant of the requester, created pending when the address has none,
-// with the time the address was first confirmed
+// confirmedAccessGrant returns the requester's grant, created pending when missing
 func confirmedAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, ownerID string) (*generated.AccessGrant, error) {
 	email, err := accessGrantEmail(ctx, request.Email)
 	if err != nil {
@@ -231,12 +218,10 @@ func confirmedAccessGrant(ctx context.Context, client *generated.Client, request
 	return grant, nil
 }
 
-// requestedDocumentChange returns what a confirmed request asks of its access grant and the documents the
-// grant does not name yet. A document the grant gives access to or still waits on is left as it is
+// requestedDocumentChange returns what a request asks of its grant
 func requestedDocumentChange(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) (AccessGrantDocumentChange, []string, error) {
 	named := lo.Map(request.Edges.TrustCenterDocs, func(doc *generated.TrustCenterDoc, _ int) string { return doc.ID })
 
-	// documents that stopped being grantable are left out
 	docs, err := client.TrustCenterDoc.Query().
 		Where(
 			trustcenterdoc.TrustCenterID(request.TrustCenterID),
@@ -262,7 +247,6 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 
 	held := lo.KeyBy(rows, func(row *generated.AccessGrantDocument) string { return row.TrustCenterDocID })
 
-	// a federal agency needs no user for any document, whatever its approval method
 	federal := federalAccessApproved(grant, rules)
 
 	var change AccessGrantDocumentChange
@@ -281,14 +265,12 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 			added = append(added, doc.ID)
 		}
 
-		// a document a user revoked waits for a user again
 		if (federal || doc.ApprovalMethod == enums.AccessGrantApprovalMethodAutomatic) && (!onGrant || row.RevokedByUserID == nil) {
 			automatic = append(automatic, doc.ID)
 		}
 	}
 
 	switch {
-	// a revoked person waits for a user as well
 	case len(automatic) == 0 || grant.Status == enums.AccessGrantStatusRevoked:
 	case federal || !accessRequestExcluded(ctx, client, rules, request):
 		change.Approve = automatic
@@ -299,13 +281,12 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 	return change, added, nil
 }
 
-// accessRequestExcluded reports whether the access approval rules keep the requester from automatic approval
+// accessRequestExcluded reports whether approval rules exclude the requester from auto approval
 func accessRequestExcluded(ctx context.Context, client *generated.Client, rules models.TrustCenterNDARequestSetting, request *generated.TrustCenterNDARequest) bool {
 	if approved, matched := validateDomainList(ssoutils.EmailDomain(request.Email), rules); matched {
 		return !approved
 	}
 
-	// without a verifier nothing is known about the address
 	if client.EmailVerifier == nil {
 		return false
 	}
@@ -313,25 +294,29 @@ func accessRequestExcluded(ctx context.Context, client *generated.Client, rules 
 	return validateEmailRules(ctx, client, rules, request)
 }
 
-// settleNDARequestApproval moves a confirmed request no user has approved to the status the nda approval
-// settings decide, its requester signs the agreement from there
-func settleNDARequestApproval(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting) (*generated.TrustCenterNDARequest, error) {
+// settleNDARequestApproval sets the nda approval status of a confirmed request
+func settleNDARequestApproval(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting, federal bool) (*generated.TrustCenterNDARequest, error) {
 	undecided := request.Status == enums.TrustCenterNDARequestStatusRequested ||
 		(request.Status == enums.TrustCenterNDARequestStatusApproved && request.ApprovedByUserID == nil && request.SignedAt == nil)
 	if !undecided {
 		return request, nil
 	}
 
-	status, autoApproved, err := ndaApprovalStatus(ctx, client, request, setting)
-	if err != nil {
-		return nil, err
+	status, autoApproved := enums.TrustCenterNDARequestStatusApproved, true
+
+	var err error
+
+	if !federal {
+		status, autoApproved, err = ndaApprovalStatus(ctx, client, request, setting)
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	if status == request.Status {
 		return request, nil
 	}
 
-	// the requester continues on the page the link opened, only approvers are notified of the change
 	if status == enums.TrustCenterNDARequestStatusApproved {
 		ctx, err = withoutNDAApprovalNotification(ctx)
 		if err != nil {
@@ -354,8 +339,7 @@ func settleNDARequestApproval(ctx context.Context, client *generated.Client, req
 	return updated, nil
 }
 
-// notifyConfirmedAccessRequest tells approvers about newly requested documents that wait for them, and sends
-// the requester their link when an active grant gained documents. Failures are logged, the request is confirmed
+// notifyConfirmedAccessRequest notifies approvers and the requester, logging failures
 func notifyConfirmedAccessRequest(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, grant *generated.AccessGrant, setting *generated.TrustCenterSetting, change AccessGrantDocumentChange, awaitingUser bool) {
 	if awaitingUser && len(change.Request) > len(change.Approve)+len(change.Decline) {
 		approverGroupID := lo.CoalesceOrEmpty(setting.AccessApproverGroupID, setting.NdaApproverGroupID)
@@ -365,7 +349,6 @@ func notifyConfirmedAccessRequest(ctx context.Context, client *generated.Client,
 		}
 	}
 
-	// a grant that becomes active sends its own link
 	if grant.Status != enums.AccessGrantStatusActive || len(change.Approve) == 0 {
 		return
 	}
@@ -392,19 +375,18 @@ func notifyConfirmedAccessRequest(ctx context.Context, client *generated.Client,
 	}
 }
 
-// notifyAccessGrantApprovers notifies the approvers that documents of the grant wait for them, at most once per cooldown
+// notifyAccessGrantApprovers notifies approvers at most once per cooldown
 func notifyAccessGrantApprovers(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, grant *generated.AccessGrant, approverGroupID *string) error {
 	rt := intruntime.Default()
 	if rt == nil {
 		return nil
 	}
 
-	allowed, err := rt.AllowN(ctx, accessGrantApprovalKeyPrefix+grant.ID, 1, 1, ndaNotificationCooldown)
+	allowed, err := rt.AllowN(ctx, "accessgrant:approval:"+grant.ID, 1, 1, ndaNotificationCooldown)
 	if err != nil || !allowed {
 		return err
 	}
 
-	// notifications belong to the organization, not to the trust center the requester came through
 	ctx = auth.ActiveTrustCenterIDKey.Set(ctx, "")
 
 	if err := createNDARequestMutationNotification(ctx, client, request, grant.OwnerID, ulids.New().String()); err != nil {
@@ -414,8 +396,7 @@ func notifyAccessGrantApprovers(ctx context.Context, client *generated.Client, r
 	return sendNDAApprovalRequestEmails(ctx, client, request, grant.OwnerID, approverGroupID)
 }
 
-// UpdateAccessGrantDocuments approves or declines documents the access grant names as the caller, and sends
-// the grantee their link when an active grant gained documents
+// UpdateAccessGrantDocuments approves or declines grant documents as the caller
 func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, grant *generated.AccessGrant, change AccessGrantDocumentChange) (*generated.AccessGrant, error) {
 	docIDs := lo.Uniq(slices.Concat(change.Approve, change.Decline))
 
@@ -437,12 +418,10 @@ func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		return nil, err
 	}
 
-	// the grant is updated so the caller needs edit access to it, and its tuples follow the documents
 	if err := grant.Update().Exec(contextx.With(ctx, change)); err != nil {
 		return nil, err
 	}
 
-	// the grant is read again, its first active document activates it after the update returns
 	grant, err = client.AccessGrant.Get(ctx, grant.ID)
 	if err != nil {
 		return nil, err

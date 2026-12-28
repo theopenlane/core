@@ -16,11 +16,15 @@ var (
 	TrustCenterUpdateTypeChange TrustCenterUpdateType = "CHANGE"
 	// TrustCenterUpdateTypeSubprocessor indicates a subprocessor update
 	TrustCenterUpdateTypeSubprocessor TrustCenterUpdateType = "SUBPROCESSOR"
+	// TrustCenterUpdateTypePlannedChange indicates a planned change to the service
+	TrustCenterUpdateTypePlannedChange TrustCenterUpdateType = "PLANNED_CHANGE"
+	// TrustCenterUpdateTypeRecommendation indicates a recommendation to customers
+	TrustCenterUpdateTypeRecommendation TrustCenterUpdateType = "RECOMMENDATION"
 	// TrustCenterUpdateTypeInvalid is used when an unknown or unsupported value is provided.
 	TrustCenterUpdateTypeInvalid TrustCenterUpdateType = "TRUSTCENTERUPDATETYPE_INVALID"
 )
 
-var trustCenterUpdateTypeValues = []TrustCenterUpdateType{TrustCenterUpdateTypeGeneral, TrustCenterUpdateTypeComplianceProgress, TrustCenterUpdateTypeSecurity, TrustCenterUpdateTypeChange, TrustCenterUpdateTypeSubprocessor}
+var trustCenterUpdateTypeValues = []TrustCenterUpdateType{TrustCenterUpdateTypeGeneral, TrustCenterUpdateTypeComplianceProgress, TrustCenterUpdateTypeSecurity, TrustCenterUpdateTypeChange, TrustCenterUpdateTypeSubprocessor, TrustCenterUpdateTypePlannedChange, TrustCenterUpdateTypeRecommendation}
 
 // Values returns a slice of strings representing all valid TrustCenterUpdateType values.
 func (TrustCenterUpdateType) Values() []string { return stringValues(trustCenterUpdateTypeValues) }

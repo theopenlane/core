@@ -15,6 +15,7 @@ import (
 	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
+	"gotest.tools/v3/poll"
 
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
@@ -23,13 +24,13 @@ import (
 )
 
 const (
-	// accessRecordRequestPath is the path the access record request handler is registered on in tests
+	// accessRecordRequestPath is the test route of the request handler
 	accessRecordRequestPath = "/trustcenter/access-record/request"
-	// accessRecordDownloadPath is the path the access record download handler is registered on in tests
+	// accessRecordDownloadPath is the test route of the download handler
 	accessRecordDownloadPath = "/trustcenter/access-record"
 )
 
-// accessRecordToken signs an anonymous trust center credential with the given subject prefix and email address
+// accessRecordToken signs an anonymous trust center credential
 func (suite *HandlerTestSuite) accessRecordToken(t *testing.T, prefix, orgID, trustCenterID, email string, opts ...tokens.ConfigOpt) string {
 	subject := prefix + ulids.New().String()
 
@@ -45,7 +46,7 @@ func (suite *HandlerTestSuite) accessRecordToken(t *testing.T, prefix, orgID, tr
 	return token
 }
 
-// recordAccessEvent stores an access event served to the email address from the trust center
+// recordAccessEvent stores an access event for the email address
 func (suite *HandlerTestSuite) recordAccessEvent(t *testing.T, orgID, trustCenterID, email, path string, occurredAt time.Time) {
 	ctx := auth.WithOrgInternalCaller(echocontext.NewTestEchoContext().Request().Context(), orgID)
 
@@ -167,6 +168,18 @@ func TestRequestAccessRecord(t *testing.T) {
 			assert.Check(t, is.Equal(http.StatusOK, status))
 
 			replies = append(replies, reply)
+
+			if tt.expectedLinks > 0 {
+				poll.WaitOn(t, func(poll.LogT) poll.Result {
+					suite.WaitForEvents()
+
+					if len(suite.mockEmailSender().Messages()) < tt.expectedLinks {
+						return poll.Continue("waiting for the access record link")
+					}
+
+					return poll.Success()
+				})
+			}
 
 			suite.WaitForEvents()
 

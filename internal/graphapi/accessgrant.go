@@ -65,7 +65,6 @@ func (r *mutationResolver) updateAccessGrantDocuments(ctx context.Context, id st
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "accessgrant"})
 	}
 
-	// set the organization in the auth context if its not done for us
 	ctx, err = common.SetOrganizationInAuthContext(ctx, &res.OwnerID)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to set organization in auth context")

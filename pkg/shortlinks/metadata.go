@@ -15,8 +15,6 @@ const (
 	PurposeTrustCenterNDASigned Purpose = "trust_center_nda_signed"
 	// PurposeTrustCenterAuth is the time-limited trust center login link
 	PurposeTrustCenterAuth Purpose = "trust_center_auth"
-	// PurposeTrustCenterAccessRecord is the link a person downloads the record of their access to a trust center from
-	PurposeTrustCenterAccessRecord Purpose = "trust_center_access_record"
 )
 
 // Purposes for tracking-only links to public or console pages that carry no credential

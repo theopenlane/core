@@ -21,48 +21,47 @@ import (
 	"github.com/theopenlane/core/v2/pkg/gala"
 )
 
-// init registers the access event listeners so gala setup picks them up automatically
+// init registers the access event listeners
 func init() { registerListeners(AccessEventListeners) }
 
 const (
-	// accessEventMessageVersion is the access event message version this build reads
+	// accessEventMessageVersion is the message version this build reads
 	accessEventMessageVersion = 1
 )
 
-// accessEventMessage is the access event the trust center queues when it serves content, field for field
+// accessEventMessage is a queued access event
 type accessEventMessage struct {
-	// Version is the message version the trust center wrote
+	// Version is the message version
 	Version int `json:"v"`
-	// EventID is the identifier the trust center assigned the access, unique per event
+	// EventID is the unique event id
 	EventID string `json:"event_id"`
 	// OccurredAt is when the access was served
 	OccurredAt time.Time `json:"occurred_at"`
-	// Action is the action taken on the content
+	// Action is the action taken
 	Action enums.AccessEventAction `json:"action"`
-	// TrustCenterID is the trust center the content was served from
+	// TrustCenterID is the serving trust center
 	TrustCenterID string `json:"trust_center_id"`
-	// GrantID is the access grant the content was served under, empty for anonymous access and for an API token caller
+	// GrantID is the access grant served under
 	GrantID string `json:"grant_id"`
-	// TokenID is the id of the credential presented: the stored OauthToken id for an API token, the jti for a link JWT, empty for anonymous access
+	// TokenID is the presented credential id
 	TokenID string `json:"token_id"`
-	// ResourceType is the type of content served
+	// ResourceType is the content type
 	ResourceType string `json:"resource_type"`
-	// ResourceID is the id of the content served, empty when a collection was listed
+	// ResourceID is the content id
 	ResourceID string `json:"resource_id"`
 	// ResourcePath is the request path
 	ResourcePath string `json:"resource_path"`
-	// FileID is the file downloaded, empty when no file was served
+	// FileID is the downloaded file
 	FileID string `json:"file_id"`
-	// Host is the host the request arrived on
+	// Host is the request host
 	Host string `json:"host"`
-	// IPAddress is the client address, empty when no proxy header named it
+	// IPAddress is the client address
 	IPAddress string `json:"ip_address"`
 	// UserAgent is the client user agent
 	UserAgent string `json:"user_agent"`
 }
 
-// AccessEventListeners records the access events the trust center queues as it serves content; without a
-// configured queue there is nothing to listen to
+// AccessEventListeners records queued access events
 func AccessEventListeners() []gala.Registration {
 	if trustCenterConfig.AccessEventsQueueID == "" {
 		return nil
@@ -71,7 +70,7 @@ func AccessEventListeners() []gala.Registration {
 	return []gala.Registration{
 		cloudflare.QueueListener[accessEventMessage]{
 			QueueID: trustCenterConfig.AccessEventsQueueID,
-			// an event this build cannot read stays unreadable however often it is retried
+			// unreadable events are not retried
 			Cancel: func(err error) bool {
 				return errors.Is(err, ErrAccessEventInvalid) || errors.Is(err, ErrAccessEventVersionUnsupported)
 			},
@@ -80,7 +79,7 @@ func AccessEventListeners() []gala.Registration {
 	}
 }
 
-// handleAccessEventMessage records the access event carried by one message of the access events queue
+// handleAccessEventMessage records one queued access event
 func handleAccessEventMessage(hctx gala.HandlerContext, event accessEventMessage) error {
 	client := generated.FromContext(hctx.Context)
 	if client == nil {
@@ -106,16 +105,13 @@ func (e accessEventMessage) validate() error {
 	return nil
 }
 
-// recordAccessEvent stores one queued access event as an AccessEvent owned by the organization of the trust center
-// it was served from, through the generated ingest. The event id is the ingest lookup key, so a redelivered message
-// lands on the row already stored instead of a second one
+// recordAccessEvent stores a queued access event idempotently by event id
 func recordAccessEvent(ctx context.Context, client *generated.Client, event accessEventMessage) error {
 	if err := event.validate(); err != nil {
 		return err
 	}
 
-	// the event names no organization, the trust center it was served from is the only way to the owner;
-	// a trust center deleted since the access still owns the record of it, one that never existed has no record to keep
+	// the owning organization comes from the trust center
 	tc, found, err := entityops.LoadEntity(entx.SkipSoftDelete(auth.WithInternalReadCrossOrgContext(ctx)), event.TrustCenterID, client.TrustCenter.Get)
 	if err != nil || !found {
 		return err
@@ -142,7 +138,6 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 	grantID := event.GrantID
 
 	if grantID == "" && event.TokenID != "" {
-		// an API token caller is named by its stored token alone; a token no longer stored leaves the event without a grant
 		grantID, err = client.OauthToken.Query().
 			Where(oauthtoken.ID(event.TokenID), oauthtoken.AccessGrantIDNEQ("")).
 			Select(oauthtoken.FieldAccessGrantID).
@@ -153,8 +148,6 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 	}
 
 	if grantID != "" {
-		// a grant revoked or deleted since the access still names who was served, a grant this trust center
-		// never had leaves the event recorded without one
 		grant, held, err := entityops.LoadEntity(entx.SkipSoftDelete(ownerCtx), grantID, func(ctx context.Context, id string) (*generated.AccessGrant, error) {
 			return client.AccessGrant.Query().Where(accessgrant.ID(id), accessgrant.TrustCenterID(event.TrustCenterID)).Only(ctx)
 		})

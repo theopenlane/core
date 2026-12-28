@@ -85,6 +85,9 @@ func (SystemDetail) Fields() []ent.Field {
 			Annotations(
 				entgql.Type("[Any!]"),
 			),
+		field.JSON("ports_and_protocols", []models.PortProtocol{}).
+			Comment("ports and protocols the system uses").
+			Optional(),
 		field.JSON("oscal_metadata_json", map[string]any{}).
 			Comment("optional escape hatch for additional OSCAL metadata fields").
 			Optional(),

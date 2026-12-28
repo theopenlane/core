@@ -19,15 +19,10 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
 
-const (
-	// AccessGrantTokenClientID is the client_id of the tokens issued to the holders of access grants
-	AccessGrantTokenClientID = "trust_center"
-	// accessGrantTokenTTL is how long a token issued for an access grant is valid, unless the grant expires sooner
-	accessGrantTokenTTL = 365 * 24 * time.Hour
-)
+// accessGrantTokenTTL is the maximum validity of an access grant token
+const accessGrantTokenTTL = 365 * 24 * time.Hour
 
-// CreateAccessGrantToken issues an API token to the holder of an active access grant, who presents a link sent for
-// the grant. The token gives the access the grant gives for as long as the grant gives it, up to a year
+// CreateAccessGrantToken issues an API token to the holder of an active access grant
 func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
 	reqCtx := ctx.Request().Context()
 
@@ -40,7 +35,7 @@ func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
 		return h.Unauthorized(ctx, ErrAccessGrantLinkRequired)
 	}
 
-	// a token is not renewed with itself, its holder confirms their address again once it expires
+	// a token cannot renew itself
 	bearer, err := auth.GetBearerToken(ctx)
 	if err != nil || iamoauth.IsAccessToken(bearer) {
 		return h.Unauthorized(ctx, ErrAccessGrantLinkRequired)
@@ -68,7 +63,6 @@ func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	// API access is off until the trust center turns it on
 	enabled, err := h.DBClient.TrustCenterSetting.Query().
 		Where(
 			trustcentersetting.TrustCenterID(trustCenterID),
@@ -99,7 +93,7 @@ func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
 	}
 
 	if err := create.
-		SetClientID(AccessGrantTokenClientID).
+		SetClientID(trustCenterID).
 		SetAccessGrantID(grant.ID).
 		Exec(auth.WithInternalOperationContext(reqCtx)); err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to store access grant token")

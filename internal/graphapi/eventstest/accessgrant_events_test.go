@@ -225,7 +225,7 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 	trustCenter := tcOrg.TrustCenter
 	dbCtx := th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB)
 
-	// requestStatus requests access and opens the link, it returns the status of the request and whether a user still has to approve
+	// requestStatus requests access, opens the link and returns the status and whether a user must approve
 	requestStatus := func(t *testing.T, email string, docIDs ...string) (enums.TrustCenterNDARequestStatus, bool) {
 		t.Helper()
 
@@ -296,7 +296,6 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 		return doc.ID
 	}
 
-	// a document a user must approve waits for that user, the requester can sign in the meantime
 	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, true, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))
 	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, false, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodAutomatic))
 

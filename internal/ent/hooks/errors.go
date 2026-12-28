@@ -107,9 +107,9 @@ var (
 	ErrStatusApprovedNotAllowed = errors.New("you must be in the approver group to mark as approved")
 	// ErrInvalidChannel is returned when an invalid notification channel is provided
 	ErrInvalidChannel = errors.New("invalid channel")
-	// ErrInvalidEnumValue is returned when a value in a list is not one its enum defines
+	// ErrInvalidEnumValue is returned when a list value is not in its enum
 	ErrInvalidEnumValue = errors.New("invalid value")
-	// ErrDisplayDateRequired is returned when a compliance progress update has no date it was accomplished
+	// ErrDisplayDateRequired is returned when a progress update has no date
 	ErrDisplayDateRequired = errors.New("a compliance progress update requires the date it was accomplished")
 	// ErrTemplateIDRequired is returned when an assessment is created without a template
 	ErrTemplateIDRequired = errors.New("template id required when creating an assessment")
@@ -145,9 +145,9 @@ var (
 	ErrNDARequestNotApproved = errors.New("nda request has not been approved")
 	// ErrNDASigningLinkRequired is returned when an nda is signed with anything other than the signing link sent for its request
 	ErrNDASigningLinkRequired = errors.New("nda can only be signed with the signing link sent for the request")
-	// ErrAccessRequestLinkRequired is returned when an access request is confirmed with anything other than a link sent for it
+	// ErrAccessRequestLinkRequired is returned when confirming without a request link
 	ErrAccessRequestLinkRequired = errors.New("access request can only be confirmed with the link sent for the request")
-	// ErrAccessGrantDocumentNotFound is returned when a document is approved or declined for an access grant that does not name it
+	// ErrAccessGrantDocumentNotFound is returned when a grant does not name the document
 	ErrAccessGrantDocumentNotFound = errors.New("one or more documents are not named by the access grant")
 	// ErrAccessGrantBulkStatus is returned when the status of more than one access grant is changed in one mutation
 	ErrAccessGrantBulkStatus = errors.New("access grant status must be changed one grant at a time")
@@ -288,9 +288,9 @@ var (
 	ErrQuestionnaireTransformInvalid = errors.New("questionnaire transform invalid")
 	// ErrClientResolveFailed indicates the ent client could not be resolved from the context
 	ErrClientResolveFailed = errors.New("client resolve failed")
-	// ErrAccessEventInvalid indicates a queued access event is missing a required field or names an unknown action
+	// ErrAccessEventInvalid indicates an invalid queued access event
 	ErrAccessEventInvalid = errors.New("access event invalid")
-	// ErrAccessEventVersionUnsupported indicates a queued access event has a message version this build does not read
+	// ErrAccessEventVersionUnsupported indicates an unsupported access event version
 	ErrAccessEventVersionUnsupported = errors.New("access event version unsupported")
 	// ErrShareLinkExternalSharingDisabled is returned when a share link is created in an organization that has not enabled external sharing
 	ErrShareLinkExternalSharingDisabled = errors.New("external sharing is not enabled for the organization")

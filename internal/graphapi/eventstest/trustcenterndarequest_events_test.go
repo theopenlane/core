@@ -271,7 +271,6 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 			if tc.confirmedStatus != "" {
 				mockEmailSender().Reset()
 
-				// approval is decided when the requester opens the link sent to their address
 				th.ConfirmAccessRequest(tc.ctx, t, trustCenterWithApproval.ID, trustCenterWithApproval.OwnerID, tc.input.Email)
 
 				waitForEvents()

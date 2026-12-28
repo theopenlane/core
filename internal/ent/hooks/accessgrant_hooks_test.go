@@ -21,6 +21,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	enttx "github.com/theopenlane/core/v2/internal/ent/tx"
@@ -129,8 +130,7 @@ func (s *HookTestSuite) seedAccessGrantFixture() accessGrantFixture {
 	}
 }
 
-// requesterCtx is a trust center credential for the subject and email, running as a resolver runs a mutation;
-// anonymous callers only read nda requests back inside a mutation
+// requesterCtx is a trust center credential running as a resolver
 func (f accessGrantFixture) requesterCtx(subjectID, subjectEmail string) context.Context {
 	caller := auth.NewTrustCenterCaller(f.orgID, subjectID, "Anonymous User", subjectEmail)
 	ctx := auth.ActiveTrustCenterIDKey.Set(auth.WithCaller(f.ctx, caller), f.trustCenterID)
@@ -500,7 +500,6 @@ func TestHookTrustCenterNDARequestApproval(t *testing.T) {
 	})
 
 	t.Run("a repeat request keeps a grant that still gives access", func(t *testing.T) {
-		// the existing request is updated on the transaction of the request
 		repeat, err := enttx.WithTx(f.ctx, s.client, func(ctx context.Context, tx *generated.Tx) (*generated.TrustCenterNDARequest, error) {
 			return tx.TrustCenterNDARequest.Create().
 				SetTrustCenterID(f.trustCenterID).
@@ -773,7 +772,6 @@ func TestConfirmAccessRequest(t *testing.T) {
 	s := suite.setupTest(t)
 	f := s.seedAccessGrantFixture()
 
-	// openDocID is a protected document that is approved automatically and needs no agreement
 	assert.NilError(t, s.client.TrustCenterDoc.UpdateOneID(f.autoDocID).SetAgreementRequired(false).Exec(f.ctx))
 
 	openDocID := f.autoDocID
@@ -796,11 +794,9 @@ func TestConfirmAccessRequest(t *testing.T) {
 		return hooks.ConfirmAccessRequest(f.requesterCtx(subjectID, subjectEmail), s.client, subjectID, f.trustCenterID, subjectEmail)
 	}
 
-	// repeat asks for more documents with the email that already has a request
 	repeat := func(t *testing.T, docIDs ...string) {
 		t.Helper()
 
-		// the existing request is updated on the transaction of the request
 		repeated, err := enttx.WithTx(f.ctx, s.client, func(ctx context.Context, tx *generated.Tx) (*generated.TrustCenterNDARequest, error) {
 			return tx.TrustCenterNDARequest.Create().
 				SetTrustCenterID(f.trustCenterID).
@@ -850,7 +846,6 @@ func TestConfirmAccessRequest(t *testing.T) {
 		assert.Check(t, is.Equal(enums.AccessGrantApprovalMethodAutomatic, *grant.ApprovalMethod))
 		assert.Check(t, s.isGrantee(grant.ID, openDocID))
 
-		// nothing was asked for that is signed, so the request is not approved for signing
 		confirmed, err := s.client.TrustCenterNDARequest.Get(f.ctx, request.ID)
 		assert.NilError(t, err)
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, confirmed.Status))
@@ -870,7 +865,6 @@ func TestConfirmAccessRequest(t *testing.T) {
 
 		repeat(t, f.manualDocID)
 
-		// nothing reaches the grant until the link is opened
 		assert.Check(t, is.DeepEqual([]string{openDocID}, s.activeGrantDocIDs(f.ctx, grantID(t))))
 
 		state, err := confirm(link, email)
@@ -949,7 +943,6 @@ func TestConfirmAccessRequestAgreement(t *testing.T) {
 
 	email := gofakeit.Email()
 
-	// full access covers the automatically approved documents, the manual one is named
 	request, err := s.client.TrustCenterNDARequest.Create().
 		SetTrustCenterID(f.trustCenterID).
 		SetFirstName(gofakeit.FirstName()).
@@ -993,7 +986,6 @@ func TestConfirmAccessRequestAgreement(t *testing.T) {
 	t.Run("approving the grant approves the document that waited for a user", func(t *testing.T) {
 		s := s.withT(t)
 
-		// a user approves an active grant again to approve everything it still waits on
 		assert.NilError(t, s.client.AccessGrant.UpdateOneID(grantID).SetStatus(enums.AccessGrantStatusActive).Exec(f.ctx))
 		assert.Check(t, s.isGrantee(grantID, f.manualDocID))
 	})
@@ -1020,7 +1012,6 @@ func TestConfirmAccessRequestFederalDomain(t *testing.T) {
 	s := suite.setupTest(t)
 	f := s.seedAccessGrantFixture()
 
-	// confirm creates a request for the manually approved document as the address and opens its link
 	confirm := func(email string) (*hooks.AccessRequestState, *generated.AccessGrant) {
 		request, err := s.client.TrustCenterNDARequest.Create().
 			SetTrustCenterID(f.trustCenterID).
@@ -1073,6 +1064,13 @@ func TestConfirmAccessRequestFederalDomain(t *testing.T) {
 		assert.Check(t, grant.AgreementSignedAt == nil)
 		assert.Check(t, s.isGrantee(grant.ID, f.autoDocID))
 		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+
+		request, err := s.client.TrustCenterNDARequest.Query().
+			Where(trustcenterndarequest.AccessGrantID(grant.ID)).
+			Only(f.ctx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusApproved, request.Status))
+		assert.Check(t, request.AutoApproved)
 	})
 
 	t.Run("any other address still follows the documents", func(t *testing.T) {

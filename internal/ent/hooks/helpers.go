@@ -64,7 +64,7 @@ func workflowEngineEnabled() bool {
 	return engine.Enabled()
 }
 
-// validateEnumValues rejects a list holding a value its enum does not define
+// validateEnumValues rejects values not defined by the enum
 func validateEnumValues[T interface {
 	~string
 	Values() []string

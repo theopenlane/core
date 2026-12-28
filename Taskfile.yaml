@@ -89,6 +89,7 @@ tasks:
       - task: generate:onboarding:smart
       - task: generate:core
       - task: generate:catalog:smart
+      - task: generate:federaldomains
     cmds:
       # after generate:core, which writes the schema snapshot it reads
       - task: fga:generate
@@ -210,6 +211,11 @@ tasks:
     method: checksum
     cmds:
       - go generate pkg/catalog/generate.go
+
+  generate:federaldomains:
+    desc: Refresh the federal agency domain list from the FedRAMP agency list and the CISA .gov registry
+    cmds:
+      - go generate pkg/federaldomains/generate.go
 
   generate:onboarding:smart:
     desc: Generate onboarding code from YAML definitions

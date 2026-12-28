@@ -31,9 +31,9 @@ var (
 	ErrAnonymousAccessNotAllowed = errors.New("anonymous access not allowed")
 	// ErrUnableToAuthenticateTransport is returned when unable to authenticate transport
 	ErrUnableToAuthenticateTransport = errors.New("unable to authenticate transport")
-	// ErrAccessGrantTokenExpired is returned when a token issued for an access grant is past its expiry
+	// ErrAccessGrantTokenExpired is returned when an access grant token is expired
 	ErrAccessGrantTokenExpired = errors.New("this access token has expired, open the access link the trust center emailed you to create a new one")
-	// ErrAccessGrantInactive is returned when the access grant a token was issued for no longer gives access
+	// ErrAccessGrantInactive is returned when the token access grant is no longer active
 	ErrAccessGrantInactive = errors.New("access to this trust center is no longer active, request access from the trust center again")
 	// ErrTokenRevoked is returned when a personal access or API token has been revoked
 	ErrTokenRevoked = errors.New("token has been revoked")

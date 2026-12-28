@@ -287,6 +287,10 @@ func (TrustCenterSetting) Fields() []ent.Field {
 			Comment("whether holders of an access grant can create API tokens and read the trust center documents programmatically").
 			Default(false).
 			Optional(),
+		field.Bool("fedramp_checks_enabled").
+			Comment("whether the console shows FedRAMP compatibility checks for the trust center settings").
+			Default(false).
+			Optional(),
 		field.Bool("disable_default_domain").
 			Default(true).
 			Comment("if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing").

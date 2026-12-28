@@ -44,8 +44,16 @@ func TestLookup(t *testing.T) {
 			found:    true,
 		},
 		{
-			name:   "host of an entry that is not an agency",
-			domain: "fedramp.gov",
+			name:     "domain only the registry holds",
+			domain:   "fedramp.gov",
+			expected: Agency{Name: "General Services Administration", SubAgency: "Federal Acquisition Service"},
+			found:    true,
+		},
+		{
+			name:     "subdomain of a domain only the registry holds",
+			domain:   "agency.fedramp.gov",
+			expected: Agency{Name: "General Services Administration", SubAgency: "Federal Acquisition Service"},
+			found:    true,
 		},
 		{
 			name:   "top level domain alone",
@@ -66,7 +74,22 @@ func TestLookup(t *testing.T) {
 			agency, found := Lookup(tc.domain)
 
 			assert.Equal(t, tc.found, found)
-			assert.Equal(t, tc.expected, agency)
+			assert.Equal(t, tc.expected.Name, agency.Name)
+			assert.Equal(t, tc.expected.SubAgency, agency.SubAgency)
 		})
 	}
+}
+
+func TestLookupDetails(t *testing.T) {
+	listed, _ := Lookup("gsa.gov")
+
+	assert.Equal(t, "22-019", listed.ID)
+	assert.Equal(t, "GSA", listed.Abbreviation)
+	assert.NotEmpty(t, listed.Logo)
+	assert.Equal(t, "https://www.gsa.gov/", listed.Website)
+
+	registryOnly, _ := Lookup("fedramp.gov")
+
+	assert.Equal(t, "22-019", registryOnly.ID)
+	assert.Equal(t, "Federal Acquisition Service", registryOnly.SubAgency)
 }

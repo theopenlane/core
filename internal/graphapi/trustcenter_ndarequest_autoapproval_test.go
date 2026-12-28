@@ -462,7 +462,6 @@ func TestNDAAutoApprovalRules(t *testing.T) {
 			assert.Equal(t, *req.Status, initialStatus)
 			assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
 
-			// approval is decided when the requester opens the link sent to their address
 			if initialStatus == enums.TrustCenterNDARequestStatusRequested {
 				th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tcOrg.TrustCenter.OwnerID, tt.email)
 				assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))

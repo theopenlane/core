@@ -6,7 +6,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 )
 
-// registerAccessRecordRequestHandler registers the endpoint a trust center visitor asks for the record of their own access through
+// registerAccessRecordRequestHandler registers the access record request endpoint
 func registerAccessRecordRequestHandler(router *Router) error {
 	config := Config{
 		Path:        "/trustcenter/access-record/request",
@@ -24,7 +24,7 @@ func registerAccessRecordRequestHandler(router *Router) error {
 	return router.AddUnversionedHandlerRoute(config)
 }
 
-// registerAccessRecordDownloadHandler registers the endpoint that returns the record of access to the holder of a link sent for it or of an access credential of a federal agency address
+// registerAccessRecordDownloadHandler registers the access record download endpoint
 func registerAccessRecordDownloadHandler(router *Router) error {
 	config := Config{
 		Path:        "/trustcenter/access-record",

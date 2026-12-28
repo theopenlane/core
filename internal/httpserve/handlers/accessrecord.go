@@ -13,7 +13,6 @@ import (
 	"github.com/theopenlane/iam/tokens"
 	"github.com/theopenlane/logx"
 	"github.com/theopenlane/utils/rout"
-	"github.com/theopenlane/utils/ulids"
 
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
@@ -24,25 +23,14 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/core/v2/internal/trustcenterurl"
 	"github.com/theopenlane/core/v2/pkg/federaldomains"
-	"github.com/theopenlane/core/v2/pkg/shortlinks"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
-const (
-	// accessRecordRequestMessage is the reply to every accepted request for a record of access, whatever came of it
-	accessRecordRequestMessage = "If this trust center holds a record of access for the email address, a link to download it has been sent"
-	// accessRecordLinkKeyPrefix scopes the cooldown of the record link to one email address of one trust center
-	accessRecordLinkKeyPrefix = "accessrecord:link:"
-	// accessRecordLinkCooldown is how long an email address waits before it is sent another record link
-	accessRecordLinkCooldown = 5 * time.Minute
-	// accessRecordMonths is how many months of access a record covers
-	accessRecordMonths = 6
-)
+// accessRecordMonths is the number of months a record covers
+const accessRecordMonths = 6
 
-// RequestAccessRecord emails a person the link to the record of their own access to the trust center the request
-// came through. The link is sent only to an address of a federal agency the trust center holds access events for,
-// and the reply never tells whether it was
+// RequestAccessRecord emails a federal address a link to the record of its own access
 func (h *Handler) RequestAccessRecord(ctx echo.Context) error {
 	in, err := BindAndValidate[models.AccessRecordRequest](ctx)
 	if err != nil {
@@ -60,7 +48,7 @@ func (h *Handler) RequestAccessRecord(ctx echo.Context) error {
 
 	out := models.AccessRecordRequestReply{
 		Reply:   rout.Reply{Success: true},
-		Message: accessRecordRequestMessage,
+		Message: "If this trust center holds a record of access for the email address, a link to download it has been sent",
 	}
 
 	address := strings.ToLower(strings.TrimSpace(in.Email))
@@ -69,7 +57,6 @@ func (h *Handler) RequestAccessRecord(ctx echo.Context) error {
 		return h.Success(ctx, out)
 	}
 
-	// the requester is anonymous and cannot read access events
 	held, err := h.DBClient.AccessEvent.Query().
 		Where(
 			accessevent.TrustCenterID(trustCenterID),
@@ -86,26 +73,18 @@ func (h *Handler) RequestAccessRecord(ctx echo.Context) error {
 		return h.Success(ctx, out)
 	}
 
-	// a failure past this point is only logged, an error reply would tell that the address has a record
-	if err := h.sendAccessRecordLink(reqCtx, caller.OrganizationID, trustCenterID, address); err != nil {
-		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to send access record link")
-	}
+	// sent off the request so the reply takes the same time whether or not the address has a record
+	go func(ctx context.Context) {
+		if err := h.sendAccessRecordLink(ctx, caller.OrganizationID, trustCenterID, address); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to send access record link")
+		}
+	}(context.WithoutCancel(reqCtx))
 
 	return h.Success(ctx, out)
 }
 
-// sendAccessRecordLink emails the address a link carrying a credential that only downloads the record of its own
-// access to the trust center, at most once per cooldown
+// sendAccessRecordLink emails the address a link to its access record
 func (h *Handler) sendAccessRecordLink(ctx context.Context, ownerID, trustCenterID, address string) error {
-	if h.IntegrationsRuntime == nil {
-		return nil
-	}
-
-	allowed, err := h.IntegrationsRuntime.AllowN(ctx, accessRecordLinkKeyPrefix+trustCenterID+":"+address, 1, 1, accessRecordLinkCooldown)
-	if err != nil || !allowed {
-		return err
-	}
-
 	tc, err := h.DBClient.TrustCenter.Query().
 		Where(trustcenter.ID(trustCenterID)).
 		WithCustomDomain().
@@ -137,12 +116,11 @@ func (h *Handler) sendAccessRecordLink(ctx context.Context, ownerID, trustCenter
 
 	duration := h.DBClient.TokenManager.Config().TrustCenterNDARequestAccessDuration
 
-	result, err := urlx.GenerateAnonTokenURL(ctx, h.DBClient.TokenManager, h.DBClient.Shortlinks, *baseURL, urlx.AnonTokenRequest{
+	result, err := urlx.GenerateAnonTokenURL(ctx, h.DBClient.TokenManager, nil, *baseURL, urlx.AnonTokenRequest{
 		Prefix:    authmanager.AnonAccessRecordJWTPrefix,
-		SubjectID: ulids.New().String(),
+		SubjectID: address,
 		OrgID:     ownerID,
 		Email:     address,
-		Purpose:   shortlinks.PurposeTrustCenterAccessRecord,
 		Duration:  duration,
 		ExtraClaims: func(c *tokens.Claims) {
 			c.TrustCenterID = trustCenterID
@@ -160,8 +138,7 @@ func (h *Handler) sendAccessRecordLink(ctx context.Context, ownerID, trustCenter
 	})
 }
 
-// accessRecordCaller reports whether the caller may read the record of its own access, which takes the link sent
-// for the record or a credential of an access grant held by an address of a federal agency
+// accessRecordCaller reports whether the caller may read its own access record
 func accessRecordCaller(caller *auth.Caller) bool {
 	switch {
 	case strings.HasPrefix(caller.SubjectID, authmanager.AnonAccessRecordJWTPrefix):
@@ -175,8 +152,7 @@ func accessRecordCaller(caller *auth.Caller) bool {
 	return false
 }
 
-// DownloadAccessRecord returns the access events of the email address and trust center of the caller, most recent
-// first. The caller holds the link sent for a requested access record or an access credential of a federal agency address
+// DownloadAccessRecord returns the caller's access events, most recent first
 func (h *Handler) DownloadAccessRecord(ctx echo.Context) error {
 	reqCtx := ctx.Request().Context()
 
@@ -187,7 +163,6 @@ func (h *Handler) DownloadAccessRecord(ctx echo.Context) error {
 
 	since := time.Now().AddDate(0, -accessRecordMonths, 0)
 
-	// the holder of the link is anonymous and cannot read access events
 	events, err := h.DBClient.AccessEvent.Query().
 		Where(
 			accessevent.TrustCenterID(trustCenterID),

@@ -86,7 +86,6 @@ func HookDocumentDataTrustCenterNDA() ent.Hook {
 				return nil, errUserHasAlreadySignedNDA
 			}
 
-			// signing proves the address as well, so a request that was never confirmed is confirmed first
 			if request.Status == enums.TrustCenterNDARequestStatusRequested {
 				if _, err := ConfirmAccessRequest(ctx, m.Client(), caller.SubjectID, verifiedTCID, caller.SubjectEmail); err != nil {
 					return nil, err

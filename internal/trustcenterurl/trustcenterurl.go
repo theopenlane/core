@@ -91,16 +91,12 @@ func SubscribeVerifyURLWithToken(customDomain, slug, token string) string {
 	return tokenizedURL(customDomain, slug, subscribeVerifyPath, url.QueryEscape(token))
 }
 
-// accessRecordPath is the trust center frontend route the link to the record of a person's access lands on
-const accessRecordPath = "/access/events"
-
-// AccessRecordURL builds the trust center link the record of a person's access is downloaded from, the
-// credential is appended by the caller; empty when the trust center URL cannot resolve
+// AccessRecordURL builds the trust center record link, empty when the URL cannot resolve
 func AccessRecordURL(customDomain, slug string) string {
 	base := BuildURL(customDomain, slug)
 	if base == "" {
 		return ""
 	}
 
-	return base + accessRecordPath
+	return base + "/access/events"
 }

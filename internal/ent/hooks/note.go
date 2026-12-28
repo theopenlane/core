@@ -67,12 +67,16 @@ func HookDeleteDiscussion() ent.Hook {
 	}, ent.OpDeleteOne|ent.OpDelete|ent.OpUpdateOne|ent.OpUpdate)
 }
 
-// HookNoteComplianceProgressDate requires the date a compliance progress update was accomplished
+// HookNoteComplianceProgressDate requires a compliance progress date
 func HookNoteComplianceProgressDate() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.NoteFunc(func(ctx context.Context, m *generated.NoteMutation) (generated.Value, error) {
 			updateType, typeSet := m.UpdateType()
 			_, dateSet := m.DisplayDate()
+
+			if !typeSet && !dateSet && !m.DisplayDateCleared() {
+				return next.Mutate(ctx, m)
+			}
 
 			if m.Op().Is(ent.OpUpdateOne) {
 				if !typeSet {

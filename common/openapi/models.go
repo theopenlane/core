@@ -2419,11 +2419,11 @@ var ExampleCreateTrustCenterAnonymousJWTResponse = CreateTrustCenterAnonymousJWT
 	RefreshToken: "refresh_token_here",
 }
 
-// AccessGrantTokenReply is the response to a request to create an API token for a trust center access grant
+// AccessGrantTokenReply is the response to creating an access grant API token
 type AccessGrantTokenReply struct {
 	// Reply is the reply value
 	rout.Reply
-	// AccessToken is the token, shown only this once
+	// AccessToken is the token, shown once
 	AccessToken string `json:"access_token"`
 	// TokenType is the token type, always Bearer
 	TokenType string `json:"token_type"`
@@ -2431,9 +2431,9 @@ type AccessGrantTokenReply struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
-// AccessRecordRequest asks a trust center to email a person the link to the record of their own access
+// AccessRecordRequest asks for a link to the requester access record
 type AccessRecordRequest struct {
-	// Email is the address the access was served to, the link is only ever sent there
+	// Email is the address the link is sent to
 	Email string `json:"email" description:"The email address to send the record of its own access to" example:"jsnow@example.gov"`
 }
 
@@ -2446,7 +2446,7 @@ func (r *AccessRecordRequest) Validate() error {
 	return nil
 }
 
-// AccessRecordRequestReply is the response to every accepted AccessRecordRequest, whether or not a link was sent
+// AccessRecordRequestReply is the response to every accepted AccessRecordRequest
 type AccessRecordRequestReply struct {
 	// Reply is the reply value
 	rout.Reply
@@ -2454,7 +2454,7 @@ type AccessRecordRequestReply struct {
 	Message string `json:"message"`
 }
 
-// AccessRecordEvent is one access a trust center served to the person the record belongs to
+// AccessRecordEvent is one access served to the record owner
 type AccessRecordEvent struct {
 	// OccurredAt is when the access was served
 	OccurredAt time.Time `json:"occurred_at"`
@@ -2476,17 +2476,17 @@ type AccessRecordEvent struct {
 	UserAgent string `json:"user_agent,omitempty"`
 }
 
-// AccessRecordReply is the record of the access one email address had to one trust center, most recent first
+// AccessRecordReply is the access record of one email address, most recent first
 type AccessRecordReply struct {
 	// Reply is the reply value
 	rout.Reply
 	// Email is the address the record belongs to
 	Email string `json:"email"`
-	// TrustCenterID is the trust center the access was served from
+	// TrustCenterID is the trust center that served the access
 	TrustCenterID string `json:"trust_center_id"`
 	// Since is the start of the period the record covers
 	Since time.Time `json:"since"`
-	// Events are the accesses served to the address in that period
+	// Events are the accesses in that period
 	Events []AccessRecordEvent `json:"events"`
 }
 

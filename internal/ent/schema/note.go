@@ -99,6 +99,9 @@ func (Note) Fields() []ent.Field {
 			Comment("whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant").
 			Default(true).
 			Optional(),
+		field.JSON("change_notice", models.ChangeNotice{}).
+			Comment("details of the change a trust center post announces").
+			Optional(),
 		field.Time("notified_at").
 			Comment("when subscribers were notified about this post").
 			Optional().

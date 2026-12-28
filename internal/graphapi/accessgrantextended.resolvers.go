@@ -57,7 +57,7 @@ func (r *mutationResolver) DeclineAccessGrantDocuments(ctx context.Context, id s
 
 // ConfirmAccessRequest is the resolver for the confirmAccessRequest field.
 func (r *mutationResolver) ConfirmAccessRequest(ctx context.Context) (*model.AccessRequestConfirmPayload, error) {
-	// only a link sent to the address of a request carries an email, a browsing session does not
+	// only a link sent to a request address carries an email
 	caller, trustCenterID, ok := auth.GetTrustCenterUserCaller(ctx)
 	if !ok {
 		return nil, rout.ErrPermissionDenied

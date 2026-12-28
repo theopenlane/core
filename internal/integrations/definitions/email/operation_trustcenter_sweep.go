@@ -70,6 +70,7 @@ func dispatchDuePosts(ctx context.Context, req types.OperationRequest, cutoff, n
 			note.NotifySubscribers(true),
 			note.NotifiedAtIsNil(),
 			note.TrustCenterIDNotNil(),
+			note.Or(note.IsPublic(true), note.IsPublicIsNil()),
 			note.UpdatedAtLTE(cutoff),
 		).
 		All(ctx)

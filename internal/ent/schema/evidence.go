@@ -99,6 +99,14 @@ func (Evidence) Fields() []ent.Field {
 		field.Text("collection_procedure").
 			Comment("description of how the evidence was collected").
 			Optional(),
+		field.Enum("evidence_type").
+			Comment("the type of the evidence").
+			GoType(enums.EvidenceType("")).
+			Optional().
+			Nillable(),
+		field.Text("content_text").
+			Comment("the evidence content as text").
+			Optional(),
 		field.Time("creation_date").
 			Comment("the date the evidence was retrieved").
 			GoType(models.DateTime{}).

@@ -56,7 +56,6 @@ func HookTrustCenterNDARequestCreate() ent.Hook {
 
 			recordSigned := requestedStatus == enums.TrustCenterNDARequestStatusSigned
 
-			// the documents become the documents of the access grant, so they must belong to the trust center
 			requestedDocIDs := m.TrustCenterDocsIDs()
 			accessLevel, _ := m.AccessLevel()
 
@@ -316,7 +315,6 @@ func grantNDASignedAccess(ctx context.Context, m *generated.TrustCenterNDAReques
 
 // activateNDAAccessGrant gives a signed request its access grant; the request must be loaded with its documents
 func activateNDAAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) error {
-	// a confirmed request already put its documents on the grant, the signature is all they wait for
 	if request.AccessGrantID != nil {
 		signed, err := signAccessGrant(ctx, client, request)
 		if err != nil || signed {
@@ -465,7 +463,7 @@ func linkNDAAccessGrant(ctx context.Context, client *generated.Client, request *
 	return nil
 }
 
-// accessGrantEmail returns the bare lower case address an access grant stores for a request email
+// accessGrantEmail returns the normalized grant email for a request email
 func accessGrantEmail(ctx context.Context, email string) (string, error) {
 	address, err := mail.ParseAddress(email)
 	if err != nil {
@@ -477,15 +475,13 @@ func accessGrantEmail(ctx context.Context, email string) (string, error) {
 	return strings.ToLower(address.Address), nil
 }
 
-// signAccessGrant records the signature of a request on the access grant it was confirmed onto, which
-// releases the approved documents that waited for it; false when that grant no longer exists
+// signAccessGrant records the request signature on its grant, false when the grant is gone
 func signAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) (bool, error) {
 	ownerID, err := trustCenterOwnerID(ctx, client, request.TrustCenterID)
 	if err != nil {
 		return false, err
 	}
 
-	// the signed request notifies the requester, so the grant does not send its own link
 	grantCtx, err := withoutAccessGrantLink(auth.WithOrgInternalCaller(ctx, ownerID))
 	if err != nil {
 		return false, err
@@ -517,14 +513,12 @@ func signAccessGrant(ctx context.Context, client *generated.Client, request *gen
 	}
 
 	if full {
-		// full access covers every document that is approved automatically, the ones added later too
 		update.SetScope(enums.AccessGrantScopeAll)
 
 		if grant.Status == enums.AccessGrantStatusPending {
 			update.SetStatus(enums.AccessGrantStatusActive).SetApprovalMethod(ndaRequestApprovalMethod(request)).SetNillableGrantedByUserID(request.ApprovedByUserID)
 		}
 
-		// the documents that wait for a user keep waiting
 		grantCtx = contextx.With(grantCtx, AccessGrantDocumentChange{})
 	}
 
@@ -537,7 +531,7 @@ func signAccessGrant(ctx context.Context, client *generated.Client, request *gen
 	return true, nil
 }
 
-// ndaRequestApprovalMethod is how the requester of an nda request was approved to sign
+// ndaRequestApprovalMethod is how the requester was approved to sign
 func ndaRequestApprovalMethod(request *generated.TrustCenterNDARequest) enums.AccessGrantApprovalMethod {
 	if request.AutoApproved || request.ApprovedByUserID == nil {
 		return enums.AccessGrantApprovalMethodAutomatic
@@ -546,8 +540,7 @@ func ndaRequestApprovalMethod(request *generated.TrustCenterNDARequest) enums.Ac
 	return enums.AccessGrantApprovalMethodManual
 }
 
-// signedForFullAccess reports whether signing the request gives its grant every automatically approved document.
-// A revoked grant stays revoked, and a requester the access approval rules sent to a user waits for that user
+// signedForFullAccess reports whether signing grants all auto approved documents
 func signedForFullAccess(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, grant *generated.AccessGrant) (bool, error) {
 	if request.AccessLevel != enums.TrustCenterNDARequestAccessLevelFull || grant.Status == enums.AccessGrantStatusRevoked {
 		return false, nil
@@ -569,8 +562,7 @@ func signedForFullAccess(ctx context.Context, client *generated.Client, request 
 	return !held, nil
 }
 
-// requestedDocuments matches the documents an access request covers: the ones it names and, for full
-// access, every document that is approved automatically
+// requestedDocuments matches the documents a request covers
 func requestedDocuments(accessLevel enums.TrustCenterNDARequestAccessLevel, docIDs []string) predicate.TrustCenterDoc {
 	named := trustcenterdoc.IDIn(docIDs...)
 	if accessLevel != enums.TrustCenterNDARequestAccessLevelFull {
@@ -580,7 +572,7 @@ func requestedDocuments(accessLevel enums.TrustCenterNDARequestAccessLevel, docI
 	return trustcenterdoc.Or(named, trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodAutomatic))
 }
 
-// checkAgreementTemplate rejects a request for a document that requires an agreement while there is no agreement to sign
+// checkAgreementTemplate rejects documents requiring an agreement when none exists
 func checkAgreementTemplate(ctx context.Context, client *generated.Client, trustCenterID string, accessLevel enums.TrustCenterNDARequestAccessLevel, docIDs []string) error {
 	agreementRequired, err := client.TrustCenterDoc.Query().
 		Where(
@@ -614,8 +606,7 @@ func checkAgreementTemplate(ctx context.Context, client *generated.Client, trust
 	return nil
 }
 
-// repeatNDARequest adds what a repeat request asks for to the request the email already has, the documents
-// reach the access grant when a link of the request is opened. The listener sends the link again
+// repeatNDARequest adds a repeat request's documents to the existing request
 func repeatNDARequest(ctx, queryCtx context.Context, m *generated.TrustCenterNDARequestMutation, existing *generated.TrustCenterNDARequest) (*generated.TrustCenterNDARequest, error) {
 	held, err := existing.QueryTrustCenterDocs().IDs(queryCtx)
 	if err != nil {

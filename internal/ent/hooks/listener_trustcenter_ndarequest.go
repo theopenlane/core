@@ -114,7 +114,6 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 	}
 
 	switch req.Status {
-	// a new request is sent its link to confirm the address, a request a user approved is sent it again to sign
 	case enums.TrustCenterNDARequestStatusRequested, enums.TrustCenterNDARequestStatusApproved:
 		// a request that was signed before is approved to restore its access grant, there is nothing to sign
 		if req.SignedAt != nil {
@@ -163,7 +162,6 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 			return nil
 		}
 
-		// documents can still wait for a user after the signature, the grant sends its link when the first one is approved
 		active, err := inv.Client.AccessGrant.Query().
 			Where(accessgrant.ID(*req.AccessGrantID), accessgrant.StatusEQ(enums.AccessGrantStatusActive)).
 			Exist(inv.Context)
@@ -208,7 +206,7 @@ func ndaNotificationKey(req *generated.TrustCenterNDARequest) string {
 	return fmt.Sprintf("trustcenter:nda:%s:%s", req.ID, req.Status)
 }
 
-// withoutNDAApprovalNotification marks the nda request mutations made with the returned context as notified elsewhere
+// withoutNDAApprovalNotification marks mutations as notified elsewhere
 func withoutNDAApprovalNotification(ctx context.Context) (context.Context, error) {
 	oc, _ := gala.OperationContextFromContext(ctx)
 
@@ -224,10 +222,8 @@ func withoutNDAApprovalNotification(ctx context.Context) (context.Context, error
 	return gala.WithOperationContext(ctx, oc), nil
 }
 
-// ndaApprovalStatus decides whether a requester may sign the agreement without a user approving them first,
-// and whether that was decided by the auto approval rules
+// ndaApprovalStatus decides whether a requester may sign without user approval
 func ndaApprovalStatus(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting) (enums.TrustCenterNDARequestStatus, bool, error) {
-	// a revoked person's new request is approved manually
 	revoked, err := client.AccessGrant.Query().
 		Where(
 			accessgrant.TrustCenterID(request.TrustCenterID),

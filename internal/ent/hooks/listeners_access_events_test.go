@@ -7,7 +7,7 @@ import (
 	"gotest.tools/v3/assert"
 )
 
-// TestAccessEventMessageValidate covers which queued access events are accepted for recording
+// TestAccessEventMessageValidate covers accepted access events
 func TestAccessEventMessageValidate(t *testing.T) {
 	valid := map[string]any{
 		"v":               accessEventMessageVersion,

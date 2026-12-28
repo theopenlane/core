@@ -70,6 +70,15 @@ models:
   TrustCenterService:
     model:
       - github.com/theopenlane/core/common/models.TrustCenterService
+  VulnerabilityImpactAssessment:
+    model:
+      - github.com/theopenlane/core/common/models.VulnerabilityImpactAssessment
+  PortProtocol:
+    model:
+      - github.com/theopenlane/core/common/models.PortProtocol
+  ChangeNotice:
+    model:
+      - github.com/theopenlane/core/common/models.ChangeNotice
   EnrichmentProduct:
     model:
       - github.com/theopenlane/core/common/models.EnrichmentProduct

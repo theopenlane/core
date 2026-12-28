@@ -270,7 +270,7 @@ func updateSubscriber(ctx context.Context,
 		Save(ctx)
 }
 
-// HookSubscriberSubscriptionTypes rejects subscription types the trust center update type enum does not define
+// HookSubscriberSubscriptionTypes rejects undefined subscription types
 func HookSubscriberSubscriptionTypes() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.SubscriberFunc(func(ctx context.Context, m *generated.SubscriberMutation) (generated.Value, error) {

@@ -40,6 +40,16 @@ func TestControlImplementationStatus(t *testing.T) {
 			expected: enums.ControlImplementationStatusNotApplicable,
 		},
 		{
+			name:     "alternative",
+			status:   "ALTERNATIVE",
+			expected: enums.ControlImplementationStatusAlternative,
+		},
+		{
+			name:     "not implemented",
+			status:   "NOT_IMPLEMENTED",
+			expected: enums.ControlImplementationStatusNotImplemented,
+		},
+		{
 			name:     "empty",
 			status:   "",
 			expected: enums.ControlImplementationStatusPlanned,

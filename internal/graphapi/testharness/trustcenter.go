@@ -201,7 +201,7 @@ func NDARequestID(ctx context.Context, t *testing.T, trustCenterID, email string
 	return id
 }
 
-// ConfirmAccessRequest opens the link sent to the email of an nda request as its requester
+// ConfirmAccessRequest opens the access link of an nda request as its requester
 func ConfirmAccessRequest(ctx context.Context, t *testing.T, trustCenterID, organizationID, email string) *testclient.ConfirmAccessRequest_ConfirmAccessRequest {
 	t.Helper()
 

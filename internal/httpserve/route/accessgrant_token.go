@@ -6,7 +6,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 )
 
-// registerAccessGrantTokenHandler registers the endpoint that issues an API token to the holder of an access grant
+// registerAccessGrantTokenHandler registers the access grant token endpoint
 func registerAccessGrantTokenHandler(router *Router) error {
 	config := Config{
 		Path:        "/trustcenter/auth/token",

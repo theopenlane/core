@@ -19,7 +19,7 @@ var (
 	ErrTokenConsumed = errors.New("oauth token already used or revoked")
 	// ErrTokenExpired is returned when a token is past its expiry
 	ErrTokenExpired = errors.New("oauth token expired")
-	// ErrAccessGrantToken is returned with a token issued for an access grant, which has no OAuth grant to check
+	// ErrAccessGrantToken is returned for a token issued for an access grant
 	ErrAccessGrantToken = errors.New("oauth token was issued for an access grant")
 )
 

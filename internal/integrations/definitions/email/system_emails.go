@@ -238,16 +238,18 @@ type TrustCenterAuthEmail struct {
 	TrustCenterID string `json:"trustCenterId,omitempty" jsonschema:"description=Trust center ID for URL construction"`
 	// AuthURL is the authentication URL for trust center access; when empty the operation constructs it from AccessGrantID and TrustCenterID
 	AuthURL string `json:"authUrl,omitempty" jsonschema:"description=Trust center auth URL"`
+	// APITokenURL is where a federal agency grant holder creates their API token; set by the operation
+	APITokenURL string `json:"apiTokenUrl,omitempty" jsonschema:"description=Trust center API token URL"`
 }
 
-// TrustCenterAccessRecordEmail is the input for the link a person downloads the record of their own trust center access from
+// TrustCenterAccessRecordEmail is the input for the access record download link
 type TrustCenterAccessRecordEmail struct {
 	RecipientInfo
-	// OrgName is the organization whose trust center served the access
+	// OrgName is the organization name
 	OrgName string `json:"org_name,omitempty" jsonschema:"description=Organization name"`
-	// RecordURL is the trust center link the record is downloaded from, it carries the credential of the recipient
+	// RecordURL is the record download link
 	RecordURL string `json:"record_url" jsonschema:"required,description=Access record download URL"`
-	// ExpiresInMinutes is how long the link stays valid
+	// ExpiresInMinutes is the link lifetime
 	ExpiresInMinutes int `json:"expires_in_minutes" jsonschema:"required,description=Minutes until the link expires"`
 }
 
@@ -736,7 +738,7 @@ var _ = RegisterEmailOperation(Operation[TrustCenterAuthEmail]{
 		return "Access " + req.OrgName + "'s Trust Center"
 	},
 	Build: func(cfg RuntimeEmailConfig, req TrustCenterAuthEmail) render.ContentBody {
-		return render.ContentBody{
+		body := render.ContentBody{
 			Preheader: "Your secure link to " + req.OrgName + "'s Trust Center",
 			Header:    defaultHeader(cfg),
 			Title:     "Access " + req.OrgName + "'s Trust Center",
@@ -749,6 +751,15 @@ var _ = RegisterEmailOperation(Operation[TrustCenterAuthEmail]{
 				Button: render.Button{Text: "Access Trust Center", Link: req.AuthURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
 			}},
 		}
+
+		if req.APITokenURL != "" {
+			body.Actions = append(body.Actions, render.Action{
+				Instructions: "To read the same documents and your access record from your own systems, create your API token.",
+				Button:       render.Button{Text: "Get API Token", Link: req.APITokenURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
+			})
+		}
+
+		return body
 	},
 })
 

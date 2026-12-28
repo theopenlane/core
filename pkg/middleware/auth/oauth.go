@@ -16,6 +16,8 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
@@ -27,8 +29,7 @@ import (
 // oauthAccessTokenAuthentication is what getTokenType returns for OAuth access tokens, the caller still gets OAuth or OAuth app authentication
 const oauthAccessTokenAuthentication auth.AuthenticationType = "oauth_access_token" //nolint:gosec
 
-// redeemOAuthAccessToken loads a presented OAuth access token that is unused and unexpired, held reports that it
-// was issued for an access grant, which the caller checks, rather than under an OAuth grant
+// redeemOAuthAccessToken loads an unused, unexpired OAuth access token, held reports an access grant token
 func redeemOAuthAccessToken(ctx context.Context, conf *Options, token string) (t *ent.OauthToken, held bool, err error) {
 	// the OAuth authorization server is disabled, so no OAuth token can be valid
 	if conf.oauthTokens == nil {
@@ -57,8 +58,7 @@ func redeemOAuthAccessToken(ctx context.Context, conf *Options, token string) (t
 	return t, false, nil
 }
 
-// authenticateAccessGrantToken stores the caller of a token issued for an access grant on the request, the same
-// caller a link sent for the grant gives, as long as the grant still gives access
+// authenticateAccessGrantToken sets the caller of an access grant token while the grant is active
 func authenticateAccessGrantToken(c echo.Context, conf *Options, token *ent.OauthToken) error {
 	if !conf.AllowAnonymous {
 		return ErrAnonymousAccessNotAllowed
@@ -71,6 +71,7 @@ func authenticateAccessGrantToken(c echo.Context, conf *Options, token *ent.Oaut
 			accessgrant.ID(token.AccessGrantID),
 			accessgrant.StatusEQ(enums.AccessGrantStatusActive),
 			accessgrant.Or(accessgrant.ExpiresAtIsNil(), accessgrant.ExpiresAtGT(time.Now())),
+			accessgrant.HasTrustCenterWith(trustcenter.HasSettingWith(trustcentersetting.APIAccessEnabled(true))),
 		).
 		Only(auth.WithInternalReadCrossOrgContext(ctx))
 
