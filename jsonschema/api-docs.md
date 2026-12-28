@@ -232,7 +232,9 @@ Config contains the configuration for the core server
         "cel": {}
     },
     "gala": {},
-    "cloudflare": {},
+    "cloudflare": {
+        "routeinventory": {}
+    },
     "shortlinks": {},
     "storagelinks": {},
     "backfill": {}
@@ -3099,6 +3101,33 @@ CloudflareConfig contains configuration for Cloudflare integration.
 |**accountid**|`string`|AccountID is the Cloudflare account ID to use for snapshot operations<br/>||
 |**clientid**|`string`|ClientID is the Cloudflare Access client ID for shortlink API requests<br/>||
 |**clientsecret**|`string`|ClientSecret is the Cloudflare Access client secret for shortlink API requests<br/>||
+|[**routeinventory**](#defshandlersrouteinventoryconfig)|`object`|RouteInventoryConfig contains configuration for the Cloudflare route inventory rule<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "routeinventory": {}
+}
+```
+
+   
+<a name="defshandlersrouteinventoryconfig"></a>
+### $defs/handlers\.RouteInventoryConfig: object
+
+RouteInventoryConfig contains configuration for the Cloudflare route inventory rule
+
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**enabled**|`boolean`|Enabled toggles reconciling the route inventory rule at server startup<br/>||
+|**zoneid**|`string`|ZoneID is the Cloudflare zone holding the route inventory rule<br/>||
+|**rulename**|`string`|RuleName is the name of the Cloudflare rule holding the route inventory expression<br/>||
+|**action**|`string`|Action is the Cloudflare rule action applied to requests outside the served routes, block or log<br/>||
+|**host**|`string`|Host is the api hostname the route inventory rule applies to<br/>||
 
 **Additional Properties:** not allowed   
    

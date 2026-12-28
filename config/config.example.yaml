@@ -108,6 +108,12 @@ cloudflare:
     clientid: ""
     clientsecret: ""
     enabled: false
+    routeinventory:
+        action: block
+        enabled: false
+        host: api.theopenlane.io
+        rulename: core route inventory
+        zoneid: d4764e4daaf3ed77c48bfa42233fcc41
 db:
     cachettl: 1000000000
     databasename: openlane

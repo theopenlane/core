@@ -47,8 +47,8 @@ const (
 )
 
 // writeInventory writes the Cloudflare rule expression matching requests outside the served routes
-func writeInventory(outputDir, serverURL string) error {
-	host, err := urlx.NormalizeHostname(serverURL)
+func writeInventory(outputDir, configuredHost string) error {
+	host, err := urlx.NormalizeHostname(configuredHost)
 	if err != nil {
 		return fmt.Errorf("resolve api host: %w", err)
 	}

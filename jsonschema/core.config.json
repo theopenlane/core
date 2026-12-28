@@ -1263,6 +1263,10 @@
         "clientsecret": {
           "type": "string",
           "description": "ClientSecret is the Cloudflare Access client secret for shortlink API requests"
+        },
+        "routeinventory": {
+          "$ref": "#/$defs/handlers.RouteInventoryConfig",
+          "description": "RouteInventory configures the startup reconciliation of the Cloudflare route inventory rule"
         }
       },
       "additionalProperties": false,
@@ -1291,6 +1295,33 @@
       "additionalProperties": false,
       "type": "object",
       "description": "OauthProviderConfig represents the configuration for OAuth providers such as Github and Google"
+    },
+    "handlers.RouteInventoryConfig": {
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled toggles reconciling the route inventory rule at server startup"
+        },
+        "zoneid": {
+          "type": "string",
+          "description": "ZoneID is the Cloudflare zone holding the route inventory rule"
+        },
+        "rulename": {
+          "type": "string",
+          "description": "RuleName is the name of the Cloudflare rule holding the route inventory expression"
+        },
+        "action": {
+          "type": "string",
+          "description": "Action is the Cloudflare rule action applied to requests outside the served routes, block or log"
+        },
+        "host": {
+          "type": "string",
+          "description": "Host is the api hostname the route inventory rule applies to"
+        }
+      },
+      "additionalProperties": false,
+      "type": "object",
+      "description": "RouteInventoryConfig contains configuration for the Cloudflare route inventory rule"
     },
     "handlers.SupportAccessConfig": {
       "properties": {

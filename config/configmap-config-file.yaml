@@ -1858,6 +1858,24 @@ data:
       {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.cloudflare.enabled) }}
       enabled: {{ .Values.openlane.coreConfiguration.cloudflare.enabled }}
       {{- end }}
+      {{- if .Values.openlane.coreConfiguration.cloudflare.routeinventory }}
+      routeinventory:
+        {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.cloudflare.routeinventory.enabled) }}
+        enabled: {{ .Values.openlane.coreConfiguration.cloudflare.routeinventory.enabled }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.cloudflare.routeinventory.zoneid }}
+        zoneid: {{ .Values.openlane.coreConfiguration.cloudflare.routeinventory.zoneid | quote }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.cloudflare.routeinventory.rulename }}
+        rulename: {{ .Values.openlane.coreConfiguration.cloudflare.routeinventory.rulename | quote }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.cloudflare.routeinventory.action }}
+        action: {{ .Values.openlane.coreConfiguration.cloudflare.routeinventory.action | quote }}
+        {{- end }}
+        {{- if .Values.openlane.coreConfiguration.cloudflare.routeinventory.host }}
+        host: {{ .Values.openlane.coreConfiguration.cloudflare.routeinventory.host | quote }}
+        {{- end }}
+      {{- end }}
     {{- end }}
     {{- if .Values.openlane.coreConfiguration.shortlinks }}
     shortlinks:

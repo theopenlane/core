@@ -31,11 +31,11 @@ const (
 	routeInventoryTimeout = 30 * time.Second
 )
 
-// WithRouteInventory reconciles the Cloudflare route inventory rule before the server starts
+// WithRouteInventory reconciles the Cloudflare route inventory rule before the server starts, skipped in dev mode
 func WithRouteInventory(ctx context.Context) ServerOption {
 	return newApplyFunc(func(s *ServerOptions) {
 		cfg := s.Config.Settings.Cloudflare
-		if !cfg.RouteInventory.Enabled {
+		if !cfg.RouteInventory.Enabled || s.Config.Settings.Server.Dev {
 			return
 		}
 
@@ -77,27 +77,33 @@ func syncRouteInventory(ctx context.Context, cfg handlers.CloudflareConfig) erro
 		return rule.Description == cfg.RouteInventory.RuleName
 	})
 
-	rule := rulesets.BlockRuleParam{
-		Action:      cloudflare.F(rulesets.BlockRuleActionBlock),
-		Description: cloudflare.F(cfg.RouteInventory.RuleName),
-		Expression:  cloudflare.F(expression),
-	}
+	action := cfg.RouteInventory.Action
 
 	switch {
 	case !found:
-		rule.Enabled = cloudflare.F(true)
+		body := rulesets.RuleNewParamsBody{
+			Action:      cloudflare.F(rulesets.RuleNewParamsBodyAction(action)),
+			Description: cloudflare.F(cfg.RouteInventory.RuleName),
+			Expression:  cloudflare.F(expression),
+			Enabled:     cloudflare.F(true),
+		}
 
-		if _, err := client.Rulesets.Rules.New(ctx, entrypoint.ID, rulesets.RuleNewParams{ZoneID: cloudflare.F(zoneID), Body: rulesets.RuleNewParamsBodyBlockRule{BlockRuleParam: rule}}); err != nil {
+		if _, err := client.Rulesets.Rules.New(ctx, entrypoint.ID, rulesets.RuleNewParams{ZoneID: cloudflare.F(zoneID), Body: body}); err != nil {
 			return fmt.Errorf("create route inventory rule: %w", err)
 		}
 
-		logx.FromContext(ctx).Info().Str("host", host).Msg("route inventory: created cloudflare rule")
-	case existing.Expression == expression:
+		logx.FromContext(ctx).Info().Str("host", host).Str("action", action).Msg("route inventory: created cloudflare rule")
+	case existing.Expression == expression && string(existing.Action) == action:
 		logx.FromContext(ctx).Info().Str("rule_id", existing.ID).Msg("route inventory: cloudflare rule is up to date")
 	default:
-		rule.Enabled = cloudflare.F(existing.Enabled)
+		body := rulesets.RuleEditParamsBody{
+			Action:      cloudflare.F(rulesets.RuleEditParamsBodyAction(action)),
+			Description: cloudflare.F(cfg.RouteInventory.RuleName),
+			Expression:  cloudflare.F(expression),
+			Enabled:     cloudflare.F(existing.Enabled),
+		}
 
-		if _, err := client.Rulesets.Rules.Edit(ctx, entrypoint.ID, existing.ID, rulesets.RuleEditParams{ZoneID: cloudflare.F(zoneID), Body: rulesets.RuleEditParamsBodyBlockRule{BlockRuleParam: rule}}); err != nil {
+		if _, err := client.Rulesets.Rules.Edit(ctx, entrypoint.ID, existing.ID, rulesets.RuleEditParams{ZoneID: cloudflare.F(zoneID), Body: body}); err != nil {
 			return fmt.Errorf("update route inventory rule: %w", err)
 		}
 

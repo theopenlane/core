@@ -18,6 +18,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"gopkg.in/yaml.v3"
 
+	"github.com/theopenlane/core/v2/config"
 	"github.com/theopenlane/core/v2/internal/httpserve/server"
 )
 
@@ -69,7 +70,7 @@ func run() error {
 		return err
 	}
 
-	return writeInventory(outputDir, spec.Servers[0].URL)
+	return writeInventory(outputDir, config.New().Cloudflare.RouteInventory.Host)
 }
 
 // rerun builds and runs the generator again so the spec reflects over the new instances file

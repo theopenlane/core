@@ -149,9 +149,11 @@ type RouteInventoryConfig struct {
 	// Enabled toggles reconciling the route inventory rule at server startup
 	Enabled bool `json:"enabled" koanf:"enabled" default:"false"`
 	// ZoneID is the Cloudflare zone holding the route inventory rule
-	ZoneID string `json:"zoneid" koanf:"zoneid" default:"" sensitive:"true"`
+	ZoneID string `json:"zoneid" koanf:"zoneid" default:"d4764e4daaf3ed77c48bfa42233fcc41"`
 	// RuleName is the name of the Cloudflare rule holding the route inventory expression
 	RuleName string `json:"rulename" koanf:"rulename" default:"core route inventory"`
+	// Action is the Cloudflare rule action applied to requests outside the served routes, block or log
+	Action string `json:"action" koanf:"action" default:"block"`
 	// Host is the api hostname the route inventory rule applies to
 	Host string `json:"host" koanf:"host" default:"api.theopenlane.io"`
 }

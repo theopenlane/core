@@ -1079,6 +1079,18 @@ coreConfiguration:
   cloudflare:
     # -- Enabled toggles the Cloudflare snapshot handler
     enabled: false  # @schema type:boolean; default:false
+    # -- RouteInventory configures the startup reconciliation of the Cloudflare route inventory rule
+    routeinventory:
+      # -- Enabled toggles reconciling the route inventory rule at server startup
+      enabled: false  # @schema type:boolean; default:false
+      # -- ZoneID is the Cloudflare zone holding the route inventory rule
+      zoneid: "d4764e4daaf3ed77c48bfa42233fcc41"  # @schema type:string; default:d4764e4daaf3ed77c48bfa42233fcc41
+      # -- RuleName is the name of the Cloudflare rule holding the route inventory expression
+      rulename: "core route inventory"  # @schema type:string; default:core route inventory
+      # -- Action is the Cloudflare rule action applied to requests outside the served routes, block or log
+      action: "block"  # @schema type:string; default:block
+      # -- Host is the api hostname the route inventory rule applies to
+      host: "api.theopenlane.io"  # @schema type:string; default:api.theopenlane.io
   # -- Shortlinks contains configuration for the URL shortening service
   shortlinks:
     enabled: false  # @schema type:boolean; default:false

@@ -143,15 +143,19 @@ Organizations marked for deletion: {{ .Count }}
 
 	fileOrphanSweepTemplate = newSystemTemplate("file_orphan_sweep",
 		`{{ if .DryRun }}[Dry run] {{ end }}File orphan sweep summary
+Deletion summary:
 {{ range .Deleted }}- provider: {{ .Provider }} bucket: {{ .Bucket }} count: {{ .Count }}
 {{ end -}}
 Active files:
 {{ range .Active }}- provider: {{ .Provider }} bucket: {{ .Bucket }} count: {{ .Count }}
 {{ end -}}`)
+
 	routeInventorySyncFailedTemplate = newSystemTemplate("route_inventory_sync_failed",
-		`Cloudflare route inventory rule sync failed for {{ .Host }}`)
+		`Cloudflare route inventory rule sync failed for {{ .Host }}
+Error: {{ .Error }}`)
 )
 
+// systemMessageRegistration builds an OperationRegistration for a system message
 func systemMessageRegistration[T any](op types.OperationRef[T], description string, tmpl *template.Template) types.OperationRegistration {
 	return op.Handles(func(ctx context.Context, _ types.OperationRequest, c *Client, cfg T) (json.RawMessage, error) {
 		return nil, renderAndSendSystemMessage(ctx, c, tmpl, cfg)

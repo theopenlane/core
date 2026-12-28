@@ -1,6 +1,6 @@
 {
-  "hash": "cb241e235fa82310fd0207e2880d65438f535e18dc1960b06270307187468804",
-  "version": "01MAA0TWPSZDAGJDNGF8AGSVN9",
+  "hash": "8dd1ff5eb8798e5bd57f00f18fa5f83287527c367b558bf8a787d3a69e590485",
+  "version": "01MAZDJ930FT2PTFSNYFP4448P",
   "surface": {
     "id": "def_01K0SLACK000000000000000001",
     "credentials": [
@@ -160,6 +160,9 @@
       },
       {
         "name": "OrganizationsPendingDeletionMessage"
+      },
+      {
+        "name": "RouteInventorySyncFailedMessage"
       },
       {
         "name": "TestMessageSendOperation"
