@@ -263,6 +263,11 @@ func (g *Gala) InterestedIn(topic TopicName, operation string) bool {
 	return g.registry.InterestedIn(topic, operation)
 }
 
+// ListenedSuffixes returns the sorted suffixes of the namespace's topics that have a registered listener
+func (g *Gala) ListenedSuffixes(n Namespace) []string {
+	return g.registry.listenedSuffixes(n.prefix)
+}
+
 // AttachOption provisions one dependency or durable context codec onto a gala runtime
 type AttachOption func(*Gala) error
 
