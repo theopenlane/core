@@ -39,7 +39,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/task"
 	"github.com/theopenlane/core/v2/internal/ent/generated/tfasetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
-	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/webauthn"
 )
 
@@ -551,17 +550,6 @@ func (_u *UserUpdate) AddTfaSettings(v ...*TFASetting) *UserUpdate {
 	return _u.AddTfaSettingIDs(ids...)
 }
 
-// SetSettingID sets the "setting" edge to the UserSetting entity by ID.
-func (_u *UserUpdate) SetSettingID(id string) *UserUpdate {
-	_u.mutation.SetSettingID(id)
-	return _u
-}
-
-// SetSetting sets the "setting" edge to the UserSetting entity.
-func (_u *UserUpdate) SetSetting(v *UserSetting) *UserUpdate {
-	return _u.SetSettingID(v.ID)
-}
-
 // AddEmailVerificationTokenIDs adds the "email_verification_tokens" edge to the EmailVerificationToken entity by IDs.
 func (_u *UserUpdate) AddEmailVerificationTokenIDs(ids ...string) *UserUpdate {
 	_u.mutation.AddEmailVerificationTokenIDs(ids...)
@@ -1016,12 +1004,6 @@ func (_u *UserUpdate) RemoveTfaSettings(v ...*TFASetting) *UserUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTfaSettingIDs(ids...)
-}
-
-// ClearSetting clears the "setting" edge to the UserSetting entity.
-func (_u *UserUpdate) ClearSetting() *UserUpdate {
-	_u.mutation.ClearSetting()
-	return _u
 }
 
 // ClearEmailVerificationTokens clears all "email_verification_tokens" edges to the EmailVerificationToken entity.
@@ -1920,35 +1902,6 @@ func (_u *UserUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(tfasetting.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.SettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   user.SettingTable,
-			Columns: []string{user.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(usersetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   user.SettingTable,
-			Columns: []string{user.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(usersetting.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -3755,17 +3708,6 @@ func (_u *UserUpdateOne) AddTfaSettings(v ...*TFASetting) *UserUpdateOne {
 	return _u.AddTfaSettingIDs(ids...)
 }
 
-// SetSettingID sets the "setting" edge to the UserSetting entity by ID.
-func (_u *UserUpdateOne) SetSettingID(id string) *UserUpdateOne {
-	_u.mutation.SetSettingID(id)
-	return _u
-}
-
-// SetSetting sets the "setting" edge to the UserSetting entity.
-func (_u *UserUpdateOne) SetSetting(v *UserSetting) *UserUpdateOne {
-	return _u.SetSettingID(v.ID)
-}
-
 // AddEmailVerificationTokenIDs adds the "email_verification_tokens" edge to the EmailVerificationToken entity by IDs.
 func (_u *UserUpdateOne) AddEmailVerificationTokenIDs(ids ...string) *UserUpdateOne {
 	_u.mutation.AddEmailVerificationTokenIDs(ids...)
@@ -4220,12 +4162,6 @@ func (_u *UserUpdateOne) RemoveTfaSettings(v ...*TFASetting) *UserUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTfaSettingIDs(ids...)
-}
-
-// ClearSetting clears the "setting" edge to the UserSetting entity.
-func (_u *UserUpdateOne) ClearSetting() *UserUpdateOne {
-	_u.mutation.ClearSetting()
-	return _u
 }
 
 // ClearEmailVerificationTokens clears all "email_verification_tokens" edges to the EmailVerificationToken entity.
@@ -5154,35 +5090,6 @@ func (_u *UserUpdateOne) sqlSave(ctx context.Context) (_node *User, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(tfasetting.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.SettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   user.SettingTable,
-			Columns: []string{user.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(usersetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   user.SettingTable,
-			Columns: []string{user.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(usersetting.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

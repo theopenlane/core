@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/passwordresettoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
 
 // PasswordResetTokenUpdate is the builder for updating PasswordResetToken entities.
@@ -102,20 +101,6 @@ func (_u *PasswordResetTokenUpdate) ClearDeletedBy() *PasswordResetTokenUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *PasswordResetTokenUpdate) SetOwnerID(v string) *PasswordResetTokenUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *PasswordResetTokenUpdate) SetNillableOwnerID(v *string) *PasswordResetTokenUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *PasswordResetTokenUpdate) SetToken(v string) *PasswordResetTokenUpdate {
 	_u.mutation.SetToken(v)
@@ -164,20 +149,9 @@ func (_u *PasswordResetTokenUpdate) SetSecret(v []byte) *PasswordResetTokenUpdat
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *PasswordResetTokenUpdate) SetOwner(v *User) *PasswordResetTokenUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the PasswordResetTokenMutation object of the builder.
 func (_u *PasswordResetTokenUpdate) Mutation() *PasswordResetTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *PasswordResetTokenUpdate) ClearOwner() *PasswordResetTokenUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -305,35 +279,6 @@ func (_u *PasswordResetTokenUpdate) sqlSave(ctx context.Context) (_node int, err
 	if value, ok := _u.mutation.Secret(); ok {
 		_spec.SetField(passwordresettoken.FieldSecret, field.TypeBytes, value)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   passwordresettoken.OwnerTable,
-			Columns: []string{passwordresettoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   passwordresettoken.OwnerTable,
-			Columns: []string{passwordresettoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -428,20 +373,6 @@ func (_u *PasswordResetTokenUpdateOne) ClearDeletedBy() *PasswordResetTokenUpdat
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *PasswordResetTokenUpdateOne) SetOwnerID(v string) *PasswordResetTokenUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *PasswordResetTokenUpdateOne) SetNillableOwnerID(v *string) *PasswordResetTokenUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *PasswordResetTokenUpdateOne) SetToken(v string) *PasswordResetTokenUpdateOne {
 	_u.mutation.SetToken(v)
@@ -490,20 +421,9 @@ func (_u *PasswordResetTokenUpdateOne) SetSecret(v []byte) *PasswordResetTokenUp
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *PasswordResetTokenUpdateOne) SetOwner(v *User) *PasswordResetTokenUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the PasswordResetTokenMutation object of the builder.
 func (_u *PasswordResetTokenUpdateOne) Mutation() *PasswordResetTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *PasswordResetTokenUpdateOne) ClearOwner() *PasswordResetTokenUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the PasswordResetTokenUpdate builder.
@@ -660,35 +580,6 @@ func (_u *PasswordResetTokenUpdateOne) sqlSave(ctx context.Context) (_node *Pass
 	}
 	if value, ok := _u.mutation.Secret(); ok {
 		_spec.SetField(passwordresettoken.FieldSecret, field.TypeBytes, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   passwordresettoken.OwnerTable,
-			Columns: []string{passwordresettoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   passwordresettoken.OwnerTable,
-			Columns: []string{passwordresettoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &PasswordResetToken{config: _u.config}

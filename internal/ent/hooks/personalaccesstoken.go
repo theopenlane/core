@@ -61,12 +61,6 @@ func ensurePATOrgMemberships(ctx context.Context, m *generated.PersonalAccessTok
 func HookUpdatePersonalAccessToken() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.PersonalAccessTokenFunc(func(ctx context.Context, m *generated.PersonalAccessTokenMutation) (generated.Value, error) {
-			// do not allow user to be changed
-			_, ok := m.OwnerID()
-			if ok {
-				m.ClearOwner()
-			}
-
 			if err := ensurePATOrgMemberships(ctx, m); err != nil {
 				return nil, err
 			}

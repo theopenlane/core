@@ -306,6 +306,7 @@ func (o ObjectOwnedMixin) Fields() []ent.Field {
 	for _, fieldName := range o.FieldNames {
 		objectIDField := field.
 			String(fieldName).
+			Immutable().
 			Optional().
 			Comment(fmt.Sprintf("the %v id that owns the object", getName(o.Kind)))
 
@@ -345,6 +346,7 @@ func (o ObjectOwnedMixin) Edges() []ent.Edge {
 		ownerEdge := edge.
 			From("owner", getType(o.Kind)).
 			Field(fieldName).
+			Immutable().
 			Ref(o.Ref).
 			Annotations(
 				accessmap.EdgeNoAuthCheck(),

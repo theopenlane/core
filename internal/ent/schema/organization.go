@@ -156,6 +156,7 @@ func (o Organization) Edges() []ent.Edge {
 			fromSchema:    o,
 			name:          "setting",
 			t:             OrganizationSetting.Type,
+			immutable:     true,
 			cascadeDelete: "Organization",
 			annotations: []schema.Annotation{
 				accessmap.EdgeNoAuthCheck(),
@@ -166,6 +167,7 @@ func (o Organization) Edges() []ent.Edge {
 			fromSchema:    o,
 			name:          "branding_setting",
 			t:             OrganizationBrandingSetting.Type,
+			immutable:     true,
 			cascadeDelete: "Organization",
 			annotations: []schema.Annotation{
 				accessmap.EdgeNoAuthCheck(),

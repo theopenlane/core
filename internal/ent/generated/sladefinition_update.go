@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/sladefinition"
 )
@@ -143,26 +142,6 @@ func (_u *SLADefinitionUpdate) ClearTags() *SLADefinitionUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *SLADefinitionUpdate) SetOwnerID(v string) *SLADefinitionUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *SLADefinitionUpdate) SetNillableOwnerID(v *string) *SLADefinitionUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *SLADefinitionUpdate) ClearOwnerID() *SLADefinitionUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetSLADays sets the "sla_days" field.
 func (_u *SLADefinitionUpdate) SetSLADays(v int) *SLADefinitionUpdate {
 	_u.mutation.ResetSLADays()
@@ -198,11 +177,6 @@ func (_u *SLADefinitionUpdate) SetNillableSecurityLevel(v *enums.SecurityLevel) 
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *SLADefinitionUpdate) SetOwner(v *Organization) *SLADefinitionUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *SLADefinitionUpdate) AddBlockedGroupIDs(ids ...string) *SLADefinitionUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -236,12 +210,6 @@ func (_u *SLADefinitionUpdate) AddEditors(v ...*Group) *SLADefinitionUpdate {
 // Mutation returns the SLADefinitionMutation object of the builder.
 func (_u *SLADefinitionUpdate) Mutation() *SLADefinitionMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *SLADefinitionUpdate) ClearOwner() *SLADefinitionUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -330,11 +298,6 @@ func (_u *SLADefinitionUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SLADefinitionUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := sladefinition.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "SLADefinition.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.SLADays(); ok {
 		if err := sladefinition.SLADaysValidator(v); err != nil {
 			return &ValidationError{Name: "sla_days", err: fmt.Errorf(`generated: validator failed for field "SLADefinition.sla_days": %w`, err)}
@@ -421,35 +384,6 @@ func (_u *SLADefinitionUpdate) sqlSave(ctx context.Context) (_node int, err erro
 	}
 	if value, ok := _u.mutation.SecurityLevel(); ok {
 		_spec.SetField(sladefinition.FieldSecurityLevel, field.TypeEnum, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sladefinition.OwnerTable,
-			Columns: []string{sladefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sladefinition.OwnerTable,
-			Columns: []string{sladefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -673,26 +607,6 @@ func (_u *SLADefinitionUpdateOne) ClearTags() *SLADefinitionUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *SLADefinitionUpdateOne) SetOwnerID(v string) *SLADefinitionUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *SLADefinitionUpdateOne) SetNillableOwnerID(v *string) *SLADefinitionUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *SLADefinitionUpdateOne) ClearOwnerID() *SLADefinitionUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetSLADays sets the "sla_days" field.
 func (_u *SLADefinitionUpdateOne) SetSLADays(v int) *SLADefinitionUpdateOne {
 	_u.mutation.ResetSLADays()
@@ -728,11 +642,6 @@ func (_u *SLADefinitionUpdateOne) SetNillableSecurityLevel(v *enums.SecurityLeve
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *SLADefinitionUpdateOne) SetOwner(v *Organization) *SLADefinitionUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *SLADefinitionUpdateOne) AddBlockedGroupIDs(ids ...string) *SLADefinitionUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -766,12 +675,6 @@ func (_u *SLADefinitionUpdateOne) AddEditors(v ...*Group) *SLADefinitionUpdateOn
 // Mutation returns the SLADefinitionMutation object of the builder.
 func (_u *SLADefinitionUpdateOne) Mutation() *SLADefinitionMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *SLADefinitionUpdateOne) ClearOwner() *SLADefinitionUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -873,11 +776,6 @@ func (_u *SLADefinitionUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *SLADefinitionUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := sladefinition.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "SLADefinition.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.SLADays(); ok {
 		if err := sladefinition.SLADaysValidator(v); err != nil {
 			return &ValidationError{Name: "sla_days", err: fmt.Errorf(`generated: validator failed for field "SLADefinition.sla_days": %w`, err)}
@@ -981,35 +879,6 @@ func (_u *SLADefinitionUpdateOne) sqlSave(ctx context.Context) (_node *SLADefini
 	}
 	if value, ok := _u.mutation.SecurityLevel(); ok {
 		_spec.SetField(sladefinition.FieldSecurityLevel, field.TypeEnum, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sladefinition.OwnerTable,
-			Columns: []string{sladefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   sladefinition.OwnerTable,
-			Columns: []string{sladefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

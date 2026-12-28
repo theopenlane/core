@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgprice"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgproduct"
@@ -144,26 +143,6 @@ func (_u *OrgProductUpdate) ClearTags() *OrgProductUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *OrgProductUpdate) SetOwnerID(v string) *OrgProductUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *OrgProductUpdate) SetNillableOwnerID(v *string) *OrgProductUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *OrgProductUpdate) ClearOwnerID() *OrgProductUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetModule sets the "module" field.
 func (_u *OrgProductUpdate) SetModule(v string) *OrgProductUpdate {
 	_u.mutation.SetModule(v)
@@ -272,11 +251,6 @@ func (_u *OrgProductUpdate) ClearPriceID() *OrgProductUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *OrgProductUpdate) SetOwner(v *Organization) *OrgProductUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetOrgSubscriptionID sets the "org_subscription" edge to the OrgSubscription entity by ID.
 func (_u *OrgProductUpdate) SetOrgSubscriptionID(id string) *OrgProductUpdate {
 	_u.mutation.SetOrgSubscriptionID(id)
@@ -329,12 +303,6 @@ func (_u *OrgProductUpdate) AddOrgModules(v ...*OrgModule) *OrgProductUpdate {
 // Mutation returns the OrgProductMutation object of the builder.
 func (_u *OrgProductUpdate) Mutation() *OrgProductMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *OrgProductUpdate) ClearOwner() *OrgProductUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearOrgSubscription clears the "org_subscription" edge to the OrgSubscription entity.
@@ -427,16 +395,6 @@ func (_u *OrgProductUpdate) defaults() error {
 	return nil
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *OrgProductUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := orgproduct.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "OrgProduct.owner_id": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *OrgProductUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *OrgProductUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -444,9 +402,6 @@ func (_u *OrgProductUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Org
 }
 
 func (_u *OrgProductUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(orgproduct.Table, orgproduct.Columns, sqlgraph.NewFieldSpec(orgproduct.FieldID, field.TypeString))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -525,35 +480,6 @@ func (_u *OrgProductUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.PriceIDCleared() {
 		_spec.ClearField(orgproduct.FieldPriceID, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orgproduct.OwnerTable,
-			Columns: []string{orgproduct.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orgproduct.OwnerTable,
-			Columns: []string{orgproduct.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.OrgSubscriptionCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -806,26 +732,6 @@ func (_u *OrgProductUpdateOne) ClearTags() *OrgProductUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *OrgProductUpdateOne) SetOwnerID(v string) *OrgProductUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *OrgProductUpdateOne) SetNillableOwnerID(v *string) *OrgProductUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *OrgProductUpdateOne) ClearOwnerID() *OrgProductUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetModule sets the "module" field.
 func (_u *OrgProductUpdateOne) SetModule(v string) *OrgProductUpdateOne {
 	_u.mutation.SetModule(v)
@@ -934,11 +840,6 @@ func (_u *OrgProductUpdateOne) ClearPriceID() *OrgProductUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *OrgProductUpdateOne) SetOwner(v *Organization) *OrgProductUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetOrgSubscriptionID sets the "org_subscription" edge to the OrgSubscription entity by ID.
 func (_u *OrgProductUpdateOne) SetOrgSubscriptionID(id string) *OrgProductUpdateOne {
 	_u.mutation.SetOrgSubscriptionID(id)
@@ -991,12 +892,6 @@ func (_u *OrgProductUpdateOne) AddOrgModules(v ...*OrgModule) *OrgProductUpdateO
 // Mutation returns the OrgProductMutation object of the builder.
 func (_u *OrgProductUpdateOne) Mutation() *OrgProductMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *OrgProductUpdateOne) ClearOwner() *OrgProductUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearOrgSubscription clears the "org_subscription" edge to the OrgSubscription entity.
@@ -1102,16 +997,6 @@ func (_u *OrgProductUpdateOne) defaults() error {
 	return nil
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *OrgProductUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := orgproduct.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "OrgProduct.owner_id": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *OrgProductUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *OrgProductUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -1119,9 +1004,6 @@ func (_u *OrgProductUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *
 }
 
 func (_u *OrgProductUpdateOne) sqlSave(ctx context.Context) (_node *OrgProduct, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(orgproduct.Table, orgproduct.Columns, sqlgraph.NewFieldSpec(orgproduct.FieldID, field.TypeString))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -1217,35 +1099,6 @@ func (_u *OrgProductUpdateOne) sqlSave(ctx context.Context) (_node *OrgProduct, 
 	}
 	if _u.mutation.PriceIDCleared() {
 		_spec.ClearField(orgproduct.FieldPriceID, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orgproduct.OwnerTable,
-			Columns: []string{orgproduct.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   orgproduct.OwnerTable,
-			Columns: []string{orgproduct.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.OrgSubscriptionCleared() {
 		edge := &sqlgraph.EdgeSpec{

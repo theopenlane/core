@@ -17,7 +17,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subcontrol"
 )
@@ -326,26 +325,6 @@ func (_u *MappedControlUpdate) ClearSystemInternalID() *MappedControlUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *MappedControlUpdate) SetOwnerID(v string) *MappedControlUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *MappedControlUpdate) SetNillableOwnerID(v *string) *MappedControlUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *MappedControlUpdate) ClearOwnerID() *MappedControlUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetMappingType sets the "mapping_type" field.
 func (_u *MappedControlUpdate) SetMappingType(v enums.MappingType) *MappedControlUpdate {
 	_u.mutation.SetMappingType(v)
@@ -440,11 +419,6 @@ func (_u *MappedControlUpdate) AddIntegrationRuns(v ...*IntegrationRun) *MappedC
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *MappedControlUpdate) SetOwner(v *Organization) *MappedControlUpdate {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
@@ -561,12 +535,6 @@ func (_u *MappedControlUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *Mapp
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *MappedControlUpdate) ClearOwner() *MappedControlUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -941,35 +909,6 @@ func (_u *MappedControlUpdate) sqlSave(ctx context.Context) (_node int, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   mappedcontrol.OwnerTable,
-			Columns: []string{mappedcontrol.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   mappedcontrol.OwnerTable,
-			Columns: []string{mappedcontrol.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1559,26 +1498,6 @@ func (_u *MappedControlUpdateOne) ClearSystemInternalID() *MappedControlUpdateOn
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *MappedControlUpdateOne) SetOwnerID(v string) *MappedControlUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *MappedControlUpdateOne) SetNillableOwnerID(v *string) *MappedControlUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *MappedControlUpdateOne) ClearOwnerID() *MappedControlUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetMappingType sets the "mapping_type" field.
 func (_u *MappedControlUpdateOne) SetMappingType(v enums.MappingType) *MappedControlUpdateOne {
 	_u.mutation.SetMappingType(v)
@@ -1673,11 +1592,6 @@ func (_u *MappedControlUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *Mapp
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *MappedControlUpdateOne) SetOwner(v *Organization) *MappedControlUpdateOne {
-	return _u.SetOwnerID(v.ID)
 }
 
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
@@ -1794,12 +1708,6 @@ func (_u *MappedControlUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *M
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *MappedControlUpdateOne) ClearOwner() *MappedControlUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -2204,35 +2112,6 @@ func (_u *MappedControlUpdateOne) sqlSave(ctx context.Context) (_node *MappedCon
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   mappedcontrol.OwnerTable,
-			Columns: []string{mappedcontrol.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   mappedcontrol.OwnerTable,
-			Columns: []string{mappedcontrol.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

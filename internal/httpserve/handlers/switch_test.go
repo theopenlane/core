@@ -44,8 +44,6 @@ func TestSwitchHandlerSSOEnforced(t *testing.T) {
 		SettingID: &setting.ID,
 	}).SaveX(ownerCtx)
 
-	suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).ExecX(ownerCtx)
-
 	suite.enforceSSOOnSetting(ownerCtx, setting.ID)
 
 	// Test user attempting to switch.
@@ -102,8 +100,6 @@ func TestSwitchHandlerTFAEnforced(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).SaveX(ownerCtx)
-
-	suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).ExecX(ownerCtx)
 
 	tfaenabled := false
 	// Test user attempting to switch, without TFA enabled.
@@ -166,8 +162,6 @@ func TestSwitchHandlerTFAEnforcedUserHasTFA(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).SaveX(ownerCtx)
-
-	suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).ExecX(ownerCtx)
 
 	tfaenabled := true
 	// Test user attempting to switch, with TFA enabled.

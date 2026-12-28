@@ -52,7 +52,9 @@ func (UserSetting) Mixin() []ent.Mixin {
 // Fields of the UserSetting
 func (UserSetting) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("user_id").Optional(),
+		field.String("user_id").
+			Immutable().
+			Optional(),
 		field.String("delegate_user_id").
 			Comment("user id to delegate workflow approvals to").
 			Optional().
@@ -115,6 +117,7 @@ func (u UserSetting) Edges() []ent.Edge {
 			edgeSchema: User{},
 			ref:        "setting",
 			field:      "user_id",
+			immutable:  true,
 			annotations: []schema.Annotation{
 				accessmap.EdgeNoAuthCheck(),
 			},

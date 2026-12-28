@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -140,26 +139,6 @@ func (_u *DNSVerificationUpdate) AppendTags(v []string) *DNSVerificationUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *DNSVerificationUpdate) ClearTags() *DNSVerificationUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *DNSVerificationUpdate) SetOwnerID(v string) *DNSVerificationUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *DNSVerificationUpdate) SetNillableOwnerID(v *string) *DNSVerificationUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *DNSVerificationUpdate) ClearOwnerID() *DNSVerificationUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -299,11 +278,6 @@ func (_u *DNSVerificationUpdate) ClearAcmeChallengeStatusReason() *DNSVerificati
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *DNSVerificationUpdate) SetOwner(v *Organization) *DNSVerificationUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddCustomDomainIDs adds the "custom_domains" edge to the CustomDomain entity by IDs.
 func (_u *DNSVerificationUpdate) AddCustomDomainIDs(ids ...string) *DNSVerificationUpdate {
 	_u.mutation.AddCustomDomainIDs(ids...)
@@ -322,12 +296,6 @@ func (_u *DNSVerificationUpdate) AddCustomDomains(v ...*CustomDomain) *DNSVerifi
 // Mutation returns the DNSVerificationMutation object of the builder.
 func (_u *DNSVerificationUpdate) Mutation() *DNSVerificationMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *DNSVerificationUpdate) ClearOwner() *DNSVerificationUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearCustomDomains clears all "custom_domains" edges to the CustomDomain entity.
@@ -539,35 +507,6 @@ func (_u *DNSVerificationUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.AcmeChallengeStatusReasonCleared() {
 		_spec.ClearField(dnsverification.FieldAcmeChallengeStatusReason, field.TypeString)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   dnsverification.OwnerTable,
-			Columns: []string{dnsverification.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   dnsverification.OwnerTable,
-			Columns: []string{dnsverification.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.CustomDomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -745,26 +684,6 @@ func (_u *DNSVerificationUpdateOne) ClearTags() *DNSVerificationUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *DNSVerificationUpdateOne) SetOwnerID(v string) *DNSVerificationUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *DNSVerificationUpdateOne) SetNillableOwnerID(v *string) *DNSVerificationUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *DNSVerificationUpdateOne) ClearOwnerID() *DNSVerificationUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetDNSTxtRecord sets the "dns_txt_record" field.
 func (_u *DNSVerificationUpdateOne) SetDNSTxtRecord(v string) *DNSVerificationUpdateOne {
 	_u.mutation.SetDNSTxtRecord(v)
@@ -901,11 +820,6 @@ func (_u *DNSVerificationUpdateOne) ClearAcmeChallengeStatusReason() *DNSVerific
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *DNSVerificationUpdateOne) SetOwner(v *Organization) *DNSVerificationUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddCustomDomainIDs adds the "custom_domains" edge to the CustomDomain entity by IDs.
 func (_u *DNSVerificationUpdateOne) AddCustomDomainIDs(ids ...string) *DNSVerificationUpdateOne {
 	_u.mutation.AddCustomDomainIDs(ids...)
@@ -924,12 +838,6 @@ func (_u *DNSVerificationUpdateOne) AddCustomDomains(v ...*CustomDomain) *DNSVer
 // Mutation returns the DNSVerificationMutation object of the builder.
 func (_u *DNSVerificationUpdateOne) Mutation() *DNSVerificationMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *DNSVerificationUpdateOne) ClearOwner() *DNSVerificationUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearCustomDomains clears all "custom_domains" edges to the CustomDomain entity.
@@ -1170,35 +1078,6 @@ func (_u *DNSVerificationUpdateOne) sqlSave(ctx context.Context) (_node *DNSVeri
 	}
 	if _u.mutation.AcmeChallengeStatusReasonCleared() {
 		_spec.ClearField(dnsverification.FieldAcmeChallengeStatusReason, field.TypeString)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   dnsverification.OwnerTable,
-			Columns: []string{dnsverification.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   dnsverification.OwnerTable,
-			Columns: []string{dnsverification.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.CustomDomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{

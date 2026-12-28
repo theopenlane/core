@@ -627,14 +627,6 @@ func TestMutationUpdateOrganization(t *testing.T) {
 	om := (&th.OrgMemberBuilder{Client: suite.Client}).MustNew(reqCtx, t)
 	memberUserCtx := auth.NewTestContextWithOrgID(om.UserID, org.ID)
 
-	otherOrgUser := suite.UserBuilder(context.Background(), t)
-
-	otherOrg, err := suite.Client.DB.Organization.Get(otherOrgUser.UserCtx, otherOrgUser.OrganizationID)
-	assert.NilError(t, err)
-
-	otherSetting, err := otherOrg.QuerySetting().Only(otherOrgUser.UserCtx)
-	assert.NilError(t, err)
-
 	ownerMembershipID, err := suite.Client.DB.OrgMembership.Query().
 		Where(orgmembership.UserID(orgUser.ID), orgmembership.OrganizationID(org.ID)).
 		OnlyID(ent.NewContext(reqCtx, suite.Client.DB))
@@ -834,29 +826,6 @@ func TestMutationUpdateOrganization(t *testing.T) {
 			},
 		},
 		{
-			name:  "update setting, another org's setting id",
-			orgID: org.ID,
-			updateInput: testclient.UpdateOrganizationInput{
-				SettingID: &otherSetting.ID,
-			},
-			client:   suite.Client.API,
-			ctx:      reqCtx,
-			errorMsg: th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:  "update settings, another org's setting id",
-			orgID: org.ID,
-			updateInput: testclient.UpdateOrganizationInput{
-				SettingID: &otherSetting.ID,
-				UpdateOrgSettings: &testclient.UpdateOrganizationSettingInput{
-					Domains: []string{"other.theopenlane.io"},
-				},
-			},
-			client:   suite.Client.API,
-			ctx:      reqCtx,
-			errorMsg: th.NotAuthorizedErrorMsg,
-		},
-		{
 			name:       "update avatar, invalid file",
 			orgID:      org.ID,
 			avatarFile: invalidAvatarFile,
@@ -951,6 +920,30 @@ func TestMutationUpdateOrganization(t *testing.T) {
 				assert.Check(t, updatedOrg.AvatarFile.PresignedURL != nil)
 			}
 		})
+	}
+
+	// Send the removed field directly to exercise requests from older clients.
+	otherOrgUser := suite.UserBuilder(context.Background(), t)
+
+	otherOrg, err := suite.Client.DB.Organization.Get(otherOrgUser.UserCtx, otherOrgUser.OrganizationID)
+	assert.NilError(t, err)
+
+	otherSetting, err := otherOrg.QuerySetting().Only(otherOrgUser.UserCtx)
+	assert.NilError(t, err)
+
+	client, ok := suite.Client.API.TestGraphClient.(*testclient.Client)
+	assert.Assert(t, ok)
+
+	for _, input := range []map[string]any{
+		{"settingID": otherSetting.ID},
+		{"settingID": otherSetting.ID, "updateOrgSettings": map[string]any{"domains": []string{"other.theopenlane.io"}}},
+	} {
+		var resp testclient.UpdateOrganization
+		err := client.Client.Post(reqCtx, "UpdateOrganization", testclient.UpdateOrganizationDocument, &resp, map[string]any{
+			"updateOrganizationId": org.ID,
+			"input":                input,
+		})
+		assert.ErrorContains(t, err, "settingID")
 	}
 
 	otherSettingAfter, err := suite.Client.DB.OrganizationSetting.Get(otherOrgUser.UserCtx, otherSetting.ID)

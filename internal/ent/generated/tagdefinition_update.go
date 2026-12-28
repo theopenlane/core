@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/tagdefinition"
 )
@@ -264,26 +263,6 @@ func (_u *TagDefinitionUpdate) ClearExternalID() *TagDefinitionUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *TagDefinitionUpdate) SetOwnerID(v string) *TagDefinitionUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *TagDefinitionUpdate) SetNillableOwnerID(v *string) *TagDefinitionUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *TagDefinitionUpdate) ClearOwnerID() *TagDefinitionUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *TagDefinitionUpdate) SetInternalNotes(v string) *TagDefinitionUpdate {
 	_u.mutation.SetInternalNotes(v)
@@ -417,11 +396,6 @@ func (_u *TagDefinitionUpdate) AddIntegrationRuns(v ...*IntegrationRun) *TagDefi
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *TagDefinitionUpdate) SetOwner(v *Organization) *TagDefinitionUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the TagDefinitionMutation object of the builder.
 func (_u *TagDefinitionUpdate) Mutation() *TagDefinitionMutation {
 	return _u.mutation
@@ -446,12 +420,6 @@ func (_u *TagDefinitionUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *TagD
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *TagDefinitionUpdate) ClearOwner() *TagDefinitionUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -689,35 +657,6 @@ func (_u *TagDefinitionUpdate) sqlSave(ctx context.Context) (_node int, err erro
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tagdefinition.OwnerTable,
-			Columns: []string{tagdefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tagdefinition.OwnerTable,
-			Columns: []string{tagdefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -979,26 +918,6 @@ func (_u *TagDefinitionUpdateOne) ClearExternalID() *TagDefinitionUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *TagDefinitionUpdateOne) SetOwnerID(v string) *TagDefinitionUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *TagDefinitionUpdateOne) SetNillableOwnerID(v *string) *TagDefinitionUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *TagDefinitionUpdateOne) ClearOwnerID() *TagDefinitionUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *TagDefinitionUpdateOne) SetInternalNotes(v string) *TagDefinitionUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -1132,11 +1051,6 @@ func (_u *TagDefinitionUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *TagD
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *TagDefinitionUpdateOne) SetOwner(v *Organization) *TagDefinitionUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the TagDefinitionMutation object of the builder.
 func (_u *TagDefinitionUpdateOne) Mutation() *TagDefinitionMutation {
 	return _u.mutation
@@ -1161,12 +1075,6 @@ func (_u *TagDefinitionUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *T
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *TagDefinitionUpdateOne) ClearOwner() *TagDefinitionUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the TagDefinitionUpdate builder.
@@ -1434,35 +1342,6 @@ func (_u *TagDefinitionUpdateOne) sqlSave(ctx context.Context) (_node *TagDefini
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tagdefinition.OwnerTable,
-			Columns: []string{tagdefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   tagdefinition.OwnerTable,
-			Columns: []string{tagdefinition.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

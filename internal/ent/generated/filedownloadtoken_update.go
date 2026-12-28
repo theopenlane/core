@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/filedownloadtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
 
 // FileDownloadTokenUpdate is the builder for updating FileDownloadToken entities.
@@ -99,20 +98,6 @@ func (_u *FileDownloadTokenUpdate) SetNillableDeletedBy(v *string) *FileDownload
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *FileDownloadTokenUpdate) ClearDeletedBy() *FileDownloadTokenUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *FileDownloadTokenUpdate) SetOwnerID(v string) *FileDownloadTokenUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *FileDownloadTokenUpdate) SetNillableOwnerID(v *string) *FileDownloadTokenUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
 	return _u
 }
 
@@ -228,20 +213,9 @@ func (_u *FileDownloadTokenUpdate) ClearSecret() *FileDownloadTokenUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *FileDownloadTokenUpdate) SetOwner(v *User) *FileDownloadTokenUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the FileDownloadTokenMutation object of the builder.
 func (_u *FileDownloadTokenUpdate) Mutation() *FileDownloadTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *FileDownloadTokenUpdate) ClearOwner() *FileDownloadTokenUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -378,35 +352,6 @@ func (_u *FileDownloadTokenUpdate) sqlSave(ctx context.Context) (_node int, err 
 	if _u.mutation.SecretCleared() {
 		_spec.ClearField(filedownloadtoken.FieldSecret, field.TypeBytes)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   filedownloadtoken.OwnerTable,
-			Columns: []string{filedownloadtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   filedownloadtoken.OwnerTable,
-			Columns: []string{filedownloadtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -498,20 +443,6 @@ func (_u *FileDownloadTokenUpdateOne) SetNillableDeletedBy(v *string) *FileDownl
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *FileDownloadTokenUpdateOne) ClearDeletedBy() *FileDownloadTokenUpdateOne {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *FileDownloadTokenUpdateOne) SetOwnerID(v string) *FileDownloadTokenUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *FileDownloadTokenUpdateOne) SetNillableOwnerID(v *string) *FileDownloadTokenUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
 	return _u
 }
 
@@ -627,20 +558,9 @@ func (_u *FileDownloadTokenUpdateOne) ClearSecret() *FileDownloadTokenUpdateOne 
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *FileDownloadTokenUpdateOne) SetOwner(v *User) *FileDownloadTokenUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the FileDownloadTokenMutation object of the builder.
 func (_u *FileDownloadTokenUpdateOne) Mutation() *FileDownloadTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *FileDownloadTokenUpdateOne) ClearOwner() *FileDownloadTokenUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the FileDownloadTokenUpdate builder.
@@ -806,35 +726,6 @@ func (_u *FileDownloadTokenUpdateOne) sqlSave(ctx context.Context) (_node *FileD
 	}
 	if _u.mutation.SecretCleared() {
 		_spec.ClearField(filedownloadtoken.FieldSecret, field.TypeBytes)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   filedownloadtoken.OwnerTable,
-			Columns: []string{filedownloadtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   filedownloadtoken.OwnerTable,
-			Columns: []string{filedownloadtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &FileDownloadToken{config: _u.config}

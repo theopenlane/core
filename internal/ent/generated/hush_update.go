@@ -16,7 +16,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hush"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -123,26 +122,6 @@ func (_u *HushUpdate) SetNillableDeletedBy(v *string) *HushUpdate {
 // ClearDeletedBy clears the value of the "deleted_by" field.
 func (_u *HushUpdate) ClearDeletedBy() *HushUpdate {
 	_u.mutation.ClearDeletedBy()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *HushUpdate) SetOwnerID(v string) *HushUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *HushUpdate) SetNillableOwnerID(v *string) *HushUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *HushUpdate) ClearOwnerID() *HushUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -312,11 +291,6 @@ func (_u *HushUpdate) ClearExpiresAt() *HushUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *HushUpdate) SetOwner(v *Organization) *HushUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (_u *HushUpdate) AddIntegrationIDs(ids ...string) *HushUpdate {
 	_u.mutation.AddIntegrationIDs(ids...)
@@ -365,12 +339,6 @@ func (_u *HushUpdate) AddEvents(v ...*Event) *HushUpdate {
 // Mutation returns the HushMutation object of the builder.
 func (_u *HushUpdate) Mutation() *HushMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *HushUpdate) ClearOwner() *HushUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearIntegrations clears all "integrations" edges to the Integration entity.
@@ -601,35 +569,6 @@ func (_u *HushUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ExpiresAtCleared() {
 		_spec.ClearField(hush.FieldExpiresAt, field.TypeTime)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   hush.OwnerTable,
-			Columns: []string{hush.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   hush.OwnerTable,
-			Columns: []string{hush.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.IntegrationsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -880,26 +819,6 @@ func (_u *HushUpdateOne) ClearDeletedBy() *HushUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *HushUpdateOne) SetOwnerID(v string) *HushUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *HushUpdateOne) SetNillableOwnerID(v *string) *HushUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *HushUpdateOne) ClearOwnerID() *HushUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *HushUpdateOne) SetInternalNotes(v string) *HushUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -1066,11 +985,6 @@ func (_u *HushUpdateOne) ClearExpiresAt() *HushUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *HushUpdateOne) SetOwner(v *Organization) *HushUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddIntegrationIDs adds the "integrations" edge to the Integration entity by IDs.
 func (_u *HushUpdateOne) AddIntegrationIDs(ids ...string) *HushUpdateOne {
 	_u.mutation.AddIntegrationIDs(ids...)
@@ -1119,12 +1033,6 @@ func (_u *HushUpdateOne) AddEvents(v ...*Event) *HushUpdateOne {
 // Mutation returns the HushMutation object of the builder.
 func (_u *HushUpdateOne) Mutation() *HushMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *HushUpdateOne) ClearOwner() *HushUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearIntegrations clears all "integrations" edges to the Integration entity.
@@ -1385,35 +1293,6 @@ func (_u *HushUpdateOne) sqlSave(ctx context.Context) (_node *Hush, err error) {
 	}
 	if _u.mutation.ExpiresAtCleared() {
 		_spec.ClearField(hush.FieldExpiresAt, field.TypeTime)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   hush.OwnerTable,
-			Columns: []string{hush.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   hush.OwnerTable,
-			Columns: []string{hush.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.IntegrationsCleared() {
 		edge := &sqlgraph.EdgeSpec{

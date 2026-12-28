@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 )
 
 // EmailVerificationTokenUpdate is the builder for updating EmailVerificationToken entities.
@@ -102,20 +101,6 @@ func (_u *EmailVerificationTokenUpdate) ClearDeletedBy() *EmailVerificationToken
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *EmailVerificationTokenUpdate) SetOwnerID(v string) *EmailVerificationTokenUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *EmailVerificationTokenUpdate) SetNillableOwnerID(v *string) *EmailVerificationTokenUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *EmailVerificationTokenUpdate) SetToken(v string) *EmailVerificationTokenUpdate {
 	_u.mutation.SetToken(v)
@@ -164,20 +149,9 @@ func (_u *EmailVerificationTokenUpdate) SetSecret(v []byte) *EmailVerificationTo
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *EmailVerificationTokenUpdate) SetOwner(v *User) *EmailVerificationTokenUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the EmailVerificationTokenMutation object of the builder.
 func (_u *EmailVerificationTokenUpdate) Mutation() *EmailVerificationTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *EmailVerificationTokenUpdate) ClearOwner() *EmailVerificationTokenUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -305,35 +279,6 @@ func (_u *EmailVerificationTokenUpdate) sqlSave(ctx context.Context) (_node int,
 	if value, ok := _u.mutation.Secret(); ok {
 		_spec.SetField(emailverificationtoken.FieldSecret, field.TypeBytes, value)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailverificationtoken.OwnerTable,
-			Columns: []string{emailverificationtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailverificationtoken.OwnerTable,
-			Columns: []string{emailverificationtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -428,20 +373,6 @@ func (_u *EmailVerificationTokenUpdateOne) ClearDeletedBy() *EmailVerificationTo
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *EmailVerificationTokenUpdateOne) SetOwnerID(v string) *EmailVerificationTokenUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *EmailVerificationTokenUpdateOne) SetNillableOwnerID(v *string) *EmailVerificationTokenUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
 // SetToken sets the "token" field.
 func (_u *EmailVerificationTokenUpdateOne) SetToken(v string) *EmailVerificationTokenUpdateOne {
 	_u.mutation.SetToken(v)
@@ -490,20 +421,9 @@ func (_u *EmailVerificationTokenUpdateOne) SetSecret(v []byte) *EmailVerificatio
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *EmailVerificationTokenUpdateOne) SetOwner(v *User) *EmailVerificationTokenUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the EmailVerificationTokenMutation object of the builder.
 func (_u *EmailVerificationTokenUpdateOne) Mutation() *EmailVerificationTokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *EmailVerificationTokenUpdateOne) ClearOwner() *EmailVerificationTokenUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the EmailVerificationTokenUpdate builder.
@@ -660,35 +580,6 @@ func (_u *EmailVerificationTokenUpdateOne) sqlSave(ctx context.Context) (_node *
 	}
 	if value, ok := _u.mutation.Secret(); ok {
 		_spec.SetField(emailverificationtoken.FieldSecret, field.TypeBytes, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailverificationtoken.OwnerTable,
-			Columns: []string{emailverificationtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   emailverificationtoken.OwnerTable,
-			Columns: []string{emailverificationtoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &EmailVerificationToken{config: _u.config}

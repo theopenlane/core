@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
-	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
@@ -191,40 +190,9 @@ func (_u *GroupSettingUpdate) ClearSyncToGithub() *GroupSettingUpdate {
 	return _u
 }
 
-// SetGroupID sets the "group_id" field.
-func (_u *GroupSettingUpdate) SetGroupID(v string) *GroupSettingUpdate {
-	_u.mutation.SetGroupID(v)
-	return _u
-}
-
-// SetNillableGroupID sets the "group_id" field if the given value is not nil.
-func (_u *GroupSettingUpdate) SetNillableGroupID(v *string) *GroupSettingUpdate {
-	if v != nil {
-		_u.SetGroupID(*v)
-	}
-	return _u
-}
-
-// ClearGroupID clears the value of the "group_id" field.
-func (_u *GroupSettingUpdate) ClearGroupID() *GroupSettingUpdate {
-	_u.mutation.ClearGroupID()
-	return _u
-}
-
-// SetGroup sets the "group" edge to the Group entity.
-func (_u *GroupSettingUpdate) SetGroup(v *Group) *GroupSettingUpdate {
-	return _u.SetGroupID(v.ID)
-}
-
 // Mutation returns the GroupSettingMutation object of the builder.
 func (_u *GroupSettingUpdate) Mutation() *GroupSettingMutation {
 	return _u.mutation
-}
-
-// ClearGroup clears the "group" edge to the Group entity.
-func (_u *GroupSettingUpdate) ClearGroup() *GroupSettingUpdate {
-	_u.mutation.ClearGroup()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -355,35 +323,6 @@ func (_u *GroupSettingUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.SyncToGithubCleared() {
 		_spec.ClearField(groupsetting.FieldSyncToGithub, field.TypeBool)
-	}
-	if _u.mutation.GroupCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   groupsetting.GroupTable,
-			Columns: []string{groupsetting.GroupColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.GroupIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   groupsetting.GroupTable,
-			Columns: []string{groupsetting.GroupColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
@@ -567,40 +506,9 @@ func (_u *GroupSettingUpdateOne) ClearSyncToGithub() *GroupSettingUpdateOne {
 	return _u
 }
 
-// SetGroupID sets the "group_id" field.
-func (_u *GroupSettingUpdateOne) SetGroupID(v string) *GroupSettingUpdateOne {
-	_u.mutation.SetGroupID(v)
-	return _u
-}
-
-// SetNillableGroupID sets the "group_id" field if the given value is not nil.
-func (_u *GroupSettingUpdateOne) SetNillableGroupID(v *string) *GroupSettingUpdateOne {
-	if v != nil {
-		_u.SetGroupID(*v)
-	}
-	return _u
-}
-
-// ClearGroupID clears the value of the "group_id" field.
-func (_u *GroupSettingUpdateOne) ClearGroupID() *GroupSettingUpdateOne {
-	_u.mutation.ClearGroupID()
-	return _u
-}
-
-// SetGroup sets the "group" edge to the Group entity.
-func (_u *GroupSettingUpdateOne) SetGroup(v *Group) *GroupSettingUpdateOne {
-	return _u.SetGroupID(v.ID)
-}
-
 // Mutation returns the GroupSettingMutation object of the builder.
 func (_u *GroupSettingUpdateOne) Mutation() *GroupSettingMutation {
 	return _u.mutation
-}
-
-// ClearGroup clears the "group" edge to the Group entity.
-func (_u *GroupSettingUpdateOne) ClearGroup() *GroupSettingUpdateOne {
-	_u.mutation.ClearGroup()
-	return _u
 }
 
 // Where appends a list predicates to the GroupSettingUpdate builder.
@@ -761,35 +669,6 @@ func (_u *GroupSettingUpdateOne) sqlSave(ctx context.Context) (_node *GroupSetti
 	}
 	if _u.mutation.SyncToGithubCleared() {
 		_spec.ClearField(groupsetting.FieldSyncToGithub, field.TypeBool)
-	}
-	if _u.mutation.GroupCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   groupsetting.GroupTable,
-			Columns: []string{groupsetting.GroupColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.GroupIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   groupsetting.GroupTable,
-			Columns: []string{groupsetting.GroupColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &GroupSetting{config: _u.config}

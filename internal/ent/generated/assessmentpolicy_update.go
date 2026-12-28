@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/assessmentpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -223,26 +222,6 @@ func (_u *AssessmentPolicyUpdate) ClearExternalID() *AssessmentPolicyUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *AssessmentPolicyUpdate) SetOwnerID(v string) *AssessmentPolicyUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *AssessmentPolicyUpdate) SetNillableOwnerID(v *string) *AssessmentPolicyUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *AssessmentPolicyUpdate) ClearOwnerID() *AssessmentPolicyUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
 func (_u *AssessmentPolicyUpdate) AddIntegrationRunIDs(ids ...string) *AssessmentPolicyUpdate {
 	_u.mutation.AddIntegrationRunIDs(ids...)
@@ -256,11 +235,6 @@ func (_u *AssessmentPolicyUpdate) AddIntegrationRuns(v ...*IntegrationRun) *Asse
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *AssessmentPolicyUpdate) SetOwner(v *Organization) *AssessmentPolicyUpdate {
-	return _u.SetOwnerID(v.ID)
 }
 
 // Mutation returns the AssessmentPolicyMutation object of the builder.
@@ -287,12 +261,6 @@ func (_u *AssessmentPolicyUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *A
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *AssessmentPolicyUpdate) ClearOwner() *AssessmentPolicyUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -339,11 +307,6 @@ func (_u *AssessmentPolicyUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AssessmentPolicyUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := assessmentpolicy.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "AssessmentPolicy.owner_id": %w`, err)}
-		}
-	}
 	if _u.mutation.AssessmentCleared() && len(_u.mutation.AssessmentIDs()) > 0 {
 		return errors.New(`generated: clearing a required unique edge "AssessmentPolicy.assessment"`)
 	}
@@ -478,35 +441,6 @@ func (_u *AssessmentPolicyUpdate) sqlSave(ctx context.Context) (_node int, err e
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   assessmentpolicy.OwnerTable,
-			Columns: []string{assessmentpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   assessmentpolicy.OwnerTable,
-			Columns: []string{assessmentpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -728,26 +662,6 @@ func (_u *AssessmentPolicyUpdateOne) ClearExternalID() *AssessmentPolicyUpdateOn
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *AssessmentPolicyUpdateOne) SetOwnerID(v string) *AssessmentPolicyUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *AssessmentPolicyUpdateOne) SetNillableOwnerID(v *string) *AssessmentPolicyUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *AssessmentPolicyUpdateOne) ClearOwnerID() *AssessmentPolicyUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
 func (_u *AssessmentPolicyUpdateOne) AddIntegrationRunIDs(ids ...string) *AssessmentPolicyUpdateOne {
 	_u.mutation.AddIntegrationRunIDs(ids...)
@@ -761,11 +675,6 @@ func (_u *AssessmentPolicyUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *A
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *AssessmentPolicyUpdateOne) SetOwner(v *Organization) *AssessmentPolicyUpdateOne {
-	return _u.SetOwnerID(v.ID)
 }
 
 // Mutation returns the AssessmentPolicyMutation object of the builder.
@@ -792,12 +701,6 @@ func (_u *AssessmentPolicyUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun)
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *AssessmentPolicyUpdateOne) ClearOwner() *AssessmentPolicyUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the AssessmentPolicyUpdate builder.
@@ -857,11 +760,6 @@ func (_u *AssessmentPolicyUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *AssessmentPolicyUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := assessmentpolicy.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "AssessmentPolicy.owner_id": %w`, err)}
-		}
-	}
 	if _u.mutation.AssessmentCleared() && len(_u.mutation.AssessmentIDs()) > 0 {
 		return errors.New(`generated: clearing a required unique edge "AssessmentPolicy.assessment"`)
 	}
@@ -1013,35 +911,6 @@ func (_u *AssessmentPolicyUpdateOne) sqlSave(ctx context.Context) (_node *Assess
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   assessmentpolicy.OwnerTable,
-			Columns: []string{assessmentpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   assessmentpolicy.OwnerTable,
-			Columns: []string{assessmentpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

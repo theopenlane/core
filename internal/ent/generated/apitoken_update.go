@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -139,26 +138,6 @@ func (_u *APITokenUpdate) AppendTags(v []string) *APITokenUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *APITokenUpdate) ClearTags() *APITokenUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *APITokenUpdate) SetOwnerID(v string) *APITokenUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *APITokenUpdate) SetNillableOwnerID(v *string) *APITokenUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *APITokenUpdate) ClearOwnerID() *APITokenUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -346,20 +325,9 @@ func (_u *APITokenUpdate) ClearSSOAuthorizations() *APITokenUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *APITokenUpdate) SetOwner(v *Organization) *APITokenUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the APITokenMutation object of the builder.
 func (_u *APITokenUpdate) Mutation() *APITokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *APITokenUpdate) ClearOwner() *APITokenUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -406,11 +374,6 @@ func (_u *APITokenUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *APITokenUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := apitoken.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "APIToken.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := apitoken.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "APIToken.name": %w`, err)}
@@ -546,35 +509,6 @@ func (_u *APITokenUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if _u.mutation.SSOAuthorizationsCleared() {
 		_spec.ClearField(apitoken.FieldSSOAuthorizations, field.TypeJSON)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   apitoken.OwnerTable,
-			Columns: []string{apitoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   apitoken.OwnerTable,
-			Columns: []string{apitoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -704,26 +638,6 @@ func (_u *APITokenUpdateOne) AppendTags(v []string) *APITokenUpdateOne {
 // ClearTags clears the value of the "tags" field.
 func (_u *APITokenUpdateOne) ClearTags() *APITokenUpdateOne {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *APITokenUpdateOne) SetOwnerID(v string) *APITokenUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *APITokenUpdateOne) SetNillableOwnerID(v *string) *APITokenUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *APITokenUpdateOne) ClearOwnerID() *APITokenUpdateOne {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -911,20 +825,9 @@ func (_u *APITokenUpdateOne) ClearSSOAuthorizations() *APITokenUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *APITokenUpdateOne) SetOwner(v *Organization) *APITokenUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the APITokenMutation object of the builder.
 func (_u *APITokenUpdateOne) Mutation() *APITokenMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *APITokenUpdateOne) ClearOwner() *APITokenUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the APITokenUpdate builder.
@@ -984,11 +887,6 @@ func (_u *APITokenUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *APITokenUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := apitoken.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "APIToken.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := apitoken.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "APIToken.name": %w`, err)}
@@ -1140,35 +1038,6 @@ func (_u *APITokenUpdateOne) sqlSave(ctx context.Context) (_node *APIToken, err 
 	}
 	if _u.mutation.SSOAuthorizationsCleared() {
 		_spec.ClearField(apitoken.FieldSSOAuthorizations, field.TypeJSON)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   apitoken.OwnerTable,
-			Columns: []string{apitoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   apitoken.OwnerTable,
-			Columns: []string{apitoken.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &APIToken{config: _u.config}

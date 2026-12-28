@@ -30,21 +30,12 @@ func HasSchemaChanges(checksumFile string, directories ...string) (bool, error) 
 	previousChecksum, err := os.ReadFile(checksumFile)
 	if err != nil {
 		if os.IsNotExist(err) {
-			// First run, always generate
-			_ = os.WriteFile(checksumFile, []byte(currentChecksum), defaultFilePermissions)
 			return true, nil
 		}
 		return false, err
 	}
 
-	// Compare checksums
-	if string(previousChecksum) != currentChecksum {
-		// Update checksum file
-		_ = os.WriteFile(checksumFile, []byte(currentChecksum), defaultFilePermissions)
-		return true, nil
-	}
-
-	return false, nil
+	return string(previousChecksum) != currentChecksum, nil
 }
 
 // SetSchemaChecksum updates the checksum file with the current checksum
@@ -56,8 +47,7 @@ func SetSchemaChecksum(checksumFile string, paths ...string) error {
 	}
 
 	// Update checksum file
-	_ = os.WriteFile(checksumFile, []byte(currentChecksum), defaultFilePermissions)
-	return nil
+	return os.WriteFile(checksumFile, []byte(currentChecksum), defaultFilePermissions)
 }
 
 // calculateDirChecksum calculates a checksum for multiple directories

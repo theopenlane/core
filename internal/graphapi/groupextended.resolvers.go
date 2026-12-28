@@ -412,23 +412,12 @@ func (r *updateGroupInputResolver) UpdateGroupSettings(ctx context.Context, obj 
 
 	c := withTransactionalMutation(ctx)
 
-	// get setting ID to update
-	settingID := obj.SettingID
-	if settingID == nil {
-		group, err := c.Group.Get(ctx, *groupID)
-		if err != nil {
-			return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "group"})
-		}
-
-		setting, err := group.Setting(ctx)
-		if err != nil {
-			return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "group"})
-		}
-
-		settingID = &setting.ID
+	settingID, err := c.Group.Query().Where(group.ID(*groupID)).QuerySetting().OnlyID(ctx)
+	if err != nil {
+		return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "group"})
 	}
 
-	return c.GroupSetting.UpdateOneID(*settingID).SetInput(*data).Exec(ctx)
+	return c.GroupSetting.UpdateOneID(settingID).SetInput(*data).Exec(ctx)
 }
 
 // InheritGroupPermissions is the resolver for the inheritGroupPermissions field.

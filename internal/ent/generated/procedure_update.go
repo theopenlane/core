@@ -22,7 +22,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
 	"github.com/theopenlane/core/v2/internal/ent/generated/note"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
@@ -313,26 +312,6 @@ func (_u *ProcedureUpdate) SetNillableExternalID(v *string) *ProcedureUpdate {
 // ClearExternalID clears the value of the "external_id" field.
 func (_u *ProcedureUpdate) ClearExternalID() *ProcedureUpdate {
 	_u.mutation.ClearExternalID()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *ProcedureUpdate) SetOwnerID(v string) *ProcedureUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ProcedureUpdate) SetNillableOwnerID(v *string) *ProcedureUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ProcedureUpdate) ClearOwnerID() *ProcedureUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -931,11 +910,6 @@ func (_u *ProcedureUpdate) AddIntegrationRuns(v ...*IntegrationRun) *ProcedureUp
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ProcedureUpdate) SetOwner(v *Organization) *ProcedureUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *ProcedureUpdate) AddBlockedGroupIDs(ids ...string) *ProcedureUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -1170,12 +1144,6 @@ func (_u *ProcedureUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *Procedur
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ProcedureUpdate) ClearOwner() *ProcedureUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -1873,35 +1841,6 @@ func (_u *ProcedureUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   procedure.OwnerTable,
-			Columns: []string{procedure.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   procedure.OwnerTable,
-			Columns: []string{procedure.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -2915,26 +2854,6 @@ func (_u *ProcedureUpdateOne) ClearExternalID() *ProcedureUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ProcedureUpdateOne) SetOwnerID(v string) *ProcedureUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ProcedureUpdateOne) SetNillableOwnerID(v *string) *ProcedureUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ProcedureUpdateOne) ClearOwnerID() *ProcedureUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetName sets the "name" field.
 func (_u *ProcedureUpdateOne) SetName(v string) *ProcedureUpdateOne {
 	_u.mutation.SetName(v)
@@ -3530,11 +3449,6 @@ func (_u *ProcedureUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *Procedur
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ProcedureUpdateOne) SetOwner(v *Organization) *ProcedureUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *ProcedureUpdateOne) AddBlockedGroupIDs(ids ...string) *ProcedureUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -3769,12 +3683,6 @@ func (_u *ProcedureUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *Proce
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ProcedureUpdateOne) ClearOwner() *ProcedureUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -4502,35 +4410,6 @@ func (_u *ProcedureUpdateOne) sqlSave(ctx context.Context) (_node *Procedure, er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   procedure.OwnerTable,
-			Columns: []string{procedure.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   procedure.OwnerTable,
-			Columns: []string{procedure.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

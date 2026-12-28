@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorriskscore"
 	"github.com/theopenlane/core/v2/internal/ent/generated/vendorscoringconfig"
@@ -144,26 +143,6 @@ func (_u *VendorScoringConfigUpdate) ClearTags() *VendorScoringConfigUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *VendorScoringConfigUpdate) SetOwnerID(v string) *VendorScoringConfigUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *VendorScoringConfigUpdate) SetNillableOwnerID(v *string) *VendorScoringConfigUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *VendorScoringConfigUpdate) ClearOwnerID() *VendorScoringConfigUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetQuestions sets the "questions" field.
 func (_u *VendorScoringConfigUpdate) SetQuestions(v models.VendorScoringQuestionsConfig) *VendorScoringConfigUpdate {
 	_u.mutation.SetQuestions(v)
@@ -206,11 +185,6 @@ func (_u *VendorScoringConfigUpdate) SetNillableRiskThresholds(v *models.RiskThr
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *VendorScoringConfigUpdate) SetOwner(v *Organization) *VendorScoringConfigUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddVendorRiskScoreIDs adds the "vendor_risk_scores" edge to the VendorRiskScore entity by IDs.
 func (_u *VendorScoringConfigUpdate) AddVendorRiskScoreIDs(ids ...string) *VendorScoringConfigUpdate {
 	_u.mutation.AddVendorRiskScoreIDs(ids...)
@@ -229,12 +203,6 @@ func (_u *VendorScoringConfigUpdate) AddVendorRiskScores(v ...*VendorRiskScore) 
 // Mutation returns the VendorScoringConfigMutation object of the builder.
 func (_u *VendorScoringConfigUpdate) Mutation() *VendorScoringConfigMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *VendorScoringConfigUpdate) ClearOwner() *VendorScoringConfigUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearVendorRiskScores clears all "vendor_risk_scores" edges to the VendorRiskScore entity.
@@ -302,11 +270,6 @@ func (_u *VendorScoringConfigUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *VendorScoringConfigUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := vendorscoringconfig.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "VendorScoringConfig.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.ScoringMode(); ok {
 		if err := vendorscoringconfig.ScoringModeValidator(v); err != nil {
 			return &ValidationError{Name: "scoring_mode", err: fmt.Errorf(`generated: validator failed for field "VendorScoringConfig.scoring_mode": %w`, err)}
@@ -388,35 +351,6 @@ func (_u *VendorScoringConfigUpdate) sqlSave(ctx context.Context) (_node int, er
 	}
 	if value, ok := _u.mutation.RiskThresholds(); ok {
 		_spec.SetField(vendorscoringconfig.FieldRiskThresholds, field.TypeJSON, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   vendorscoringconfig.OwnerTable,
-			Columns: []string{vendorscoringconfig.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   vendorscoringconfig.OwnerTable,
-			Columns: []string{vendorscoringconfig.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VendorRiskScoresCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -595,26 +529,6 @@ func (_u *VendorScoringConfigUpdateOne) ClearTags() *VendorScoringConfigUpdateOn
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *VendorScoringConfigUpdateOne) SetOwnerID(v string) *VendorScoringConfigUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *VendorScoringConfigUpdateOne) SetNillableOwnerID(v *string) *VendorScoringConfigUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *VendorScoringConfigUpdateOne) ClearOwnerID() *VendorScoringConfigUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetQuestions sets the "questions" field.
 func (_u *VendorScoringConfigUpdateOne) SetQuestions(v models.VendorScoringQuestionsConfig) *VendorScoringConfigUpdateOne {
 	_u.mutation.SetQuestions(v)
@@ -657,11 +571,6 @@ func (_u *VendorScoringConfigUpdateOne) SetNillableRiskThresholds(v *models.Risk
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *VendorScoringConfigUpdateOne) SetOwner(v *Organization) *VendorScoringConfigUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddVendorRiskScoreIDs adds the "vendor_risk_scores" edge to the VendorRiskScore entity by IDs.
 func (_u *VendorScoringConfigUpdateOne) AddVendorRiskScoreIDs(ids ...string) *VendorScoringConfigUpdateOne {
 	_u.mutation.AddVendorRiskScoreIDs(ids...)
@@ -680,12 +589,6 @@ func (_u *VendorScoringConfigUpdateOne) AddVendorRiskScores(v ...*VendorRiskScor
 // Mutation returns the VendorScoringConfigMutation object of the builder.
 func (_u *VendorScoringConfigUpdateOne) Mutation() *VendorScoringConfigMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *VendorScoringConfigUpdateOne) ClearOwner() *VendorScoringConfigUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearVendorRiskScores clears all "vendor_risk_scores" edges to the VendorRiskScore entity.
@@ -766,11 +669,6 @@ func (_u *VendorScoringConfigUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *VendorScoringConfigUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := vendorscoringconfig.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "VendorScoringConfig.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.ScoringMode(); ok {
 		if err := vendorscoringconfig.ScoringModeValidator(v); err != nil {
 			return &ValidationError{Name: "scoring_mode", err: fmt.Errorf(`generated: validator failed for field "VendorScoringConfig.scoring_mode": %w`, err)}
@@ -869,35 +767,6 @@ func (_u *VendorScoringConfigUpdateOne) sqlSave(ctx context.Context) (_node *Ven
 	}
 	if value, ok := _u.mutation.RiskThresholds(); ok {
 		_spec.SetField(vendorscoringconfig.FieldRiskThresholds, field.TypeJSON, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   vendorscoringconfig.OwnerTable,
-			Columns: []string{vendorscoringconfig.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   vendorscoringconfig.OwnerTable,
-			Columns: []string{vendorscoringconfig.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.VendorRiskScoresCleared() {
 		edge := &sqlgraph.EdgeSpec{

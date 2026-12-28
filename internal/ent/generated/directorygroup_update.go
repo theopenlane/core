@@ -19,7 +19,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/directorymembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/workflowobjectref"
 )
@@ -225,26 +224,6 @@ func (_u *DirectoryGroupUpdate) SetNillableSourceKey(v *string) *DirectoryGroupU
 // ClearSourceKey clears the value of the "source_key" field.
 func (_u *DirectoryGroupUpdate) ClearSourceKey() *DirectoryGroupUpdate {
 	_u.mutation.ClearSourceKey()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *DirectoryGroupUpdate) SetOwnerID(v string) *DirectoryGroupUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *DirectoryGroupUpdate) SetNillableOwnerID(v *string) *DirectoryGroupUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *DirectoryGroupUpdate) ClearOwnerID() *DirectoryGroupUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -616,11 +595,6 @@ func (_u *DirectoryGroupUpdate) AddIntegrationRuns(v ...*IntegrationRun) *Direct
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *DirectoryGroupUpdate) SetOwner(v *Organization) *DirectoryGroupUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
 func (_u *DirectoryGroupUpdate) SetEnvironment(v *CustomTypeEnum) *DirectoryGroupUpdate {
 	return _u.SetEnvironmentID(v.ID)
@@ -705,12 +679,6 @@ func (_u *DirectoryGroupUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *Dir
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *DirectoryGroupUpdate) ClearOwner() *DirectoryGroupUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -838,11 +806,6 @@ func (_u *DirectoryGroupUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *DirectoryGroupUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := directorygroup.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryGroup.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.IntegrationID(); ok {
 		if err := directorygroup.IntegrationIDValidator(v); err != nil {
 			return &ValidationError{Name: "integration_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryGroup.integration_id": %w`, err)}
@@ -1089,35 +1052,6 @@ func (_u *DirectoryGroupUpdate) sqlSave(ctx context.Context) (_node int, err err
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorygroup.OwnerTable,
-			Columns: []string{directorygroup.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorygroup.OwnerTable,
-			Columns: []string{directorygroup.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -1580,26 +1514,6 @@ func (_u *DirectoryGroupUpdateOne) ClearSourceKey() *DirectoryGroupUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *DirectoryGroupUpdateOne) SetOwnerID(v string) *DirectoryGroupUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *DirectoryGroupUpdateOne) SetNillableOwnerID(v *string) *DirectoryGroupUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *DirectoryGroupUpdateOne) ClearOwnerID() *DirectoryGroupUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetEnvironmentName sets the "environment_name" field.
 func (_u *DirectoryGroupUpdateOne) SetEnvironmentName(v string) *DirectoryGroupUpdateOne {
 	_u.mutation.SetEnvironmentName(v)
@@ -1968,11 +1882,6 @@ func (_u *DirectoryGroupUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *Dir
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *DirectoryGroupUpdateOne) SetOwner(v *Organization) *DirectoryGroupUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // SetEnvironment sets the "environment" edge to the CustomTypeEnum entity.
 func (_u *DirectoryGroupUpdateOne) SetEnvironment(v *CustomTypeEnum) *DirectoryGroupUpdateOne {
 	return _u.SetEnvironmentID(v.ID)
@@ -2057,12 +1966,6 @@ func (_u *DirectoryGroupUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *DirectoryGroupUpdateOne) ClearOwner() *DirectoryGroupUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEnvironment clears the "environment" edge to the CustomTypeEnum entity.
@@ -2203,11 +2106,6 @@ func (_u *DirectoryGroupUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *DirectoryGroupUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := directorygroup.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryGroup.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.IntegrationID(); ok {
 		if err := directorygroup.IntegrationIDValidator(v); err != nil {
 			return &ValidationError{Name: "integration_id", err: fmt.Errorf(`generated: validator failed for field "DirectoryGroup.integration_id": %w`, err)}
@@ -2471,35 +2369,6 @@ func (_u *DirectoryGroupUpdateOne) sqlSave(ctx context.Context) (_node *Director
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorygroup.OwnerTable,
-			Columns: []string{directorygroup.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   directorygroup.OwnerTable,
-			Columns: []string{directorygroup.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

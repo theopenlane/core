@@ -61232,27 +61232,22 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterDocs returned from the connection.
     """
     orderBy: [TrustCenterDocOrder!]
-
     """
     Filtering options for TrustCenterDocs returned from the connection.
     """
@@ -61265,27 +61260,22 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessGrantDocuments returned from the connection.
     """
     orderBy: [AccessGrantDocumentOrder!]
-
     """
     Filtering options for AccessGrantDocuments returned from the connection.
     """
@@ -62122,27 +62112,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -62162,27 +62147,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -62193,27 +62173,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -62224,27 +62199,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -62259,27 +62229,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -62290,27 +62255,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -62321,27 +62281,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -62352,27 +62307,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -62383,27 +62333,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -62414,27 +62359,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -62445,27 +62385,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -62476,27 +62411,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -62507,27 +62437,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -62538,27 +62463,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -62570,27 +62490,22 @@ type ActionPlan implements Node @modules(names: ["compliance_module","policy_man
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -63509,27 +63424,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -63541,27 +63451,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -63572,27 +63477,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -63603,27 +63503,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -63635,27 +63530,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -63666,27 +63556,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -63697,27 +63582,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentResponses returned from the connection.
     """
     orderBy: [AssessmentResponseOrder!]
-
     """
     Filtering options for AssessmentResponses returned from the connection.
     """
@@ -63728,27 +63608,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -63759,27 +63634,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -63790,27 +63660,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -63821,27 +63686,22 @@ type Assessment implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentPolicies returned from the connection.
     """
     orderBy: [AssessmentPolicyOrder!]
-
     """
     Filtering options for AssessmentPolicies returned from the connection.
     """
@@ -63968,27 +63828,22 @@ type AssessmentPolicy implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -64358,27 +64213,22 @@ type AssessmentResponse implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for VendorRiskScores returned from the connection.
     """
     orderBy: [VendorRiskScoreOrder!]
-
     """
     Filtering options for VendorRiskScores returned from the connection.
     """
@@ -64389,27 +64239,22 @@ type AssessmentResponse implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -65401,27 +65246,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -65433,27 +65273,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -65464,27 +65299,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -65495,27 +65325,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -65537,27 +65362,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -65568,27 +65388,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -65599,27 +65414,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -65630,27 +65440,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -65661,27 +65466,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -65692,27 +65492,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -65723,27 +65518,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -65754,27 +65544,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -65785,27 +65570,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -65816,27 +65596,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -65847,27 +65622,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -65878,27 +65648,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -65909,27 +65674,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -65945,27 +65705,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -65976,27 +65731,22 @@ type Asset implements Node @modules(names: ["entity_management_module","complian
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -67159,27 +66909,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -67191,27 +66936,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -67222,27 +66962,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -67253,27 +66988,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -67293,27 +67023,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CampaignTargets returned from the connection.
     """
     orderBy: [CampaignTargetOrder!]
-
     """
     Filtering options for CampaignTargets returned from the connection.
     """
@@ -67324,27 +67049,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentResponses returned from the connection.
     """
     orderBy: [AssessmentResponseOrder!]
-
     """
     Filtering options for AssessmentResponses returned from the connection.
     """
@@ -67355,27 +67075,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Contacts returned from the connection.
     """
     orderBy: [ContactOrder!]
-
     """
     Filtering options for Contacts returned from the connection.
     """
@@ -67386,27 +67101,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -67417,27 +67127,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -67448,27 +67153,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -67479,27 +67179,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -67510,27 +67205,22 @@ type Campaign implements Node @modules(names: ["compliance_module","trust_center
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -67713,27 +67403,22 @@ type CampaignTarget implements Node @modules(names: ["compliance_module","trust_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -68804,27 +68489,22 @@ type CheckResult implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -68836,27 +68516,22 @@ type CheckResult implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -68867,27 +68542,22 @@ type CheckResult implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -68898,27 +68568,22 @@ type CheckResult implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -68929,27 +68594,22 @@ type CheckResult implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -68960,27 +68620,22 @@ type CheckResult implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -69446,27 +69101,22 @@ type Contact implements Node @modules(names: ["entity_management_module","compli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -69478,27 +69128,22 @@ type Contact implements Node @modules(names: ["entity_management_module","compli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -69509,27 +69154,22 @@ type Contact implements Node @modules(names: ["entity_management_module","compli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -69540,27 +69180,22 @@ type Contact implements Node @modules(names: ["entity_management_module","compli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CampaignTargets returned from the connection.
     """
     orderBy: [CampaignTargetOrder!]
-
     """
     Filtering options for CampaignTargets returned from the connection.
     """
@@ -69571,27 +69206,22 @@ type Contact implements Node @modules(names: ["entity_management_module","compli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -69602,27 +69232,22 @@ type Contact implements Node @modules(names: ["entity_management_module","compli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subscribers returned from the connection.
     """
     orderBy: [SubscriberOrder!]
-
     """
     Filtering options for Subscribers returned from the connection.
     """
@@ -70278,27 +69903,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -70309,27 +69929,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -70340,27 +69955,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -70371,27 +69981,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -70402,27 +70007,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -70433,27 +70033,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -70464,27 +70059,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -70495,27 +70085,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -70526,27 +70111,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -70557,27 +70137,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -70588,27 +70163,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Discussions returned from the connection.
     """
     orderBy: [DiscussionOrder!]
-
     """
     Filtering options for Discussions returned from the connection.
     """
@@ -70631,27 +70201,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -70662,27 +70227,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -70693,27 +70253,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -70725,27 +70280,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -70756,27 +70306,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -70792,27 +70337,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CheckResults returned from the connection.
     """
     orderBy: [CheckResultOrder!]
-
     """
     Filtering options for CheckResults returned from the connection.
     """
@@ -70823,27 +70363,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -70854,27 +70389,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -70885,27 +70415,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -70916,27 +70441,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -70947,27 +70467,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -70978,27 +70493,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -71009,27 +70519,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -71040,27 +70545,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -71071,27 +70571,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -71102,27 +70597,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -71133,27 +70623,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -71164,27 +70649,22 @@ type Control implements Node @modules(names: ["compliance_module","trust_center_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for FindingControls returned from the connection.
     """
     orderBy: [FindingControlOrder!]
-
     """
     Filtering options for FindingControls returned from the connection.
     """
@@ -71376,27 +70856,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -71408,27 +70883,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -71439,27 +70909,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -71470,27 +70935,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -71507,27 +70967,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -71538,27 +70993,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -71569,27 +71019,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -71600,27 +71045,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -71631,27 +71071,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -71662,27 +71097,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -71693,27 +71123,22 @@ type ControlImplementation implements Node @modules(names: ["compliance_module"]
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -72389,27 +71814,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -72421,27 +71841,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -72452,27 +71867,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -72483,27 +71893,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -72514,27 +71919,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -72545,27 +71945,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -72576,27 +71971,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -72607,27 +71997,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -72638,27 +72023,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -72669,27 +72049,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -72700,27 +72075,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -72731,27 +72101,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -72762,27 +72127,22 @@ type ControlObjective implements Node @modules(names: ["compliance_module","poli
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -80909,27 +80269,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -80941,27 +80296,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -80972,27 +80322,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -81003,27 +80348,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -81034,27 +80374,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -81065,27 +80400,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -81096,27 +80426,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -81127,27 +80452,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -81158,27 +80478,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -81189,27 +80504,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -81220,27 +80530,22 @@ type CustomTypeEnum implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -81726,27 +81031,22 @@ type DNSVerification implements Node @modules(names: ["trust_center_module","ass
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CustomDomains returned from the connection.
     """
     orderBy: [CustomDomainOrder!]
-
     """
     Filtering options for CustomDomains returned from the connection.
     """
@@ -82251,27 +81551,22 @@ type DirectoryAccount implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -82301,27 +81596,22 @@ type DirectoryAccount implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryGroups returned from the connection.
     """
     orderBy: [DirectoryGroupOrder!]
-
     """
     Filtering options for DirectoryGroups returned from the connection.
     """
@@ -82332,27 +81622,22 @@ type DirectoryAccount implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -82363,27 +81648,22 @@ type DirectoryAccount implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -82394,27 +81674,22 @@ type DirectoryAccount implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryMemberships returned from the connection.
     """
     orderBy: [DirectoryMembershipOrder!]
-
     """
     Filtering options for DirectoryMemberships returned from the connection.
     """
@@ -83271,27 +82546,22 @@ type DirectoryGroup implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -83313,27 +82583,22 @@ type DirectoryGroup implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -83344,27 +82609,22 @@ type DirectoryGroup implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -83375,27 +82635,22 @@ type DirectoryGroup implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryMemberships returned from the connection.
     """
     orderBy: [DirectoryMembershipOrder!]
-
     """
     Filtering options for DirectoryMemberships returned from the connection.
     """
@@ -84029,27 +83284,22 @@ type DirectoryMembership implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -84073,27 +83323,22 @@ type DirectoryMembership implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -84104,27 +83349,22 @@ type DirectoryMembership implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -84488,27 +83728,22 @@ type Discussion implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -84769,27 +84004,22 @@ type DocumentData implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -84800,27 +84030,22 @@ type DocumentData implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -85194,27 +84419,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -85226,27 +84446,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -85257,27 +84472,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -85288,27 +84498,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -85323,27 +84528,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -85354,27 +84554,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for NotificationTemplates returned from the connection.
     """
     orderBy: [NotificationTemplateOrder!]
-
     """
     Filtering options for NotificationTemplates returned from the connection.
     """
@@ -85385,27 +84580,22 @@ type EmailTemplate implements Node @modules(names: ["any_module"]) @agentExclude
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -86298,27 +85488,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -86330,27 +85515,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -86361,27 +85541,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -86402,27 +85577,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -86439,27 +85609,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Contacts returned from the connection.
     """
     orderBy: [ContactOrder!]
-
     """
     Filtering options for Contacts returned from the connection.
     """
@@ -86470,27 +85635,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DocumentDataSlice returned from the connection.
     """
     orderBy: [DocumentDataOrder!]
-
     """
     Filtering options for DocumentDataSlice returned from the connection.
     """
@@ -86501,27 +85661,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -86532,27 +85687,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -86563,27 +85713,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -86594,27 +85739,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -86625,27 +85765,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -86656,27 +85791,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -86687,27 +85817,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentResponses returned from the connection.
     """
     orderBy: [AssessmentResponseOrder!]
-
     """
     Filtering options for AssessmentResponses returned from the connection.
     """
@@ -86718,27 +85843,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for VendorRiskScores returned from the connection.
     """
     orderBy: [VendorRiskScoreOrder!]
-
     """
     Filtering options for VendorRiskScores returned from the connection.
     """
@@ -86749,27 +85869,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -86780,27 +85895,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subprocessors returned from the connection.
     """
     orderBy: [SubprocessorOrder!]
-
     """
     Filtering options for Subprocessors returned from the connection.
     """
@@ -86811,27 +85921,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CustomTypeEnums returned from the connection.
     """
     orderBy: [CustomTypeEnumOrder!]
-
     """
     Filtering options for CustomTypeEnums returned from the connection.
     """
@@ -86842,27 +85947,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -86873,27 +85973,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -86904,27 +85999,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -86935,27 +86025,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -86966,27 +86051,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -86997,27 +86077,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -87028,27 +86103,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -87059,27 +86129,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -87090,27 +86155,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -87121,27 +86181,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -87152,27 +86207,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -87183,27 +86233,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -87216,27 +86261,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -87390,27 +86430,22 @@ type EntityType implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -88800,27 +87835,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -88831,27 +87861,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -88862,27 +87887,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -88893,27 +87913,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Organizations returned from the connection.
     """
     orderBy: [OrganizationOrder!]
-
     """
     Filtering options for Organizations returned from the connection.
     """
@@ -88924,27 +87939,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Invites returned from the connection.
     """
     orderBy: [InviteOrder!]
-
     """
     Filtering options for Invites returned from the connection.
     """
@@ -88955,27 +87965,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for PersonalAccessTokens returned from the connection.
     """
     orderBy: [PersonalAccessTokenOrder!]
-
     """
     Filtering options for PersonalAccessTokens returned from the connection.
     """
@@ -88986,27 +87991,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrgMemberships returned from the connection.
     """
     orderBy: [OrgMembershipOrder!]
-
     """
     Filtering options for OrgMemberships returned from the connection.
     """
@@ -89017,27 +88017,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for GroupMemberships returned from the connection.
     """
     orderBy: [GroupMembershipOrder!]
-
     """
     Filtering options for GroupMemberships returned from the connection.
     """
@@ -89048,27 +88043,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subscribers returned from the connection.
     """
     orderBy: [SubscriberOrder!]
-
     """
     Filtering options for Subscribers returned from the connection.
     """
@@ -89079,27 +88069,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -89110,27 +88095,22 @@ type Event implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrgSubscriptions returned from the connection.
     """
     orderBy: OrgSubscriptionOrder
-
     """
     Filtering options for OrgSubscriptions returned from the connection.
     """
@@ -89475,27 +88455,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -89509,27 +88484,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -89540,27 +88510,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -89571,27 +88536,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -89602,27 +88562,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -89633,27 +88588,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -89664,27 +88614,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -89695,27 +88640,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -89726,27 +88666,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -89757,27 +88692,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -89788,27 +88718,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -89819,27 +88744,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -89850,27 +88770,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -89881,27 +88796,22 @@ type Evidence implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -90541,27 +89451,22 @@ type Export implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -90572,27 +89477,22 @@ type Export implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -91013,27 +89913,22 @@ type File implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -91054,27 +89949,22 @@ type File implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -91085,27 +89975,22 @@ type File implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -91116,27 +90001,22 @@ type File implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterEntities returned from the connection.
     """
     orderBy: [TrustCenterEntityOrder!]
-
     """
     Filtering options for TrustCenterEntities returned from the connection.
     """
@@ -91994,27 +90874,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -92026,27 +90901,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -92057,27 +90927,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -92100,27 +90965,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -92131,27 +90991,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -92162,27 +91017,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -92193,27 +91043,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -92224,27 +91069,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -92255,27 +91095,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -92286,27 +91121,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -92317,27 +91147,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -92348,27 +91173,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -92379,27 +91199,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -92410,27 +91225,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -92441,27 +91251,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -92472,27 +91277,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -92503,27 +91303,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -92534,27 +91329,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -92565,27 +91355,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -92596,27 +91381,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -92627,27 +91407,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -92658,27 +91433,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CheckResults returned from the connection.
     """
     orderBy: [CheckResultOrder!]
-
     """
     Filtering options for CheckResults returned from the connection.
     """
@@ -92689,27 +91459,22 @@ type Finding implements Node @modules(names: ["vulnerability_management_module",
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for FindingControls returned from the connection.
     """
     orderBy: [FindingControlOrder!]
-
     """
     Filtering options for FindingControls returned from the connection.
     """
@@ -94191,27 +92956,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -94223,27 +92983,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -94254,27 +93009,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -94285,27 +93035,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -94316,27 +93061,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reports returned from the connection.
     """
     orderBy: [ReportOrder!]
-
     """
     Filtering options for Reports returned from the connection.
     """
@@ -94347,27 +93087,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reports returned from the connection.
     """
     orderBy: [ReportOrder!]
-
     """
     Filtering options for Reports returned from the connection.
     """
@@ -94378,27 +93113,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reports returned from the connection.
     """
     orderBy: [ReportOrder!]
-
     """
     Filtering options for Reports returned from the connection.
     """
@@ -94409,27 +93139,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -94440,27 +93165,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -94471,27 +93191,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -94502,27 +93217,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -94533,27 +93243,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -94564,27 +93269,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -94595,27 +93295,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -94626,27 +93321,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -94657,27 +93347,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -94688,27 +93373,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -94719,27 +93399,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -94750,27 +93425,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -94781,27 +93451,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -94812,27 +93477,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -94843,27 +93503,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -94874,27 +93529,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -94905,27 +93555,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -94936,27 +93581,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -94967,27 +93607,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -94998,27 +93633,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -95029,27 +93659,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -95060,27 +93685,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -95091,27 +93711,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -95122,27 +93737,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -95153,27 +93763,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -95184,27 +93789,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -95215,27 +93815,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -95246,27 +93841,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for MappedControls returned from the connection.
     """
     orderBy: [MappedControlOrder!]
-
     """
     Filtering options for MappedControls returned from the connection.
     """
@@ -95277,27 +93867,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for MappedControls returned from the connection.
     """
     orderBy: [MappedControlOrder!]
-
     """
     Filtering options for MappedControls returned from the connection.
     """
@@ -95308,27 +93893,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -95339,27 +93919,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -95370,27 +93945,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -95401,27 +93971,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -95432,27 +93997,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -95463,27 +94023,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -95494,27 +94049,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -95525,27 +94075,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -95556,27 +94101,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -95587,27 +94127,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -95619,27 +94154,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -95650,27 +94180,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -95681,27 +94206,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -95713,27 +94233,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -95744,27 +94259,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -95775,27 +94285,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -95806,27 +94311,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CampaignTargets returned from the connection.
     """
     orderBy: [CampaignTargetOrder!]
-
     """
     Filtering options for CampaignTargets returned from the connection.
     """
@@ -95837,27 +94337,22 @@ type Group implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for GroupMemberships returned from the connection.
     """
     orderBy: [GroupMembershipOrder!]
-
     """
     Filtering options for GroupMemberships returned from the connection.
     """
@@ -95914,27 +94409,22 @@ type GroupMembership implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -97010,27 +95500,22 @@ type Hush implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -97041,27 +95526,22 @@ type Hush implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -97072,27 +95552,22 @@ type Hush implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -97503,27 +95978,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -97535,27 +96005,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -97566,27 +96031,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -97597,27 +96057,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -97634,27 +96089,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentResponses returned from the connection.
     """
     orderBy: [AssessmentResponseOrder!]
-
     """
     Filtering options for AssessmentResponses returned from the connection.
     """
@@ -97665,27 +96115,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assessments returned from the connection.
     """
     orderBy: [AssessmentOrder!]
-
     """
     Filtering options for Assessments returned from the connection.
     """
@@ -97696,27 +96141,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Templates returned from the connection.
     """
     orderBy: [TemplateOrder!]
-
     """
     Filtering options for Templates returned from the connection.
     """
@@ -97727,27 +96167,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -97758,27 +96193,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -97789,27 +96219,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -97820,27 +96245,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -97851,27 +96271,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -97882,27 +96297,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -97913,27 +96323,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -97944,27 +96349,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -97975,27 +96375,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -98006,27 +96401,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -98037,27 +96427,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -98068,27 +96453,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -98100,27 +96480,22 @@ type IdentityHolder implements Node @modules(names: ["compliance_module","regist
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -99014,27 +97389,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -99045,27 +97415,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -99076,27 +97441,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -99107,27 +97467,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -99138,27 +97493,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -99169,27 +97519,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -99200,27 +97545,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -99231,27 +97571,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -99262,27 +97597,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -99293,27 +97623,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -99324,27 +97649,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -99355,27 +97675,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryGroups returned from the connection.
     """
     orderBy: [DirectoryGroupOrder!]
-
     """
     Filtering options for DirectoryGroups returned from the connection.
     """
@@ -99386,27 +97701,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryMemberships returned from the connection.
     """
     orderBy: [DirectoryMembershipOrder!]
-
     """
     Filtering options for DirectoryMemberships returned from the connection.
     """
@@ -99417,27 +97727,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CheckResults returned from the connection.
     """
     orderBy: [CheckResultOrder!]
-
     """
     Filtering options for CheckResults returned from the connection.
     """
@@ -99452,27 +97757,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for NotificationTemplates returned from the connection.
     """
     orderBy: [NotificationTemplateOrder!]
-
     """
     Filtering options for NotificationTemplates returned from the connection.
     """
@@ -99483,27 +97783,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EmailTemplates returned from the connection.
     """
     orderBy: [EmailTemplateOrder!]
-
     """
     Filtering options for EmailTemplates returned from the connection.
     """
@@ -99514,27 +97809,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -99545,27 +97835,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -99576,27 +97861,22 @@ type Integration implements Node @modules(names: ["any_module"]) @agentExcluded 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -99741,27 +98021,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -99772,27 +98047,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -99803,27 +98073,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CheckResults returned from the connection.
     """
     orderBy: [CheckResultOrder!]
-
     """
     Filtering options for CheckResults returned from the connection.
     """
@@ -99834,27 +98099,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Contacts returned from the connection.
     """
     orderBy: [ContactOrder!]
-
     """
     Filtering options for Contacts returned from the connection.
     """
@@ -99865,27 +98125,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -99896,27 +98151,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryGroups returned from the connection.
     """
     orderBy: [DirectoryGroupOrder!]
-
     """
     Filtering options for DirectoryGroups returned from the connection.
     """
@@ -99927,27 +98177,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryMemberships returned from the connection.
     """
     orderBy: [DirectoryMembershipOrder!]
-
     """
     Filtering options for DirectoryMemberships returned from the connection.
     """
@@ -99958,27 +98203,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -99989,27 +98229,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -100020,27 +98255,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -100051,27 +98281,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -100082,27 +98307,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -100113,27 +98333,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -100144,27 +98359,22 @@ type IntegrationRun implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -101167,27 +99377,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -101199,27 +99404,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -101230,27 +99430,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -101272,27 +99467,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -101303,27 +99493,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -101334,27 +99519,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -101365,27 +99545,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -101396,27 +99571,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -101427,27 +99597,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -101458,27 +99623,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -101489,27 +99649,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -101520,27 +99675,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -101552,27 +99702,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -101583,27 +99728,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Discussions returned from the connection.
     """
     orderBy: [DiscussionOrder!]
-
     """
     Filtering options for Discussions returned from the connection.
     """
@@ -101614,27 +99754,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -101645,27 +99780,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -101676,27 +99806,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -101707,27 +99832,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -101738,27 +99858,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -101769,27 +99884,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assessments returned from the connection.
     """
     orderBy: [AssessmentOrder!]
-
     """
     Filtering options for Assessments returned from the connection.
     """
@@ -101800,27 +99910,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -101831,27 +99936,22 @@ type InternalPolicy implements Node @modules(names: ["compliance_module","policy
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentPolicies returned from the connection.
     """
     orderBy: [AssessmentPolicyOrder!]
-
     """
     Filtering options for AssessmentPolicies returned from the connection.
     """
@@ -102680,27 +100780,22 @@ type Invite implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -102711,27 +100806,22 @@ type Invite implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -103027,27 +101117,22 @@ type MappableDomain implements Node @modules(names: ["trust_center_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CustomDomains returned from the connection.
     """
     orderBy: [CustomDomainOrder!]
-
     """
     Filtering options for CustomDomains returned from the connection.
     """
@@ -103297,27 +101382,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -103329,27 +101409,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -103360,27 +101435,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -103391,27 +101461,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -103422,27 +101487,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -103453,27 +101513,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -103484,27 +101539,22 @@ type MappedControl implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -103973,27 +102023,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -104005,27 +102050,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -104036,27 +102076,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -104067,27 +102102,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -104098,27 +102128,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -104129,27 +102154,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -104160,27 +102180,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -104191,27 +102206,22 @@ type Narrative implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -104681,27 +102691,22 @@ type Note implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterFAQs returned from the connection.
     """
     orderBy: [TrustCenterFAQOrder!]
-
     """
     Filtering options for TrustCenterFAQs returned from the connection.
     """
@@ -104712,27 +102717,22 @@ type Note implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -105811,22 +103811,18 @@ type NotificationTemplate implements Node @modules(names: ["any_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notifications returned from the connection.
     """
@@ -106857,27 +104853,22 @@ type OrgMembership implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -107170,27 +105161,22 @@ type OrgSubscription implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -107482,27 +105468,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107513,27 +105494,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107544,27 +105520,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107575,27 +105546,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107606,27 +105572,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107637,27 +105598,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107668,27 +105624,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107699,27 +105650,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107730,27 +105676,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107761,27 +105702,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107792,27 +105728,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107823,27 +105754,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107854,27 +105780,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107885,27 +105806,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107916,27 +105832,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107947,27 +105858,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -107978,27 +105884,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108009,27 +105910,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108040,27 +105936,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108071,27 +105962,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108102,27 +105988,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108133,27 +106014,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108164,27 +106040,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108195,27 +106066,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108226,27 +106092,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108257,27 +106118,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108288,27 +106144,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108319,27 +106170,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108350,27 +106196,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108381,27 +106222,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108412,27 +106248,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108443,27 +106274,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108474,27 +106300,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108505,27 +106326,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108536,27 +106352,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108567,27 +106378,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108598,27 +106404,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108629,27 +106430,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108660,27 +106456,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108691,27 +106482,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108722,27 +106508,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108753,27 +106534,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108784,27 +106560,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108815,27 +106586,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108846,27 +106612,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108877,27 +106638,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108908,27 +106664,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108939,27 +106690,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -108970,27 +106716,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109001,27 +106742,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109032,27 +106768,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109063,27 +106794,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109094,27 +106820,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109125,27 +106846,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109156,27 +106872,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109187,27 +106898,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109218,27 +106924,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109249,27 +106950,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109280,27 +106976,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109311,27 +107002,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109342,27 +107028,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109373,27 +107054,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109404,27 +107080,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109435,27 +107106,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109466,27 +107132,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109497,27 +107158,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109528,27 +107184,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109559,27 +107210,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109590,27 +107236,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109621,27 +107262,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109652,27 +107288,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109683,27 +107314,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109714,27 +107340,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109745,27 +107366,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109776,27 +107392,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109807,27 +107418,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109838,27 +107444,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109869,27 +107470,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109900,27 +107496,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109931,27 +107522,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109962,27 +107548,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -109993,27 +107574,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -110025,27 +107601,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Organizations returned from the connection.
     """
     orderBy: [OrganizationOrder!]
-
     """
     Filtering options for Organizations returned from the connection.
     """
@@ -110057,27 +107628,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for PersonalAccessTokens returned from the connection.
     """
     orderBy: [PersonalAccessTokenOrder!]
-
     """
     Filtering options for PersonalAccessTokens returned from the connection.
     """
@@ -110089,27 +107655,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -110120,27 +107681,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -110151,27 +107707,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -110184,27 +107735,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Invites returned from the connection.
     """
     orderBy: [InviteOrder!]
-
     """
     Filtering options for Invites returned from the connection.
     """
@@ -110215,27 +107761,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrgMemberships returned from the connection.
     """
     orderBy: [OrgMembershipOrder!]
-
     """
     Filtering options for OrgMemberships returned from the connection.
     """
@@ -110715,27 +108256,22 @@ type OrganizationSetting implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -111888,27 +109424,22 @@ type PersonalAccessToken implements Node @modules(names: ["any_module"]) @agentE
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Organizations returned from the connection.
     """
     orderBy: [OrganizationOrder!]
-
     """
     Filtering options for Organizations returned from the connection.
     """
@@ -111919,27 +109450,22 @@ type PersonalAccessToken implements Node @modules(names: ["any_module"]) @agentE
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -112443,27 +109969,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -112475,27 +109996,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -112506,27 +110022,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -112537,27 +110048,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -112588,27 +110094,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -112619,27 +110120,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -112650,27 +110146,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -112681,27 +110172,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -112712,27 +110198,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -112743,27 +110224,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -112774,27 +110250,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -112805,27 +110276,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -112836,27 +110302,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -112867,27 +110328,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -112898,27 +110354,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -112929,27 +110380,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assessments returned from the connection.
     """
     orderBy: [AssessmentOrder!]
-
     """
     Filtering options for Assessments returned from the connection.
     """
@@ -112960,27 +110406,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -112991,27 +110432,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -113022,27 +110458,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -113053,27 +110484,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -113084,27 +110510,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -113115,27 +110536,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryGroups returned from the connection.
     """
     orderBy: [DirectoryGroupOrder!]
-
     """
     Filtering options for DirectoryGroups returned from the connection.
     """
@@ -113146,27 +110562,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryMemberships returned from the connection.
     """
     orderBy: [DirectoryMembershipOrder!]
-
     """
     Filtering options for DirectoryMemberships returned from the connection.
     """
@@ -113177,27 +110588,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -113208,27 +110614,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -113239,27 +110640,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -113270,27 +110666,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -113301,27 +110692,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -113332,27 +110718,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Standards returned from the connection.
     """
     orderBy: [StandardOrder!]
-
     """
     Filtering options for Standards returned from the connection.
     """
@@ -113363,27 +110744,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -113395,27 +110771,22 @@ type Platform implements Node @modules(names: ["compliance_module","entity_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -114796,27 +112167,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -114828,27 +112194,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -114859,27 +112220,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -114901,27 +112257,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -114932,27 +112283,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -114963,27 +112309,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -114994,27 +112335,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -115025,27 +112361,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -115056,27 +112387,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -115087,27 +112413,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -115118,27 +112439,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -115149,27 +112465,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Discussions returned from the connection.
     """
     orderBy: [DiscussionOrder!]
-
     """
     Filtering options for Discussions returned from the connection.
     """
@@ -115181,27 +112492,22 @@ type Procedure implements Node @modules(names: ["compliance_module","policy_mana
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -116057,27 +113363,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -116089,27 +113390,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -116120,27 +113416,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -116151,27 +113442,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -116183,27 +113469,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -116214,27 +113495,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -116245,27 +113521,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -116276,27 +113547,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -116307,27 +113573,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -116338,27 +113599,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -116369,27 +113625,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -116400,27 +113651,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -116431,27 +113677,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -116462,27 +113703,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -116493,27 +113729,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -116524,27 +113755,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -116555,27 +113781,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -116586,27 +113807,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -116617,27 +113833,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -116648,27 +113859,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -116679,27 +113885,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -116710,27 +113911,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -116742,27 +113938,22 @@ type Program implements Node @modules(names: ["compliance_module","entity_manage
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ProgramMemberships returned from the connection.
     """
     orderBy: [ProgramMembershipOrder!]
-
     """
     Filtering options for ProgramMemberships returned from the connection.
     """
@@ -117584,27 +114775,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for APITokens returned from the connection.
     """
     orderBy: [APITokenOrder!]
-
     """
     Filtering options for APITokens returned from the connection.
     """
@@ -117615,27 +114801,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessGrants returned from the connection.
     """
     orderBy: [AccessGrantOrder!]
-
     """
     Filtering options for AccessGrants returned from the connection.
     """
@@ -117646,27 +114827,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessGrantDocuments returned from the connection.
     """
     orderBy: [AccessGrantDocumentOrder!]
-
     """
     Filtering options for AccessGrantDocuments returned from the connection.
     """
@@ -117677,27 +114853,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -117708,27 +114879,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assessments returned from the connection.
     """
     orderBy: [AssessmentOrder!]
-
     """
     Filtering options for Assessments returned from the connection.
     """
@@ -117739,27 +114905,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentPolicies returned from the connection.
     """
     orderBy: [AssessmentPolicyOrder!]
-
     """
     Filtering options for AssessmentPolicies returned from the connection.
     """
@@ -117770,27 +114931,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AssessmentResponses returned from the connection.
     """
     orderBy: [AssessmentResponseOrder!]
-
     """
     Filtering options for AssessmentResponses returned from the connection.
     """
@@ -117801,27 +114957,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -117832,27 +114983,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -117863,27 +115009,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CampaignTargets returned from the connection.
     """
     orderBy: [CampaignTargetOrder!]
-
     """
     Filtering options for CampaignTargets returned from the connection.
     """
@@ -117894,27 +115035,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CheckResults returned from the connection.
     """
     orderBy: [CheckResultOrder!]
-
     """
     Filtering options for CheckResults returned from the connection.
     """
@@ -117925,27 +115061,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Contacts returned from the connection.
     """
     orderBy: [ContactOrder!]
-
     """
     Filtering options for Contacts returned from the connection.
     """
@@ -117956,27 +115087,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -117987,27 +115113,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -118018,27 +115139,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -118049,27 +115165,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CustomDomains returned from the connection.
     """
     orderBy: [CustomDomainOrder!]
-
     """
     Filtering options for CustomDomains returned from the connection.
     """
@@ -118080,27 +115191,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CustomTypeEnums returned from the connection.
     """
     orderBy: [CustomTypeEnumOrder!]
-
     """
     Filtering options for CustomTypeEnums returned from the connection.
     """
@@ -118111,27 +115217,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DNSVerifications returned from the connection.
     """
     orderBy: [DNSVerificationOrder!]
-
     """
     Filtering options for DNSVerifications returned from the connection.
     """
@@ -118142,27 +115243,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryAccounts returned from the connection.
     """
     orderBy: [DirectoryAccountOrder!]
-
     """
     Filtering options for DirectoryAccounts returned from the connection.
     """
@@ -118173,27 +115269,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryGroups returned from the connection.
     """
     orderBy: [DirectoryGroupOrder!]
-
     """
     Filtering options for DirectoryGroups returned from the connection.
     """
@@ -118204,27 +115295,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DirectoryMemberships returned from the connection.
     """
     orderBy: [DirectoryMembershipOrder!]
-
     """
     Filtering options for DirectoryMemberships returned from the connection.
     """
@@ -118235,27 +115321,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Discussions returned from the connection.
     """
     orderBy: [DiscussionOrder!]
-
     """
     Filtering options for Discussions returned from the connection.
     """
@@ -118266,27 +115347,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DocumentDataSlice returned from the connection.
     """
     orderBy: [DocumentDataOrder!]
-
     """
     Filtering options for DocumentDataSlice returned from the connection.
     """
@@ -118297,27 +115373,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EmailTemplates returned from the connection.
     """
     orderBy: [EmailTemplateOrder!]
-
     """
     Filtering options for EmailTemplates returned from the connection.
     """
@@ -118328,27 +115399,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -118359,27 +115425,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EntityTypes returned from the connection.
     """
     orderBy: [EntityTypeOrder!]
-
     """
     Filtering options for EntityTypes returned from the connection.
     """
@@ -118390,27 +115451,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -118421,27 +115477,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -118452,27 +115503,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Exports returned from the connection.
     """
     orderBy: [ExportOrder!]
-
     """
     Filtering options for Exports returned from the connection.
     """
@@ -118483,27 +115529,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -118514,27 +115555,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -118545,27 +115581,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for FindingControls returned from the connection.
     """
     orderBy: [FindingControlOrder!]
-
     """
     Filtering options for FindingControls returned from the connection.
     """
@@ -118576,27 +115607,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -118607,27 +115633,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for GroupMemberships returned from the connection.
     """
     orderBy: [GroupMembershipOrder!]
-
     """
     Filtering options for GroupMemberships returned from the connection.
     """
@@ -118638,27 +115659,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for GroupSettings returned from the connection.
     """
     orderBy: [GroupSettingOrder!]
-
     """
     Filtering options for GroupSettings returned from the connection.
     """
@@ -118669,27 +115685,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -118700,27 +115711,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -118731,27 +115737,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -118762,27 +115763,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -118793,27 +115789,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Invites returned from the connection.
     """
     orderBy: [InviteOrder!]
-
     """
     Filtering options for Invites returned from the connection.
     """
@@ -118824,27 +115815,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for MappableDomains returned from the connection.
     """
     orderBy: [MappableDomainOrder!]
-
     """
     Filtering options for MappableDomains returned from the connection.
     """
@@ -118855,27 +115841,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for MappedControls returned from the connection.
     """
     orderBy: [MappedControlOrder!]
-
     """
     Filtering options for MappedControls returned from the connection.
     """
@@ -118886,27 +115867,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -118917,27 +115893,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -118948,27 +115919,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for NotificationPreferences returned from the connection.
     """
     orderBy: [NotificationPreferenceOrder!]
-
     """
     Filtering options for NotificationPreferences returned from the connection.
     """
@@ -118979,27 +115945,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for NotificationTemplates returned from the connection.
     """
     orderBy: [NotificationTemplateOrder!]
-
     """
     Filtering options for NotificationTemplates returned from the connection.
     """
@@ -119010,27 +115971,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OauthGrants returned from the connection.
     """
     orderBy: [OauthGrantOrder!]
-
     """
     Filtering options for OauthGrants returned from the connection.
     """
@@ -119041,27 +115997,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrgMemberships returned from the connection.
     """
     orderBy: [OrgMembershipOrder!]
-
     """
     Filtering options for OrgMemberships returned from the connection.
     """
@@ -119072,27 +116023,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrgSubscriptions returned from the connection.
     """
     orderBy: OrgSubscriptionOrder
-
     """
     Filtering options for OrgSubscriptions returned from the connection.
     """
@@ -119103,27 +116049,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Organizations returned from the connection.
     """
     orderBy: [OrganizationOrder!]
-
     """
     Filtering options for Organizations returned from the connection.
     """
@@ -119134,27 +116075,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrganizationBrandingSettings returned from the connection.
     """
     orderBy: [OrganizationBrandingSettingOrder!]
-
     """
     Filtering options for OrganizationBrandingSettings returned from the connection.
     """
@@ -119165,27 +116101,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrganizationSettings returned from the connection.
     """
     orderBy: [OrganizationSettingOrder!]
-
     """
     Filtering options for OrganizationSettings returned from the connection.
     """
@@ -119196,27 +116127,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for PersonalAccessTokens returned from the connection.
     """
     orderBy: [PersonalAccessTokenOrder!]
-
     """
     Filtering options for PersonalAccessTokens returned from the connection.
     """
@@ -119227,27 +116153,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -119258,27 +116179,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -119289,27 +116205,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -119320,27 +116231,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ProgramMemberships returned from the connection.
     """
     orderBy: [ProgramMembershipOrder!]
-
     """
     Filtering options for ProgramMemberships returned from the connection.
     """
@@ -119351,27 +116257,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -119382,27 +116283,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reports returned from the connection.
     """
     orderBy: [ReportOrder!]
-
     """
     Filtering options for Reports returned from the connection.
     """
@@ -119413,27 +116309,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ReportMemberships returned from the connection.
     """
     orderBy: [ReportMembershipOrder!]
-
     """
     Filtering options for ReportMemberships returned from the connection.
     """
@@ -119444,27 +116335,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -119475,27 +116361,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -119506,27 +116387,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SLADefinitions returned from the connection.
     """
     orderBy: [SLADefinitionOrder!]
-
     """
     Filtering options for SLADefinitions returned from the connection.
     """
@@ -119537,27 +116413,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -119568,27 +116439,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ShareLinks returned from the connection.
     """
     orderBy: [ShareLinkOrder!]
-
     """
     Filtering options for ShareLinks returned from the connection.
     """
@@ -119599,27 +116465,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ShareLinkAccessEvents returned from the connection.
     """
     orderBy: [ShareLinkAccessEventOrder!]
-
     """
     Filtering options for ShareLinkAccessEvents returned from the connection.
     """
@@ -119630,27 +116491,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Standards returned from the connection.
     """
     orderBy: [StandardOrder!]
-
     """
     Filtering options for Standards returned from the connection.
     """
@@ -119661,27 +116517,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -119692,27 +116543,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subprocessors returned from the connection.
     """
     orderBy: [SubprocessorOrder!]
-
     """
     Filtering options for Subprocessors returned from the connection.
     """
@@ -119723,27 +116569,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subscribers returned from the connection.
     """
     orderBy: [SubscriberOrder!]
-
     """
     Filtering options for Subscribers returned from the connection.
     """
@@ -119754,27 +116595,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -119785,27 +116621,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TFASettings returned from the connection.
     """
     orderBy: [TFASettingOrder!]
-
     """
     Filtering options for TFASettings returned from the connection.
     """
@@ -119816,27 +116647,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TagDefinitions returned from the connection.
     """
     orderBy: [TagDefinitionOrder!]
-
     """
     Filtering options for TagDefinitions returned from the connection.
     """
@@ -119847,27 +116673,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -119878,27 +116699,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Templates returned from the connection.
     """
     orderBy: [TemplateOrder!]
-
     """
     Filtering options for Templates returned from the connection.
     """
@@ -119909,27 +116725,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenters returned from the connection.
     """
     orderBy: [TrustCenterOrder!]
-
     """
     Filtering options for TrustCenters returned from the connection.
     """
@@ -119940,27 +116751,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterCompliances returned from the connection.
     """
     orderBy: [TrustCenterComplianceOrder!]
-
     """
     Filtering options for TrustCenterCompliances returned from the connection.
     """
@@ -119971,27 +116777,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterDocs returned from the connection.
     """
     orderBy: [TrustCenterDocOrder!]
-
     """
     Filtering options for TrustCenterDocs returned from the connection.
     """
@@ -120002,27 +116803,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterEntities returned from the connection.
     """
     orderBy: [TrustCenterEntityOrder!]
-
     """
     Filtering options for TrustCenterEntities returned from the connection.
     """
@@ -120033,27 +116829,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterFAQs returned from the connection.
     """
     orderBy: [TrustCenterFAQOrder!]
-
     """
     Filtering options for TrustCenterFAQs returned from the connection.
     """
@@ -120064,27 +116855,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterNDARequests returned from the connection.
     """
     orderBy: [TrustCenterNDARequestOrder!]
-
     """
     Filtering options for TrustCenterNDARequests returned from the connection.
     """
@@ -120095,27 +116881,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterSettings returned from the connection.
     """
     orderBy: [TrustCenterSettingOrder!]
-
     """
     Filtering options for TrustCenterSettings returned from the connection.
     """
@@ -120126,27 +116907,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterSubprocessors returned from the connection.
     """
     orderBy: [TrustCenterSubprocessorOrder!]
-
     """
     Filtering options for TrustCenterSubprocessors returned from the connection.
     """
@@ -120157,27 +116933,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterWatermarkConfigs returned from the connection.
     """
     orderBy: [TrustCenterWatermarkConfigOrder!]
-
     """
     Filtering options for TrustCenterWatermarkConfigs returned from the connection.
     """
@@ -120188,27 +116959,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -120219,27 +116985,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for UserSettings returned from the connection.
     """
     orderBy: [UserSettingOrder!]
-
     """
     Filtering options for UserSettings returned from the connection.
     """
@@ -120250,27 +117011,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for VendorRiskScores returned from the connection.
     """
     orderBy: [VendorRiskScoreOrder!]
-
     """
     Filtering options for VendorRiskScores returned from the connection.
     """
@@ -120281,27 +117037,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for VendorScoringConfigs returned from the connection.
     """
     orderBy: [VendorScoringConfigOrder!]
-
     """
     Filtering options for VendorScoringConfigs returned from the connection.
     """
@@ -120312,27 +117063,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -120343,27 +117089,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Webauthns returned from the connection.
     """
     orderBy: WebauthnOrder
-
     """
     Filtering options for Webauthns returned from the connection.
     """
@@ -120374,27 +117115,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowAssignments returned from the connection.
     """
     orderBy: [WorkflowAssignmentOrder!]
-
     """
     Filtering options for WorkflowAssignments returned from the connection.
     """
@@ -120405,27 +117141,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowAssignmentTargets returned from the connection.
     """
     orderBy: [WorkflowAssignmentTargetOrder!]
-
     """
     Filtering options for WorkflowAssignmentTargets returned from the connection.
     """
@@ -120436,27 +117167,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowDefinitions returned from the connection.
     """
     orderBy: [WorkflowDefinitionOrder!]
-
     """
     Filtering options for WorkflowDefinitions returned from the connection.
     """
@@ -120467,27 +117193,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowEvents returned from the connection.
     """
     orderBy: [WorkflowEventOrder!]
-
     """
     Filtering options for WorkflowEvents returned from the connection.
     """
@@ -120498,27 +117219,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowInstances returned from the connection.
     """
     orderBy: [WorkflowInstanceOrder!]
-
     """
     Filtering options for WorkflowInstances returned from the connection.
     """
@@ -120529,27 +117245,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -120719,27 +117430,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -120751,27 +117457,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -120782,27 +117483,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -120815,27 +117511,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -120846,27 +117537,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -120877,27 +117563,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -120908,27 +117589,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -120939,27 +117615,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -120970,27 +117641,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -121001,27 +117667,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -121032,27 +117693,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -121063,27 +117719,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -121094,27 +117745,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -121125,27 +117771,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -121156,27 +117797,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -121187,27 +117823,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -121218,27 +117849,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -121249,27 +117875,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -121280,27 +117901,22 @@ type Remediation implements Node @modules(names: ["vulnerability_management_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -122081,27 +118697,22 @@ type Report implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -122112,27 +118723,22 @@ type Report implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -122143,27 +118749,22 @@ type Report implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -122175,27 +118776,22 @@ type Report implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Users returned from the connection.
     """
     orderBy: [UserOrder!]
-
     """
     Filtering options for Users returned from the connection.
     """
@@ -122207,27 +118803,22 @@ type Report implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ReportMemberships returned from the connection.
     """
     orderBy: [ReportMembershipOrder!]
-
     """
     Filtering options for ReportMemberships returned from the connection.
     """
@@ -122913,27 +119504,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -122945,27 +119531,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -122976,27 +119557,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -123021,27 +119597,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -123052,27 +119623,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -123083,27 +119649,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -123114,27 +119675,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -123145,27 +119701,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -123176,27 +119727,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -123207,27 +119753,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -123238,27 +119779,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -123269,27 +119805,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -123300,27 +119831,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -123331,27 +119857,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -123362,27 +119883,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -123393,27 +119909,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -123424,27 +119935,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -123455,27 +119961,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -123486,27 +119987,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for SystemDetails returned from the connection.
     """
     orderBy: [SystemDetailOrder!]
-
     """
     Filtering options for SystemDetails returned from the connection.
     """
@@ -123517,27 +120013,22 @@ type Review implements Node @modules(names: ["compliance_module","vulnerability_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -124667,27 +121158,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -124699,27 +121185,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -124730,27 +121211,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -124761,27 +121237,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -124802,27 +121273,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -124833,27 +121299,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -124864,27 +121325,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -124895,27 +121351,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -124926,27 +121377,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -124957,27 +121403,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -124988,27 +121429,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -125019,27 +121455,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -125050,27 +121481,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -125081,27 +121507,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -125112,27 +121533,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -125143,27 +121559,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -125174,27 +121585,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Discussions returned from the connection.
     """
     orderBy: [DiscussionOrder!]
-
     """
     Filtering options for Discussions returned from the connection.
     """
@@ -125205,27 +121611,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -125236,27 +121637,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -125267,27 +121663,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -125298,27 +121689,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -125329,27 +121715,22 @@ type Risk implements Node @modules(names: ["compliance_module","risk_management_
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -126349,27 +122730,22 @@ type SLADefinition implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -126380,27 +122756,22 @@ type SLADefinition implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -126769,27 +123140,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -126801,27 +123167,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -126832,27 +123193,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -126871,27 +123227,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -126902,27 +123253,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -126933,27 +123279,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -126964,27 +123305,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -126995,27 +123331,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -127026,27 +123357,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -127057,27 +123383,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -127088,27 +123409,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -127119,27 +123435,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -127150,27 +123461,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -127181,27 +123487,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -127212,27 +123513,22 @@ type Scan implements Node @modules(names: ["vulnerability_management_module","co
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -128011,27 +124307,22 @@ type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -128042,27 +124333,22 @@ type ShareLink implements Node @modules(names: ["any_module"]) @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ShareLinkAccessEvents returned from the connection.
     """
     orderBy: [ShareLinkAccessEventOrder!]
-
     """
     Filtering options for ShareLinkAccessEvents returned from the connection.
     """
@@ -128654,27 +124940,22 @@ type Standard implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -128685,27 +124966,22 @@ type Standard implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterCompliances returned from the connection.
     """
     orderBy: [TrustCenterComplianceOrder!]
-
     """
     Filtering options for TrustCenterCompliances returned from the connection.
     """
@@ -128716,27 +124992,22 @@ type Standard implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterDocs returned from the connection.
     """
     orderBy: [TrustCenterDocOrder!]
-
     """
     Filtering options for TrustCenterDocs returned from the connection.
     """
@@ -128747,27 +125018,22 @@ type Standard implements Node @modules(names: ["compliance_module","policy_manag
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -129393,27 +125659,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -129424,27 +125685,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -129455,27 +125711,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -129486,27 +125737,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -129517,27 +125763,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Narratives returned from the connection.
     """
     orderBy: [NarrativeOrder!]
-
     """
     Filtering options for Narratives returned from the connection.
     """
@@ -129548,27 +125789,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -129579,27 +125815,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -129610,27 +125841,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -129641,27 +125867,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -129672,27 +125893,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -129703,27 +125919,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Discussions returned from the connection.
     """
     orderBy: [DiscussionOrder!]
-
     """
     Filtering options for Discussions returned from the connection.
     """
@@ -129746,27 +125957,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -129777,27 +125983,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -129808,27 +126009,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -129843,27 +126039,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -129874,27 +126065,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -129905,27 +126091,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -129936,27 +126117,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -129967,27 +126143,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -129998,27 +126169,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -130029,27 +126195,22 @@ type Subcontrol implements Node @modules(names: ["compliance_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -130921,27 +127082,22 @@ type Subprocessor implements Node @modules(names: ["trust_center_module","entity
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterSubprocessors returned from the connection.
     """
     orderBy: [TrustCenterSubprocessorOrder!]
-
     """
     Filtering options for TrustCenterSubprocessors returned from the connection.
     """
@@ -130952,27 +127108,22 @@ type Subprocessor implements Node @modules(names: ["trust_center_module","entity
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -131301,27 +127452,22 @@ type Subscriber implements Node @modules(names: ["any_module"]) @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -131333,27 +127479,22 @@ type Subscriber implements Node @modules(names: ["any_module"]) @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CampaignTargets returned from the connection.
     """
     orderBy: [CampaignTargetOrder!]
-
     """
     Filtering options for CampaignTargets returned from the connection.
     """
@@ -131728,27 +127869,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -131760,27 +127896,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -131791,27 +127922,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -131822,27 +127948,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -131853,27 +127974,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -131884,27 +128000,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -131915,27 +128026,22 @@ type SystemDetail implements Node @modules(names: ["compliance_module","registry
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -132570,27 +128676,22 @@ type TagDefinition implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -133101,27 +129202,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -133138,27 +129234,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -133169,27 +129260,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -133200,27 +129286,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for InternalPolicies returned from the connection.
     """
     orderBy: [InternalPolicyOrder!]
-
     """
     Filtering options for InternalPolicies returned from the connection.
     """
@@ -133231,27 +129312,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Procedures returned from the connection.
     """
     orderBy: [ProcedureOrder!]
-
     """
     Filtering options for Procedures returned from the connection.
     """
@@ -133262,27 +129338,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -133293,27 +129364,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -133324,27 +129390,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlObjectives returned from the connection.
     """
     orderBy: [ControlObjectiveOrder!]
-
     """
     Filtering options for ControlObjectives returned from the connection.
     """
@@ -133355,27 +129416,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -133386,27 +129442,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -133417,27 +129468,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -133448,27 +129494,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -133479,27 +129520,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -133510,27 +129546,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ControlImplementations returned from the connection.
     """
     orderBy: [ControlImplementationOrder!]
-
     """
     Filtering options for ControlImplementations returned from the connection.
     """
@@ -133541,27 +129572,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -133572,27 +129598,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Evidences returned from the connection.
     """
     orderBy: [EvidenceOrder!]
-
     """
     Filtering options for Evidences returned from the connection.
     """
@@ -133603,27 +129624,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -133634,27 +129650,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Vulnerabilities returned from the connection.
     """
     orderBy: [VulnerabilityOrder!]
-
     """
     Filtering options for Vulnerabilities returned from the connection.
     """
@@ -133665,27 +129676,22 @@ type Task implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -134472,27 +130478,22 @@ type Template implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -134506,27 +130507,22 @@ type Template implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for DocumentDataSlice returned from the connection.
     """
     orderBy: [DocumentDataOrder!]
-
     """
     Filtering options for DocumentDataSlice returned from the connection.
     """
@@ -134537,27 +130533,22 @@ type Template implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -134569,27 +130560,22 @@ type Template implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assessments returned from the connection.
     """
     orderBy: [AssessmentOrder!]
-
     """
     Filtering options for Assessments returned from the connection.
     """
@@ -134600,27 +130586,22 @@ type Template implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -134631,27 +130612,22 @@ type Template implements Node {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -135180,27 +131156,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -135211,27 +131182,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -135247,27 +131213,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterSubprocessors returned from the connection.
     """
     orderBy: [TrustCenterSubprocessorOrder!]
-
     """
     Filtering options for TrustCenterSubprocessors returned from the connection.
     """
@@ -135278,27 +131239,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterDocs returned from the connection.
     """
     orderBy: [TrustCenterDocOrder!]
-
     """
     Filtering options for TrustCenterDocs returned from the connection.
     """
@@ -135309,27 +131265,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterCompliances returned from the connection.
     """
     orderBy: [TrustCenterComplianceOrder!]
-
     """
     Filtering options for TrustCenterCompliances returned from the connection.
     """
@@ -135340,27 +131291,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Templates returned from the connection.
     """
     orderBy: [TemplateOrder!]
-
     """
     Filtering options for Templates returned from the connection.
     """
@@ -135371,27 +131317,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -135402,27 +131343,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterEntities returned from the connection.
     """
     orderBy: [TrustCenterEntityOrder!]
-
     """
     Filtering options for TrustCenterEntities returned from the connection.
     """
@@ -135433,27 +131369,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterNDARequests returned from the connection.
     """
     orderBy: [TrustCenterNDARequestOrder!]
-
     """
     Filtering options for TrustCenterNDARequests returned from the connection.
     """
@@ -135464,27 +131395,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessGrants returned from the connection.
     """
     orderBy: [AccessGrantOrder!]
-
     """
     Filtering options for AccessGrants returned from the connection.
     """
@@ -135495,27 +131421,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterFAQs returned from the connection.
     """
     orderBy: [TrustCenterFAQOrder!]
-
     """
     Filtering options for TrustCenterFAQs returned from the connection.
     """
@@ -135526,27 +131447,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subscribers returned from the connection.
     """
     orderBy: [SubscriberOrder!]
-
     """
     Filtering options for Subscribers returned from the connection.
     """
@@ -135557,27 +131473,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EmailTemplates returned from the connection.
     """
     orderBy: [EmailTemplateOrder!]
-
     """
     Filtering options for EmailTemplates returned from the connection.
     """
@@ -135588,27 +131499,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -135642,27 +131548,22 @@ type TrustCenterCompliance implements Node @modules(names: ["trust_center_module
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -135673,27 +131574,22 @@ type TrustCenterCompliance implements Node @modules(names: ["trust_center_module
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -135967,27 +131863,22 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -135998,27 +131889,22 @@ type TrustCenterDoc implements Node @modules(names: ["trust_center_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -136410,27 +132296,22 @@ type TrustCenterEntity implements Node @modules(names: ["trust_center_module"]) 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -136441,27 +132322,22 @@ type TrustCenterEntity implements Node @modules(names: ["trust_center_module"]) 
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -136721,27 +132597,22 @@ type TrustCenterFAQ implements Node @modules(names: ["trust_center_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -136752,27 +132623,22 @@ type TrustCenterFAQ implements Node @modules(names: ["trust_center_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -137092,27 +132958,22 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -137123,27 +132984,22 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -137155,27 +133011,22 @@ type TrustCenterNDARequest implements Node @modules(names: ["trust_center_module
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TrustCenterDocs returned from the connection.
     """
     orderBy: [TrustCenterDocOrder!]
-
     """
     Filtering options for TrustCenterDocs returned from the connection.
     """
@@ -137736,27 +133587,22 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -137767,27 +133613,22 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -138399,27 +134240,22 @@ type TrustCenterSubprocessor implements Node @modules(names: ["trust_center_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -138430,27 +134266,22 @@ type TrustCenterSubprocessor implements Node @modules(names: ["trust_center_modu
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -138739,27 +134570,22 @@ type TrustCenterWatermarkConfig implements Node @modules(names: ["trust_center_m
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -138770,27 +134596,22 @@ type TrustCenterWatermarkConfig implements Node @modules(names: ["trust_center_m
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -139455,8 +135276,6 @@ input UpdateAPITokenInput {
   """
   revokedAt: Time
   clearRevokedAt: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateAccessGrantInput is used for update AccessGrant object.
@@ -139826,8 +135645,6 @@ input UpdateAssessmentPolicyInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateAssetInput is used for update Asset object.
@@ -140423,8 +136240,6 @@ input UpdateContactInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addEntityIDs: [ID!]
   removeEntityIDs: [ID!]
   clearEntities: Boolean
@@ -140990,8 +136805,6 @@ input UpdateCustomDomainInput {
   """
   trustCenterID: String
   clearTrustCenterID: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   dnsVerificationID: ID
   clearDNSVerification: Boolean
 }
@@ -141033,8 +136846,6 @@ input UpdateCustomTypeEnumInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addTaskIDs: [ID!]
   removeTaskIDs: [ID!]
   clearTasks: Boolean
@@ -141113,8 +136924,6 @@ input UpdateDNSVerificationInput {
   """
   acmeChallengeStatusReason: String
   clearAcmeChallengeStatusReason: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addCustomDomainIDs: [ID!]
   removeCustomDomainIDs: [ID!]
   clearCustomDomains: Boolean
@@ -141360,8 +137169,6 @@ input UpdateDirectoryGroupInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -141419,8 +137226,6 @@ input UpdateDirectoryMembershipInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   environmentID: ID
   clearEnvironment: Boolean
   scopeID: ID
@@ -142031,8 +137836,6 @@ input UpdateEntityTypeInput {
   the name of the entity
   """
   name: String
-  ownerID: ID
-  clearOwner: Boolean
   addEntityIDs: [ID!]
   removeEntityIDs: [ID!]
   clearEntities: Boolean
@@ -142238,8 +138041,6 @@ input UpdateExportInput {
   """
   exportMetadata: ExportMetadata
   clearExportMetadata: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addEventIDs: [ID!]
   removeEventIDs: [ID!]
   clearEvents: Boolean
@@ -142452,8 +138253,6 @@ input UpdateFindingControlInput {
   """
   discoveredAt: DateTime
   clearDiscoveredAt: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateFindingInput is used for update Finding object.
@@ -142856,8 +138655,6 @@ input UpdateGroupInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addProgramEditorIDs: [ID!]
   removeProgramEditorIDs: [ID!]
   clearProgramEditors: Boolean
@@ -142993,8 +138790,6 @@ input UpdateGroupInput {
   addRemediationBlockedGroupIDs: [ID!]
   removeRemediationBlockedGroupIDs: [ID!]
   clearRemediationBlockedGroups: Boolean
-  settingID: ID
-  clearSetting: Boolean
   addEventIDs: [ID!]
   removeEventIDs: [ID!]
   clearEvents: Boolean
@@ -143049,8 +138844,6 @@ input UpdateGroupSettingInput {
   """
   syncToGithub: Boolean
   clearSyncToGithub: Boolean
-  groupID: ID
-  clearGroup: Boolean
 }
 """
 UpdateHushInput is used for update Hush object.
@@ -143093,8 +138886,6 @@ input UpdateHushInput {
   """
   expiresAt: Time
   clearExpiresAt: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addIntegrationIDs: [ID!]
   removeIntegrationIDs: [ID!]
   clearIntegrations: Boolean
@@ -143447,8 +139238,6 @@ input UpdateInternalPolicyInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -143548,8 +139337,6 @@ input UpdateInviteInput {
   """
   ssoExempt: Boolean
   clearSSOExempt: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addEventIDs: [ID!]
   removeEventIDs: [ID!]
   clearEvents: Boolean
@@ -143620,8 +139407,6 @@ input UpdateMappedControlInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -143784,8 +139569,6 @@ input UpdateNotificationInput {
   """
   readAt: DateTime
   clearReadAt: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateNotificationPreferenceInput is used for update NotificationPreference object.
@@ -143883,8 +139666,6 @@ input UpdateNotificationPreferenceInput {
   """
   metadata: Map
   clearMetadata: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   notificationTemplateID: ID
   clearNotificationTemplate: Boolean
 }
@@ -144027,8 +139808,6 @@ input UpdateOauthGrantInput {
   """
   revokedReason: String
   clearRevokedReason: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateOrgMembershipInput is used for update OrgMembership object.
@@ -144096,8 +139875,6 @@ input UpdateOrganizationBrandingSettingInput {
   """
   fontFamily: String
   clearFontFamily: Boolean
-  organizationID: ID
-  clearOrganization: Boolean
 }
 """
 UpdateOrganizationInput is used for update Organization object.
@@ -144375,13 +140152,9 @@ input UpdateOrganizationInput {
   addWorkflowManagerIDs: [ID!]
   removeWorkflowManagerIDs: [ID!]
   clearWorkflowManager: Boolean
-  settingID: ID
-  clearSetting: Boolean
   addPersonalAccessTokenIDs: [ID!]
   removePersonalAccessTokenIDs: [ID!]
   clearPersonalAccessTokens: Boolean
-  brandingSettingID: ID
-  clearBrandingSetting: Boolean
   addFileIDs: [ID!]
   removeFileIDs: [ID!]
   clearFiles: Boolean
@@ -144547,8 +140320,6 @@ input UpdateOrganizationSettingInput {
   """
   pendingDeletionAt: DateTime
   clearPendingDeletionAt: Boolean
-  organizationID: ID
-  clearOrganization: Boolean
   addFileIDs: [ID!]
   removeFileIDs: [ID!]
   clearFiles: Boolean
@@ -145041,8 +140812,6 @@ input UpdateProcedureInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -145196,8 +140965,6 @@ input UpdateProgramInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -145500,8 +141267,6 @@ input UpdateReportInput {
   status: ReportReportStatus
   visibility: ReportReportVisibility
   clearVisibility: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -146014,8 +141779,6 @@ input UpdateSLADefinitionInput {
   remediation service level agreement in days for the severity level
   """
   slaDays: Int
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -146205,8 +141968,6 @@ input UpdateShareLinkInput {
   """
   revokedAt: Time
   clearRevokedAt: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateStandardInput is used for update Standard object.
@@ -146299,8 +142060,6 @@ input UpdateStandardInput {
   """
   version: String
   clearVersion: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addControlIDs: [ID!]
   removeControlIDs: [ID!]
   clearControls: Boolean
@@ -146640,8 +142399,6 @@ input UpdateSubscriberInput {
   indicates if the subscriber has unsubscribed from communications
   """
   unsubscribed: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addEventIDs: [ID!]
   removeEventIDs: [ID!]
   clearEvents: Boolean
@@ -146785,8 +142542,6 @@ input UpdateTagDefinitionInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateTaskInput is used for update Task object.
@@ -147217,8 +142972,6 @@ input UpdateTrustCenterInput {
   """
   subprocessorURL: String
   clearSubprocessorURL: Boolean
-  ownerID: ID
-  clearOwner: Boolean
   addBlockedGroupIDs: [ID!]
   removeBlockedGroupIDs: [ID!]
   clearBlockedGroups: Boolean
@@ -147648,7 +143401,6 @@ input UpdateUserInput {
   addTfaSettingIDs: [ID!]
   removeTfaSettingIDs: [ID!]
   clearTfaSettings: Boolean
-  settingID: ID
   addSubscriberIDs: [ID!]
   removeSubscriberIDs: [ID!]
   clearSubscribers: Boolean
@@ -147762,8 +143514,6 @@ input UpdateUserSettingInput {
   """
   isTfaEnabled: Boolean
   clearIsTfaEnabled: Boolean
-  userID: ID
-  clearUser: Boolean
   defaultOrgID: ID
   clearDefaultOrg: Boolean
 }
@@ -147850,8 +143600,6 @@ input UpdateVendorScoringConfigInput {
   org-custom risk rating threshold overrides; system defaults from models.DefaultRiskThresholds are merged at read time via RiskThresholdsConfig.All()
   """
   riskThresholds: RiskThresholdsConfig
-  ownerID: ID
-  clearOwner: Boolean
   addVendorRiskScoreIDs: [ID!]
   removeVendorRiskScoreIDs: [ID!]
   clearVendorRiskScores: Boolean
@@ -148378,27 +144126,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for PersonalAccessTokens returned from the connection.
     """
     orderBy: [PersonalAccessTokenOrder!]
-
     """
     Filtering options for PersonalAccessTokens returned from the connection.
     """
@@ -148409,27 +144152,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TFASettings returned from the connection.
     """
     orderBy: [TFASettingOrder!]
-
     """
     Filtering options for TFASettings returned from the connection.
     """
@@ -148441,27 +144179,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subscribers returned from the connection.
     """
     orderBy: [SubscriberOrder!]
-
     """
     Filtering options for Subscribers returned from the connection.
     """
@@ -148472,27 +144205,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -148503,27 +144231,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Organizations returned from the connection.
     """
     orderBy: [OrganizationOrder!]
-
     """
     Filtering options for Organizations returned from the connection.
     """
@@ -148534,27 +144257,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Webauthns returned from the connection.
     """
     orderBy: WebauthnOrder
-
     """
     Filtering options for Webauthns returned from the connection.
     """
@@ -148566,27 +144284,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Events returned from the connection.
     """
     orderBy: [EventOrder!]
-
     """
     Filtering options for Events returned from the connection.
     """
@@ -148597,27 +144310,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -148628,27 +144336,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Campaigns returned from the connection.
     """
     orderBy: [CampaignOrder!]
-
     """
     Filtering options for Campaigns returned from the connection.
     """
@@ -148659,27 +144362,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for CampaignTargets returned from the connection.
     """
     orderBy: [CampaignTargetOrder!]
-
     """
     Filtering options for CampaignTargets returned from the connection.
     """
@@ -148690,27 +144388,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -148721,27 +144414,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -148752,27 +144440,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -148783,27 +144466,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -148814,27 +144492,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -148845,27 +144518,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reports returned from the connection.
     """
     orderBy: [ReportOrder!]
-
     """
     Filtering options for Reports returned from the connection.
     """
@@ -148876,27 +144544,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reports returned from the connection.
     """
     orderBy: [ReportOrder!]
-
     """
     Filtering options for Reports returned from the connection.
     """
@@ -148907,27 +144570,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Platforms returned from the connection.
     """
     orderBy: [PlatformOrder!]
-
     """
     Filtering options for Platforms returned from the connection.
     """
@@ -148938,27 +144596,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IdentityHolders returned from the connection.
     """
     orderBy: [IdentityHolderOrder!]
-
     """
     Filtering options for IdentityHolders returned from the connection.
     """
@@ -148969,27 +144622,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for GroupMemberships returned from the connection.
     """
     orderBy: [GroupMembershipOrder!]
-
     """
     Filtering options for GroupMemberships returned from the connection.
     """
@@ -149000,27 +144648,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for OrgMemberships returned from the connection.
     """
     orderBy: [OrgMembershipOrder!]
-
     """
     Filtering options for OrgMemberships returned from the connection.
     """
@@ -149031,27 +144674,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ProgramMemberships returned from the connection.
     """
     orderBy: [ProgramMembershipOrder!]
-
     """
     Filtering options for ProgramMemberships returned from the connection.
     """
@@ -149062,27 +144700,22 @@ type User implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ReportMemberships returned from the connection.
     """
     orderBy: [ReportMembershipOrder!]
-
     """
     Filtering options for ReportMemberships returned from the connection.
     """
@@ -149981,27 +145614,22 @@ type VendorRiskScore implements Node @modules(names: ["entity_management_module"
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -150512,27 +146140,22 @@ type VendorScoringConfig implements Node @modules(names: ["entity_management_mod
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for VendorRiskScores returned from the connection.
     """
     orderBy: [VendorRiskScoreOrder!]
-
     """
     Filtering options for VendorRiskScores returned from the connection.
     """
@@ -151020,27 +146643,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -151052,27 +146670,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -151083,27 +146696,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -151114,27 +146722,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -151157,27 +146760,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Integrations returned from the connection.
     """
     orderBy: [IntegrationOrder!]
-
     """
     Filtering options for Integrations returned from the connection.
     """
@@ -151188,27 +146786,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Findings returned from the connection.
     """
     orderBy: [FindingOrder!]
-
     """
     Filtering options for Findings returned from the connection.
     """
@@ -151219,27 +146812,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for ActionPlans returned from the connection.
     """
     orderBy: [ActionPlanOrder!]
-
     """
     Filtering options for ActionPlans returned from the connection.
     """
@@ -151250,27 +146838,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Controls returned from the connection.
     """
     orderBy: [ControlOrder!]
-
     """
     Filtering options for Controls returned from the connection.
     """
@@ -151281,27 +146864,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Subcontrols returned from the connection.
     """
     orderBy: [SubcontrolOrder!]
-
     """
     Filtering options for Subcontrols returned from the connection.
     """
@@ -151312,27 +146890,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Risks returned from the connection.
     """
     orderBy: [RiskOrder!]
-
     """
     Filtering options for Risks returned from the connection.
     """
@@ -151343,27 +146916,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Programs returned from the connection.
     """
     orderBy: [ProgramOrder!]
-
     """
     Filtering options for Programs returned from the connection.
     """
@@ -151374,27 +146942,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Assets returned from the connection.
     """
     orderBy: [AssetOrder!]
-
     """
     Filtering options for Assets returned from the connection.
     """
@@ -151405,27 +146968,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Entities returned from the connection.
     """
     orderBy: [EntityOrder!]
-
     """
     Filtering options for Entities returned from the connection.
     """
@@ -151436,27 +146994,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Scans returned from the connection.
     """
     orderBy: [ScanOrder!]
-
     """
     Filtering options for Scans returned from the connection.
     """
@@ -151467,27 +147020,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Tasks returned from the connection.
     """
     orderBy: [TaskOrder!]
-
     """
     Filtering options for Tasks returned from the connection.
     """
@@ -151498,27 +147046,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Remediations returned from the connection.
     """
     orderBy: [RemediationOrder!]
-
     """
     Filtering options for Remediations returned from the connection.
     """
@@ -151529,27 +147072,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Reviews returned from the connection.
     """
     orderBy: [ReviewOrder!]
-
     """
     Filtering options for Reviews returned from the connection.
     """
@@ -151560,27 +147098,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Notes returned from the connection.
     """
     orderBy: [NoteOrder!]
-
     """
     Filtering options for Notes returned from the connection.
     """
@@ -151591,27 +147124,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Files returned from the connection.
     """
     orderBy: [FileOrder!]
-
     """
     Filtering options for Files returned from the connection.
     """
@@ -151622,27 +147150,22 @@ type Vulnerability implements Node @modules(names: ["vulnerability_management_mo
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """
@@ -153066,27 +148589,22 @@ type WorkflowAssignment implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowAssignmentTargets returned from the connection.
     """
     orderBy: [WorkflowAssignmentTargetOrder!]
-
     """
     Filtering options for WorkflowAssignmentTargets returned from the connection.
     """
@@ -153834,27 +149352,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -153865,27 +149378,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -153896,27 +149404,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -153927,27 +149430,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for TagDefinitions returned from the connection.
     """
     orderBy: [TagDefinitionOrder!]
-
     """
     Filtering options for TagDefinitions returned from the connection.
     """
@@ -153958,27 +149456,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -153989,27 +149482,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for NotificationTemplates returned from the connection.
     """
     orderBy: [NotificationTemplateOrder!]
-
     """
     Filtering options for NotificationTemplates returned from the connection.
     """
@@ -154020,27 +149508,22 @@ type WorkflowDefinition implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EmailTemplates returned from the connection.
     """
     orderBy: [EmailTemplateOrder!]
-
     """
     Filtering options for EmailTemplates returned from the connection.
     """
@@ -154837,27 +150320,22 @@ type WorkflowInstance implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowAssignments returned from the connection.
     """
     orderBy: [WorkflowAssignmentOrder!]
-
     """
     Filtering options for WorkflowAssignments returned from the connection.
     """
@@ -154868,27 +150346,22 @@ type WorkflowInstance implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowEvents returned from the connection.
     """
     orderBy: [WorkflowEventOrder!]
-
     """
     Filtering options for WorkflowEvents returned from the connection.
     """
@@ -154899,27 +150372,22 @@ type WorkflowInstance implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EmailTemplates returned from the connection.
     """
     orderBy: [EmailTemplateOrder!]
-
     """
     Filtering options for EmailTemplates returned from the connection.
     """
@@ -154930,27 +150398,22 @@ type WorkflowInstance implements Node @modules(names: ["workflow_addon"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for WorkflowObjectRefs returned from the connection.
     """
     orderBy: [WorkflowObjectRefOrder!]
-
     """
     Filtering options for WorkflowObjectRefs returned from the connection.
     """

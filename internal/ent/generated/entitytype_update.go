@@ -14,7 +14,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -142,26 +141,6 @@ func (_u *EntityTypeUpdate) ClearTags() *EntityTypeUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *EntityTypeUpdate) SetOwnerID(v string) *EntityTypeUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *EntityTypeUpdate) SetNillableOwnerID(v *string) *EntityTypeUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *EntityTypeUpdate) ClearOwnerID() *EntityTypeUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *EntityTypeUpdate) SetInternalNotes(v string) *EntityTypeUpdate {
 	_u.mutation.SetInternalNotes(v)
@@ -216,11 +195,6 @@ func (_u *EntityTypeUpdate) SetNillableName(v *string) *EntityTypeUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *EntityTypeUpdate) SetOwner(v *Organization) *EntityTypeUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEntityIDs adds the "entities" edge to the Entity entity by IDs.
 func (_u *EntityTypeUpdate) AddEntityIDs(ids ...string) *EntityTypeUpdate {
 	_u.mutation.AddEntityIDs(ids...)
@@ -239,12 +213,6 @@ func (_u *EntityTypeUpdate) AddEntities(v ...*Entity) *EntityTypeUpdate {
 // Mutation returns the EntityTypeMutation object of the builder.
 func (_u *EntityTypeUpdate) Mutation() *EntityTypeMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *EntityTypeUpdate) ClearOwner() *EntityTypeUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEntities clears all "entities" edges to the Entity entity.
@@ -402,35 +370,6 @@ func (_u *EntityTypeUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(entitytype.FieldName, field.TypeString, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   entitytype.OwnerTable,
-			Columns: []string{entitytype.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   entitytype.OwnerTable,
-			Columns: []string{entitytype.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EntitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -609,26 +548,6 @@ func (_u *EntityTypeUpdateOne) ClearTags() *EntityTypeUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *EntityTypeUpdateOne) SetOwnerID(v string) *EntityTypeUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *EntityTypeUpdateOne) SetNillableOwnerID(v *string) *EntityTypeUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *EntityTypeUpdateOne) ClearOwnerID() *EntityTypeUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *EntityTypeUpdateOne) SetInternalNotes(v string) *EntityTypeUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -683,11 +602,6 @@ func (_u *EntityTypeUpdateOne) SetNillableName(v *string) *EntityTypeUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *EntityTypeUpdateOne) SetOwner(v *Organization) *EntityTypeUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEntityIDs adds the "entities" edge to the Entity entity by IDs.
 func (_u *EntityTypeUpdateOne) AddEntityIDs(ids ...string) *EntityTypeUpdateOne {
 	_u.mutation.AddEntityIDs(ids...)
@@ -706,12 +620,6 @@ func (_u *EntityTypeUpdateOne) AddEntities(v ...*Entity) *EntityTypeUpdateOne {
 // Mutation returns the EntityTypeMutation object of the builder.
 func (_u *EntityTypeUpdateOne) Mutation() *EntityTypeMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *EntityTypeUpdateOne) ClearOwner() *EntityTypeUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEntities clears all "entities" edges to the Entity entity.
@@ -899,35 +807,6 @@ func (_u *EntityTypeUpdateOne) sqlSave(ctx context.Context) (_node *EntityType, 
 	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(entitytype.FieldName, field.TypeString, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   entitytype.OwnerTable,
-			Columns: []string{entitytype.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   entitytype.OwnerTable,
-			Columns: []string{entitytype.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EntitiesCleared() {
 		edge := &sqlgraph.EdgeSpec{
