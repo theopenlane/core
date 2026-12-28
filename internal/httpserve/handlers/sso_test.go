@@ -318,8 +318,6 @@ func TestSSOInitiateHandler(t *testing.T) {
 	}).Save(ctx)
 	assert.NilError(t, err)
 
-	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ctx))
-
 	assert.Assert(t, len(org.SlugName) > 0, "the organization create hook should derive a slug from the name")
 
 	// a known slug resolves the organization and returns the IdP redirect plus the flow cookies
@@ -448,10 +446,6 @@ func TestSSOLoginAndCallback(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).SaveX(ctx)
-
-	suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		ExecX(ctx)
 
 	ctxTargetOrg := auth.NewTestContextWithOrgID(ssoUser.ID, org.ID)
 	ctxTargetOrg = auth.WithInternalOperationContext(ctxTargetOrg)
@@ -623,7 +617,6 @@ func (suite *HandlerTestSuite) ssoJITScenario(t *testing.T, sc ssoScenario) (boo
 	assert.NilError(t, err)
 
 	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
 		SetIdentityProviderAuthTested(true).
 		Exec(ctx))
 
@@ -740,7 +733,6 @@ func TestSSOCallbackJITProvisioning(t *testing.T) {
 
 	// mark the connection tested, then enforce SSO; JIT provisioning is left at its enabled default
 	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
 		SetIdentityProviderAuthTested(true).
 		Exec(ctx))
 	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).

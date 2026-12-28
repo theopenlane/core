@@ -43837,8 +43837,6 @@ type UpdateGroupInput struct {
 	AddRemediationBlockedGroupIDs              []string                      `json:"addRemediationBlockedGroupIDs,omitempty"`
 	RemoveRemediationBlockedGroupIDs           []string                      `json:"removeRemediationBlockedGroupIDs,omitempty"`
 	ClearRemediationBlockedGroups              *bool                         `json:"clearRemediationBlockedGroups,omitempty"`
-	SettingID                                  *string                       `json:"settingID,omitempty"`
-	ClearSetting                               *bool                         `json:"clearSetting,omitempty"`
 	AddEventIDs                                []string                      `json:"addEventIDs,omitempty"`
 	RemoveEventIDs                             []string                      `json:"removeEventIDs,omitempty"`
 	ClearEvents                                *bool                         `json:"clearEvents,omitempty"`
@@ -43887,10 +43885,8 @@ type UpdateGroupSettingInput struct {
 	SyncToSlack      *bool `json:"syncToSlack,omitempty"`
 	ClearSyncToSlack *bool `json:"clearSyncToSlack,omitempty"`
 	// whether to sync group members to github groups
-	SyncToGithub      *bool   `json:"syncToGithub,omitempty"`
-	ClearSyncToGithub *bool   `json:"clearSyncToGithub,omitempty"`
-	GroupID           *string `json:"groupID,omitempty"`
-	ClearGroup        *bool   `json:"clearGroup,omitempty"`
+	SyncToGithub      *bool `json:"syncToGithub,omitempty"`
+	ClearSyncToGithub *bool `json:"clearSyncToGithub,omitempty"`
 }
 
 // UpdateHushInput is used for update Hush object.
@@ -44634,10 +44630,8 @@ type UpdateOrganizationBrandingSettingInput struct {
 	TextColor      *string `json:"textColor,omitempty"`
 	ClearTextColor *bool   `json:"clearTextColor,omitempty"`
 	// the font family of the Organization
-	FontFamily        *string `json:"fontFamily,omitempty"`
-	ClearFontFamily   *bool   `json:"clearFontFamily,omitempty"`
-	OrganizationID    *string `json:"organizationID,omitempty"`
-	ClearOrganization *bool   `json:"clearOrganization,omitempty"`
+	FontFamily      *string `json:"fontFamily,omitempty"`
+	ClearFontFamily *bool   `json:"clearFontFamily,omitempty"`
 }
 
 // UpdateOrganizationInput is used for update Organization object.
@@ -44904,13 +44898,9 @@ type UpdateOrganizationInput struct {
 	AddWorkflowManagerIDs                      []string                        `json:"addWorkflowManagerIDs,omitempty"`
 	RemoveWorkflowManagerIDs                   []string                        `json:"removeWorkflowManagerIDs,omitempty"`
 	ClearWorkflowManager                       *bool                           `json:"clearWorkflowManager,omitempty"`
-	SettingID                                  *string                         `json:"settingID,omitempty"`
-	ClearSetting                               *bool                           `json:"clearSetting,omitempty"`
 	AddPersonalAccessTokenIDs                  []string                        `json:"addPersonalAccessTokenIDs,omitempty"`
 	RemovePersonalAccessTokenIDs               []string                        `json:"removePersonalAccessTokenIDs,omitempty"`
 	ClearPersonalAccessTokens                  *bool                           `json:"clearPersonalAccessTokens,omitempty"`
-	BrandingSettingID                          *string                         `json:"brandingSettingID,omitempty"`
-	ClearBrandingSetting                       *bool                           `json:"clearBrandingSetting,omitempty"`
 	AddFileIDs                                 []string                        `json:"addFileIDs,omitempty"`
 	RemoveFileIDs                              []string                        `json:"removeFileIDs,omitempty"`
 	ClearFiles                                 *bool                           `json:"clearFiles,omitempty"`
@@ -45022,8 +45012,6 @@ type UpdateOrganizationSettingInput struct {
 	// when will this organization be deleted? usually this is after org has not added a payment method after n period
 	PendingDeletionAt      *models.DateTime `json:"pendingDeletionAt,omitempty"`
 	ClearPendingDeletionAt *bool            `json:"clearPendingDeletionAt,omitempty"`
-	OrganizationID         *string          `json:"organizationID,omitempty"`
-	ClearOrganization      *bool            `json:"clearOrganization,omitempty"`
 	AddFileIDs             []string         `json:"addFileIDs,omitempty"`
 	RemoveFileIDs          []string         `json:"removeFileIDs,omitempty"`
 	ClearFiles             *bool            `json:"clearFiles,omitempty"`
@@ -47337,7 +47325,6 @@ type UpdateUserInput struct {
 	AddTfaSettingIDs               []string `json:"addTfaSettingIDs,omitempty"`
 	RemoveTfaSettingIDs            []string `json:"removeTfaSettingIDs,omitempty"`
 	ClearTfaSettings               *bool    `json:"clearTfaSettings,omitempty"`
-	SettingID                      *string  `json:"settingID,omitempty"`
 	AddSubscriberIDs               []string `json:"addSubscriberIDs,omitempty"`
 	RemoveSubscriberIDs            []string `json:"removeSubscriberIDs,omitempty"`
 	ClearSubscribers               *bool    `json:"clearSubscribers,omitempty"`
@@ -47430,8 +47417,6 @@ type UpdateUserSettingInput struct {
 	// whether the user has two factor authentication enabled
 	IsTfaEnabled      *bool   `json:"isTfaEnabled,omitempty"`
 	ClearIsTfaEnabled *bool   `json:"clearIsTfaEnabled,omitempty"`
-	UserID            *string `json:"userID,omitempty"`
-	ClearUser         *bool   `json:"clearUser,omitempty"`
 	DefaultOrgID      *string `json:"defaultOrgID,omitempty"`
 	ClearDefaultOrg   *bool   `json:"clearDefaultOrg,omitempty"`
 }

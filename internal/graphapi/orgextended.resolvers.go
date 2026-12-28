@@ -265,10 +265,9 @@ func (r *updateOrganizationInputResolver) UpdateOrgSettings(ctx context.Context,
 
 	c := withTransactionalMutation(ctx)
 
-	// get setting ID to Update, always the organization's own setting
-	settingID, err := orgSettingID(ctx, *orgID, obj.SettingID)
+	settingID, err := c.Organization.Query().Where(entorg.ID(*orgID)).QuerySetting().OnlyID(ctx)
 	if err != nil {
-		return err
+		return parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "organization"})
 	}
 
 	if err := c.OrganizationSetting.UpdateOneID(settingID).SetInput(*data).Exec(ctx); err != nil {

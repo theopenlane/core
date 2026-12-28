@@ -45,11 +45,6 @@ func TestGoogleLoginHandlerSSOEnforced(t *testing.T) {
 	}).Save(ownerCtx)
 	assert.Check(t, err)
 
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(ownerCtx)
-	assert.Check(t, err)
-
 	suite.enforceSSOOnSetting(ownerCtx, setting.ID)
 
 	testUser := suite.userBuilderWithInput(ctx, &userInput{
@@ -102,11 +97,6 @@ func TestGoogleLoginHandlerSSOEnforcedOwnerBypass(t *testing.T) {
 	}).Save(ownerCtx)
 	assert.Check(t, err)
 
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(ownerCtx)
-	assert.Check(t, err)
-
 	suite.enforceSSOOnSetting(ownerCtx, setting.ID)
 
 	// user is set as owner by default
@@ -146,11 +136,6 @@ func TestGoogleLoginHandlerTFAEnforced(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(ownerCtx)
-	assert.Check(t, err)
-
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(ownerCtx)
 	assert.Check(t, err)
 
 	tfaenabled := false
@@ -210,11 +195,6 @@ func TestGithubLoginHandlerTFAEnforced(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(ownerCtx)
-	assert.Check(t, err)
-
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(ownerCtx)
 	assert.Check(t, err)
 
 	tfaenabled := false

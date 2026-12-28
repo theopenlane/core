@@ -24,7 +24,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/finding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/groupmembership"
-	"github.com/theopenlane/core/v2/internal/ent/generated/groupsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integration"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
@@ -1244,25 +1243,6 @@ func (_u *GroupUpdate) AddRemediationBlockedGroups(v ...*Remediation) *GroupUpda
 	return _u.AddRemediationBlockedGroupIDs(ids...)
 }
 
-// SetSettingID sets the "setting" edge to the GroupSetting entity by ID.
-func (_u *GroupUpdate) SetSettingID(id string) *GroupUpdate {
-	_u.mutation.SetSettingID(id)
-	return _u
-}
-
-// SetNillableSettingID sets the "setting" edge to the GroupSetting entity by ID if the given value is not nil.
-func (_u *GroupUpdate) SetNillableSettingID(id *string) *GroupUpdate {
-	if id != nil {
-		_u = _u.SetSettingID(*id)
-	}
-	return _u
-}
-
-// SetSetting sets the "setting" edge to the GroupSetting entity.
-func (_u *GroupUpdate) SetSetting(v *GroupSetting) *GroupUpdate {
-	return _u.SetSettingID(v.ID)
-}
-
 // AddUserIDs adds the "users" edge to the User entity by IDs.
 func (_u *GroupUpdate) AddUserIDs(ids ...string) *GroupUpdate {
 	_u.mutation.AddUserIDs(ids...)
@@ -2386,12 +2366,6 @@ func (_u *GroupUpdate) RemoveRemediationBlockedGroups(v ...*Remediation) *GroupU
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRemediationBlockedGroupIDs(ids...)
-}
-
-// ClearSetting clears the "setting" edge to the GroupSetting entity.
-func (_u *GroupUpdate) ClearSetting() *GroupUpdate {
-	_u.mutation.ClearSetting()
-	return _u
 }
 
 // ClearUsers clears all "users" edges to the User entity.
@@ -4907,35 +4881,6 @@ func (_u *GroupUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   group.SettingTable,
-			Columns: []string{group.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(groupsetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   group.SettingTable,
-			Columns: []string{group.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(groupsetting.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.UsersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -6599,25 +6544,6 @@ func (_u *GroupUpdateOne) AddRemediationBlockedGroups(v ...*Remediation) *GroupU
 	return _u.AddRemediationBlockedGroupIDs(ids...)
 }
 
-// SetSettingID sets the "setting" edge to the GroupSetting entity by ID.
-func (_u *GroupUpdateOne) SetSettingID(id string) *GroupUpdateOne {
-	_u.mutation.SetSettingID(id)
-	return _u
-}
-
-// SetNillableSettingID sets the "setting" edge to the GroupSetting entity by ID if the given value is not nil.
-func (_u *GroupUpdateOne) SetNillableSettingID(id *string) *GroupUpdateOne {
-	if id != nil {
-		_u = _u.SetSettingID(*id)
-	}
-	return _u
-}
-
-// SetSetting sets the "setting" edge to the GroupSetting entity.
-func (_u *GroupUpdateOne) SetSetting(v *GroupSetting) *GroupUpdateOne {
-	return _u.SetSettingID(v.ID)
-}
-
 // AddUserIDs adds the "users" edge to the User entity by IDs.
 func (_u *GroupUpdateOne) AddUserIDs(ids ...string) *GroupUpdateOne {
 	_u.mutation.AddUserIDs(ids...)
@@ -7741,12 +7667,6 @@ func (_u *GroupUpdateOne) RemoveRemediationBlockedGroups(v ...*Remediation) *Gro
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRemediationBlockedGroupIDs(ids...)
-}
-
-// ClearSetting clears the "setting" edge to the GroupSetting entity.
-func (_u *GroupUpdateOne) ClearSetting() *GroupUpdateOne {
-	_u.mutation.ClearSetting()
-	return _u
 }
 
 // ClearUsers clears all "users" edges to the User entity.
@@ -10285,35 +10205,6 @@ func (_u *GroupUpdateOne) sqlSave(ctx context.Context) (_node *Group, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(remediation.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.SettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   group.SettingTable,
-			Columns: []string{group.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(groupsetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   group.SettingTable,
-			Columns: []string{group.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(groupsetting.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

@@ -56,8 +56,6 @@ func (suite *HandlerTestSuite) createConsentingOrg(ctx context.Context) *ent.Org
 	}).Save(ctx)
 	assert.NilError(t, err)
 
-	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ctx))
-
 	return org
 }
 
@@ -223,8 +221,6 @@ func TestSupportAccessRejectsNonConsentingOrg(t *testing.T) {
 		SettingID: &setting.ID,
 	}).Save(ctx)
 	assert.NilError(t, err)
-
-	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ctx))
 
 	body, _ := json.Marshal(models.LoginRequest{
 		Username:             "support@theopenlane.io",

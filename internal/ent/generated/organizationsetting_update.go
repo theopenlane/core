@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
@@ -279,26 +278,6 @@ func (_u *OrganizationSettingUpdate) SetNillableGeoLocation(v *enums.Region) *Or
 // ClearGeoLocation clears the value of the "geo_location" field.
 func (_u *OrganizationSettingUpdate) ClearGeoLocation() *OrganizationSettingUpdate {
 	_u.mutation.ClearGeoLocation()
-	return _u
-}
-
-// SetOrganizationID sets the "organization_id" field.
-func (_u *OrganizationSettingUpdate) SetOrganizationID(v string) *OrganizationSettingUpdate {
-	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationSettingUpdate) SetNillableOrganizationID(v *string) *OrganizationSettingUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
-// ClearOrganizationID clears the value of the "organization_id" field.
-func (_u *OrganizationSettingUpdate) ClearOrganizationID() *OrganizationSettingUpdate {
-	_u.mutation.ClearOrganizationID()
 	return _u
 }
 
@@ -706,11 +685,6 @@ func (_u *OrganizationSettingUpdate) ClearPendingDeletionAt() *OrganizationSetti
 	return _u
 }
 
-// SetOrganization sets the "organization" edge to the Organization entity.
-func (_u *OrganizationSettingUpdate) SetOrganization(v *Organization) *OrganizationSettingUpdate {
-	return _u.SetOrganizationID(v.ID)
-}
-
 // AddFileIDs adds the "files" edge to the File entity by IDs.
 func (_u *OrganizationSettingUpdate) AddFileIDs(ids ...string) *OrganizationSettingUpdate {
 	_u.mutation.AddFileIDs(ids...)
@@ -729,12 +703,6 @@ func (_u *OrganizationSettingUpdate) AddFiles(v ...*File) *OrganizationSettingUp
 // Mutation returns the OrganizationSettingMutation object of the builder.
 func (_u *OrganizationSettingUpdate) Mutation() *OrganizationSettingMutation {
 	return _u.mutation
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (_u *OrganizationSettingUpdate) ClearOrganization() *OrganizationSettingUpdate {
-	_u.mutation.ClearOrganization()
-	return _u
 }
 
 // ClearFiles clears all "files" edges to the File entity.
@@ -1094,35 +1062,6 @@ func (_u *OrganizationSettingUpdate) sqlSave(ctx context.Context) (_node int, er
 	if _u.mutation.PendingDeletionAtCleared() {
 		_spec.ClearField(organizationsetting.FieldPendingDeletionAt, field.TypeTime)
 	}
-	if _u.mutation.OrganizationCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationsetting.OrganizationTable,
-			Columns: []string{organizationsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OrganizationIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationsetting.OrganizationTable,
-			Columns: []string{organizationsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.FilesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -1435,26 +1374,6 @@ func (_u *OrganizationSettingUpdateOne) SetNillableGeoLocation(v *enums.Region) 
 // ClearGeoLocation clears the value of the "geo_location" field.
 func (_u *OrganizationSettingUpdateOne) ClearGeoLocation() *OrganizationSettingUpdateOne {
 	_u.mutation.ClearGeoLocation()
-	return _u
-}
-
-// SetOrganizationID sets the "organization_id" field.
-func (_u *OrganizationSettingUpdateOne) SetOrganizationID(v string) *OrganizationSettingUpdateOne {
-	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationSettingUpdateOne) SetNillableOrganizationID(v *string) *OrganizationSettingUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
-// ClearOrganizationID clears the value of the "organization_id" field.
-func (_u *OrganizationSettingUpdateOne) ClearOrganizationID() *OrganizationSettingUpdateOne {
-	_u.mutation.ClearOrganizationID()
 	return _u
 }
 
@@ -1862,11 +1781,6 @@ func (_u *OrganizationSettingUpdateOne) ClearPendingDeletionAt() *OrganizationSe
 	return _u
 }
 
-// SetOrganization sets the "organization" edge to the Organization entity.
-func (_u *OrganizationSettingUpdateOne) SetOrganization(v *Organization) *OrganizationSettingUpdateOne {
-	return _u.SetOrganizationID(v.ID)
-}
-
 // AddFileIDs adds the "files" edge to the File entity by IDs.
 func (_u *OrganizationSettingUpdateOne) AddFileIDs(ids ...string) *OrganizationSettingUpdateOne {
 	_u.mutation.AddFileIDs(ids...)
@@ -1885,12 +1799,6 @@ func (_u *OrganizationSettingUpdateOne) AddFiles(v ...*File) *OrganizationSettin
 // Mutation returns the OrganizationSettingMutation object of the builder.
 func (_u *OrganizationSettingUpdateOne) Mutation() *OrganizationSettingMutation {
 	return _u.mutation
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (_u *OrganizationSettingUpdateOne) ClearOrganization() *OrganizationSettingUpdateOne {
-	_u.mutation.ClearOrganization()
-	return _u
 }
 
 // ClearFiles clears all "files" edges to the File entity.
@@ -2279,35 +2187,6 @@ func (_u *OrganizationSettingUpdateOne) sqlSave(ctx context.Context) (_node *Org
 	}
 	if _u.mutation.PendingDeletionAtCleared() {
 		_spec.ClearField(organizationsetting.FieldPendingDeletionAt, field.TypeTime)
-	}
-	if _u.mutation.OrganizationCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationsetting.OrganizationTable,
-			Columns: []string{organizationsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OrganizationIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationsetting.OrganizationTable,
-			Columns: []string{organizationsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.FilesCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -12313,8 +12313,6 @@ type UpdateGroupInput struct {
 	ClearRemediationBlockedGroups              bool
 	AddRemediationBlockedGroupIDs              []string `json:"add_remediation_blocked_group_ids,omitempty"`
 	RemoveRemediationBlockedGroupIDs           []string `json:"remove_remediation_blocked_group_ids,omitempty"`
-	ClearSetting                               bool
-	SettingID                                  *string `json:"setting_id,omitempty"`
 	ClearEvents                                bool
 	AddEventIDs                                []string `json:"add_event_ids,omitempty"`
 	RemoveEventIDs                             []string `json:"remove_event_ids,omitempty"`
@@ -12831,12 +12829,6 @@ func (i *UpdateGroupInput) Mutate(m *GroupMutation) {
 	if v := i.RemoveRemediationBlockedGroupIDs; len(v) > 0 {
 		m.RemoveRemediationBlockedGroupIDs(v...)
 	}
-	if i.ClearSetting {
-		m.ClearSetting()
-	}
-	if v := i.SettingID; v != nil {
-		m.SetSettingID(*v)
-	}
 	if i.ClearEvents {
 		m.ClearEvents()
 	}
@@ -13015,8 +13007,6 @@ type UpdateGroupSettingInput struct {
 	SyncToSlack       *bool `json:"sync_to_slack,omitempty"`
 	ClearSyncToGithub bool
 	SyncToGithub      *bool `json:"sync_to_github,omitempty"`
-	ClearGroup        bool
-	GroupID           *string `json:"group_id,omitempty"`
 }
 
 // Mutate applies the UpdateGroupSettingInput on the GroupSettingMutation builder.
@@ -13038,12 +13028,6 @@ func (i *UpdateGroupSettingInput) Mutate(m *GroupSettingMutation) {
 	}
 	if v := i.SyncToGithub; v != nil {
 		m.SetSyncToGithub(*v)
-	}
-	if i.ClearGroup {
-		m.ClearGroup()
-	}
-	if v := i.GroupID; v != nil {
-		m.SetGroupID(*v)
 	}
 }
 
@@ -17275,13 +17259,9 @@ type UpdateOrganizationInput struct {
 	ClearWorkflowManager                       bool
 	AddWorkflowManagerIDs                      []string `json:"add_workflow_manager_ids,omitempty"`
 	RemoveWorkflowManagerIDs                   []string `json:"remove_workflow_manager_ids,omitempty"`
-	ClearSetting                               bool
-	SettingID                                  *string `json:"setting_id,omitempty"`
 	ClearPersonalAccessTokens                  bool
 	AddPersonalAccessTokenIDs                  []string `json:"add_personal_access_token_ids,omitempty"`
 	RemovePersonalAccessTokenIDs               []string `json:"remove_personal_access_token_ids,omitempty"`
-	ClearBrandingSetting                       bool
-	BrandingSettingID                          *string `json:"branding_setting_id,omitempty"`
 	ClearFiles                                 bool
 	AddFileIDs                                 []string `json:"add_file_ids,omitempty"`
 	RemoveFileIDs                              []string `json:"remove_file_ids,omitempty"`
@@ -18071,12 +18051,6 @@ func (i *UpdateOrganizationInput) Mutate(m *OrganizationMutation) {
 	if v := i.RemoveWorkflowManagerIDs; len(v) > 0 {
 		m.RemoveWorkflowManagerIDs(v...)
 	}
-	if i.ClearSetting {
-		m.ClearSetting()
-	}
-	if v := i.SettingID; v != nil {
-		m.SetSettingID(*v)
-	}
 	if i.ClearPersonalAccessTokens {
 		m.ClearPersonalAccessTokens()
 	}
@@ -18085,12 +18059,6 @@ func (i *UpdateOrganizationInput) Mutate(m *OrganizationMutation) {
 	}
 	if v := i.RemovePersonalAccessTokenIDs; len(v) > 0 {
 		m.RemovePersonalAccessTokenIDs(v...)
-	}
-	if i.ClearBrandingSetting {
-		m.ClearBrandingSetting()
-	}
-	if v := i.BrandingSettingID; v != nil {
-		m.SetBrandingSettingID(*v)
 	}
 	if i.ClearFiles {
 		m.ClearFiles()
@@ -18214,8 +18182,6 @@ type UpdateOrganizationBrandingSettingInput struct {
 	TextColor            *string `json:"text_color,omitempty"`
 	ClearFontFamily      bool
 	FontFamily           *string `json:"font_family,omitempty"`
-	ClearOrganization    bool
-	OrganizationID       *string `json:"organization_id,omitempty"`
 }
 
 // Mutate applies the UpdateOrganizationBrandingSettingInput on the OrganizationBrandingSettingMutation builder.
@@ -18258,12 +18224,6 @@ func (i *UpdateOrganizationBrandingSettingInput) Mutate(m *OrganizationBrandingS
 	}
 	if v := i.FontFamily; v != nil {
 		m.SetFontFamily(*v)
-	}
-	if i.ClearOrganization {
-		m.ClearOrganization()
-	}
-	if v := i.OrganizationID; v != nil {
-		m.SetOrganizationID(*v)
 	}
 }
 
@@ -18469,8 +18429,6 @@ type UpdateOrganizationSettingInput struct {
 	AllowSupportAccess                    *bool `json:"allow_support_access,omitempty"`
 	ClearPendingDeletionAt                bool
 	PendingDeletionAt                     *models.DateTime `json:"pending_deletion_at,omitempty"`
-	ClearOrganization                     bool
-	OrganizationID                        *string `json:"organization_id,omitempty"`
 	ClearFiles                            bool
 	AddFileIDs                            []string `json:"add_file_ids,omitempty"`
 	RemoveFileIDs                         []string `json:"remove_file_ids,omitempty"`
@@ -18651,12 +18609,6 @@ func (i *UpdateOrganizationSettingInput) Mutate(m *OrganizationSettingMutation) 
 	}
 	if v := i.PendingDeletionAt; v != nil {
 		m.SetPendingDeletionAt(*v)
-	}
-	if i.ClearOrganization {
-		m.ClearOrganization()
-	}
-	if v := i.OrganizationID; v != nil {
-		m.SetOrganizationID(*v)
 	}
 	if i.ClearFiles {
 		m.ClearFiles()
@@ -29737,7 +29689,6 @@ type UpdateUserInput struct {
 	ClearTfaSettings               bool
 	AddTfaSettingIDs               []string `json:"add_tfa_setting_ids,omitempty"`
 	RemoveTfaSettingIDs            []string `json:"remove_tfa_setting_ids,omitempty"`
-	SettingID                      *string  `json:"setting_id,omitempty"`
 	ClearSubscribers               bool
 	AddSubscriberIDs               []string `json:"add_subscriber_ids,omitempty"`
 	RemoveSubscriberIDs            []string `json:"remove_subscriber_ids,omitempty"`
@@ -29920,9 +29871,6 @@ func (i *UpdateUserInput) Mutate(m *UserMutation) {
 	}
 	if v := i.RemoveTfaSettingIDs; len(v) > 0 {
 		m.RemoveTfaSettingIDs(v...)
-	}
-	if v := i.SettingID; v != nil {
-		m.SetSettingID(*v)
 	}
 	if i.ClearSubscribers {
 		m.ClearSubscribers()
@@ -30197,8 +30145,6 @@ type UpdateUserSettingInput struct {
 	EmailConfirmed       *bool             `json:"email_confirmed,omitempty"`
 	ClearIsTfaEnabled    bool
 	IsTfaEnabled         *bool `json:"is_tfa_enabled,omitempty"`
-	ClearUser            bool
-	UserID               *string `json:"user_id,omitempty"`
 	ClearDefaultOrg      bool
 	DefaultOrgID         *string `json:"default_org_id,omitempty"`
 }
@@ -30258,12 +30204,6 @@ func (i *UpdateUserSettingInput) Mutate(m *UserSettingMutation) {
 	}
 	if v := i.IsTfaEnabled; v != nil {
 		m.SetIsTfaEnabled(*v)
-	}
-	if i.ClearUser {
-		m.ClearUser()
-	}
-	if v := i.UserID; v != nil {
-		m.SetUserID(*v)
 	}
 	if i.ClearDefaultOrg {
 		m.ClearDefaultOrg()

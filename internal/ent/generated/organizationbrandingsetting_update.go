@@ -12,7 +12,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
@@ -138,26 +137,6 @@ func (_u *OrganizationBrandingSettingUpdate) AppendTags(v []string) *Organizatio
 // ClearTags clears the value of the "tags" field.
 func (_u *OrganizationBrandingSettingUpdate) ClearTags() *OrganizationBrandingSettingUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOrganizationID sets the "organization_id" field.
-func (_u *OrganizationBrandingSettingUpdate) SetOrganizationID(v string) *OrganizationBrandingSettingUpdate {
-	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationBrandingSettingUpdate) SetNillableOrganizationID(v *string) *OrganizationBrandingSettingUpdate {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
-// ClearOrganizationID clears the value of the "organization_id" field.
-func (_u *OrganizationBrandingSettingUpdate) ClearOrganizationID() *OrganizationBrandingSettingUpdate {
-	_u.mutation.ClearOrganizationID()
 	return _u
 }
 
@@ -301,20 +280,9 @@ func (_u *OrganizationBrandingSettingUpdate) ClearFontFamily() *OrganizationBran
 	return _u
 }
 
-// SetOrganization sets the "organization" edge to the Organization entity.
-func (_u *OrganizationBrandingSettingUpdate) SetOrganization(v *Organization) *OrganizationBrandingSettingUpdate {
-	return _u.SetOrganizationID(v.ID)
-}
-
 // Mutation returns the OrganizationBrandingSettingMutation object of the builder.
 func (_u *OrganizationBrandingSettingUpdate) Mutation() *OrganizationBrandingSettingMutation {
 	return _u.mutation
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (_u *OrganizationBrandingSettingUpdate) ClearOrganization() *OrganizationBrandingSettingUpdate {
-	_u.mutation.ClearOrganization()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -491,35 +459,6 @@ func (_u *OrganizationBrandingSettingUpdate) sqlSave(ctx context.Context) (_node
 	if _u.mutation.FontFamilyCleared() {
 		_spec.ClearField(organizationbrandingsetting.FieldFontFamily, field.TypeString)
 	}
-	if _u.mutation.OrganizationCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationbrandingsetting.OrganizationTable,
-			Columns: []string{organizationbrandingsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OrganizationIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationbrandingsetting.OrganizationTable,
-			Columns: []string{organizationbrandingsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -649,26 +588,6 @@ func (_u *OrganizationBrandingSettingUpdateOne) AppendTags(v []string) *Organiza
 // ClearTags clears the value of the "tags" field.
 func (_u *OrganizationBrandingSettingUpdateOne) ClearTags() *OrganizationBrandingSettingUpdateOne {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOrganizationID sets the "organization_id" field.
-func (_u *OrganizationBrandingSettingUpdateOne) SetOrganizationID(v string) *OrganizationBrandingSettingUpdateOne {
-	_u.mutation.SetOrganizationID(v)
-	return _u
-}
-
-// SetNillableOrganizationID sets the "organization_id" field if the given value is not nil.
-func (_u *OrganizationBrandingSettingUpdateOne) SetNillableOrganizationID(v *string) *OrganizationBrandingSettingUpdateOne {
-	if v != nil {
-		_u.SetOrganizationID(*v)
-	}
-	return _u
-}
-
-// ClearOrganizationID clears the value of the "organization_id" field.
-func (_u *OrganizationBrandingSettingUpdateOne) ClearOrganizationID() *OrganizationBrandingSettingUpdateOne {
-	_u.mutation.ClearOrganizationID()
 	return _u
 }
 
@@ -812,20 +731,9 @@ func (_u *OrganizationBrandingSettingUpdateOne) ClearFontFamily() *OrganizationB
 	return _u
 }
 
-// SetOrganization sets the "organization" edge to the Organization entity.
-func (_u *OrganizationBrandingSettingUpdateOne) SetOrganization(v *Organization) *OrganizationBrandingSettingUpdateOne {
-	return _u.SetOrganizationID(v.ID)
-}
-
 // Mutation returns the OrganizationBrandingSettingMutation object of the builder.
 func (_u *OrganizationBrandingSettingUpdateOne) Mutation() *OrganizationBrandingSettingMutation {
 	return _u.mutation
-}
-
-// ClearOrganization clears the "organization" edge to the Organization entity.
-func (_u *OrganizationBrandingSettingUpdateOne) ClearOrganization() *OrganizationBrandingSettingUpdateOne {
-	_u.mutation.ClearOrganization()
-	return _u
 }
 
 // Where appends a list predicates to the OrganizationBrandingSettingUpdate builder.
@@ -1031,35 +939,6 @@ func (_u *OrganizationBrandingSettingUpdateOne) sqlSave(ctx context.Context) (_n
 	}
 	if _u.mutation.FontFamilyCleared() {
 		_spec.ClearField(organizationbrandingsetting.FieldFontFamily, field.TypeString)
-	}
-	if _u.mutation.OrganizationCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationbrandingsetting.OrganizationTable,
-			Columns: []string{organizationbrandingsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OrganizationIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   organizationbrandingsetting.OrganizationTable,
-			Columns: []string{organizationbrandingsetting.OrganizationColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &OrganizationBrandingSetting{config: _u.config}

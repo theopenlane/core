@@ -138790,8 +138790,6 @@ input UpdateGroupInput {
   addRemediationBlockedGroupIDs: [ID!]
   removeRemediationBlockedGroupIDs: [ID!]
   clearRemediationBlockedGroups: Boolean
-  settingID: ID
-  clearSetting: Boolean
   addEventIDs: [ID!]
   removeEventIDs: [ID!]
   clearEvents: Boolean
@@ -138846,8 +138844,6 @@ input UpdateGroupSettingInput {
   """
   syncToGithub: Boolean
   clearSyncToGithub: Boolean
-  groupID: ID
-  clearGroup: Boolean
 }
 """
 UpdateHushInput is used for update Hush object.
@@ -139879,8 +139875,6 @@ input UpdateOrganizationBrandingSettingInput {
   """
   fontFamily: String
   clearFontFamily: Boolean
-  organizationID: ID
-  clearOrganization: Boolean
 }
 """
 UpdateOrganizationInput is used for update Organization object.
@@ -140158,13 +140152,9 @@ input UpdateOrganizationInput {
   addWorkflowManagerIDs: [ID!]
   removeWorkflowManagerIDs: [ID!]
   clearWorkflowManager: Boolean
-  settingID: ID
-  clearSetting: Boolean
   addPersonalAccessTokenIDs: [ID!]
   removePersonalAccessTokenIDs: [ID!]
   clearPersonalAccessTokens: Boolean
-  brandingSettingID: ID
-  clearBrandingSetting: Boolean
   addFileIDs: [ID!]
   removeFileIDs: [ID!]
   clearFiles: Boolean
@@ -140330,8 +140320,6 @@ input UpdateOrganizationSettingInput {
   """
   pendingDeletionAt: DateTime
   clearPendingDeletionAt: Boolean
-  organizationID: ID
-  clearOrganization: Boolean
   addFileIDs: [ID!]
   removeFileIDs: [ID!]
   clearFiles: Boolean
@@ -143413,7 +143401,6 @@ input UpdateUserInput {
   addTfaSettingIDs: [ID!]
   removeTfaSettingIDs: [ID!]
   clearTfaSettings: Boolean
-  settingID: ID
   addSubscriberIDs: [ID!]
   removeSubscriberIDs: [ID!]
   clearSubscribers: Boolean
@@ -143527,8 +143514,6 @@ input UpdateUserSettingInput {
   """
   isTfaEnabled: Boolean
   clearIsTfaEnabled: Boolean
-  userID: ID
-  clearUser: Boolean
   defaultOrgID: ID
   clearDefaultOrg: Boolean
 }

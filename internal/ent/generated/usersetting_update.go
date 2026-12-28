@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 )
 
@@ -140,26 +139,6 @@ func (_u *UserSettingUpdate) AppendTags(v []string) *UserSettingUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *UserSettingUpdate) ClearTags() *UserSettingUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetUserID sets the "user_id" field.
-func (_u *UserSettingUpdate) SetUserID(v string) *UserSettingUpdate {
-	_u.mutation.SetUserID(v)
-	return _u
-}
-
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *UserSettingUpdate) SetNillableUserID(v *string) *UserSettingUpdate {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
-// ClearUserID clears the value of the "user_id" field.
-func (_u *UserSettingUpdate) ClearUserID() *UserSettingUpdate {
-	_u.mutation.ClearUserID()
 	return _u
 }
 
@@ -365,11 +344,6 @@ func (_u *UserSettingUpdate) ClearPhoneNumber() *UserSettingUpdate {
 	return _u
 }
 
-// SetUser sets the "user" edge to the User entity.
-func (_u *UserSettingUpdate) SetUser(v *User) *UserSettingUpdate {
-	return _u.SetUserID(v.ID)
-}
-
 // SetDefaultOrgID sets the "default_org" edge to the Organization entity by ID.
 func (_u *UserSettingUpdate) SetDefaultOrgID(id string) *UserSettingUpdate {
 	_u.mutation.SetDefaultOrgID(id)
@@ -392,12 +366,6 @@ func (_u *UserSettingUpdate) SetDefaultOrg(v *Organization) *UserSettingUpdate {
 // Mutation returns the UserSettingMutation object of the builder.
 func (_u *UserSettingUpdate) Mutation() *UserSettingMutation {
 	return _u.mutation
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (_u *UserSettingUpdate) ClearUser() *UserSettingUpdate {
-	_u.mutation.ClearUser()
-	return _u
 }
 
 // ClearDefaultOrg clears the "default_org" edge to the Organization entity.
@@ -580,35 +548,6 @@ func (_u *UserSettingUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.PhoneNumberCleared() {
 		_spec.ClearField(usersetting.FieldPhoneNumber, field.TypeString)
 	}
-	if _u.mutation.UserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   usersetting.UserTable,
-			Columns: []string{usersetting.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   usersetting.UserTable,
-			Columns: []string{usersetting.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.DefaultOrgCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2O,
@@ -767,26 +706,6 @@ func (_u *UserSettingUpdateOne) AppendTags(v []string) *UserSettingUpdateOne {
 // ClearTags clears the value of the "tags" field.
 func (_u *UserSettingUpdateOne) ClearTags() *UserSettingUpdateOne {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetUserID sets the "user_id" field.
-func (_u *UserSettingUpdateOne) SetUserID(v string) *UserSettingUpdateOne {
-	_u.mutation.SetUserID(v)
-	return _u
-}
-
-// SetNillableUserID sets the "user_id" field if the given value is not nil.
-func (_u *UserSettingUpdateOne) SetNillableUserID(v *string) *UserSettingUpdateOne {
-	if v != nil {
-		_u.SetUserID(*v)
-	}
-	return _u
-}
-
-// ClearUserID clears the value of the "user_id" field.
-func (_u *UserSettingUpdateOne) ClearUserID() *UserSettingUpdateOne {
-	_u.mutation.ClearUserID()
 	return _u
 }
 
@@ -992,11 +911,6 @@ func (_u *UserSettingUpdateOne) ClearPhoneNumber() *UserSettingUpdateOne {
 	return _u
 }
 
-// SetUser sets the "user" edge to the User entity.
-func (_u *UserSettingUpdateOne) SetUser(v *User) *UserSettingUpdateOne {
-	return _u.SetUserID(v.ID)
-}
-
 // SetDefaultOrgID sets the "default_org" edge to the Organization entity by ID.
 func (_u *UserSettingUpdateOne) SetDefaultOrgID(id string) *UserSettingUpdateOne {
 	_u.mutation.SetDefaultOrgID(id)
@@ -1019,12 +933,6 @@ func (_u *UserSettingUpdateOne) SetDefaultOrg(v *Organization) *UserSettingUpdat
 // Mutation returns the UserSettingMutation object of the builder.
 func (_u *UserSettingUpdateOne) Mutation() *UserSettingMutation {
 	return _u.mutation
-}
-
-// ClearUser clears the "user" edge to the User entity.
-func (_u *UserSettingUpdateOne) ClearUser() *UserSettingUpdateOne {
-	_u.mutation.ClearUser()
-	return _u
 }
 
 // ClearDefaultOrg clears the "default_org" edge to the Organization entity.
@@ -1236,35 +1144,6 @@ func (_u *UserSettingUpdateOne) sqlSave(ctx context.Context) (_node *UserSetting
 	}
 	if _u.mutation.PhoneNumberCleared() {
 		_spec.ClearField(usersetting.FieldPhoneNumber, field.TypeString)
-	}
-	if _u.mutation.UserCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   usersetting.UserTable,
-			Columns: []string{usersetting.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.UserIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: true,
-			Table:   usersetting.UserTable,
-			Columns: []string{usersetting.UserColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.DefaultOrgCleared() {
 		edge := &sqlgraph.EdgeSpec{
