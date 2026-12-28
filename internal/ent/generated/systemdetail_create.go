@@ -334,6 +334,12 @@ func (_c *SystemDetailCreate) SetRevisionHistory(v []interface{}) *SystemDetailC
 	return _c
 }
 
+// SetPortsAndProtocols sets the "ports_and_protocols" field.
+func (_c *SystemDetailCreate) SetPortsAndProtocols(v []models.PortProtocol) *SystemDetailCreate {
+	_c.mutation.SetPortsAndProtocols(v)
+	return _c
+}
+
 // SetOscalMetadataJSON sets the "oscal_metadata_json" field.
 func (_c *SystemDetailCreate) SetOscalMetadataJSON(v map[string]interface{}) *SystemDetailCreate {
 	_c.mutation.SetOscalMetadataJSON(v)
@@ -687,6 +693,10 @@ func (_c *SystemDetailCreate) createSpec() (*SystemDetail, *sqlgraph.CreateSpec)
 	if value, ok := _c.mutation.RevisionHistory(); ok {
 		_spec.SetField(systemdetail.FieldRevisionHistory, field.TypeJSON, value)
 		_node.RevisionHistory = value
+	}
+	if value, ok := _c.mutation.PortsAndProtocols(); ok {
+		_spec.SetField(systemdetail.FieldPortsAndProtocols, field.TypeJSON, value)
+		_node.PortsAndProtocols = value
 	}
 	if value, ok := _c.mutation.OscalMetadataJSON(); ok {
 		_spec.SetField(systemdetail.FieldOscalMetadataJSON, field.TypeJSON, value)

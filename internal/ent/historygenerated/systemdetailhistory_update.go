@@ -139,6 +139,9 @@ func (_u *SystemDetailHistoryUpdate) sqlSave(ctx context.Context) (_node int, er
 	if _u.mutation.RevisionHistoryCleared() {
 		_spec.ClearField(systemdetailhistory.FieldRevisionHistory, field.TypeJSON)
 	}
+	if _u.mutation.PortsAndProtocolsCleared() {
+		_spec.ClearField(systemdetailhistory.FieldPortsAndProtocols, field.TypeJSON)
+	}
 	if _u.mutation.OscalMetadataJSONCleared() {
 		_spec.ClearField(systemdetailhistory.FieldOscalMetadataJSON, field.TypeJSON)
 	}
@@ -301,6 +304,9 @@ func (_u *SystemDetailHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Sys
 	}
 	if _u.mutation.RevisionHistoryCleared() {
 		_spec.ClearField(systemdetailhistory.FieldRevisionHistory, field.TypeJSON)
+	}
+	if _u.mutation.PortsAndProtocolsCleared() {
+		_spec.ClearField(systemdetailhistory.FieldPortsAndProtocols, field.TypeJSON)
 	}
 	if _u.mutation.OscalMetadataJSONCleared() {
 		_spec.ClearField(systemdetailhistory.FieldOscalMetadataJSON, field.TypeJSON)

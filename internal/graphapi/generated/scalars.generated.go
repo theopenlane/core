@@ -216,6 +216,16 @@ func (ec *executionContext) marshalNImplementationGuidance2githubᚗcomᚋtheope
 	return v
 }
 
+func (ec *executionContext) unmarshalNPortProtocol2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocol(ctx context.Context, v any) (models.PortProtocol, error) {
+	var res models.PortProtocol
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNPortProtocol2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocol(ctx context.Context, sel ast.SelectionSet, v models.PortProtocol) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalNReference2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐReference(ctx context.Context, v any) (models.Reference, error) {
 	var res models.Reference
 	err := res.UnmarshalGQL(v)
@@ -502,6 +512,32 @@ func (ec *executionContext) unmarshalOAssignmentOutcome2githubᚗcomᚋtheopenla
 }
 
 func (ec *executionContext) marshalOAssignmentOutcome2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐAssignmentOutcome(ctx context.Context, sel ast.SelectionSet, v models.AssignmentOutcome) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOChangeNotice2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐChangeNotice(ctx context.Context, v any) (models.ChangeNotice, error) {
+	var res models.ChangeNotice
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOChangeNotice2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐChangeNotice(ctx context.Context, sel ast.SelectionSet, v models.ChangeNotice) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOChangeNotice2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐChangeNotice(ctx context.Context, v any) (*models.ChangeNotice, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.ChangeNotice)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOChangeNotice2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐChangeNotice(ctx context.Context, sel ast.SelectionSet, v *models.ChangeNotice) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
 	return v
 }
 
@@ -1046,6 +1082,41 @@ func (ec *executionContext) marshalOIntegrationHealth2githubᚗcomᚋtheopenlane
 	return v
 }
 
+func (ec *executionContext) unmarshalOPortProtocol2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocolᚄ(ctx context.Context, v any) ([]models.PortProtocol, error) {
+	if v == nil {
+		return nil, nil
+	}
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]models.PortProtocol, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNPortProtocol2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocol(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalOPortProtocol2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocolᚄ(ctx context.Context, sel ast.SelectionSet, v []models.PortProtocol) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNPortProtocol2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocol(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalOReference2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐReferenceᚄ(ctx context.Context, v any) ([]models.Reference, error) {
 	if v == nil {
 		return nil, nil
@@ -1445,6 +1516,32 @@ func (ec *executionContext) unmarshalOVersionBump2ᚖgithubᚗcomᚋtheopenlane�
 }
 
 func (ec *executionContext) marshalOVersionBump2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVersionBump(ctx context.Context, sel ast.SelectionSet, v *models.VersionBump) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return v
+}
+
+func (ec *executionContext) unmarshalOVulnerabilityImpactAssessment2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVulnerabilityImpactAssessment(ctx context.Context, v any) (models.VulnerabilityImpactAssessment, error) {
+	var res models.VulnerabilityImpactAssessment
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOVulnerabilityImpactAssessment2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVulnerabilityImpactAssessment(ctx context.Context, sel ast.SelectionSet, v models.VulnerabilityImpactAssessment) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOVulnerabilityImpactAssessment2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVulnerabilityImpactAssessment(ctx context.Context, v any) (*models.VulnerabilityImpactAssessment, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(models.VulnerabilityImpactAssessment)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOVulnerabilityImpactAssessment2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVulnerabilityImpactAssessment(ctx context.Context, sel ast.SelectionSet, v *models.VulnerabilityImpactAssessment) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
 	}

@@ -286,7 +286,7 @@ const DefaultImplementationStatus enums.ControlImplementationStatus = "PLANNED"
 // ImplementationStatusValidator is a validator for the "implementation_status" field enum values. It is called by the builders before save.
 func ImplementationStatusValidator(is enums.ControlImplementationStatus) error {
 	switch is.String() {
-	case "PLANNED", "IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "INHERITED", "NOT_APPLICABLE":
+	case "PLANNED", "IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "INHERITED", "NOT_APPLICABLE", "ALTERNATIVE", "NOT_IMPLEMENTED":
 		return nil
 	default:
 		return fmt.Errorf("subcontrolhistory: invalid enum value for implementation_status field: %q", is)

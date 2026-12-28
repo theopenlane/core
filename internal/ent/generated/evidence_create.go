@@ -378,6 +378,34 @@ func (_c *EvidenceCreate) SetNillableCollectionProcedure(v *string) *EvidenceCre
 	return _c
 }
 
+// SetEvidenceType sets the "evidence_type" field.
+func (_c *EvidenceCreate) SetEvidenceType(v enums.EvidenceType) *EvidenceCreate {
+	_c.mutation.SetEvidenceType(v)
+	return _c
+}
+
+// SetNillableEvidenceType sets the "evidence_type" field if the given value is not nil.
+func (_c *EvidenceCreate) SetNillableEvidenceType(v *enums.EvidenceType) *EvidenceCreate {
+	if v != nil {
+		_c.SetEvidenceType(*v)
+	}
+	return _c
+}
+
+// SetContentText sets the "content_text" field.
+func (_c *EvidenceCreate) SetContentText(v string) *EvidenceCreate {
+	_c.mutation.SetContentText(v)
+	return _c
+}
+
+// SetNillableContentText sets the "content_text" field if the given value is not nil.
+func (_c *EvidenceCreate) SetNillableContentText(v *string) *EvidenceCreate {
+	if v != nil {
+		_c.SetContentText(*v)
+	}
+	return _c
+}
+
 // SetCreationDate sets the "creation_date" field.
 func (_c *EvidenceCreate) SetCreationDate(v models.DateTime) *EvidenceCreate {
 	_c.mutation.SetCreationDate(v)
@@ -843,6 +871,11 @@ func (_c *EvidenceCreate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Evidence.name": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.EvidenceType(); ok {
+		if err := evidence.EvidenceTypeValidator(v); err != nil {
+			return &ValidationError{Name: "evidence_type", err: fmt.Errorf(`generated: validator failed for field "Evidence.evidence_type": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.CreationDate(); !ok {
 		return &ValidationError{Name: "creation_date", err: errors.New(`generated: missing required field "Evidence.creation_date"`)}
 	}
@@ -987,6 +1020,14 @@ func (_c *EvidenceCreate) createSpec() (*Evidence, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.CollectionProcedure(); ok {
 		_spec.SetField(evidence.FieldCollectionProcedure, field.TypeString, value)
 		_node.CollectionProcedure = value
+	}
+	if value, ok := _c.mutation.EvidenceType(); ok {
+		_spec.SetField(evidence.FieldEvidenceType, field.TypeEnum, value)
+		_node.EvidenceType = &value
+	}
+	if value, ok := _c.mutation.ContentText(); ok {
+		_spec.SetField(evidence.FieldContentText, field.TypeString, value)
+		_node.ContentText = value
 	}
 	if value, ok := _c.mutation.CreationDate(); ok {
 		_spec.SetField(evidence.FieldCreationDate, field.TypeTime, value)

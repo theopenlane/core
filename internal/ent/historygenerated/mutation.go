@@ -34005,6 +34005,7 @@ type ControlImplementationHistoryMutation struct {
 	system_internal_id                *string
 	title                             *string
 	status                            *enums.DocumentStatus
+	statement_type                    *enums.ControlStatementType
 	implementation_date               *time.Time
 	verified                          *bool
 	verification_date                 *time.Time
@@ -35679,6 +35680,55 @@ func (m *ControlImplementationHistoryMutation) ResetStatus() {
 	delete(m.clearedFields, controlimplementationhistory.FieldStatus)
 }
 
+// SetStatementType sets the "statement_type" field.
+func (m *ControlImplementationHistoryMutation) SetStatementType(est enums.ControlStatementType) {
+	m.statement_type = &est
+}
+
+// StatementType returns the value of the "statement_type" field in the mutation.
+func (m *ControlImplementationHistoryMutation) StatementType() (r enums.ControlStatementType, exists bool) {
+	v := m.statement_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStatementType returns the old "statement_type" field's value of the ControlImplementationHistory entity.
+// If the ControlImplementationHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ControlImplementationHistoryMutation) OldStatementType(ctx context.Context) (v enums.ControlStatementType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStatementType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStatementType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStatementType: %w", err)
+	}
+	return oldValue.StatementType, nil
+}
+
+// ClearStatementType clears the value of the "statement_type" field.
+func (m *ControlImplementationHistoryMutation) ClearStatementType() {
+	m.statement_type = nil
+	m.clearedFields[controlimplementationhistory.FieldStatementType] = struct{}{}
+}
+
+// StatementTypeCleared returns if the "statement_type" field was cleared in this mutation.
+func (m *ControlImplementationHistoryMutation) StatementTypeCleared() bool {
+	_, ok := m.clearedFields[controlimplementationhistory.FieldStatementType]
+	return ok
+}
+
+// ResetStatementType resets all changes to the "statement_type" field.
+func (m *ControlImplementationHistoryMutation) ResetStatementType() {
+	m.statement_type = nil
+	delete(m.clearedFields, controlimplementationhistory.FieldStatementType)
+}
+
 // SetImplementationDate sets the "implementation_date" field.
 func (m *ControlImplementationHistoryMutation) SetImplementationDate(t time.Time) {
 	m.implementation_date = &t
@@ -35974,7 +36024,7 @@ func (m *ControlImplementationHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ControlImplementationHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 37)
+	fields := make([]string, 0, 38)
 	if m.history_time != nil {
 		fields = append(fields, controlimplementationhistory.FieldHistoryTime)
 	}
@@ -36071,6 +36121,9 @@ func (m *ControlImplementationHistoryMutation) Fields() []string {
 	if m.status != nil {
 		fields = append(fields, controlimplementationhistory.FieldStatus)
 	}
+	if m.statement_type != nil {
+		fields = append(fields, controlimplementationhistory.FieldStatementType)
+	}
 	if m.implementation_date != nil {
 		fields = append(fields, controlimplementationhistory.FieldImplementationDate)
 	}
@@ -36158,6 +36211,8 @@ func (m *ControlImplementationHistoryMutation) Field(name string) (ent.Value, bo
 		return m.Title()
 	case controlimplementationhistory.FieldStatus:
 		return m.Status()
+	case controlimplementationhistory.FieldStatementType:
+		return m.StatementType()
 	case controlimplementationhistory.FieldImplementationDate:
 		return m.ImplementationDate()
 	case controlimplementationhistory.FieldVerified:
@@ -36241,6 +36296,8 @@ func (m *ControlImplementationHistoryMutation) OldField(ctx context.Context, nam
 		return m.OldTitle(ctx)
 	case controlimplementationhistory.FieldStatus:
 		return m.OldStatus(ctx)
+	case controlimplementationhistory.FieldStatementType:
+		return m.OldStatementType(ctx)
 	case controlimplementationhistory.FieldImplementationDate:
 		return m.OldImplementationDate(ctx)
 	case controlimplementationhistory.FieldVerified:
@@ -36484,6 +36541,13 @@ func (m *ControlImplementationHistoryMutation) SetField(name string, value ent.V
 		}
 		m.SetStatus(v)
 		return nil
+	case controlimplementationhistory.FieldStatementType:
+		v, ok := value.(enums.ControlStatementType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStatementType(v)
+		return nil
 	case controlimplementationhistory.FieldImplementationDate:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -36639,6 +36703,9 @@ func (m *ControlImplementationHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(controlimplementationhistory.FieldStatus) {
 		fields = append(fields, controlimplementationhistory.FieldStatus)
 	}
+	if m.FieldCleared(controlimplementationhistory.FieldStatementType) {
+		fields = append(fields, controlimplementationhistory.FieldStatementType)
+	}
 	if m.FieldCleared(controlimplementationhistory.FieldImplementationDate) {
 		fields = append(fields, controlimplementationhistory.FieldImplementationDate)
 	}
@@ -36758,6 +36825,9 @@ func (m *ControlImplementationHistoryMutation) ClearField(name string) error {
 	case controlimplementationhistory.FieldStatus:
 		m.ClearStatus()
 		return nil
+	case controlimplementationhistory.FieldStatementType:
+		m.ClearStatementType()
+		return nil
 	case controlimplementationhistory.FieldImplementationDate:
 		m.ClearImplementationDate()
 		return nil
@@ -36876,6 +36946,9 @@ func (m *ControlImplementationHistoryMutation) ResetField(name string) error {
 		return nil
 	case controlimplementationhistory.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case controlimplementationhistory.FieldStatementType:
+		m.ResetStatementType()
 		return nil
 	case controlimplementationhistory.FieldImplementationDate:
 		m.ResetImplementationDate()
@@ -57535,6 +57608,8 @@ type EvidenceHistoryMutation struct {
 	name                      *string
 	description               *string
 	collection_procedure      *string
+	evidence_type             *enums.EvidenceType
+	content_text              *string
 	creation_date             *models.DateTime
 	renewal_date              *models.DateTime
 	source                    *string
@@ -59038,6 +59113,104 @@ func (m *EvidenceHistoryMutation) ResetCollectionProcedure() {
 	delete(m.clearedFields, evidencehistory.FieldCollectionProcedure)
 }
 
+// SetEvidenceType sets the "evidence_type" field.
+func (m *EvidenceHistoryMutation) SetEvidenceType(et enums.EvidenceType) {
+	m.evidence_type = &et
+}
+
+// EvidenceType returns the value of the "evidence_type" field in the mutation.
+func (m *EvidenceHistoryMutation) EvidenceType() (r enums.EvidenceType, exists bool) {
+	v := m.evidence_type
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEvidenceType returns the old "evidence_type" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldEvidenceType(ctx context.Context) (v *enums.EvidenceType, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEvidenceType is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEvidenceType requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEvidenceType: %w", err)
+	}
+	return oldValue.EvidenceType, nil
+}
+
+// ClearEvidenceType clears the value of the "evidence_type" field.
+func (m *EvidenceHistoryMutation) ClearEvidenceType() {
+	m.evidence_type = nil
+	m.clearedFields[evidencehistory.FieldEvidenceType] = struct{}{}
+}
+
+// EvidenceTypeCleared returns if the "evidence_type" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) EvidenceTypeCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldEvidenceType]
+	return ok
+}
+
+// ResetEvidenceType resets all changes to the "evidence_type" field.
+func (m *EvidenceHistoryMutation) ResetEvidenceType() {
+	m.evidence_type = nil
+	delete(m.clearedFields, evidencehistory.FieldEvidenceType)
+}
+
+// SetContentText sets the "content_text" field.
+func (m *EvidenceHistoryMutation) SetContentText(s string) {
+	m.content_text = &s
+}
+
+// ContentText returns the value of the "content_text" field in the mutation.
+func (m *EvidenceHistoryMutation) ContentText() (r string, exists bool) {
+	v := m.content_text
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldContentText returns the old "content_text" field's value of the EvidenceHistory entity.
+// If the EvidenceHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *EvidenceHistoryMutation) OldContentText(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldContentText is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldContentText requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldContentText: %w", err)
+	}
+	return oldValue.ContentText, nil
+}
+
+// ClearContentText clears the value of the "content_text" field.
+func (m *EvidenceHistoryMutation) ClearContentText() {
+	m.content_text = nil
+	m.clearedFields[evidencehistory.FieldContentText] = struct{}{}
+}
+
+// ContentTextCleared returns if the "content_text" field was cleared in this mutation.
+func (m *EvidenceHistoryMutation) ContentTextCleared() bool {
+	_, ok := m.clearedFields[evidencehistory.FieldContentText]
+	return ok
+}
+
+// ResetContentText resets all changes to the "content_text" field.
+func (m *EvidenceHistoryMutation) ResetContentText() {
+	m.content_text = nil
+	delete(m.clearedFields, evidencehistory.FieldContentText)
+}
+
 // SetCreationDate sets the "creation_date" field.
 func (m *EvidenceHistoryMutation) SetCreationDate(mt models.DateTime) {
 	m.creation_date = &mt
@@ -59451,7 +59624,7 @@ func (m *EvidenceHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *EvidenceHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 37)
+	fields := make([]string, 0, 39)
 	if m.history_time != nil {
 		fields = append(fields, evidencehistory.FieldHistoryTime)
 	}
@@ -59538,6 +59711,12 @@ func (m *EvidenceHistoryMutation) Fields() []string {
 	}
 	if m.collection_procedure != nil {
 		fields = append(fields, evidencehistory.FieldCollectionProcedure)
+	}
+	if m.evidence_type != nil {
+		fields = append(fields, evidencehistory.FieldEvidenceType)
+	}
+	if m.content_text != nil {
+		fields = append(fields, evidencehistory.FieldContentText)
 	}
 	if m.creation_date != nil {
 		fields = append(fields, evidencehistory.FieldCreationDate)
@@ -59629,6 +59808,10 @@ func (m *EvidenceHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.Description()
 	case evidencehistory.FieldCollectionProcedure:
 		return m.CollectionProcedure()
+	case evidencehistory.FieldEvidenceType:
+		return m.EvidenceType()
+	case evidencehistory.FieldContentText:
+		return m.ContentText()
 	case evidencehistory.FieldCreationDate:
 		return m.CreationDate()
 	case evidencehistory.FieldRenewalDate:
@@ -59712,6 +59895,10 @@ func (m *EvidenceHistoryMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDescription(ctx)
 	case evidencehistory.FieldCollectionProcedure:
 		return m.OldCollectionProcedure(ctx)
+	case evidencehistory.FieldEvidenceType:
+		return m.OldEvidenceType(ctx)
+	case evidencehistory.FieldContentText:
+		return m.OldContentText(ctx)
 	case evidencehistory.FieldCreationDate:
 		return m.OldCreationDate(ctx)
 	case evidencehistory.FieldRenewalDate:
@@ -59940,6 +60127,20 @@ func (m *EvidenceHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetCollectionProcedure(v)
 		return nil
+	case evidencehistory.FieldEvidenceType:
+		v, ok := value.(enums.EvidenceType)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEvidenceType(v)
+		return nil
+	case evidencehistory.FieldContentText:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetContentText(v)
+		return nil
 	case evidencehistory.FieldCreationDate:
 		v, ok := value.(models.DateTime)
 		if !ok {
@@ -60101,6 +60302,12 @@ func (m *EvidenceHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(evidencehistory.FieldCollectionProcedure) {
 		fields = append(fields, evidencehistory.FieldCollectionProcedure)
 	}
+	if m.FieldCleared(evidencehistory.FieldEvidenceType) {
+		fields = append(fields, evidencehistory.FieldEvidenceType)
+	}
+	if m.FieldCleared(evidencehistory.FieldContentText) {
+		fields = append(fields, evidencehistory.FieldContentText)
+	}
 	if m.FieldCleared(evidencehistory.FieldRenewalDate) {
 		fields = append(fields, evidencehistory.FieldRenewalDate)
 	}
@@ -60210,6 +60417,12 @@ func (m *EvidenceHistoryMutation) ClearField(name string) error {
 		return nil
 	case evidencehistory.FieldCollectionProcedure:
 		m.ClearCollectionProcedure()
+		return nil
+	case evidencehistory.FieldEvidenceType:
+		m.ClearEvidenceType()
+		return nil
+	case evidencehistory.FieldContentText:
+		m.ClearContentText()
 		return nil
 	case evidencehistory.FieldRenewalDate:
 		m.ClearRenewalDate()
@@ -60326,6 +60539,12 @@ func (m *EvidenceHistoryMutation) ResetField(name string) error {
 		return nil
 	case evidencehistory.FieldCollectionProcedure:
 		m.ResetCollectionProcedure()
+		return nil
+	case evidencehistory.FieldEvidenceType:
+		m.ResetEvidenceType()
+		return nil
+	case evidencehistory.FieldContentText:
+		m.ResetContentText()
 		return nil
 	case evidencehistory.FieldCreationDate:
 		m.ResetCreationDate()
@@ -91560,6 +91779,7 @@ type NoteHistoryMutation struct {
 	update_type             *enums.TrustCenterUpdateType
 	display_date            *models.DateTime
 	is_public               *bool
+	change_notice           *models.ChangeNotice
 	notified_at             *time.Time
 	clearedFields           map[string]struct{}
 	done                    bool
@@ -92749,6 +92969,55 @@ func (m *NoteHistoryMutation) ResetIsPublic() {
 	delete(m.clearedFields, notehistory.FieldIsPublic)
 }
 
+// SetChangeNotice sets the "change_notice" field.
+func (m *NoteHistoryMutation) SetChangeNotice(mn models.ChangeNotice) {
+	m.change_notice = &mn
+}
+
+// ChangeNotice returns the value of the "change_notice" field in the mutation.
+func (m *NoteHistoryMutation) ChangeNotice() (r models.ChangeNotice, exists bool) {
+	v := m.change_notice
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldChangeNotice returns the old "change_notice" field's value of the NoteHistory entity.
+// If the NoteHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *NoteHistoryMutation) OldChangeNotice(ctx context.Context) (v models.ChangeNotice, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldChangeNotice is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldChangeNotice requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldChangeNotice: %w", err)
+	}
+	return oldValue.ChangeNotice, nil
+}
+
+// ClearChangeNotice clears the value of the "change_notice" field.
+func (m *NoteHistoryMutation) ClearChangeNotice() {
+	m.change_notice = nil
+	m.clearedFields[notehistory.FieldChangeNotice] = struct{}{}
+}
+
+// ChangeNoticeCleared returns if the "change_notice" field was cleared in this mutation.
+func (m *NoteHistoryMutation) ChangeNoticeCleared() bool {
+	_, ok := m.clearedFields[notehistory.FieldChangeNotice]
+	return ok
+}
+
+// ResetChangeNotice resets all changes to the "change_notice" field.
+func (m *NoteHistoryMutation) ResetChangeNotice() {
+	m.change_notice = nil
+	delete(m.clearedFields, notehistory.FieldChangeNotice)
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (m *NoteHistoryMutation) SetNotifiedAt(t time.Time) {
 	m.notified_at = &t
@@ -92832,7 +93101,7 @@ func (m *NoteHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *NoteHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 24)
+	fields := make([]string, 0, 25)
 	if m.history_time != nil {
 		fields = append(fields, notehistory.FieldHistoryTime)
 	}
@@ -92902,6 +93171,9 @@ func (m *NoteHistoryMutation) Fields() []string {
 	if m.is_public != nil {
 		fields = append(fields, notehistory.FieldIsPublic)
 	}
+	if m.change_notice != nil {
+		fields = append(fields, notehistory.FieldChangeNotice)
+	}
 	if m.notified_at != nil {
 		fields = append(fields, notehistory.FieldNotifiedAt)
 	}
@@ -92959,6 +93231,8 @@ func (m *NoteHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DisplayDate()
 	case notehistory.FieldIsPublic:
 		return m.IsPublic()
+	case notehistory.FieldChangeNotice:
+		return m.ChangeNotice()
 	case notehistory.FieldNotifiedAt:
 		return m.NotifiedAt()
 	}
@@ -93016,6 +93290,8 @@ func (m *NoteHistoryMutation) OldField(ctx context.Context, name string) (ent.Va
 		return m.OldDisplayDate(ctx)
 	case notehistory.FieldIsPublic:
 		return m.OldIsPublic(ctx)
+	case notehistory.FieldChangeNotice:
+		return m.OldChangeNotice(ctx)
 	case notehistory.FieldNotifiedAt:
 		return m.OldNotifiedAt(ctx)
 	}
@@ -93188,6 +93464,13 @@ func (m *NoteHistoryMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetIsPublic(v)
 		return nil
+	case notehistory.FieldChangeNotice:
+		v, ok := value.(models.ChangeNotice)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetChangeNotice(v)
+		return nil
 	case notehistory.FieldNotifiedAt:
 		v, ok := value.(time.Time)
 		if !ok {
@@ -93279,6 +93562,9 @@ func (m *NoteHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(notehistory.FieldIsPublic) {
 		fields = append(fields, notehistory.FieldIsPublic)
 	}
+	if m.FieldCleared(notehistory.FieldChangeNotice) {
+		fields = append(fields, notehistory.FieldChangeNotice)
+	}
 	if m.FieldCleared(notehistory.FieldNotifiedAt) {
 		fields = append(fields, notehistory.FieldNotifiedAt)
 	}
@@ -93349,6 +93635,9 @@ func (m *NoteHistoryMutation) ClearField(name string) error {
 		return nil
 	case notehistory.FieldIsPublic:
 		m.ClearIsPublic()
+		return nil
+	case notehistory.FieldChangeNotice:
+		m.ClearChangeNotice()
 		return nil
 	case notehistory.FieldNotifiedAt:
 		m.ClearNotifiedAt()
@@ -93429,6 +93718,9 @@ func (m *NoteHistoryMutation) ResetField(name string) error {
 		return nil
 	case notehistory.FieldIsPublic:
 		m.ResetIsPublic()
+		return nil
+	case notehistory.FieldChangeNotice:
+		m.ResetChangeNotice()
 		return nil
 	case notehistory.FieldNotifiedAt:
 		m.ResetNotifiedAt()
@@ -147089,6 +147381,8 @@ type SystemDetailHistoryMutation struct {
 	last_reviewed             *models.DateTime
 	revision_history          *[]interface{}
 	appendrevision_history    []interface{}
+	ports_and_protocols       *[]models.PortProtocol
+	appendports_and_protocols []models.PortProtocol
 	oscal_metadata_json       *map[string]interface{}
 	clearedFields             map[string]struct{}
 	done                      bool
@@ -148503,6 +148797,71 @@ func (m *SystemDetailHistoryMutation) ResetRevisionHistory() {
 	delete(m.clearedFields, systemdetailhistory.FieldRevisionHistory)
 }
 
+// SetPortsAndProtocols sets the "ports_and_protocols" field.
+func (m *SystemDetailHistoryMutation) SetPortsAndProtocols(mp []models.PortProtocol) {
+	m.ports_and_protocols = &mp
+	m.appendports_and_protocols = nil
+}
+
+// PortsAndProtocols returns the value of the "ports_and_protocols" field in the mutation.
+func (m *SystemDetailHistoryMutation) PortsAndProtocols() (r []models.PortProtocol, exists bool) {
+	v := m.ports_and_protocols
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPortsAndProtocols returns the old "ports_and_protocols" field's value of the SystemDetailHistory entity.
+// If the SystemDetailHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SystemDetailHistoryMutation) OldPortsAndProtocols(ctx context.Context) (v []models.PortProtocol, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPortsAndProtocols is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPortsAndProtocols requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPortsAndProtocols: %w", err)
+	}
+	return oldValue.PortsAndProtocols, nil
+}
+
+// AppendPortsAndProtocols adds mp to the "ports_and_protocols" field.
+func (m *SystemDetailHistoryMutation) AppendPortsAndProtocols(mp []models.PortProtocol) {
+	m.appendports_and_protocols = append(m.appendports_and_protocols, mp...)
+}
+
+// AppendedPortsAndProtocols returns the list of values that were appended to the "ports_and_protocols" field in this mutation.
+func (m *SystemDetailHistoryMutation) AppendedPortsAndProtocols() ([]models.PortProtocol, bool) {
+	if len(m.appendports_and_protocols) == 0 {
+		return nil, false
+	}
+	return m.appendports_and_protocols, true
+}
+
+// ClearPortsAndProtocols clears the value of the "ports_and_protocols" field.
+func (m *SystemDetailHistoryMutation) ClearPortsAndProtocols() {
+	m.ports_and_protocols = nil
+	m.appendports_and_protocols = nil
+	m.clearedFields[systemdetailhistory.FieldPortsAndProtocols] = struct{}{}
+}
+
+// PortsAndProtocolsCleared returns if the "ports_and_protocols" field was cleared in this mutation.
+func (m *SystemDetailHistoryMutation) PortsAndProtocolsCleared() bool {
+	_, ok := m.clearedFields[systemdetailhistory.FieldPortsAndProtocols]
+	return ok
+}
+
+// ResetPortsAndProtocols resets all changes to the "ports_and_protocols" field.
+func (m *SystemDetailHistoryMutation) ResetPortsAndProtocols() {
+	m.ports_and_protocols = nil
+	m.appendports_and_protocols = nil
+	delete(m.clearedFields, systemdetailhistory.FieldPortsAndProtocols)
+}
+
 // SetOscalMetadataJSON sets the "oscal_metadata_json" field.
 func (m *SystemDetailHistoryMutation) SetOscalMetadataJSON(value map[string]interface{}) {
 	m.oscal_metadata_json = &value
@@ -148586,7 +148945,7 @@ func (m *SystemDetailHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *SystemDetailHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 28)
+	fields := make([]string, 0, 29)
 	if m.history_time != nil {
 		fields = append(fields, systemdetailhistory.FieldHistoryTime)
 	}
@@ -148668,6 +149027,9 @@ func (m *SystemDetailHistoryMutation) Fields() []string {
 	if m.revision_history != nil {
 		fields = append(fields, systemdetailhistory.FieldRevisionHistory)
 	}
+	if m.ports_and_protocols != nil {
+		fields = append(fields, systemdetailhistory.FieldPortsAndProtocols)
+	}
 	if m.oscal_metadata_json != nil {
 		fields = append(fields, systemdetailhistory.FieldOscalMetadataJSON)
 	}
@@ -148733,6 +149095,8 @@ func (m *SystemDetailHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.LastReviewed()
 	case systemdetailhistory.FieldRevisionHistory:
 		return m.RevisionHistory()
+	case systemdetailhistory.FieldPortsAndProtocols:
+		return m.PortsAndProtocols()
 	case systemdetailhistory.FieldOscalMetadataJSON:
 		return m.OscalMetadataJSON()
 	}
@@ -148798,6 +149162,8 @@ func (m *SystemDetailHistoryMutation) OldField(ctx context.Context, name string)
 		return m.OldLastReviewed(ctx)
 	case systemdetailhistory.FieldRevisionHistory:
 		return m.OldRevisionHistory(ctx)
+	case systemdetailhistory.FieldPortsAndProtocols:
+		return m.OldPortsAndProtocols(ctx)
 	case systemdetailhistory.FieldOscalMetadataJSON:
 		return m.OldOscalMetadataJSON(ctx)
 	}
@@ -148998,6 +149364,13 @@ func (m *SystemDetailHistoryMutation) SetField(name string, value ent.Value) err
 		}
 		m.SetRevisionHistory(v)
 		return nil
+	case systemdetailhistory.FieldPortsAndProtocols:
+		v, ok := value.([]models.PortProtocol)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPortsAndProtocols(v)
+		return nil
 	case systemdetailhistory.FieldOscalMetadataJSON:
 		v, ok := value.(map[string]interface{})
 		if !ok {
@@ -149104,6 +149477,9 @@ func (m *SystemDetailHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(systemdetailhistory.FieldRevisionHistory) {
 		fields = append(fields, systemdetailhistory.FieldRevisionHistory)
 	}
+	if m.FieldCleared(systemdetailhistory.FieldPortsAndProtocols) {
+		fields = append(fields, systemdetailhistory.FieldPortsAndProtocols)
+	}
 	if m.FieldCleared(systemdetailhistory.FieldOscalMetadataJSON) {
 		fields = append(fields, systemdetailhistory.FieldOscalMetadataJSON)
 	}
@@ -149189,6 +149565,9 @@ func (m *SystemDetailHistoryMutation) ClearField(name string) error {
 		return nil
 	case systemdetailhistory.FieldRevisionHistory:
 		m.ClearRevisionHistory()
+		return nil
+	case systemdetailhistory.FieldPortsAndProtocols:
+		m.ClearPortsAndProtocols()
 		return nil
 	case systemdetailhistory.FieldOscalMetadataJSON:
 		m.ClearOscalMetadataJSON()
@@ -149281,6 +149660,9 @@ func (m *SystemDetailHistoryMutation) ResetField(name string) error {
 		return nil
 	case systemdetailhistory.FieldRevisionHistory:
 		m.ResetRevisionHistory()
+		return nil
+	case systemdetailhistory.FieldPortsAndProtocols:
+		m.ResetPortsAndProtocols()
 		return nil
 	case systemdetailhistory.FieldOscalMetadataJSON:
 		m.ResetOscalMetadataJSON()
@@ -165355,6 +165737,7 @@ type TrustCenterSettingHistoryMutation struct {
 	services                                  *[]models.TrustCenterService
 	appendservices                            []models.TrustCenterService
 	api_access_enabled                        *bool
+	fedramp_checks_enabled                    *bool
 	disable_default_domain                    *bool
 	clearedFields                             map[string]struct{}
 	done                                      bool
@@ -168216,6 +168599,55 @@ func (m *TrustCenterSettingHistoryMutation) ResetAPIAccessEnabled() {
 	delete(m.clearedFields, trustcentersettinghistory.FieldAPIAccessEnabled)
 }
 
+// SetFedrampChecksEnabled sets the "fedramp_checks_enabled" field.
+func (m *TrustCenterSettingHistoryMutation) SetFedrampChecksEnabled(b bool) {
+	m.fedramp_checks_enabled = &b
+}
+
+// FedrampChecksEnabled returns the value of the "fedramp_checks_enabled" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) FedrampChecksEnabled() (r bool, exists bool) {
+	v := m.fedramp_checks_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFedrampChecksEnabled returns the old "fedramp_checks_enabled" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldFedrampChecksEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFedrampChecksEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFedrampChecksEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFedrampChecksEnabled: %w", err)
+	}
+	return oldValue.FedrampChecksEnabled, nil
+}
+
+// ClearFedrampChecksEnabled clears the value of the "fedramp_checks_enabled" field.
+func (m *TrustCenterSettingHistoryMutation) ClearFedrampChecksEnabled() {
+	m.fedramp_checks_enabled = nil
+	m.clearedFields[trustcentersettinghistory.FieldFedrampChecksEnabled] = struct{}{}
+}
+
+// FedrampChecksEnabledCleared returns if the "fedramp_checks_enabled" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) FedrampChecksEnabledCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldFedrampChecksEnabled]
+	return ok
+}
+
+// ResetFedrampChecksEnabled resets all changes to the "fedramp_checks_enabled" field.
+func (m *TrustCenterSettingHistoryMutation) ResetFedrampChecksEnabled() {
+	m.fedramp_checks_enabled = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldFedrampChecksEnabled)
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (m *TrustCenterSettingHistoryMutation) SetDisableDefaultDomain(b bool) {
 	m.disable_default_domain = &b
@@ -168299,7 +168731,7 @@ func (m *TrustCenterSettingHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 57)
+	fields := make([]string, 0, 58)
 	if m.history_time != nil {
 		fields = append(fields, trustcentersettinghistory.FieldHistoryTime)
 	}
@@ -168468,6 +168900,9 @@ func (m *TrustCenterSettingHistoryMutation) Fields() []string {
 	if m.api_access_enabled != nil {
 		fields = append(fields, trustcentersettinghistory.FieldAPIAccessEnabled)
 	}
+	if m.fedramp_checks_enabled != nil {
+		fields = append(fields, trustcentersettinghistory.FieldFedrampChecksEnabled)
+	}
 	if m.disable_default_domain != nil {
 		fields = append(fields, trustcentersettinghistory.FieldDisableDefaultDomain)
 	}
@@ -168591,6 +169026,8 @@ func (m *TrustCenterSettingHistoryMutation) Field(name string) (ent.Value, bool)
 		return m.Services()
 	case trustcentersettinghistory.FieldAPIAccessEnabled:
 		return m.APIAccessEnabled()
+	case trustcentersettinghistory.FieldFedrampChecksEnabled:
+		return m.FedrampChecksEnabled()
 	case trustcentersettinghistory.FieldDisableDefaultDomain:
 		return m.DisableDefaultDomain()
 	}
@@ -168714,6 +169151,8 @@ func (m *TrustCenterSettingHistoryMutation) OldField(ctx context.Context, name s
 		return m.OldServices(ctx)
 	case trustcentersettinghistory.FieldAPIAccessEnabled:
 		return m.OldAPIAccessEnabled(ctx)
+	case trustcentersettinghistory.FieldFedrampChecksEnabled:
+		return m.OldFedrampChecksEnabled(ctx)
 	case trustcentersettinghistory.FieldDisableDefaultDomain:
 		return m.OldDisableDefaultDomain(ctx)
 	}
@@ -169117,6 +169556,13 @@ func (m *TrustCenterSettingHistoryMutation) SetField(name string, value ent.Valu
 		}
 		m.SetAPIAccessEnabled(v)
 		return nil
+	case trustcentersettinghistory.FieldFedrampChecksEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFedrampChecksEnabled(v)
+		return nil
 	case trustcentersettinghistory.FieldDisableDefaultDomain:
 		v, ok := value.(bool)
 		if !ok {
@@ -169316,6 +169762,9 @@ func (m *TrustCenterSettingHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersettinghistory.FieldAPIAccessEnabled) {
 		fields = append(fields, trustcentersettinghistory.FieldAPIAccessEnabled)
 	}
+	if m.FieldCleared(trustcentersettinghistory.FieldFedrampChecksEnabled) {
+		fields = append(fields, trustcentersettinghistory.FieldFedrampChecksEnabled)
+	}
 	if m.FieldCleared(trustcentersettinghistory.FieldDisableDefaultDomain) {
 		fields = append(fields, trustcentersettinghistory.FieldDisableDefaultDomain)
 	}
@@ -169495,6 +169944,9 @@ func (m *TrustCenterSettingHistoryMutation) ClearField(name string) error {
 	case trustcentersettinghistory.FieldAPIAccessEnabled:
 		m.ClearAPIAccessEnabled()
 		return nil
+	case trustcentersettinghistory.FieldFedrampChecksEnabled:
+		m.ClearFedrampChecksEnabled()
+		return nil
 	case trustcentersettinghistory.FieldDisableDefaultDomain:
 		m.ClearDisableDefaultDomain()
 		return nil
@@ -169673,6 +170125,9 @@ func (m *TrustCenterSettingHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcentersettinghistory.FieldAPIAccessEnabled:
 		m.ResetAPIAccessEnabled()
+		return nil
+	case trustcentersettinghistory.FieldFedrampChecksEnabled:
+		m.ResetFedrampChecksEnabled()
 		return nil
 	case trustcentersettinghistory.FieldDisableDefaultDomain:
 		m.ResetDisableDefaultDomain()
@@ -181072,6 +181527,13 @@ type VulnerabilityHistoryMutation struct {
 	dismissed_at                      *models.DateTime
 	dismissed_reason                  *string
 	dismissed_comment                 *string
+	internet_reachable                *bool
+	likely_exploitable                *bool
+	evaluated_at                      *models.DateTime
+	due_at                            *models.DateTime
+	disposition                       *enums.VulnerabilityDisposition
+	acceptance_rationale              *string
+	impact_assessment                 *models.VulnerabilityImpactAssessment
 	fixed_at                          *models.DateTime
 	auto_dismissed_at                 *models.DateTime
 	external_uri                      *string
@@ -185105,6 +185567,349 @@ func (m *VulnerabilityHistoryMutation) ResetDismissedComment() {
 	delete(m.clearedFields, vulnerabilityhistory.FieldDismissedComment)
 }
 
+// SetInternetReachable sets the "internet_reachable" field.
+func (m *VulnerabilityHistoryMutation) SetInternetReachable(b bool) {
+	m.internet_reachable = &b
+}
+
+// InternetReachable returns the value of the "internet_reachable" field in the mutation.
+func (m *VulnerabilityHistoryMutation) InternetReachable() (r bool, exists bool) {
+	v := m.internet_reachable
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternetReachable returns the old "internet_reachable" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldInternetReachable(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternetReachable is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternetReachable requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternetReachable: %w", err)
+	}
+	return oldValue.InternetReachable, nil
+}
+
+// ClearInternetReachable clears the value of the "internet_reachable" field.
+func (m *VulnerabilityHistoryMutation) ClearInternetReachable() {
+	m.internet_reachable = nil
+	m.clearedFields[vulnerabilityhistory.FieldInternetReachable] = struct{}{}
+}
+
+// InternetReachableCleared returns if the "internet_reachable" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) InternetReachableCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldInternetReachable]
+	return ok
+}
+
+// ResetInternetReachable resets all changes to the "internet_reachable" field.
+func (m *VulnerabilityHistoryMutation) ResetInternetReachable() {
+	m.internet_reachable = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldInternetReachable)
+}
+
+// SetLikelyExploitable sets the "likely_exploitable" field.
+func (m *VulnerabilityHistoryMutation) SetLikelyExploitable(b bool) {
+	m.likely_exploitable = &b
+}
+
+// LikelyExploitable returns the value of the "likely_exploitable" field in the mutation.
+func (m *VulnerabilityHistoryMutation) LikelyExploitable() (r bool, exists bool) {
+	v := m.likely_exploitable
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLikelyExploitable returns the old "likely_exploitable" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldLikelyExploitable(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLikelyExploitable is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLikelyExploitable requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLikelyExploitable: %w", err)
+	}
+	return oldValue.LikelyExploitable, nil
+}
+
+// ClearLikelyExploitable clears the value of the "likely_exploitable" field.
+func (m *VulnerabilityHistoryMutation) ClearLikelyExploitable() {
+	m.likely_exploitable = nil
+	m.clearedFields[vulnerabilityhistory.FieldLikelyExploitable] = struct{}{}
+}
+
+// LikelyExploitableCleared returns if the "likely_exploitable" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) LikelyExploitableCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldLikelyExploitable]
+	return ok
+}
+
+// ResetLikelyExploitable resets all changes to the "likely_exploitable" field.
+func (m *VulnerabilityHistoryMutation) ResetLikelyExploitable() {
+	m.likely_exploitable = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldLikelyExploitable)
+}
+
+// SetEvaluatedAt sets the "evaluated_at" field.
+func (m *VulnerabilityHistoryMutation) SetEvaluatedAt(mt models.DateTime) {
+	m.evaluated_at = &mt
+}
+
+// EvaluatedAt returns the value of the "evaluated_at" field in the mutation.
+func (m *VulnerabilityHistoryMutation) EvaluatedAt() (r models.DateTime, exists bool) {
+	v := m.evaluated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEvaluatedAt returns the old "evaluated_at" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldEvaluatedAt(ctx context.Context) (v *models.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEvaluatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEvaluatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEvaluatedAt: %w", err)
+	}
+	return oldValue.EvaluatedAt, nil
+}
+
+// ClearEvaluatedAt clears the value of the "evaluated_at" field.
+func (m *VulnerabilityHistoryMutation) ClearEvaluatedAt() {
+	m.evaluated_at = nil
+	m.clearedFields[vulnerabilityhistory.FieldEvaluatedAt] = struct{}{}
+}
+
+// EvaluatedAtCleared returns if the "evaluated_at" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) EvaluatedAtCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldEvaluatedAt]
+	return ok
+}
+
+// ResetEvaluatedAt resets all changes to the "evaluated_at" field.
+func (m *VulnerabilityHistoryMutation) ResetEvaluatedAt() {
+	m.evaluated_at = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldEvaluatedAt)
+}
+
+// SetDueAt sets the "due_at" field.
+func (m *VulnerabilityHistoryMutation) SetDueAt(mt models.DateTime) {
+	m.due_at = &mt
+}
+
+// DueAt returns the value of the "due_at" field in the mutation.
+func (m *VulnerabilityHistoryMutation) DueAt() (r models.DateTime, exists bool) {
+	v := m.due_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDueAt returns the old "due_at" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldDueAt(ctx context.Context) (v *models.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDueAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDueAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDueAt: %w", err)
+	}
+	return oldValue.DueAt, nil
+}
+
+// ClearDueAt clears the value of the "due_at" field.
+func (m *VulnerabilityHistoryMutation) ClearDueAt() {
+	m.due_at = nil
+	m.clearedFields[vulnerabilityhistory.FieldDueAt] = struct{}{}
+}
+
+// DueAtCleared returns if the "due_at" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) DueAtCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldDueAt]
+	return ok
+}
+
+// ResetDueAt resets all changes to the "due_at" field.
+func (m *VulnerabilityHistoryMutation) ResetDueAt() {
+	m.due_at = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldDueAt)
+}
+
+// SetDisposition sets the "disposition" field.
+func (m *VulnerabilityHistoryMutation) SetDisposition(ed enums.VulnerabilityDisposition) {
+	m.disposition = &ed
+}
+
+// Disposition returns the value of the "disposition" field in the mutation.
+func (m *VulnerabilityHistoryMutation) Disposition() (r enums.VulnerabilityDisposition, exists bool) {
+	v := m.disposition
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDisposition returns the old "disposition" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldDisposition(ctx context.Context) (v *enums.VulnerabilityDisposition, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDisposition is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDisposition requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDisposition: %w", err)
+	}
+	return oldValue.Disposition, nil
+}
+
+// ClearDisposition clears the value of the "disposition" field.
+func (m *VulnerabilityHistoryMutation) ClearDisposition() {
+	m.disposition = nil
+	m.clearedFields[vulnerabilityhistory.FieldDisposition] = struct{}{}
+}
+
+// DispositionCleared returns if the "disposition" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) DispositionCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldDisposition]
+	return ok
+}
+
+// ResetDisposition resets all changes to the "disposition" field.
+func (m *VulnerabilityHistoryMutation) ResetDisposition() {
+	m.disposition = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldDisposition)
+}
+
+// SetAcceptanceRationale sets the "acceptance_rationale" field.
+func (m *VulnerabilityHistoryMutation) SetAcceptanceRationale(s string) {
+	m.acceptance_rationale = &s
+}
+
+// AcceptanceRationale returns the value of the "acceptance_rationale" field in the mutation.
+func (m *VulnerabilityHistoryMutation) AcceptanceRationale() (r string, exists bool) {
+	v := m.acceptance_rationale
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAcceptanceRationale returns the old "acceptance_rationale" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldAcceptanceRationale(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAcceptanceRationale is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAcceptanceRationale requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAcceptanceRationale: %w", err)
+	}
+	return oldValue.AcceptanceRationale, nil
+}
+
+// ClearAcceptanceRationale clears the value of the "acceptance_rationale" field.
+func (m *VulnerabilityHistoryMutation) ClearAcceptanceRationale() {
+	m.acceptance_rationale = nil
+	m.clearedFields[vulnerabilityhistory.FieldAcceptanceRationale] = struct{}{}
+}
+
+// AcceptanceRationaleCleared returns if the "acceptance_rationale" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) AcceptanceRationaleCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldAcceptanceRationale]
+	return ok
+}
+
+// ResetAcceptanceRationale resets all changes to the "acceptance_rationale" field.
+func (m *VulnerabilityHistoryMutation) ResetAcceptanceRationale() {
+	m.acceptance_rationale = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldAcceptanceRationale)
+}
+
+// SetImpactAssessment sets the "impact_assessment" field.
+func (m *VulnerabilityHistoryMutation) SetImpactAssessment(mia models.VulnerabilityImpactAssessment) {
+	m.impact_assessment = &mia
+}
+
+// ImpactAssessment returns the value of the "impact_assessment" field in the mutation.
+func (m *VulnerabilityHistoryMutation) ImpactAssessment() (r models.VulnerabilityImpactAssessment, exists bool) {
+	v := m.impact_assessment
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldImpactAssessment returns the old "impact_assessment" field's value of the VulnerabilityHistory entity.
+// If the VulnerabilityHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *VulnerabilityHistoryMutation) OldImpactAssessment(ctx context.Context) (v models.VulnerabilityImpactAssessment, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldImpactAssessment is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldImpactAssessment requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldImpactAssessment: %w", err)
+	}
+	return oldValue.ImpactAssessment, nil
+}
+
+// ClearImpactAssessment clears the value of the "impact_assessment" field.
+func (m *VulnerabilityHistoryMutation) ClearImpactAssessment() {
+	m.impact_assessment = nil
+	m.clearedFields[vulnerabilityhistory.FieldImpactAssessment] = struct{}{}
+}
+
+// ImpactAssessmentCleared returns if the "impact_assessment" field was cleared in this mutation.
+func (m *VulnerabilityHistoryMutation) ImpactAssessmentCleared() bool {
+	_, ok := m.clearedFields[vulnerabilityhistory.FieldImpactAssessment]
+	return ok
+}
+
+// ResetImpactAssessment resets all changes to the "impact_assessment" field.
+func (m *VulnerabilityHistoryMutation) ResetImpactAssessment() {
+	m.impact_assessment = nil
+	delete(m.clearedFields, vulnerabilityhistory.FieldImpactAssessment)
+}
+
 // SetFixedAt sets the "fixed_at" field.
 func (m *VulnerabilityHistoryMutation) SetFixedAt(mt models.DateTime) {
 	m.fixed_at = &mt
@@ -185384,7 +186189,7 @@ func (m *VulnerabilityHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *VulnerabilityHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 83)
+	fields := make([]string, 0, 90)
 	if m.history_time != nil {
 		fields = append(fields, vulnerabilityhistory.FieldHistoryTime)
 	}
@@ -185619,6 +186424,27 @@ func (m *VulnerabilityHistoryMutation) Fields() []string {
 	if m.dismissed_comment != nil {
 		fields = append(fields, vulnerabilityhistory.FieldDismissedComment)
 	}
+	if m.internet_reachable != nil {
+		fields = append(fields, vulnerabilityhistory.FieldInternetReachable)
+	}
+	if m.likely_exploitable != nil {
+		fields = append(fields, vulnerabilityhistory.FieldLikelyExploitable)
+	}
+	if m.evaluated_at != nil {
+		fields = append(fields, vulnerabilityhistory.FieldEvaluatedAt)
+	}
+	if m.due_at != nil {
+		fields = append(fields, vulnerabilityhistory.FieldDueAt)
+	}
+	if m.disposition != nil {
+		fields = append(fields, vulnerabilityhistory.FieldDisposition)
+	}
+	if m.acceptance_rationale != nil {
+		fields = append(fields, vulnerabilityhistory.FieldAcceptanceRationale)
+	}
+	if m.impact_assessment != nil {
+		fields = append(fields, vulnerabilityhistory.FieldImpactAssessment)
+	}
 	if m.fixed_at != nil {
 		fields = append(fields, vulnerabilityhistory.FieldFixedAt)
 	}
@@ -185798,6 +186624,20 @@ func (m *VulnerabilityHistoryMutation) Field(name string) (ent.Value, bool) {
 		return m.DismissedReason()
 	case vulnerabilityhistory.FieldDismissedComment:
 		return m.DismissedComment()
+	case vulnerabilityhistory.FieldInternetReachable:
+		return m.InternetReachable()
+	case vulnerabilityhistory.FieldLikelyExploitable:
+		return m.LikelyExploitable()
+	case vulnerabilityhistory.FieldEvaluatedAt:
+		return m.EvaluatedAt()
+	case vulnerabilityhistory.FieldDueAt:
+		return m.DueAt()
+	case vulnerabilityhistory.FieldDisposition:
+		return m.Disposition()
+	case vulnerabilityhistory.FieldAcceptanceRationale:
+		return m.AcceptanceRationale()
+	case vulnerabilityhistory.FieldImpactAssessment:
+		return m.ImpactAssessment()
 	case vulnerabilityhistory.FieldFixedAt:
 		return m.FixedAt()
 	case vulnerabilityhistory.FieldAutoDismissedAt:
@@ -185973,6 +186813,20 @@ func (m *VulnerabilityHistoryMutation) OldField(ctx context.Context, name string
 		return m.OldDismissedReason(ctx)
 	case vulnerabilityhistory.FieldDismissedComment:
 		return m.OldDismissedComment(ctx)
+	case vulnerabilityhistory.FieldInternetReachable:
+		return m.OldInternetReachable(ctx)
+	case vulnerabilityhistory.FieldLikelyExploitable:
+		return m.OldLikelyExploitable(ctx)
+	case vulnerabilityhistory.FieldEvaluatedAt:
+		return m.OldEvaluatedAt(ctx)
+	case vulnerabilityhistory.FieldDueAt:
+		return m.OldDueAt(ctx)
+	case vulnerabilityhistory.FieldDisposition:
+		return m.OldDisposition(ctx)
+	case vulnerabilityhistory.FieldAcceptanceRationale:
+		return m.OldAcceptanceRationale(ctx)
+	case vulnerabilityhistory.FieldImpactAssessment:
+		return m.OldImpactAssessment(ctx)
 	case vulnerabilityhistory.FieldFixedAt:
 		return m.OldFixedAt(ctx)
 	case vulnerabilityhistory.FieldAutoDismissedAt:
@@ -186538,6 +187392,55 @@ func (m *VulnerabilityHistoryMutation) SetField(name string, value ent.Value) er
 		}
 		m.SetDismissedComment(v)
 		return nil
+	case vulnerabilityhistory.FieldInternetReachable:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternetReachable(v)
+		return nil
+	case vulnerabilityhistory.FieldLikelyExploitable:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLikelyExploitable(v)
+		return nil
+	case vulnerabilityhistory.FieldEvaluatedAt:
+		v, ok := value.(models.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEvaluatedAt(v)
+		return nil
+	case vulnerabilityhistory.FieldDueAt:
+		v, ok := value.(models.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDueAt(v)
+		return nil
+	case vulnerabilityhistory.FieldDisposition:
+		v, ok := value.(enums.VulnerabilityDisposition)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDisposition(v)
+		return nil
+	case vulnerabilityhistory.FieldAcceptanceRationale:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAcceptanceRationale(v)
+		return nil
+	case vulnerabilityhistory.FieldImpactAssessment:
+		v, ok := value.(models.VulnerabilityImpactAssessment)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetImpactAssessment(v)
+		return nil
 	case vulnerabilityhistory.FieldFixedAt:
 		v, ok := value.(models.DateTime)
 		if !ok {
@@ -186876,6 +187779,27 @@ func (m *VulnerabilityHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(vulnerabilityhistory.FieldDismissedComment) {
 		fields = append(fields, vulnerabilityhistory.FieldDismissedComment)
 	}
+	if m.FieldCleared(vulnerabilityhistory.FieldInternetReachable) {
+		fields = append(fields, vulnerabilityhistory.FieldInternetReachable)
+	}
+	if m.FieldCleared(vulnerabilityhistory.FieldLikelyExploitable) {
+		fields = append(fields, vulnerabilityhistory.FieldLikelyExploitable)
+	}
+	if m.FieldCleared(vulnerabilityhistory.FieldEvaluatedAt) {
+		fields = append(fields, vulnerabilityhistory.FieldEvaluatedAt)
+	}
+	if m.FieldCleared(vulnerabilityhistory.FieldDueAt) {
+		fields = append(fields, vulnerabilityhistory.FieldDueAt)
+	}
+	if m.FieldCleared(vulnerabilityhistory.FieldDisposition) {
+		fields = append(fields, vulnerabilityhistory.FieldDisposition)
+	}
+	if m.FieldCleared(vulnerabilityhistory.FieldAcceptanceRationale) {
+		fields = append(fields, vulnerabilityhistory.FieldAcceptanceRationale)
+	}
+	if m.FieldCleared(vulnerabilityhistory.FieldImpactAssessment) {
+		fields = append(fields, vulnerabilityhistory.FieldImpactAssessment)
+	}
 	if m.FieldCleared(vulnerabilityhistory.FieldFixedAt) {
 		fields = append(fields, vulnerabilityhistory.FieldFixedAt)
 	}
@@ -187126,6 +188050,27 @@ func (m *VulnerabilityHistoryMutation) ClearField(name string) error {
 		return nil
 	case vulnerabilityhistory.FieldDismissedComment:
 		m.ClearDismissedComment()
+		return nil
+	case vulnerabilityhistory.FieldInternetReachable:
+		m.ClearInternetReachable()
+		return nil
+	case vulnerabilityhistory.FieldLikelyExploitable:
+		m.ClearLikelyExploitable()
+		return nil
+	case vulnerabilityhistory.FieldEvaluatedAt:
+		m.ClearEvaluatedAt()
+		return nil
+	case vulnerabilityhistory.FieldDueAt:
+		m.ClearDueAt()
+		return nil
+	case vulnerabilityhistory.FieldDisposition:
+		m.ClearDisposition()
+		return nil
+	case vulnerabilityhistory.FieldAcceptanceRationale:
+		m.ClearAcceptanceRationale()
+		return nil
+	case vulnerabilityhistory.FieldImpactAssessment:
+		m.ClearImpactAssessment()
 		return nil
 	case vulnerabilityhistory.FieldFixedAt:
 		m.ClearFixedAt()
@@ -187383,6 +188328,27 @@ func (m *VulnerabilityHistoryMutation) ResetField(name string) error {
 		return nil
 	case vulnerabilityhistory.FieldDismissedComment:
 		m.ResetDismissedComment()
+		return nil
+	case vulnerabilityhistory.FieldInternetReachable:
+		m.ResetInternetReachable()
+		return nil
+	case vulnerabilityhistory.FieldLikelyExploitable:
+		m.ResetLikelyExploitable()
+		return nil
+	case vulnerabilityhistory.FieldEvaluatedAt:
+		m.ResetEvaluatedAt()
+		return nil
+	case vulnerabilityhistory.FieldDueAt:
+		m.ResetDueAt()
+		return nil
+	case vulnerabilityhistory.FieldDisposition:
+		m.ResetDisposition()
+		return nil
+	case vulnerabilityhistory.FieldAcceptanceRationale:
+		m.ResetAcceptanceRationale()
+		return nil
+	case vulnerabilityhistory.FieldImpactAssessment:
+		m.ResetImpactAssessment()
 		return nil
 	case vulnerabilityhistory.FieldFixedAt:
 		m.ResetFixedAt()

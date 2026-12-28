@@ -1414,6 +1414,16 @@ func IsPublicNotNil() predicate.NoteHistory {
 	return predicate.NoteHistory(sql.FieldNotNull(FieldIsPublic))
 }
 
+// ChangeNoticeIsNil applies the IsNil predicate on the "change_notice" field.
+func ChangeNoticeIsNil() predicate.NoteHistory {
+	return predicate.NoteHistory(sql.FieldIsNull(FieldChangeNotice))
+}
+
+// ChangeNoticeNotNil applies the NotNil predicate on the "change_notice" field.
+func ChangeNoticeNotNil() predicate.NoteHistory {
+	return predicate.NoteHistory(sql.FieldNotNull(FieldChangeNotice))
+}
+
 // NotifiedAtEQ applies the EQ predicate on the "notified_at" field.
 func NotifiedAtEQ(v time.Time) predicate.NoteHistory {
 	return predicate.NoteHistory(sql.FieldEQ(FieldNotifiedAt, v))

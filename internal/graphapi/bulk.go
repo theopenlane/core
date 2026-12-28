@@ -10072,7 +10072,7 @@ func (r *mutationResolver) bulkUpdateSystemDetail(ctx context.Context, ids []str
 		}
 
 		// setup update request
-		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendRevisionHistory(input.AppendRevisionHistory).Save(ctx)
+		updatedEntity, err := existing.Update().SetInput(input).AppendTags(input.AppendTags).AppendRevisionHistory(input.AppendRevisionHistory).AppendPortsAndProtocols(input.AppendPortsAndProtocols).Save(ctx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("systemdetail_id", id).Msg("failed to update systemdetail in bulk operation")
 			continue
@@ -10133,7 +10133,7 @@ func (r *mutationResolver) bulkUpdateCSVSystemDetail(ctx context.Context, inputs
 		}
 
 		// setup update request with this row's input values
-		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendRevisionHistory(input.Input.AppendRevisionHistory).Save(ctx)
+		updatedEntity, err := existing.Update().SetInput(input.Input).AppendTags(input.Input.AppendTags).AppendRevisionHistory(input.Input.AppendRevisionHistory).AppendPortsAndProtocols(input.Input.AppendPortsAndProtocols).Save(ctx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Str("systemdetail_id", input.ID).Msg("failed to update systemdetail in CSV bulk operation")
 			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "systemdetail"})

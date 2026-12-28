@@ -3089,19 +3089,19 @@ func init() {
 	// evidence.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	evidence.NameValidator = evidenceDescName.Validators[0].(func(string) error)
 	// evidenceDescCreationDate is the schema descriptor for creation_date field.
-	evidenceDescCreationDate := evidenceFields[4].Descriptor()
+	evidenceDescCreationDate := evidenceFields[6].Descriptor()
 	// evidence.DefaultCreationDate holds the default value on creation for the creation_date field.
 	evidence.DefaultCreationDate = evidenceDescCreationDate.Default.(func() models.DateTime)
 	// evidenceDescRenewalDate is the schema descriptor for renewal_date field.
-	evidenceDescRenewalDate := evidenceFields[5].Descriptor()
+	evidenceDescRenewalDate := evidenceFields[7].Descriptor()
 	// evidence.DefaultRenewalDate holds the default value on creation for the renewal_date field.
 	evidence.DefaultRenewalDate = evidenceDescRenewalDate.Default.(func() models.DateTime)
 	// evidenceDescIsAutomated is the schema descriptor for is_automated field.
-	evidenceDescIsAutomated := evidenceFields[7].Descriptor()
+	evidenceDescIsAutomated := evidenceFields[9].Descriptor()
 	// evidence.DefaultIsAutomated holds the default value on creation for the is_automated field.
 	evidence.DefaultIsAutomated = evidenceDescIsAutomated.Default.(bool)
 	// evidenceDescURL is the schema descriptor for url field.
-	evidenceDescURL := evidenceFields[8].Descriptor()
+	evidenceDescURL := evidenceFields[10].Descriptor()
 	// evidence.URLValidator is a validator for the "url" field. It is called by the builders before save.
 	evidence.URLValidator = evidenceDescURL.Validators[0].(func(string) error)
 	// evidenceDescID is the schema descriptor for id field.
@@ -9038,8 +9038,12 @@ func init() {
 	trustcentersettingDescAPIAccessEnabled := trustcentersettingFields[45].Descriptor()
 	// trustcentersetting.DefaultAPIAccessEnabled holds the default value on creation for the api_access_enabled field.
 	trustcentersetting.DefaultAPIAccessEnabled = trustcentersettingDescAPIAccessEnabled.Default.(bool)
+	// trustcentersettingDescFedrampChecksEnabled is the schema descriptor for fedramp_checks_enabled field.
+	trustcentersettingDescFedrampChecksEnabled := trustcentersettingFields[46].Descriptor()
+	// trustcentersetting.DefaultFedrampChecksEnabled holds the default value on creation for the fedramp_checks_enabled field.
+	trustcentersetting.DefaultFedrampChecksEnabled = trustcentersettingDescFedrampChecksEnabled.Default.(bool)
 	// trustcentersettingDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[46].Descriptor()
+	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[47].Descriptor()
 	// trustcentersetting.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersetting.DefaultDisableDefaultDomain = trustcentersettingDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettingDescID is the schema descriptor for id field.

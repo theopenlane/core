@@ -3016,6 +3016,10 @@ the audit history resolvers
 """
 scalar Change
 """
+ChangeNotice JSON object
+"""
+scalar ChangeNotice
+"""
 Channel notifications will be sent to including in-app, slack, etc
 """
 scalar Channel
@@ -3602,6 +3606,8 @@ enum ControlHistoryControlImplementationStatus @goModel(model: "github.com/theop
 	PARTIALLY_IMPLEMENTED
 	INHERITED
 	NOT_APPLICABLE
+	ALTERNATIVE
+	NOT_IMPLEMENTED
 }
 """
 ControlHistoryControlSource is enum for the field source
@@ -3918,6 +3924,10 @@ type ControlImplementationHistory implements Node {
 	"""
 	status: ControlImplementationHistoryDocumentStatus
 	"""
+	what the statement describes, how the control is implemented, validated or assessed
+	"""
+	statementType: ControlImplementationHistoryControlStatementType
+	"""
 	date the control was implemented
 	"""
 	implementationDate: Time
@@ -3954,6 +3964,14 @@ type ControlImplementationHistoryConnection {
 	Identifies the total count of items in the connection.
 	"""
 	totalCount: Int!
+}
+"""
+ControlImplementationHistoryControlStatementType is enum for the field statement_type
+"""
+enum ControlImplementationHistoryControlStatementType @goModel(model: "github.com/theopenlane/core/common/enums.ControlStatementType") {
+	IMPLEMENTATION
+	VALIDATION
+	ASSESSMENT
 }
 """
 ControlImplementationHistoryDocumentStatus is enum for the field status
@@ -6679,6 +6697,14 @@ type EvidenceHistory implements Node {
 	"""
 	collectionProcedure: String
 	"""
+	the type of the evidence
+	"""
+	evidenceType: EvidenceHistoryEvidenceType
+	"""
+	the evidence content as text
+	"""
+	contentText: String
+	"""
 	the date the evidence was retrieved
 	"""
 	creationDate: DateTime!
@@ -6754,6 +6780,18 @@ enum EvidenceHistoryEvidenceStatus @goModel(model: "github.com/theopenlane/core/
 	MISSING_ARTIFACT
 	NEEDS_RENEWAL
 	REJECTED
+}
+"""
+EvidenceHistoryEvidenceType is enum for the field evidence_type
+"""
+enum EvidenceHistoryEvidenceType @goModel(model: "github.com/theopenlane/core/common/enums.EvidenceType") {
+	LOG
+	REPORT
+	SCREENSHOT
+	CONFIGURATION
+	POLICY
+	PROCEDURE
+	AUDIT_RECORD
 }
 """
 EvidenceHistoryFrequency is enum for the field review_frequency
@@ -10532,6 +10570,10 @@ type NoteHistory implements Node {
 	"""
 	isPublic: Boolean
 	"""
+	details of the change a trust center post announces
+	"""
+	changeNotice: ChangeNotice
+	"""
 	when subscribers were notified about this post
 	"""
 	notifiedAt: Time
@@ -10604,6 +10646,8 @@ enum NoteHistoryTrustCenterUpdateType @goModel(model: "github.com/theopenlane/co
 	SECURITY
 	CHANGE
 	SUBPROCESSOR
+	PLANNED_CHANGE
+	RECOMMENDATION
 }
 """
 NoteHistoryWhereInput is used for filtering NoteHistory objects.
@@ -12913,6 +12957,10 @@ input PlatformHistoryWhereInput {
 	ownerIDEqualFold: String
 	ownerIDContainsFold: String
 }
+"""
+PortProtocol JSON object
+"""
+scalar PortProtocol
 """
 The `Price` scalar type represents a monetary value for a subscription, including the numerical amount, the interval of recurrence and the currency to be charged in (e.g. USD)
 """
@@ -18282,6 +18330,8 @@ enum SubcontrolHistoryControlImplementationStatus @goModel(model: "github.com/th
 	PARTIALLY_IMPLEMENTED
 	INHERITED
 	NOT_APPLICABLE
+	ALTERNATIVE
+	NOT_IMPLEMENTED
 }
 """
 SubcontrolHistoryControlSource is enum for the field source
@@ -18803,6 +18853,10 @@ type SystemDetailHistory implements Node {
 	structured revision history for OSCAL metadata
 	"""
 	revisionHistory: [Any!]
+	"""
+	ports and protocols the system uses
+	"""
+	portsAndProtocols: [PortProtocol!]
 	"""
 	optional escape hatch for additional OSCAL metadata fields
 	"""
@@ -21266,6 +21320,10 @@ type TrustCenterSettingHistory implements Node {
 	"""
 	apiAccessEnabled: Boolean
 	"""
+	whether the console shows FedRAMP compatibility checks for the trust center settings
+	"""
+	fedrampChecksEnabled: Boolean
+	"""
 	if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	"""
 	disableDefaultDomain: Boolean
@@ -23345,6 +23403,34 @@ type VulnerabilityHistory implements Node {
 	"""
 	dismissedComment: String
 	"""
+	true when the affected resource is reachable from the internet
+	"""
+	internetReachable: Boolean
+	"""
+	true when exploitation of the vulnerability is likely
+	"""
+	likelyExploitable: Boolean
+	"""
+	timestamp when evaluation of the vulnerability was completed
+	"""
+	evaluatedAt: DateTime
+	"""
+	timestamp when the vulnerability is due to be resolved
+	"""
+	dueAt: DateTime
+	"""
+	how the vulnerability was resolved or treated
+	"""
+	disposition: VulnerabilityHistoryVulnerabilityDisposition
+	"""
+	why the vulnerability was accepted
+	"""
+	acceptanceRationale: String
+	"""
+	assessed impact of the vulnerability and how it is being reduced
+	"""
+	impactAssessment: VulnerabilityImpactAssessment
+	"""
 	timestamp when the vulnerability was marked as fixed
 	"""
 	fixedAt: DateTime
@@ -23441,6 +23527,16 @@ enum VulnerabilityHistorySecurityLevel @goModel(model: "github.com/theopenlane/c
 	MEDIUM
 	HIGH
 	CRITICAL
+}
+"""
+VulnerabilityHistoryVulnerabilityDisposition is enum for the field disposition
+"""
+enum VulnerabilityHistoryVulnerabilityDisposition @goModel(model: "github.com/theopenlane/core/common/enums.VulnerabilityDisposition") {
+	FULLY_MITIGATED
+	PARTIALLY_MITIGATED
+	REMEDIATED
+	FALSE_POSITIVE
+	ACCEPTED
 }
 """
 VulnerabilityHistoryWhereInput is used for filtering VulnerabilityHistory objects.
@@ -23565,6 +23661,10 @@ input VulnerabilityHistoryWhereInput {
 	ownerIDEqualFold: String
 	ownerIDContainsFold: String
 }
+"""
+VulnerabilityImpactAssessment JSON object
+"""
+scalar VulnerabilityImpactAssessment
 """
 WorkflowAssignmentApproval captures structured metadata for workflow assignment approvals.
 """

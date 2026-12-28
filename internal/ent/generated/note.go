@@ -74,6 +74,8 @@ type Note struct {
 	DisplayDate *models.DateTime `json:"display_date,omitempty"`
 	// whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
 	IsPublic bool `json:"is_public,omitempty"`
+	// details of the change a trust center post announces
+	ChangeNotice models.ChangeNotice `json:"change_notice,omitempty"`
 	// when subscribers were notified about this post
 	NotifiedAt *time.Time `json:"notified_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -319,7 +321,7 @@ func (*Note) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case note.FieldDisplayDate:
 			values[i] = &sql.NullScanner{S: new(models.DateTime)}
-		case note.FieldTextJSON:
+		case note.FieldTextJSON, note.FieldChangeNotice:
 			values[i] = new([]byte)
 		case note.FieldIsEdited, note.FieldNotifySubscribers, note.FieldIsPublic:
 			values[i] = new(sql.NullBool)
@@ -500,6 +502,14 @@ func (_m *Note) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field is_public", values[i])
 			} else if value.Valid {
 				_m.IsPublic = value.Bool
+			}
+		case note.FieldChangeNotice:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field change_notice", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ChangeNotice); err != nil {
+					return fmt.Errorf("unmarshal field change_notice: %w", err)
+				}
 			}
 		case note.FieldNotifiedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -787,6 +797,9 @@ func (_m *Note) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("is_public=")
 	builder.WriteString(fmt.Sprintf("%v", _m.IsPublic))
+	builder.WriteString(", ")
+	builder.WriteString("change_notice=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ChangeNotice))
 	builder.WriteString(", ")
 	if v := _m.NotifiedAt; v != nil {
 		builder.WriteString("notified_at=")

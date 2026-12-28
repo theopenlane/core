@@ -71,6 +71,10 @@ const (
 	FieldDescription = "description"
 	// FieldCollectionProcedure holds the string denoting the collection_procedure field in the database.
 	FieldCollectionProcedure = "collection_procedure"
+	// FieldEvidenceType holds the string denoting the evidence_type field in the database.
+	FieldEvidenceType = "evidence_type"
+	// FieldContentText holds the string denoting the content_text field in the database.
+	FieldContentText = "content_text"
 	// FieldCreationDate holds the string denoting the creation_date field in the database.
 	FieldCreationDate = "creation_date"
 	// FieldRenewalDate holds the string denoting the renewal_date field in the database.
@@ -255,6 +259,8 @@ var Columns = []string{
 	FieldName,
 	FieldDescription,
 	FieldCollectionProcedure,
+	FieldEvidenceType,
+	FieldContentText,
 	FieldCreationDate,
 	FieldRenewalDate,
 	FieldSource,
@@ -341,6 +347,16 @@ var (
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
+
+// EvidenceTypeValidator is a validator for the "evidence_type" field enum values. It is called by the builders before save.
+func EvidenceTypeValidator(et enums.EvidenceType) error {
+	switch et.String() {
+	case "LOG", "REPORT", "SCREENSHOT", "CONFIGURATION", "POLICY", "PROCEDURE", "AUDIT_RECORD":
+		return nil
+	default:
+		return fmt.Errorf("evidence: invalid enum value for evidence_type field: %q", et)
+	}
+}
 
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s enums.EvidenceStatus) error {
@@ -495,6 +511,16 @@ func ByDescription(opts ...sql.OrderTermOption) OrderOption {
 // ByCollectionProcedure orders the results by the collection_procedure field.
 func ByCollectionProcedure(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCollectionProcedure, opts...).ToFunc()
+}
+
+// ByEvidenceType orders the results by the evidence_type field.
+func ByEvidenceType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldEvidenceType, opts...).ToFunc()
+}
+
+// ByContentText orders the results by the content_text field.
+func ByContentText(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldContentText, opts...).ToFunc()
 }
 
 // ByCreationDate orders the results by the creation_date field.
@@ -872,6 +898,13 @@ func newWorkflowObjectRefsStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, true, WorkflowObjectRefsTable, WorkflowObjectRefsColumn),
 	)
 }
+
+var (
+	// enums.EvidenceType must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.EvidenceType)(nil)
+	// enums.EvidenceType must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.EvidenceType)(nil)
+)
 
 var (
 	// enums.EvidenceStatus must implement graphql.Marshaler.

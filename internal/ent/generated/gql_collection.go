@@ -15784,6 +15784,11 @@ func (_q *ControlImplementationQuery) collectField(ctx context.Context, oneNode 
 				selectedFields = append(selectedFields, controlimplementation.FieldStatus)
 				fieldSeen[controlimplementation.FieldStatus] = struct{}{}
 			}
+		case "statementType":
+			if _, ok := fieldSeen[controlimplementation.FieldStatementType]; !ok {
+				selectedFields = append(selectedFields, controlimplementation.FieldStatementType)
+				fieldSeen[controlimplementation.FieldStatementType] = struct{}{}
+			}
 		case "implementationDate":
 			if _, ok := fieldSeen[controlimplementation.FieldImplementationDate]; !ok {
 				selectedFields = append(selectedFields, controlimplementation.FieldImplementationDate)
@@ -29593,6 +29598,16 @@ func (_q *EvidenceQuery) collectField(ctx context.Context, oneNode bool, opCtx *
 			if _, ok := fieldSeen[evidence.FieldCollectionProcedure]; !ok {
 				selectedFields = append(selectedFields, evidence.FieldCollectionProcedure)
 				fieldSeen[evidence.FieldCollectionProcedure] = struct{}{}
+			}
+		case "evidenceType":
+			if _, ok := fieldSeen[evidence.FieldEvidenceType]; !ok {
+				selectedFields = append(selectedFields, evidence.FieldEvidenceType)
+				fieldSeen[evidence.FieldEvidenceType] = struct{}{}
+			}
+		case "contentText":
+			if _, ok := fieldSeen[evidence.FieldContentText]; !ok {
+				selectedFields = append(selectedFields, evidence.FieldContentText)
+				fieldSeen[evidence.FieldContentText] = struct{}{}
 			}
 		case "creationDate":
 			if _, ok := fieldSeen[evidence.FieldCreationDate]; !ok {
@@ -51321,6 +51336,11 @@ func (_q *NoteQuery) collectField(ctx context.Context, oneNode bool, opCtx *grap
 			if _, ok := fieldSeen[note.FieldIsPublic]; !ok {
 				selectedFields = append(selectedFields, note.FieldIsPublic)
 				fieldSeen[note.FieldIsPublic] = struct{}{}
+			}
+		case "changeNotice":
+			if _, ok := fieldSeen[note.FieldChangeNotice]; !ok {
+				selectedFields = append(selectedFields, note.FieldChangeNotice)
+				fieldSeen[note.FieldChangeNotice] = struct{}{}
 			}
 		case "notifiedAt":
 			if _, ok := fieldSeen[note.FieldNotifiedAt]; !ok {
@@ -85710,6 +85730,11 @@ func (_q *SystemDetailQuery) collectField(ctx context.Context, oneNode bool, opC
 				selectedFields = append(selectedFields, systemdetail.FieldRevisionHistory)
 				fieldSeen[systemdetail.FieldRevisionHistory] = struct{}{}
 			}
+		case "portsAndProtocols":
+			if _, ok := fieldSeen[systemdetail.FieldPortsAndProtocols]; !ok {
+				selectedFields = append(selectedFields, systemdetail.FieldPortsAndProtocols)
+				fieldSeen[systemdetail.FieldPortsAndProtocols] = struct{}{}
+			}
 		case "oscalMetadataJSON":
 			if _, ok := fieldSeen[systemdetail.FieldOscalMetadataJSON]; !ok {
 				selectedFields = append(selectedFields, systemdetail.FieldOscalMetadataJSON)
@@ -93437,6 +93462,11 @@ func (_q *TrustCenterSettingQuery) collectField(ctx context.Context, oneNode boo
 				selectedFields = append(selectedFields, trustcentersetting.FieldAPIAccessEnabled)
 				fieldSeen[trustcentersetting.FieldAPIAccessEnabled] = struct{}{}
 			}
+		case "fedrampChecksEnabled":
+			if _, ok := fieldSeen[trustcentersetting.FieldFedrampChecksEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldFedrampChecksEnabled)
+				fieldSeen[trustcentersetting.FieldFedrampChecksEnabled] = struct{}{}
+			}
 		case "disableDefaultDomain":
 			if _, ok := fieldSeen[trustcentersetting.FieldDisableDefaultDomain]; !ok {
 				selectedFields = append(selectedFields, trustcentersetting.FieldDisableDefaultDomain)
@@ -99846,6 +99876,41 @@ func (_q *VulnerabilityQuery) collectField(ctx context.Context, oneNode bool, op
 			if _, ok := fieldSeen[vulnerability.FieldDismissedComment]; !ok {
 				selectedFields = append(selectedFields, vulnerability.FieldDismissedComment)
 				fieldSeen[vulnerability.FieldDismissedComment] = struct{}{}
+			}
+		case "internetReachable":
+			if _, ok := fieldSeen[vulnerability.FieldInternetReachable]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldInternetReachable)
+				fieldSeen[vulnerability.FieldInternetReachable] = struct{}{}
+			}
+		case "likelyExploitable":
+			if _, ok := fieldSeen[vulnerability.FieldLikelyExploitable]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldLikelyExploitable)
+				fieldSeen[vulnerability.FieldLikelyExploitable] = struct{}{}
+			}
+		case "evaluatedAt":
+			if _, ok := fieldSeen[vulnerability.FieldEvaluatedAt]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldEvaluatedAt)
+				fieldSeen[vulnerability.FieldEvaluatedAt] = struct{}{}
+			}
+		case "dueAt":
+			if _, ok := fieldSeen[vulnerability.FieldDueAt]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldDueAt)
+				fieldSeen[vulnerability.FieldDueAt] = struct{}{}
+			}
+		case "disposition":
+			if _, ok := fieldSeen[vulnerability.FieldDisposition]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldDisposition)
+				fieldSeen[vulnerability.FieldDisposition] = struct{}{}
+			}
+		case "acceptanceRationale":
+			if _, ok := fieldSeen[vulnerability.FieldAcceptanceRationale]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldAcceptanceRationale)
+				fieldSeen[vulnerability.FieldAcceptanceRationale] = struct{}{}
+			}
+		case "impactAssessment":
+			if _, ok := fieldSeen[vulnerability.FieldImpactAssessment]; !ok {
+				selectedFields = append(selectedFields, vulnerability.FieldImpactAssessment)
+				fieldSeen[vulnerability.FieldImpactAssessment] = struct{}{}
 			}
 		case "fixedAt":
 			if _, ok := fieldSeen[vulnerability.FieldFixedAt]; !ok {

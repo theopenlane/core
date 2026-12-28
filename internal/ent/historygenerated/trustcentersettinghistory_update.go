@@ -232,6 +232,9 @@ func (_u *TrustCenterSettingHistoryUpdate) sqlSave(ctx context.Context) (_node i
 	if _u.mutation.APIAccessEnabledCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldAPIAccessEnabled, field.TypeBool)
 	}
+	if _u.mutation.FedrampChecksEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldFedrampChecksEnabled, field.TypeBool)
+	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool)
 	}
@@ -487,6 +490,9 @@ func (_u *TrustCenterSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if _u.mutation.APIAccessEnabledCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldAPIAccessEnabled, field.TypeBool)
+	}
+	if _u.mutation.FedrampChecksEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldFedrampChecksEnabled, field.TypeBool)
 	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool)

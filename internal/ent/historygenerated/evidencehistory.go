@@ -81,6 +81,10 @@ type EvidenceHistory struct {
 	Description string `json:"description,omitempty"`
 	// description of how the evidence was collected
 	CollectionProcedure string `json:"collection_procedure,omitempty"`
+	// the type of the evidence
+	EvidenceType *enums.EvidenceType `json:"evidence_type,omitempty"`
+	// the evidence content as text
+	ContentText string `json:"content_text,omitempty"`
 	// the date the evidence was retrieved
 	CreationDate *models.DateTime `json:"creation_date,omitempty"`
 	// the date the evidence should be renewed, defaults to a year from entry date
@@ -113,7 +117,7 @@ func (*EvidenceHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new(history.OpType)
 		case evidencehistory.FieldWorkflowEligibleMarker, evidencehistory.FieldIsAutomated:
 			values[i] = new(sql.NullBool)
-		case evidencehistory.FieldID, evidencehistory.FieldRef, evidencehistory.FieldCreatedBy, evidencehistory.FieldUpdatedBy, evidencehistory.FieldUpdatedByImpersonator, evidencehistory.FieldDeletedBy, evidencehistory.FieldDisplayID, evidencehistory.FieldSourceDefinitionID, evidencehistory.FieldSourceDefinitionVersion, evidencehistory.FieldSourceInstanceID, evidencehistory.FieldManagedBy, evidencehistory.FieldIntegrationRunID, evidencehistory.FieldSourceKey, evidencehistory.FieldExternalID, evidencehistory.FieldOwnerID, evidencehistory.FieldEnvironmentName, evidencehistory.FieldEnvironmentID, evidencehistory.FieldScopeName, evidencehistory.FieldScopeID, evidencehistory.FieldExternalUUID, evidencehistory.FieldName, evidencehistory.FieldDescription, evidencehistory.FieldCollectionProcedure, evidencehistory.FieldSource, evidencehistory.FieldURL, evidencehistory.FieldStatus, evidencehistory.FieldReviewFrequency, evidencehistory.FieldAuditorReferenceID:
+		case evidencehistory.FieldID, evidencehistory.FieldRef, evidencehistory.FieldCreatedBy, evidencehistory.FieldUpdatedBy, evidencehistory.FieldUpdatedByImpersonator, evidencehistory.FieldDeletedBy, evidencehistory.FieldDisplayID, evidencehistory.FieldSourceDefinitionID, evidencehistory.FieldSourceDefinitionVersion, evidencehistory.FieldSourceInstanceID, evidencehistory.FieldManagedBy, evidencehistory.FieldIntegrationRunID, evidencehistory.FieldSourceKey, evidencehistory.FieldExternalID, evidencehistory.FieldOwnerID, evidencehistory.FieldEnvironmentName, evidencehistory.FieldEnvironmentID, evidencehistory.FieldScopeName, evidencehistory.FieldScopeID, evidencehistory.FieldExternalUUID, evidencehistory.FieldName, evidencehistory.FieldDescription, evidencehistory.FieldCollectionProcedure, evidencehistory.FieldEvidenceType, evidencehistory.FieldContentText, evidencehistory.FieldSource, evidencehistory.FieldURL, evidencehistory.FieldStatus, evidencehistory.FieldReviewFrequency, evidencehistory.FieldAuditorReferenceID:
 			values[i] = new(sql.NullString)
 		case evidencehistory.FieldHistoryTime, evidencehistory.FieldCreatedAt, evidencehistory.FieldUpdatedAt, evidencehistory.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -316,6 +320,19 @@ func (_m *EvidenceHistory) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.CollectionProcedure = value.String
 			}
+		case evidencehistory.FieldEvidenceType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field evidence_type", values[i])
+			} else if value.Valid {
+				_m.EvidenceType = new(enums.EvidenceType)
+				*_m.EvidenceType = enums.EvidenceType(value.String)
+			}
+		case evidencehistory.FieldContentText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field content_text", values[i])
+			} else if value.Valid {
+				_m.ContentText = value.String
+			}
 		case evidencehistory.FieldCreationDate:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field creation_date", values[i])
@@ -492,6 +509,14 @@ func (_m *EvidenceHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("collection_procedure=")
 	builder.WriteString(_m.CollectionProcedure)
+	builder.WriteString(", ")
+	if v := _m.EvidenceType; v != nil {
+		builder.WriteString("evidence_type=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("content_text=")
+	builder.WriteString(_m.ContentText)
 	builder.WriteString(", ")
 	if v := _m.CreationDate; v != nil {
 		builder.WriteString("creation_date=")

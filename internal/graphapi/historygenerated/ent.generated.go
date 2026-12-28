@@ -16432,6 +16432,29 @@ func (ec *executionContext) fieldContext_ControlImplementationHistory_status(_ c
 	return graphql.NewScalarFieldContext("ControlImplementationHistory", field, false, false, "ControlImplementationHistoryDocumentStatus")
 }
 
+func (ec *executionContext) _ControlImplementationHistory_statementType(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ControlImplementationHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ControlImplementationHistory_statementType(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.StatementType, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v enums.ControlStatementType) graphql.Marshaler {
+			return ec.marshalOControlImplementationHistoryControlStatementType2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐControlStatementType(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_ControlImplementationHistory_statementType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ControlImplementationHistory", field, false, false, "ControlImplementationHistoryControlStatementType")
+}
+
 func (ec *executionContext) _ControlImplementationHistory_implementationDate(ctx context.Context, field graphql.CollectedField, obj *historygenerated.ControlImplementationHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -24224,6 +24247,52 @@ func (ec *executionContext) _EvidenceHistory_collectionProcedure(ctx context.Con
 	)
 }
 func (ec *executionContext) fieldContext_EvidenceHistory_collectionProcedure(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EvidenceHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _EvidenceHistory_evidenceType(ctx context.Context, field graphql.CollectedField, obj *historygenerated.EvidenceHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EvidenceHistory_evidenceType(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EvidenceType, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.EvidenceType) graphql.Marshaler {
+			return ec.marshalOEvidenceHistoryEvidenceType2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐEvidenceType(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_EvidenceHistory_evidenceType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EvidenceHistory", field, false, false, "EvidenceHistoryEvidenceType")
+}
+
+func (ec *executionContext) _EvidenceHistory_contentText(ctx context.Context, field graphql.CollectedField, obj *historygenerated.EvidenceHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EvidenceHistory_contentText(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ContentText, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalOString2string(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_EvidenceHistory_contentText(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("EvidenceHistory", field, false, false, "String")
 }
 
@@ -35556,6 +35625,29 @@ func (ec *executionContext) _NoteHistory_isPublic(ctx context.Context, field gra
 }
 func (ec *executionContext) fieldContext_NoteHistory_isPublic(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("NoteHistory", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _NoteHistory_changeNotice(ctx context.Context, field graphql.CollectedField, obj *historygenerated.NoteHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_NoteHistory_changeNotice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ChangeNotice, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v models.ChangeNotice) graphql.Marshaler {
+			return ec.marshalOChangeNotice2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐChangeNotice(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_NoteHistory_changeNotice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("NoteHistory", field, false, false, "ChangeNotice")
 }
 
 func (ec *executionContext) _NoteHistory_notifiedAt(ctx context.Context, field graphql.CollectedField, obj *historygenerated.NoteHistory) (ret graphql.Marshaler) {
@@ -58156,6 +58248,29 @@ func (ec *executionContext) fieldContext_SystemDetailHistory_revisionHistory(_ c
 	return graphql.NewScalarFieldContext("SystemDetailHistory", field, false, false, "Any")
 }
 
+func (ec *executionContext) _SystemDetailHistory_portsAndProtocols(ctx context.Context, field graphql.CollectedField, obj *historygenerated.SystemDetailHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_SystemDetailHistory_portsAndProtocols(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PortsAndProtocols, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []models.PortProtocol) graphql.Marshaler {
+			return ec.marshalOPortProtocol2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐPortProtocolᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_SystemDetailHistory_portsAndProtocols(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("SystemDetailHistory", field, false, false, "PortProtocol")
+}
+
 func (ec *executionContext) _SystemDetailHistory_oscalMetadataJSON(ctx context.Context, field graphql.CollectedField, obj *historygenerated.SystemDetailHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -65108,6 +65223,29 @@ func (ec *executionContext) fieldContext_TrustCenterSettingHistory_apiAccessEnab
 	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "Boolean")
 }
 
+func (ec *executionContext) _TrustCenterSettingHistory_fedrampChecksEnabled(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_fedrampChecksEnabled(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.FedrampChecksEnabled, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_fedrampChecksEnabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _TrustCenterSettingHistory_disableDefaultDomain(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -70846,6 +70984,167 @@ func (ec *executionContext) _VulnerabilityHistory_dismissedComment(ctx context.C
 }
 func (ec *executionContext) fieldContext_VulnerabilityHistory_dismissedComment(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_internetReachable(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_internetReachable(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.InternetReachable, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_internetReachable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_likelyExploitable(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_likelyExploitable(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.LikelyExploitable, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_likelyExploitable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_evaluatedAt(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_evaluatedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EvaluatedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *models.DateTime) graphql.Marshaler {
+			return ec.marshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_evaluatedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "DateTime")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_dueAt(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_dueAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DueAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *models.DateTime) graphql.Marshaler {
+			return ec.marshalODateTime2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐDateTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_dueAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "DateTime")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_disposition(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_disposition(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Disposition, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *enums.VulnerabilityDisposition) graphql.Marshaler {
+			return ec.marshalOVulnerabilityHistoryVulnerabilityDisposition2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐVulnerabilityDisposition(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_disposition(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "VulnerabilityHistoryVulnerabilityDisposition")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_acceptanceRationale(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_acceptanceRationale(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AcceptanceRationale, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalOString2string(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_acceptanceRationale(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "String")
+}
+
+func (ec *executionContext) _VulnerabilityHistory_impactAssessment(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_VulnerabilityHistory_impactAssessment(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ImpactAssessment, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v models.VulnerabilityImpactAssessment) graphql.Marshaler {
+			return ec.marshalOVulnerabilityImpactAssessment2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋmodelsᚐVulnerabilityImpactAssessment(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_VulnerabilityHistory_impactAssessment(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("VulnerabilityHistory", field, false, false, "VulnerabilityImpactAssessment")
 }
 
 func (ec *executionContext) _VulnerabilityHistory_fixedAt(ctx context.Context, field graphql.CollectedField, obj *historygenerated.VulnerabilityHistory) (ret graphql.Marshaler) {
@@ -126936,6 +127235,11 @@ func (ec *executionContext) _ControlImplementationHistory(ctx context.Context, s
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "statementType":
+			out.Values[i] = ec._ControlImplementationHistory_statementType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "implementationDate":
 			out.Values[i] = ec._ControlImplementationHistory_implementationDate(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -129269,6 +129573,16 @@ func (ec *executionContext) _EvidenceHistory(ctx context.Context, sel ast.Select
 			}
 		case "collectionProcedure":
 			out.Values[i] = ec._EvidenceHistory_collectionProcedure(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "evidenceType":
+			out.Values[i] = ec._EvidenceHistory_evidenceType(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "contentText":
+			out.Values[i] = ec._EvidenceHistory_contentText(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -132701,6 +133015,11 @@ func (ec *executionContext) _NoteHistory(ctx context.Context, sel ast.SelectionS
 			}
 		case "isPublic":
 			out.Values[i] = ec._NoteHistory_isPublic(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "changeNotice":
+			out.Values[i] = ec._NoteHistory_changeNotice(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -138852,6 +139171,11 @@ func (ec *executionContext) _SystemDetailHistory(ctx context.Context, sel ast.Se
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "portsAndProtocols":
+			out.Values[i] = ec._SystemDetailHistory_portsAndProtocols(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "oscalMetadataJSON":
 			out.Values[i] = ec._SystemDetailHistory_oscalMetadataJSON(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -141043,6 +141367,11 @@ func (ec *executionContext) _TrustCenterSettingHistory(ctx context.Context, sel 
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
+		case "fedrampChecksEnabled":
+			out.Values[i] = ec._TrustCenterSettingHistory_fedrampChecksEnabled(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
 		case "disableDefaultDomain":
 			out.Values[i] = ec._TrustCenterSettingHistory_disableDefaultDomain(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -142823,6 +143152,41 @@ func (ec *executionContext) _VulnerabilityHistory(ctx context.Context, sel ast.S
 			}
 		case "dismissedComment":
 			out.Values[i] = ec._VulnerabilityHistory_dismissedComment(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "internetReachable":
+			out.Values[i] = ec._VulnerabilityHistory_internetReachable(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "likelyExploitable":
+			out.Values[i] = ec._VulnerabilityHistory_likelyExploitable(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "evaluatedAt":
+			out.Values[i] = ec._VulnerabilityHistory_evaluatedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "dueAt":
+			out.Values[i] = ec._VulnerabilityHistory_dueAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "disposition":
+			out.Values[i] = ec._VulnerabilityHistory_disposition(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "acceptanceRationale":
+			out.Values[i] = ec._VulnerabilityHistory_acceptanceRationale(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "impactAssessment":
+			out.Values[i] = ec._VulnerabilityHistory_impactAssessment(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}
@@ -148219,6 +148583,16 @@ func (ec *executionContext) marshalOControlImplementationHistory2ᚖgithubᚗcom
 	return ec._ControlImplementationHistory(ctx, sel, v)
 }
 
+func (ec *executionContext) unmarshalOControlImplementationHistoryControlStatementType2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐControlStatementType(ctx context.Context, v any) (enums.ControlStatementType, error) {
+	var res enums.ControlStatementType
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOControlImplementationHistoryControlStatementType2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐControlStatementType(ctx context.Context, sel ast.SelectionSet, v enums.ControlStatementType) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) unmarshalOControlImplementationHistoryDocumentStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐDocumentStatus(ctx context.Context, v any) (enums.DocumentStatus, error) {
 	var res enums.DocumentStatus
 	err := res.UnmarshalGQL(v)
@@ -149360,6 +149734,22 @@ func (ec *executionContext) unmarshalOEvidenceHistoryEvidenceStatus2githubᚗcom
 }
 
 func (ec *executionContext) marshalOEvidenceHistoryEvidenceStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐEvidenceStatus(ctx context.Context, sel ast.SelectionSet, v enums.EvidenceStatus) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOEvidenceHistoryEvidenceType2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐEvidenceType(ctx context.Context, v any) (*enums.EvidenceType, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.EvidenceType)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOEvidenceHistoryEvidenceType2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐEvidenceType(ctx context.Context, sel ast.SelectionSet, v *enums.EvidenceType) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
 	return v
 }
 
@@ -155507,6 +155897,22 @@ func (ec *executionContext) unmarshalOVulnerabilityHistorySecurityLevel2github�
 }
 
 func (ec *executionContext) marshalOVulnerabilityHistorySecurityLevel2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSecurityLevel(ctx context.Context, sel ast.SelectionSet, v enums.SecurityLevel) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalOVulnerabilityHistoryVulnerabilityDisposition2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐVulnerabilityDisposition(ctx context.Context, v any) (*enums.VulnerabilityDisposition, error) {
+	if v == nil {
+		return nil, nil
+	}
+	var res = new(enums.VulnerabilityDisposition)
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalOVulnerabilityHistoryVulnerabilityDisposition2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐVulnerabilityDisposition(ctx context.Context, sel ast.SelectionSet, v *enums.VulnerabilityDisposition) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
 	return v
 }
 

@@ -86,6 +86,8 @@ type ControlImplementationHistory struct {
 	Title string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status enums.DocumentStatus `json:"status,omitempty"`
+	// what the statement describes, how the control is implemented, validated or assessed
+	StatementType enums.ControlStatementType `json:"statement_type,omitempty"`
 	// date the control was implemented
 	ImplementationDate time.Time `json:"implementation_date,omitempty"`
 	// set to true if the control implementation has been verified
@@ -110,7 +112,7 @@ func (*ControlImplementationHistory) scanValues(columns []string) ([]any, error)
 			values[i] = new(history.OpType)
 		case controlimplementationhistory.FieldSystemOwned, controlimplementationhistory.FieldVerified:
 			values[i] = new(sql.NullBool)
-		case controlimplementationhistory.FieldID, controlimplementationhistory.FieldRef, controlimplementationhistory.FieldCreatedBy, controlimplementationhistory.FieldUpdatedBy, controlimplementationhistory.FieldUpdatedByImpersonator, controlimplementationhistory.FieldDeletedBy, controlimplementationhistory.FieldSourceDefinitionID, controlimplementationhistory.FieldSourceDefinitionVersion, controlimplementationhistory.FieldSourceInstanceID, controlimplementationhistory.FieldManagedBy, controlimplementationhistory.FieldIntegrationRunID, controlimplementationhistory.FieldSourceKey, controlimplementationhistory.FieldExternalID, controlimplementationhistory.FieldOwnerID, controlimplementationhistory.FieldInternalOwner, controlimplementationhistory.FieldInternalOwnerUserID, controlimplementationhistory.FieldInternalOwnerGroupID, controlimplementationhistory.FieldInternalOwnerIdentityHolderID, controlimplementationhistory.FieldDelegateName, controlimplementationhistory.FieldDelegateUserID, controlimplementationhistory.FieldDelegateGroupID, controlimplementationhistory.FieldDelegateIdentityHolderID, controlimplementationhistory.FieldInternalNotes, controlimplementationhistory.FieldSystemInternalID, controlimplementationhistory.FieldTitle, controlimplementationhistory.FieldStatus, controlimplementationhistory.FieldDetails:
+		case controlimplementationhistory.FieldID, controlimplementationhistory.FieldRef, controlimplementationhistory.FieldCreatedBy, controlimplementationhistory.FieldUpdatedBy, controlimplementationhistory.FieldUpdatedByImpersonator, controlimplementationhistory.FieldDeletedBy, controlimplementationhistory.FieldSourceDefinitionID, controlimplementationhistory.FieldSourceDefinitionVersion, controlimplementationhistory.FieldSourceInstanceID, controlimplementationhistory.FieldManagedBy, controlimplementationhistory.FieldIntegrationRunID, controlimplementationhistory.FieldSourceKey, controlimplementationhistory.FieldExternalID, controlimplementationhistory.FieldOwnerID, controlimplementationhistory.FieldInternalOwner, controlimplementationhistory.FieldInternalOwnerUserID, controlimplementationhistory.FieldInternalOwnerGroupID, controlimplementationhistory.FieldInternalOwnerIdentityHolderID, controlimplementationhistory.FieldDelegateName, controlimplementationhistory.FieldDelegateUserID, controlimplementationhistory.FieldDelegateGroupID, controlimplementationhistory.FieldDelegateIdentityHolderID, controlimplementationhistory.FieldInternalNotes, controlimplementationhistory.FieldSystemInternalID, controlimplementationhistory.FieldTitle, controlimplementationhistory.FieldStatus, controlimplementationhistory.FieldStatementType, controlimplementationhistory.FieldDetails:
 			values[i] = new(sql.NullString)
 		case controlimplementationhistory.FieldHistoryTime, controlimplementationhistory.FieldCreatedAt, controlimplementationhistory.FieldUpdatedAt, controlimplementationhistory.FieldDeletedAt, controlimplementationhistory.FieldImplementationDate, controlimplementationhistory.FieldVerificationDate:
 			values[i] = new(sql.NullTime)
@@ -332,6 +334,12 @@ func (_m *ControlImplementationHistory) assignValues(columns []string, values []
 			} else if value.Valid {
 				_m.Status = enums.DocumentStatus(value.String)
 			}
+		case controlimplementationhistory.FieldStatementType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field statement_type", values[i])
+			} else if value.Valid {
+				_m.StatementType = enums.ControlStatementType(value.String)
+			}
 		case controlimplementationhistory.FieldImplementationDate:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field implementation_date", values[i])
@@ -501,6 +509,9 @@ func (_m *ControlImplementationHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("statement_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.StatementType))
 	builder.WriteString(", ")
 	builder.WriteString("implementation_date=")
 	builder.WriteString(_m.ImplementationDate.Format(time.ANSIC))

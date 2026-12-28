@@ -128,6 +128,8 @@ type TrustCenterSetting struct {
 	Services []models.TrustCenterService `json:"services,omitempty"`
 	// whether holders of an access grant can create API tokens and read the trust center documents programmatically
 	APIAccessEnabled bool `json:"api_access_enabled,omitempty"`
+	// whether the console shows FedRAMP compatibility checks for the trust center settings
+	FedrampChecksEnabled bool `json:"fedramp_checks_enabled,omitempty"`
 	// if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	DisableDefaultDomain bool `json:"disable_default_domain,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -242,7 +244,7 @@ func (*TrustCenterSetting) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case trustcentersetting.FieldAccessApprovalRules, trustcentersetting.FieldAutoApprovalRules, trustcentersetting.FieldContacts, trustcentersetting.FieldServiceOverview, trustcentersetting.FieldServices:
 			values[i] = new([]byte)
-		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldAPIAccessEnabled, trustcentersetting.FieldDisableDefaultDomain:
+		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldAPIAccessEnabled, trustcentersetting.FieldFedrampChecksEnabled, trustcentersetting.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
 		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldAccessApproverGroupID, trustcentersetting.FieldStatusPageURL, trustcentersetting.FieldProductURL, trustcentersetting.FieldSecureConfigurationURL, trustcentersetting.FieldProgrammaticAccessURL, trustcentersetting.FieldServiceModel, trustcentersetting.FieldDeploymentModel, trustcentersetting.FieldBusinessCategory, trustcentersetting.FieldCertificationType, trustcentersetting.FieldCertificationPath, trustcentersetting.FieldCertificationClass:
 			values[i] = new(sql.NullString)
@@ -618,6 +620,12 @@ func (_m *TrustCenterSetting) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.APIAccessEnabled = value.Bool
 			}
+		case trustcentersetting.FieldFedrampChecksEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field fedramp_checks_enabled", values[i])
+			} else if value.Valid {
+				_m.FedrampChecksEnabled = value.Bool
+			}
 		case trustcentersetting.FieldDisableDefaultDomain:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field disable_default_domain", values[i])
@@ -895,6 +903,9 @@ func (_m *TrustCenterSetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("api_access_enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.APIAccessEnabled))
+	builder.WriteString(", ")
+	builder.WriteString("fedramp_checks_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FedrampChecksEnabled))
 	builder.WriteString(", ")
 	builder.WriteString("disable_default_domain=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DisableDefaultDomain))

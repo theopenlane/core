@@ -24,6 +24,7 @@ mutation CreateBulkCSVControlImplementation ($input: Upload!) {
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -81,6 +82,7 @@ mutation CreateBulkControlImplementation ($input: [CreateControlImplementationIn
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -138,6 +140,7 @@ mutation CreateControlImplementation ($input: CreateControlImplementationInput!)
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -243,6 +246,7 @@ query GetControlImplementationByID ($controlImplementationId: ID!) {
 		sourceDefinitionVersion
 		sourceInstanceID
 		sourceKey
+		statementType
 		status
 		systemInternalID
 		systemOwned
@@ -343,6 +347,7 @@ mutation UpdateControlImplementation ($updateControlImplementationId: ID!, $inpu
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned

@@ -5698,6 +5698,10 @@ func (m *ControlImplementationMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetStatus(status)
 	}
 
+	if statementType, exists := m.StatementType(); exists {
+		create = create.SetStatementType(statementType)
+	}
+
 	if implementationDate, exists := m.ImplementationDate(); exists {
 		create = create.SetImplementationDate(implementationDate)
 	}
@@ -5926,6 +5930,12 @@ func (m *ControlImplementationMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetStatus(controlimplementation.Status)
 		}
 
+		if statementType, exists := m.StatementType(); exists {
+			create = create.SetStatementType(statementType)
+		} else {
+			create = create.SetStatementType(controlimplementation.StatementType)
+		}
+
 		if implementationDate, exists := m.ImplementationDate(); exists {
 			create = create.SetImplementationDate(implementationDate)
 		} else {
@@ -6023,6 +6033,7 @@ func (m *ControlImplementationMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetNillableSystemInternalID(controlimplementation.SystemInternalID).
 			SetTitle(controlimplementation.Title).
 			SetStatus(controlimplementation.Status).
+			SetStatementType(controlimplementation.StatementType).
 			SetImplementationDate(controlimplementation.ImplementationDate).
 			SetVerified(controlimplementation.Verified).
 			SetVerificationDate(controlimplementation.VerificationDate).
@@ -9558,6 +9569,14 @@ func (m *EvidenceMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetCollectionProcedure(collectionProcedure)
 	}
 
+	if evidenceType, exists := m.EvidenceType(); exists {
+		create = create.SetNillableEvidenceType(&evidenceType)
+	}
+
+	if contentText, exists := m.ContentText(); exists {
+		create = create.SetContentText(contentText)
+	}
+
 	if creationDate, exists := m.CreationDate(); exists {
 		create = create.SetNillableCreationDate(&creationDate)
 	}
@@ -9780,6 +9799,18 @@ func (m *EvidenceMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetCollectionProcedure(evidence.CollectionProcedure)
 		}
 
+		if evidenceType, exists := m.EvidenceType(); exists {
+			create = create.SetNillableEvidenceType(&evidenceType)
+		} else {
+			create = create.SetNillableEvidenceType(evidence.EvidenceType)
+		}
+
+		if contentText, exists := m.ContentText(); exists {
+			create = create.SetContentText(contentText)
+		} else {
+			create = create.SetContentText(evidence.ContentText)
+		}
+
 		if creationDate, exists := m.CreationDate(); exists {
 			create = create.SetNillableCreationDate(&creationDate)
 		} else {
@@ -9892,6 +9923,8 @@ func (m *EvidenceMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetName(evidence.Name).
 			SetDescription(evidence.Description).
 			SetCollectionProcedure(evidence.CollectionProcedure).
+			SetNillableEvidenceType(evidence.EvidenceType).
+			SetContentText(evidence.ContentText).
 			SetNillableCreationDate(evidence.CreationDate).
 			SetNillableRenewalDate(evidence.RenewalDate).
 			SetSource(evidence.Source).
@@ -15177,6 +15210,10 @@ func (m *NoteMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetIsPublic(isPublic)
 	}
 
+	if changeNotice, exists := m.ChangeNotice(); exists {
+		create = create.SetChangeNotice(changeNotice)
+	}
+
 	if notifiedAt, exists := m.NotifiedAt(); exists {
 		create = create.SetNillableNotifiedAt(&notifiedAt)
 	}
@@ -15335,6 +15372,12 @@ func (m *NoteMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetIsPublic(note.IsPublic)
 		}
 
+		if changeNotice, exists := m.ChangeNotice(); exists {
+			create = create.SetChangeNotice(changeNotice)
+		} else {
+			create = create.SetChangeNotice(note.ChangeNotice)
+		}
+
 		if notifiedAt, exists := m.NotifiedAt(); exists {
 			create = create.SetNillableNotifiedAt(&notifiedAt)
 		} else {
@@ -15399,6 +15442,7 @@ func (m *NoteMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetUpdateType(note.UpdateType).
 			SetNillableDisplayDate(note.DisplayDate).
 			SetIsPublic(note.IsPublic).
+			SetChangeNotice(note.ChangeNotice).
 			SetNillableNotifiedAt(note.NotifiedAt).
 			Save(ctx)
 		if err != nil {
@@ -24389,6 +24433,10 @@ func (m *SystemDetailMutation) CreateHistoryFromCreate(ctx context.Context) erro
 		create = create.SetRevisionHistory(revisionHistory)
 	}
 
+	if portsAndProtocols, exists := m.PortsAndProtocols(); exists {
+		create = create.SetPortsAndProtocols(portsAndProtocols)
+	}
+
 	if oscalMetadataJSON, exists := m.OscalMetadataJSON(); exists {
 		create = create.SetOscalMetadataJSON(oscalMetadataJSON)
 	}
@@ -24571,6 +24619,12 @@ func (m *SystemDetailMutation) CreateHistoryFromUpdate(ctx context.Context) erro
 			create = create.SetRevisionHistory(systemdetail.RevisionHistory)
 		}
 
+		if portsAndProtocols, exists := m.PortsAndProtocols(); exists {
+			create = create.SetPortsAndProtocols(portsAndProtocols)
+		} else {
+			create = create.SetPortsAndProtocols(systemdetail.PortsAndProtocols)
+		}
+
 		if oscalMetadataJSON, exists := m.OscalMetadataJSON(); exists {
 			create = create.SetOscalMetadataJSON(oscalMetadataJSON)
 		} else {
@@ -24639,6 +24693,7 @@ func (m *SystemDetailMutation) CreateHistoryFromDelete(ctx context.Context) erro
 			SetSensitivityLevel(systemdetail.SensitivityLevel).
 			SetNillableLastReviewed(systemdetail.LastReviewed).
 			SetRevisionHistory(systemdetail.RevisionHistory).
+			SetPortsAndProtocols(systemdetail.PortsAndProtocols).
 			SetOscalMetadataJSON(systemdetail.OscalMetadataJSON).
 			Save(ctx)
 		if err != nil {
@@ -27640,6 +27695,10 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetAPIAccessEnabled(apiAccessEnabled)
 	}
 
+	if fedrampChecksEnabled, exists := m.FedrampChecksEnabled(); exists {
+		create = create.SetFedrampChecksEnabled(fedrampChecksEnabled)
+	}
+
 	if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
 		create = create.SetDisableDefaultDomain(disableDefaultDomain)
 	}
@@ -27996,6 +28055,12 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetAPIAccessEnabled(trustcentersetting.APIAccessEnabled)
 		}
 
+		if fedrampChecksEnabled, exists := m.FedrampChecksEnabled(); exists {
+			create = create.SetFedrampChecksEnabled(fedrampChecksEnabled)
+		} else {
+			create = create.SetFedrampChecksEnabled(trustcentersetting.FedrampChecksEnabled)
+		}
+
 		if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
 			create = create.SetDisableDefaultDomain(disableDefaultDomain)
 		} else {
@@ -28093,6 +28158,7 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetNillableCertificationClass(trustcentersetting.CertificationClass).
 			SetServices(trustcentersetting.Services).
 			SetAPIAccessEnabled(trustcentersetting.APIAccessEnabled).
+			SetFedrampChecksEnabled(trustcentersetting.FedrampChecksEnabled).
 			SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain).
 			Save(ctx)
 		if err != nil {
@@ -30390,6 +30456,34 @@ func (m *VulnerabilityMutation) CreateHistoryFromCreate(ctx context.Context) err
 		create = create.SetDismissedComment(dismissedComment)
 	}
 
+	if internetReachable, exists := m.InternetReachable(); exists {
+		create = create.SetInternetReachable(internetReachable)
+	}
+
+	if likelyExploitable, exists := m.LikelyExploitable(); exists {
+		create = create.SetLikelyExploitable(likelyExploitable)
+	}
+
+	if evaluatedAt, exists := m.EvaluatedAt(); exists {
+		create = create.SetNillableEvaluatedAt(&evaluatedAt)
+	}
+
+	if dueAt, exists := m.DueAt(); exists {
+		create = create.SetNillableDueAt(&dueAt)
+	}
+
+	if disposition, exists := m.Disposition(); exists {
+		create = create.SetNillableDisposition(&disposition)
+	}
+
+	if acceptanceRationale, exists := m.AcceptanceRationale(); exists {
+		create = create.SetAcceptanceRationale(acceptanceRationale)
+	}
+
+	if impactAssessment, exists := m.ImpactAssessment(); exists {
+		create = create.SetImpactAssessment(impactAssessment)
+	}
+
 	if fixedAt, exists := m.FixedAt(); exists {
 		create = create.SetNillableFixedAt(&fixedAt)
 	}
@@ -30894,6 +30988,48 @@ func (m *VulnerabilityMutation) CreateHistoryFromUpdate(ctx context.Context) err
 			create = create.SetDismissedComment(vulnerability.DismissedComment)
 		}
 
+		if internetReachable, exists := m.InternetReachable(); exists {
+			create = create.SetInternetReachable(internetReachable)
+		} else {
+			create = create.SetInternetReachable(vulnerability.InternetReachable)
+		}
+
+		if likelyExploitable, exists := m.LikelyExploitable(); exists {
+			create = create.SetLikelyExploitable(likelyExploitable)
+		} else {
+			create = create.SetLikelyExploitable(vulnerability.LikelyExploitable)
+		}
+
+		if evaluatedAt, exists := m.EvaluatedAt(); exists {
+			create = create.SetNillableEvaluatedAt(&evaluatedAt)
+		} else {
+			create = create.SetNillableEvaluatedAt(vulnerability.EvaluatedAt)
+		}
+
+		if dueAt, exists := m.DueAt(); exists {
+			create = create.SetNillableDueAt(&dueAt)
+		} else {
+			create = create.SetNillableDueAt(vulnerability.DueAt)
+		}
+
+		if disposition, exists := m.Disposition(); exists {
+			create = create.SetNillableDisposition(&disposition)
+		} else {
+			create = create.SetNillableDisposition(vulnerability.Disposition)
+		}
+
+		if acceptanceRationale, exists := m.AcceptanceRationale(); exists {
+			create = create.SetAcceptanceRationale(acceptanceRationale)
+		} else {
+			create = create.SetAcceptanceRationale(vulnerability.AcceptanceRationale)
+		}
+
+		if impactAssessment, exists := m.ImpactAssessment(); exists {
+			create = create.SetImpactAssessment(impactAssessment)
+		} else {
+			create = create.SetImpactAssessment(vulnerability.ImpactAssessment)
+		}
+
 		if fixedAt, exists := m.FixedAt(); exists {
 			create = create.SetNillableFixedAt(&fixedAt)
 		} else {
@@ -31037,6 +31173,13 @@ func (m *VulnerabilityMutation) CreateHistoryFromDelete(ctx context.Context) err
 			SetNillableDismissedAt(vulnerability.DismissedAt).
 			SetDismissedReason(vulnerability.DismissedReason).
 			SetDismissedComment(vulnerability.DismissedComment).
+			SetInternetReachable(vulnerability.InternetReachable).
+			SetLikelyExploitable(vulnerability.LikelyExploitable).
+			SetNillableEvaluatedAt(vulnerability.EvaluatedAt).
+			SetNillableDueAt(vulnerability.DueAt).
+			SetNillableDisposition(vulnerability.Disposition).
+			SetAcceptanceRationale(vulnerability.AcceptanceRationale).
+			SetImpactAssessment(vulnerability.ImpactAssessment).
 			SetNillableFixedAt(vulnerability.FixedAt).
 			SetNillableAutoDismissedAt(vulnerability.AutoDismissedAt).
 			SetExternalURI(vulnerability.ExternalURI).

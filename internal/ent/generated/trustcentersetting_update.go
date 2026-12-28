@@ -1002,6 +1002,26 @@ func (_u *TrustCenterSettingUpdate) ClearAPIAccessEnabled() *TrustCenterSettingU
 	return _u
 }
 
+// SetFedrampChecksEnabled sets the "fedramp_checks_enabled" field.
+func (_u *TrustCenterSettingUpdate) SetFedrampChecksEnabled(v bool) *TrustCenterSettingUpdate {
+	_u.mutation.SetFedrampChecksEnabled(v)
+	return _u
+}
+
+// SetNillableFedrampChecksEnabled sets the "fedramp_checks_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableFedrampChecksEnabled(v *bool) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetFedrampChecksEnabled(*v)
+	}
+	return _u
+}
+
+// ClearFedrampChecksEnabled clears the value of the "fedramp_checks_enabled" field.
+func (_u *TrustCenterSettingUpdate) ClearFedrampChecksEnabled() *TrustCenterSettingUpdate {
+	_u.mutation.ClearFedrampChecksEnabled()
+	return _u
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (_u *TrustCenterSettingUpdate) SetDisableDefaultDomain(v bool) *TrustCenterSettingUpdate {
 	_u.mutation.SetDisableDefaultDomain(v)
@@ -1666,6 +1686,12 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.APIAccessEnabledCleared() {
 		_spec.ClearField(trustcentersetting.FieldAPIAccessEnabled, field.TypeBool)
+	}
+	if value, ok := _u.mutation.FedrampChecksEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldFedrampChecksEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.FedrampChecksEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldFedrampChecksEnabled, field.TypeBool)
 	}
 	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
@@ -2898,6 +2924,26 @@ func (_u *TrustCenterSettingUpdateOne) ClearAPIAccessEnabled() *TrustCenterSetti
 	return _u
 }
 
+// SetFedrampChecksEnabled sets the "fedramp_checks_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) SetFedrampChecksEnabled(v bool) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetFedrampChecksEnabled(v)
+	return _u
+}
+
+// SetNillableFedrampChecksEnabled sets the "fedramp_checks_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableFedrampChecksEnabled(v *bool) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetFedrampChecksEnabled(*v)
+	}
+	return _u
+}
+
+// ClearFedrampChecksEnabled clears the value of the "fedramp_checks_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) ClearFedrampChecksEnabled() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearFedrampChecksEnabled()
+	return _u
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (_u *TrustCenterSettingUpdateOne) SetDisableDefaultDomain(v bool) *TrustCenterSettingUpdateOne {
 	_u.mutation.SetDisableDefaultDomain(v)
@@ -3592,6 +3638,12 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	}
 	if _u.mutation.APIAccessEnabledCleared() {
 		_spec.ClearField(trustcentersetting.FieldAPIAccessEnabled, field.TypeBool)
+	}
+	if value, ok := _u.mutation.FedrampChecksEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldFedrampChecksEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.FedrampChecksEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldFedrampChecksEnabled, field.TypeBool)
 	}
 	if value, ok := _u.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)

@@ -124,6 +124,9 @@ func (_u *NoteHistoryUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.IsPublicCleared() {
 		_spec.ClearField(notehistory.FieldIsPublic, field.TypeBool)
 	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(notehistory.FieldChangeNotice, field.TypeJSON)
+	}
 	if _u.mutation.NotifiedAtCleared() {
 		_spec.ClearField(notehistory.FieldNotifiedAt, field.TypeTime)
 	}
@@ -271,6 +274,9 @@ func (_u *NoteHistoryUpdateOne) sqlSave(ctx context.Context) (_node *NoteHistory
 	}
 	if _u.mutation.IsPublicCleared() {
 		_spec.ClearField(notehistory.FieldIsPublic, field.TypeBool)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(notehistory.FieldChangeNotice, field.TypeJSON)
 	}
 	if _u.mutation.NotifiedAtCleared() {
 		_spec.ClearField(notehistory.FieldNotifiedAt, field.TypeTime)

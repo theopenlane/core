@@ -278,6 +278,11 @@ func APIAccessEnabled(v bool) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldAPIAccessEnabled, v))
 }
 
+// FedrampChecksEnabled applies equality check predicate on the "fedramp_checks_enabled" field. It's identical to FedrampChecksEnabledEQ.
+func FedrampChecksEnabled(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldFedrampChecksEnabled, v))
+}
+
 // DisableDefaultDomain applies equality check predicate on the "disable_default_domain" field. It's identical to DisableDefaultDomainEQ.
 func DisableDefaultDomain(v bool) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldDisableDefaultDomain, v))
@@ -3301,6 +3306,26 @@ func APIAccessEnabledIsNil() predicate.TrustCenterSettingHistory {
 // APIAccessEnabledNotNil applies the NotNil predicate on the "api_access_enabled" field.
 func APIAccessEnabledNotNil() predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldAPIAccessEnabled))
+}
+
+// FedrampChecksEnabledEQ applies the EQ predicate on the "fedramp_checks_enabled" field.
+func FedrampChecksEnabledEQ(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldFedrampChecksEnabled, v))
+}
+
+// FedrampChecksEnabledNEQ applies the NEQ predicate on the "fedramp_checks_enabled" field.
+func FedrampChecksEnabledNEQ(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldFedrampChecksEnabled, v))
+}
+
+// FedrampChecksEnabledIsNil applies the IsNil predicate on the "fedramp_checks_enabled" field.
+func FedrampChecksEnabledIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldFedrampChecksEnabled))
+}
+
+// FedrampChecksEnabledNotNil applies the NotNil predicate on the "fedramp_checks_enabled" field.
+func FedrampChecksEnabledNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldFedrampChecksEnabled))
 }
 
 // DisableDefaultDomainEQ applies the EQ predicate on the "disable_default_domain" field.

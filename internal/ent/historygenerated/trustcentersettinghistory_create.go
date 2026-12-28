@@ -785,6 +785,20 @@ func (_c *TrustCenterSettingHistoryCreate) SetNillableAPIAccessEnabled(v *bool) 
 	return _c
 }
 
+// SetFedrampChecksEnabled sets the "fedramp_checks_enabled" field.
+func (_c *TrustCenterSettingHistoryCreate) SetFedrampChecksEnabled(v bool) *TrustCenterSettingHistoryCreate {
+	_c.mutation.SetFedrampChecksEnabled(v)
+	return _c
+}
+
+// SetNillableFedrampChecksEnabled sets the "fedramp_checks_enabled" field if the given value is not nil.
+func (_c *TrustCenterSettingHistoryCreate) SetNillableFedrampChecksEnabled(v *bool) *TrustCenterSettingHistoryCreate {
+	if v != nil {
+		_c.SetFedrampChecksEnabled(*v)
+	}
+	return _c
+}
+
 // SetDisableDefaultDomain sets the "disable_default_domain" field.
 func (_c *TrustCenterSettingHistoryCreate) SetDisableDefaultDomain(v bool) *TrustCenterSettingHistoryCreate {
 	_c.mutation.SetDisableDefaultDomain(v)
@@ -910,6 +924,10 @@ func (_c *TrustCenterSettingHistoryCreate) defaults() error {
 	if _, ok := _c.mutation.APIAccessEnabled(); !ok {
 		v := trustcentersettinghistory.DefaultAPIAccessEnabled
 		_c.mutation.SetAPIAccessEnabled(v)
+	}
+	if _, ok := _c.mutation.FedrampChecksEnabled(); !ok {
+		v := trustcentersettinghistory.DefaultFedrampChecksEnabled
+		_c.mutation.SetFedrampChecksEnabled(v)
 	}
 	if _, ok := _c.mutation.DisableDefaultDomain(); !ok {
 		v := trustcentersettinghistory.DefaultDisableDefaultDomain
@@ -1236,6 +1254,10 @@ func (_c *TrustCenterSettingHistoryCreate) createSpec() (*TrustCenterSettingHist
 	if value, ok := _c.mutation.APIAccessEnabled(); ok {
 		_spec.SetField(trustcentersettinghistory.FieldAPIAccessEnabled, field.TypeBool, value)
 		_node.APIAccessEnabled = value
+	}
+	if value, ok := _c.mutation.FedrampChecksEnabled(); ok {
+		_spec.SetField(trustcentersettinghistory.FieldFedrampChecksEnabled, field.TypeBool, value)
+		_node.FedrampChecksEnabled = value
 	}
 	if value, ok := _c.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool, value)

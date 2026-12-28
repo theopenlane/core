@@ -135,6 +135,8 @@ type TrustCenterSettingHistory struct {
 	Services []models.TrustCenterService `json:"services,omitempty"`
 	// whether holders of an access grant can create API tokens and read the trust center documents programmatically
 	APIAccessEnabled bool `json:"api_access_enabled,omitempty"`
+	// whether the console shows FedRAMP compatibility checks for the trust center settings
+	FedrampChecksEnabled bool `json:"fedramp_checks_enabled,omitempty"`
 	// if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	DisableDefaultDomain bool `json:"disable_default_domain,omitempty"`
 	selectValues         sql.SelectValues
@@ -149,7 +151,7 @@ func (*TrustCenterSettingHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case trustcentersettinghistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case trustcentersettinghistory.FieldRemoveBranding, trustcentersettinghistory.FieldNdaApprovalRequired, trustcentersettinghistory.FieldAllowSubscribers, trustcentersettinghistory.FieldNotifySubscribersOnSubprocessorChange, trustcentersettinghistory.FieldNoindexDefaultDomain, trustcentersettinghistory.FieldEnableAutoApproval, trustcentersettinghistory.FieldAPIAccessEnabled, trustcentersettinghistory.FieldDisableDefaultDomain:
+		case trustcentersettinghistory.FieldRemoveBranding, trustcentersettinghistory.FieldNdaApprovalRequired, trustcentersettinghistory.FieldAllowSubscribers, trustcentersettinghistory.FieldNotifySubscribersOnSubprocessorChange, trustcentersettinghistory.FieldNoindexDefaultDomain, trustcentersettinghistory.FieldEnableAutoApproval, trustcentersettinghistory.FieldAPIAccessEnabled, trustcentersettinghistory.FieldFedrampChecksEnabled, trustcentersettinghistory.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
 		case trustcentersettinghistory.FieldID, trustcentersettinghistory.FieldRef, trustcentersettinghistory.FieldCreatedBy, trustcentersettinghistory.FieldUpdatedBy, trustcentersettinghistory.FieldUpdatedByImpersonator, trustcentersettinghistory.FieldDeletedBy, trustcentersettinghistory.FieldTrustCenterID, trustcentersettinghistory.FieldTitle, trustcentersettinghistory.FieldCompanyName, trustcentersettinghistory.FieldCompanyDescription, trustcentersettinghistory.FieldOverview, trustcentersettinghistory.FieldLogoRemoteURL, trustcentersettinghistory.FieldLogoLocalFileID, trustcentersettinghistory.FieldFaviconRemoteURL, trustcentersettinghistory.FieldFaviconLocalFileID, trustcentersettinghistory.FieldHeroImageLocalFileID, trustcentersettinghistory.FieldThemeMode, trustcentersettinghistory.FieldPrimaryColor, trustcentersettinghistory.FieldFont, trustcentersettinghistory.FieldForegroundColor, trustcentersettinghistory.FieldBackgroundColor, trustcentersettinghistory.FieldAccentColor, trustcentersettinghistory.FieldSecondaryBackgroundColor, trustcentersettinghistory.FieldSecondaryForegroundColor, trustcentersettinghistory.FieldEnvironment, trustcentersettinghistory.FieldCompanyDomain, trustcentersettinghistory.FieldSecurityContact, trustcentersettinghistory.FieldNdaApproverGroupID, trustcentersettinghistory.FieldAccessApproverGroupID, trustcentersettinghistory.FieldStatusPageURL, trustcentersettinghistory.FieldProductURL, trustcentersettinghistory.FieldSecureConfigurationURL, trustcentersettinghistory.FieldProgrammaticAccessURL, trustcentersettinghistory.FieldServiceModel, trustcentersettinghistory.FieldDeploymentModel, trustcentersettinghistory.FieldBusinessCategory, trustcentersettinghistory.FieldCertificationType, trustcentersettinghistory.FieldCertificationPath, trustcentersettinghistory.FieldCertificationClass:
 			values[i] = new(sql.NullString)
@@ -543,6 +545,12 @@ func (_m *TrustCenterSettingHistory) assignValues(columns []string, values []any
 			} else if value.Valid {
 				_m.APIAccessEnabled = value.Bool
 			}
+		case trustcentersettinghistory.FieldFedrampChecksEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field fedramp_checks_enabled", values[i])
+			} else if value.Valid {
+				_m.FedrampChecksEnabled = value.Bool
+			}
 		case trustcentersettinghistory.FieldDisableDefaultDomain:
 			if value, ok := values[i].(*sql.NullBool); !ok {
 				return fmt.Errorf("unexpected type %T for field disable_default_domain", values[i])
@@ -794,6 +802,9 @@ func (_m *TrustCenterSettingHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("api_access_enabled=")
 	builder.WriteString(fmt.Sprintf("%v", _m.APIAccessEnabled))
+	builder.WriteString(", ")
+	builder.WriteString("fedramp_checks_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FedrampChecksEnabled))
 	builder.WriteString(", ")
 	builder.WriteString("disable_default_domain=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DisableDefaultDomain))

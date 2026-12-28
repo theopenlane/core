@@ -133,6 +133,8 @@ const (
 	FieldServices = "services"
 	// FieldAPIAccessEnabled holds the string denoting the api_access_enabled field in the database.
 	FieldAPIAccessEnabled = "api_access_enabled"
+	// FieldFedrampChecksEnabled holds the string denoting the fedramp_checks_enabled field in the database.
+	FieldFedrampChecksEnabled = "fedramp_checks_enabled"
 	// FieldDisableDefaultDomain holds the string denoting the disable_default_domain field in the database.
 	FieldDisableDefaultDomain = "disable_default_domain"
 	// Table holds the table name of the trustcentersettinghistory in the database.
@@ -198,6 +200,7 @@ var Columns = []string{
 	FieldCertificationClass,
 	FieldServices,
 	FieldAPIAccessEnabled,
+	FieldFedrampChecksEnabled,
 	FieldDisableDefaultDomain,
 }
 
@@ -242,6 +245,8 @@ var (
 	DefaultAutoApprovalRules models.TrustCenterNDARequestSetting
 	// DefaultAPIAccessEnabled holds the default value on creation for the "api_access_enabled" field.
 	DefaultAPIAccessEnabled bool
+	// DefaultFedrampChecksEnabled holds the default value on creation for the "fedramp_checks_enabled" field.
+	DefaultFedrampChecksEnabled bool
 	// DefaultDisableDefaultDomain holds the default value on creation for the "disable_default_domain" field.
 	DefaultDisableDefaultDomain bool
 	// DefaultID holds the default value on creation for the "id" field.
@@ -603,6 +608,11 @@ func ByCertificationClass(opts ...sql.OrderTermOption) OrderOption {
 // ByAPIAccessEnabled orders the results by the api_access_enabled field.
 func ByAPIAccessEnabled(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAPIAccessEnabled, opts...).ToFunc()
+}
+
+// ByFedrampChecksEnabled orders the results by the fedramp_checks_enabled field.
+func ByFedrampChecksEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFedrampChecksEnabled, opts...).ToFunc()
 }
 
 // ByDisableDefaultDomain orders the results by the disable_default_domain field.

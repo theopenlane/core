@@ -315,6 +315,20 @@ func (_c *NoteHistoryCreate) SetNillableIsPublic(v *bool) *NoteHistoryCreate {
 	return _c
 }
 
+// SetChangeNotice sets the "change_notice" field.
+func (_c *NoteHistoryCreate) SetChangeNotice(v models.ChangeNotice) *NoteHistoryCreate {
+	_c.mutation.SetChangeNotice(v)
+	return _c
+}
+
+// SetNillableChangeNotice sets the "change_notice" field if the given value is not nil.
+func (_c *NoteHistoryCreate) SetNillableChangeNotice(v *models.ChangeNotice) *NoteHistoryCreate {
+	if v != nil {
+		_c.SetChangeNotice(*v)
+	}
+	return _c
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_c *NoteHistoryCreate) SetNotifiedAt(v time.Time) *NoteHistoryCreate {
 	_c.mutation.SetNotifiedAt(v)
@@ -580,6 +594,10 @@ func (_c *NoteHistoryCreate) createSpec() (*NoteHistory, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.IsPublic(); ok {
 		_spec.SetField(notehistory.FieldIsPublic, field.TypeBool, value)
 		_node.IsPublic = value
+	}
+	if value, ok := _c.mutation.ChangeNotice(); ok {
+		_spec.SetField(notehistory.FieldChangeNotice, field.TypeJSON, value)
+		_node.ChangeNotice = value
 	}
 	if value, ok := _c.mutation.NotifiedAt(); ok {
 		_spec.SetField(notehistory.FieldNotifiedAt, field.TypeTime, value)

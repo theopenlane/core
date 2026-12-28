@@ -66,6 +66,8 @@ const (
 	FieldDisplayDate = "display_date"
 	// FieldIsPublic holds the string denoting the is_public field in the database.
 	FieldIsPublic = "is_public"
+	// FieldChangeNotice holds the string denoting the change_notice field in the database.
+	FieldChangeNotice = "change_notice"
 	// FieldNotifiedAt holds the string denoting the notified_at field in the database.
 	FieldNotifiedAt = "notified_at"
 	// Table holds the table name of the notehistory in the database.
@@ -98,6 +100,7 @@ var Columns = []string{
 	FieldUpdateType,
 	FieldDisplayDate,
 	FieldIsPublic,
+	FieldChangeNotice,
 	FieldNotifiedAt,
 }
 
@@ -151,7 +154,7 @@ const DefaultUpdateType enums.TrustCenterUpdateType = "GENERAL"
 // UpdateTypeValidator is a validator for the "update_type" field enum values. It is called by the builders before save.
 func UpdateTypeValidator(ut enums.TrustCenterUpdateType) error {
 	switch ut.String() {
-	case "GENERAL", "COMPLIANCE_PROGRESS", "SECURITY", "CHANGE", "SUBPROCESSOR":
+	case "GENERAL", "COMPLIANCE_PROGRESS", "SECURITY", "CHANGE", "SUBPROCESSOR", "PLANNED_CHANGE", "RECOMMENDATION":
 		return nil
 	default:
 		return fmt.Errorf("notehistory: invalid enum value for update_type field: %q", ut)

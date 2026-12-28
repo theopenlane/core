@@ -345,6 +345,26 @@ func (_u *NoteUpdate) ClearIsPublic() *NoteUpdate {
 	return _u
 }
 
+// SetChangeNotice sets the "change_notice" field.
+func (_u *NoteUpdate) SetChangeNotice(v models.ChangeNotice) *NoteUpdate {
+	_u.mutation.SetChangeNotice(v)
+	return _u
+}
+
+// SetNillableChangeNotice sets the "change_notice" field if the given value is not nil.
+func (_u *NoteUpdate) SetNillableChangeNotice(v *models.ChangeNotice) *NoteUpdate {
+	if v != nil {
+		_u.SetChangeNotice(*v)
+	}
+	return _u
+}
+
+// ClearChangeNotice clears the value of the "change_notice" field.
+func (_u *NoteUpdate) ClearChangeNotice() *NoteUpdate {
+	_u.mutation.ClearChangeNotice()
+	return _u
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_u *NoteUpdate) SetNotifiedAt(v time.Time) *NoteUpdate {
 	_u.mutation.SetNotifiedAt(v)
@@ -902,6 +922,12 @@ func (_u *NoteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.IsPublicCleared() {
 		_spec.ClearField(note.FieldIsPublic, field.TypeBool)
+	}
+	if value, ok := _u.mutation.ChangeNotice(); ok {
+		_spec.SetField(note.FieldChangeNotice, field.TypeJSON, value)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(note.FieldChangeNotice, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.NotifiedAt(); ok {
 		_spec.SetField(note.FieldNotifiedAt, field.TypeTime, value)
@@ -1696,6 +1722,26 @@ func (_u *NoteUpdateOne) ClearIsPublic() *NoteUpdateOne {
 	return _u
 }
 
+// SetChangeNotice sets the "change_notice" field.
+func (_u *NoteUpdateOne) SetChangeNotice(v models.ChangeNotice) *NoteUpdateOne {
+	_u.mutation.SetChangeNotice(v)
+	return _u
+}
+
+// SetNillableChangeNotice sets the "change_notice" field if the given value is not nil.
+func (_u *NoteUpdateOne) SetNillableChangeNotice(v *models.ChangeNotice) *NoteUpdateOne {
+	if v != nil {
+		_u.SetChangeNotice(*v)
+	}
+	return _u
+}
+
+// ClearChangeNotice clears the value of the "change_notice" field.
+func (_u *NoteUpdateOne) ClearChangeNotice() *NoteUpdateOne {
+	_u.mutation.ClearChangeNotice()
+	return _u
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_u *NoteUpdateOne) SetNotifiedAt(v time.Time) *NoteUpdateOne {
 	_u.mutation.SetNotifiedAt(v)
@@ -2283,6 +2329,12 @@ func (_u *NoteUpdateOne) sqlSave(ctx context.Context) (_node *Note, err error) {
 	}
 	if _u.mutation.IsPublicCleared() {
 		_spec.ClearField(note.FieldIsPublic, field.TypeBool)
+	}
+	if value, ok := _u.mutation.ChangeNotice(); ok {
+		_spec.SetField(note.FieldChangeNotice, field.TypeJSON, value)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(note.FieldChangeNotice, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.NotifiedAt(); ok {
 		_spec.SetField(note.FieldNotifiedAt, field.TypeTime, value)

@@ -21950,6 +21950,14 @@ type ControlImplementationWhereInput struct {
 	StatusIsNil  bool                   `json:"statusIsNil,omitempty"`
 	StatusNotNil bool                   `json:"statusNotNil,omitempty"`
 
+	// "statement_type" field predicates.
+	StatementType       *enums.ControlStatementType  `json:"statementType,omitempty"`
+	StatementTypeNEQ    *enums.ControlStatementType  `json:"statementTypeNEQ,omitempty"`
+	StatementTypeIn     []enums.ControlStatementType `json:"statementTypeIn,omitempty"`
+	StatementTypeNotIn  []enums.ControlStatementType `json:"statementTypeNotIn,omitempty"`
+	StatementTypeIsNil  bool                         `json:"statementTypeIsNil,omitempty"`
+	StatementTypeNotNil bool                         `json:"statementTypeNotNil,omitempty"`
+
 	// "implementation_date" field predicates.
 	ImplementationDate       *time.Time `json:"implementationDate,omitempty"`
 	ImplementationDateGT     *time.Time `json:"implementationDateGT,omitempty"`
@@ -22949,6 +22957,24 @@ func (i *ControlImplementationWhereInput) P() (predicate.ControlImplementation, 
 	}
 	if i.StatusNotNil {
 		predicates = append(predicates, controlimplementation.StatusNotNil())
+	}
+	if i.StatementType != nil {
+		predicates = append(predicates, controlimplementation.StatementTypeEQ(*i.StatementType))
+	}
+	if i.StatementTypeNEQ != nil {
+		predicates = append(predicates, controlimplementation.StatementTypeNEQ(*i.StatementTypeNEQ))
+	}
+	if len(i.StatementTypeIn) > 0 {
+		predicates = append(predicates, controlimplementation.StatementTypeIn(i.StatementTypeIn...))
+	}
+	if len(i.StatementTypeNotIn) > 0 {
+		predicates = append(predicates, controlimplementation.StatementTypeNotIn(i.StatementTypeNotIn...))
+	}
+	if i.StatementTypeIsNil {
+		predicates = append(predicates, controlimplementation.StatementTypeIsNil())
+	}
+	if i.StatementTypeNotNil {
+		predicates = append(predicates, controlimplementation.StatementTypeNotNil())
 	}
 	if i.ImplementationDate != nil {
 		predicates = append(predicates, controlimplementation.ImplementationDateEQ(*i.ImplementationDate))
@@ -41895,6 +41921,27 @@ type EvidenceWhereInput struct {
 	CollectionProcedureEqualFold    *string  `json:"collectionProcedureEqualFold,omitempty"`
 	CollectionProcedureContainsFold *string  `json:"collectionProcedureContainsFold,omitempty"`
 
+	// "evidence_type" field predicates.
+	EvidenceType       *enums.EvidenceType  `json:"evidenceType,omitempty"`
+	EvidenceTypeNEQ    *enums.EvidenceType  `json:"evidenceTypeNEQ,omitempty"`
+	EvidenceTypeIn     []enums.EvidenceType `json:"evidenceTypeIn,omitempty"`
+	EvidenceTypeNotIn  []enums.EvidenceType `json:"evidenceTypeNotIn,omitempty"`
+	EvidenceTypeIsNil  bool                 `json:"evidenceTypeIsNil,omitempty"`
+	EvidenceTypeNotNil bool                 `json:"evidenceTypeNotNil,omitempty"`
+
+	// "content_text" field predicates.
+	ContentText             *string  `json:"contentText,omitempty"`
+	ContentTextNEQ          *string  `json:"contentTextNEQ,omitempty"`
+	ContentTextIn           []string `json:"contentTextIn,omitempty"`
+	ContentTextNotIn        []string `json:"contentTextNotIn,omitempty"`
+	ContentTextContains     *string  `json:"contentTextContains,omitempty"`
+	ContentTextHasPrefix    *string  `json:"contentTextHasPrefix,omitempty"`
+	ContentTextHasSuffix    *string  `json:"contentTextHasSuffix,omitempty"`
+	ContentTextIsNil        bool     `json:"contentTextIsNil,omitempty"`
+	ContentTextNotNil       bool     `json:"contentTextNotNil,omitempty"`
+	ContentTextEqualFold    *string  `json:"contentTextEqualFold,omitempty"`
+	ContentTextContainsFold *string  `json:"contentTextContainsFold,omitempty"`
+
 	// "creation_date" field predicates.
 	CreationDate    *models.DateTime `json:"creationDate,omitempty"`
 	CreationDateGT  *models.DateTime `json:"creationDateGT,omitempty"`
@@ -42834,6 +42881,57 @@ func (i *EvidenceWhereInput) P() (predicate.Evidence, error) {
 	}
 	if i.CollectionProcedureContainsFold != nil {
 		predicates = append(predicates, evidence.CollectionProcedureContainsFold(*i.CollectionProcedureContainsFold))
+	}
+	if i.EvidenceType != nil {
+		predicates = append(predicates, evidence.EvidenceTypeEQ(*i.EvidenceType))
+	}
+	if i.EvidenceTypeNEQ != nil {
+		predicates = append(predicates, evidence.EvidenceTypeNEQ(*i.EvidenceTypeNEQ))
+	}
+	if len(i.EvidenceTypeIn) > 0 {
+		predicates = append(predicates, evidence.EvidenceTypeIn(i.EvidenceTypeIn...))
+	}
+	if len(i.EvidenceTypeNotIn) > 0 {
+		predicates = append(predicates, evidence.EvidenceTypeNotIn(i.EvidenceTypeNotIn...))
+	}
+	if i.EvidenceTypeIsNil {
+		predicates = append(predicates, evidence.EvidenceTypeIsNil())
+	}
+	if i.EvidenceTypeNotNil {
+		predicates = append(predicates, evidence.EvidenceTypeNotNil())
+	}
+	if i.ContentText != nil {
+		predicates = append(predicates, evidence.ContentTextEQ(*i.ContentText))
+	}
+	if i.ContentTextNEQ != nil {
+		predicates = append(predicates, evidence.ContentTextNEQ(*i.ContentTextNEQ))
+	}
+	if len(i.ContentTextIn) > 0 {
+		predicates = append(predicates, evidence.ContentTextIn(i.ContentTextIn...))
+	}
+	if len(i.ContentTextNotIn) > 0 {
+		predicates = append(predicates, evidence.ContentTextNotIn(i.ContentTextNotIn...))
+	}
+	if i.ContentTextContains != nil {
+		predicates = append(predicates, evidence.ContentTextContains(*i.ContentTextContains))
+	}
+	if i.ContentTextHasPrefix != nil {
+		predicates = append(predicates, evidence.ContentTextHasPrefix(*i.ContentTextHasPrefix))
+	}
+	if i.ContentTextHasSuffix != nil {
+		predicates = append(predicates, evidence.ContentTextHasSuffix(*i.ContentTextHasSuffix))
+	}
+	if i.ContentTextIsNil {
+		predicates = append(predicates, evidence.ContentTextIsNil())
+	}
+	if i.ContentTextNotNil {
+		predicates = append(predicates, evidence.ContentTextNotNil())
+	}
+	if i.ContentTextEqualFold != nil {
+		predicates = append(predicates, evidence.ContentTextEqualFold(*i.ContentTextEqualFold))
+	}
+	if i.ContentTextContainsFold != nil {
+		predicates = append(predicates, evidence.ContentTextContainsFold(*i.ContentTextContainsFold))
 	}
 	if i.CreationDate != nil {
 		predicates = append(predicates, evidence.CreationDateEQ(*i.CreationDate))
@@ -115880,6 +115978,12 @@ type TrustCenterSettingWhereInput struct {
 	APIAccessEnabledIsNil  bool  `json:"apiAccessEnabledIsNil,omitempty"`
 	APIAccessEnabledNotNil bool  `json:"apiAccessEnabledNotNil,omitempty"`
 
+	// "fedramp_checks_enabled" field predicates.
+	FedrampChecksEnabled       *bool `json:"fedrampChecksEnabled,omitempty"`
+	FedrampChecksEnabledNEQ    *bool `json:"fedrampChecksEnabledNEQ,omitempty"`
+	FedrampChecksEnabledIsNil  bool  `json:"fedrampChecksEnabledIsNil,omitempty"`
+	FedrampChecksEnabledNotNil bool  `json:"fedrampChecksEnabledNotNil,omitempty"`
+
 	// "disable_default_domain" field predicates.
 	DisableDefaultDomain       *bool `json:"disableDefaultDomain,omitempty"`
 	DisableDefaultDomainNEQ    *bool `json:"disableDefaultDomainNEQ,omitempty"`
@@ -117218,6 +117322,18 @@ func (i *TrustCenterSettingWhereInput) P() (predicate.TrustCenterSetting, error)
 	}
 	if i.APIAccessEnabledNotNil {
 		predicates = append(predicates, trustcentersetting.APIAccessEnabledNotNil())
+	}
+	if i.FedrampChecksEnabled != nil {
+		predicates = append(predicates, trustcentersetting.FedrampChecksEnabledEQ(*i.FedrampChecksEnabled))
+	}
+	if i.FedrampChecksEnabledNEQ != nil {
+		predicates = append(predicates, trustcentersetting.FedrampChecksEnabledNEQ(*i.FedrampChecksEnabledNEQ))
+	}
+	if i.FedrampChecksEnabledIsNil {
+		predicates = append(predicates, trustcentersetting.FedrampChecksEnabledIsNil())
+	}
+	if i.FedrampChecksEnabledNotNil {
+		predicates = append(predicates, trustcentersetting.FedrampChecksEnabledNotNil())
 	}
 	if i.DisableDefaultDomain != nil {
 		predicates = append(predicates, trustcentersetting.DisableDefaultDomainEQ(*i.DisableDefaultDomain))
@@ -123534,6 +123650,57 @@ type VulnerabilityWhereInput struct {
 	DismissedCommentEqualFold    *string  `json:"dismissedCommentEqualFold,omitempty"`
 	DismissedCommentContainsFold *string  `json:"dismissedCommentContainsFold,omitempty"`
 
+	// "internet_reachable" field predicates.
+	InternetReachable       *bool `json:"internetReachable,omitempty"`
+	InternetReachableNEQ    *bool `json:"internetReachableNEQ,omitempty"`
+	InternetReachableIsNil  bool  `json:"internetReachableIsNil,omitempty"`
+	InternetReachableNotNil bool  `json:"internetReachableNotNil,omitempty"`
+
+	// "likely_exploitable" field predicates.
+	LikelyExploitable       *bool `json:"likelyExploitable,omitempty"`
+	LikelyExploitableNEQ    *bool `json:"likelyExploitableNEQ,omitempty"`
+	LikelyExploitableIsNil  bool  `json:"likelyExploitableIsNil,omitempty"`
+	LikelyExploitableNotNil bool  `json:"likelyExploitableNotNil,omitempty"`
+
+	// "evaluated_at" field predicates.
+	EvaluatedAt       *models.DateTime `json:"evaluatedAt,omitempty"`
+	EvaluatedAtGT     *models.DateTime `json:"evaluatedAtGT,omitempty"`
+	EvaluatedAtGTE    *models.DateTime `json:"evaluatedAtGTE,omitempty"`
+	EvaluatedAtLT     *models.DateTime `json:"evaluatedAtLT,omitempty"`
+	EvaluatedAtLTE    *models.DateTime `json:"evaluatedAtLTE,omitempty"`
+	EvaluatedAtIsNil  bool             `json:"evaluatedAtIsNil,omitempty"`
+	EvaluatedAtNotNil bool             `json:"evaluatedAtNotNil,omitempty"`
+
+	// "due_at" field predicates.
+	DueAt       *models.DateTime `json:"dueAt,omitempty"`
+	DueAtGT     *models.DateTime `json:"dueAtGT,omitempty"`
+	DueAtGTE    *models.DateTime `json:"dueAtGTE,omitempty"`
+	DueAtLT     *models.DateTime `json:"dueAtLT,omitempty"`
+	DueAtLTE    *models.DateTime `json:"dueAtLTE,omitempty"`
+	DueAtIsNil  bool             `json:"dueAtIsNil,omitempty"`
+	DueAtNotNil bool             `json:"dueAtNotNil,omitempty"`
+
+	// "disposition" field predicates.
+	Disposition       *enums.VulnerabilityDisposition  `json:"disposition,omitempty"`
+	DispositionNEQ    *enums.VulnerabilityDisposition  `json:"dispositionNEQ,omitempty"`
+	DispositionIn     []enums.VulnerabilityDisposition `json:"dispositionIn,omitempty"`
+	DispositionNotIn  []enums.VulnerabilityDisposition `json:"dispositionNotIn,omitempty"`
+	DispositionIsNil  bool                             `json:"dispositionIsNil,omitempty"`
+	DispositionNotNil bool                             `json:"dispositionNotNil,omitempty"`
+
+	// "acceptance_rationale" field predicates.
+	AcceptanceRationale             *string  `json:"acceptanceRationale,omitempty"`
+	AcceptanceRationaleNEQ          *string  `json:"acceptanceRationaleNEQ,omitempty"`
+	AcceptanceRationaleIn           []string `json:"acceptanceRationaleIn,omitempty"`
+	AcceptanceRationaleNotIn        []string `json:"acceptanceRationaleNotIn,omitempty"`
+	AcceptanceRationaleContains     *string  `json:"acceptanceRationaleContains,omitempty"`
+	AcceptanceRationaleHasPrefix    *string  `json:"acceptanceRationaleHasPrefix,omitempty"`
+	AcceptanceRationaleHasSuffix    *string  `json:"acceptanceRationaleHasSuffix,omitempty"`
+	AcceptanceRationaleIsNil        bool     `json:"acceptanceRationaleIsNil,omitempty"`
+	AcceptanceRationaleNotNil       bool     `json:"acceptanceRationaleNotNil,omitempty"`
+	AcceptanceRationaleEqualFold    *string  `json:"acceptanceRationaleEqualFold,omitempty"`
+	AcceptanceRationaleContainsFold *string  `json:"acceptanceRationaleContainsFold,omitempty"`
+
 	// "fixed_at" field predicates.
 	FixedAt       *models.DateTime `json:"fixedAt,omitempty"`
 	FixedAtGT     *models.DateTime `json:"fixedAtGT,omitempty"`
@@ -125790,6 +125957,123 @@ func (i *VulnerabilityWhereInput) P() (predicate.Vulnerability, error) {
 	}
 	if i.DismissedCommentContainsFold != nil {
 		predicates = append(predicates, vulnerability.DismissedCommentContainsFold(*i.DismissedCommentContainsFold))
+	}
+	if i.InternetReachable != nil {
+		predicates = append(predicates, vulnerability.InternetReachableEQ(*i.InternetReachable))
+	}
+	if i.InternetReachableNEQ != nil {
+		predicates = append(predicates, vulnerability.InternetReachableNEQ(*i.InternetReachableNEQ))
+	}
+	if i.InternetReachableIsNil {
+		predicates = append(predicates, vulnerability.InternetReachableIsNil())
+	}
+	if i.InternetReachableNotNil {
+		predicates = append(predicates, vulnerability.InternetReachableNotNil())
+	}
+	if i.LikelyExploitable != nil {
+		predicates = append(predicates, vulnerability.LikelyExploitableEQ(*i.LikelyExploitable))
+	}
+	if i.LikelyExploitableNEQ != nil {
+		predicates = append(predicates, vulnerability.LikelyExploitableNEQ(*i.LikelyExploitableNEQ))
+	}
+	if i.LikelyExploitableIsNil {
+		predicates = append(predicates, vulnerability.LikelyExploitableIsNil())
+	}
+	if i.LikelyExploitableNotNil {
+		predicates = append(predicates, vulnerability.LikelyExploitableNotNil())
+	}
+	if i.EvaluatedAt != nil {
+		predicates = append(predicates, vulnerability.EvaluatedAtEQ(*i.EvaluatedAt))
+	}
+	if i.EvaluatedAtGT != nil {
+		predicates = append(predicates, vulnerability.EvaluatedAtGT(*i.EvaluatedAtGT))
+	}
+	if i.EvaluatedAtGTE != nil {
+		predicates = append(predicates, vulnerability.EvaluatedAtGTE(*i.EvaluatedAtGTE))
+	}
+	if i.EvaluatedAtLT != nil {
+		predicates = append(predicates, vulnerability.EvaluatedAtLT(*i.EvaluatedAtLT))
+	}
+	if i.EvaluatedAtLTE != nil {
+		predicates = append(predicates, vulnerability.EvaluatedAtLTE(*i.EvaluatedAtLTE))
+	}
+	if i.EvaluatedAtIsNil {
+		predicates = append(predicates, vulnerability.EvaluatedAtIsNil())
+	}
+	if i.EvaluatedAtNotNil {
+		predicates = append(predicates, vulnerability.EvaluatedAtNotNil())
+	}
+	if i.DueAt != nil {
+		predicates = append(predicates, vulnerability.DueAtEQ(*i.DueAt))
+	}
+	if i.DueAtGT != nil {
+		predicates = append(predicates, vulnerability.DueAtGT(*i.DueAtGT))
+	}
+	if i.DueAtGTE != nil {
+		predicates = append(predicates, vulnerability.DueAtGTE(*i.DueAtGTE))
+	}
+	if i.DueAtLT != nil {
+		predicates = append(predicates, vulnerability.DueAtLT(*i.DueAtLT))
+	}
+	if i.DueAtLTE != nil {
+		predicates = append(predicates, vulnerability.DueAtLTE(*i.DueAtLTE))
+	}
+	if i.DueAtIsNil {
+		predicates = append(predicates, vulnerability.DueAtIsNil())
+	}
+	if i.DueAtNotNil {
+		predicates = append(predicates, vulnerability.DueAtNotNil())
+	}
+	if i.Disposition != nil {
+		predicates = append(predicates, vulnerability.DispositionEQ(*i.Disposition))
+	}
+	if i.DispositionNEQ != nil {
+		predicates = append(predicates, vulnerability.DispositionNEQ(*i.DispositionNEQ))
+	}
+	if len(i.DispositionIn) > 0 {
+		predicates = append(predicates, vulnerability.DispositionIn(i.DispositionIn...))
+	}
+	if len(i.DispositionNotIn) > 0 {
+		predicates = append(predicates, vulnerability.DispositionNotIn(i.DispositionNotIn...))
+	}
+	if i.DispositionIsNil {
+		predicates = append(predicates, vulnerability.DispositionIsNil())
+	}
+	if i.DispositionNotNil {
+		predicates = append(predicates, vulnerability.DispositionNotNil())
+	}
+	if i.AcceptanceRationale != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleEQ(*i.AcceptanceRationale))
+	}
+	if i.AcceptanceRationaleNEQ != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleNEQ(*i.AcceptanceRationaleNEQ))
+	}
+	if len(i.AcceptanceRationaleIn) > 0 {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleIn(i.AcceptanceRationaleIn...))
+	}
+	if len(i.AcceptanceRationaleNotIn) > 0 {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleNotIn(i.AcceptanceRationaleNotIn...))
+	}
+	if i.AcceptanceRationaleContains != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleContains(*i.AcceptanceRationaleContains))
+	}
+	if i.AcceptanceRationaleHasPrefix != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleHasPrefix(*i.AcceptanceRationaleHasPrefix))
+	}
+	if i.AcceptanceRationaleHasSuffix != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleHasSuffix(*i.AcceptanceRationaleHasSuffix))
+	}
+	if i.AcceptanceRationaleIsNil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleIsNil())
+	}
+	if i.AcceptanceRationaleNotNil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleNotNil())
+	}
+	if i.AcceptanceRationaleEqualFold != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleEqualFold(*i.AcceptanceRationaleEqualFold))
+	}
+	if i.AcceptanceRationaleContainsFold != nil {
+		predicates = append(predicates, vulnerability.AcceptanceRationaleContainsFold(*i.AcceptanceRationaleContainsFold))
 	}
 	if i.FixedAt != nil {
 		predicates = append(predicates, vulnerability.FixedAtEQ(*i.FixedAt))

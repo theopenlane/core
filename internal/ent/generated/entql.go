@@ -810,6 +810,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			controlimplementation.FieldSystemInternalID:              {Type: field.TypeString, Column: controlimplementation.FieldSystemInternalID},
 			controlimplementation.FieldTitle:                         {Type: field.TypeString, Column: controlimplementation.FieldTitle},
 			controlimplementation.FieldStatus:                        {Type: field.TypeEnum, Column: controlimplementation.FieldStatus},
+			controlimplementation.FieldStatementType:                 {Type: field.TypeEnum, Column: controlimplementation.FieldStatementType},
 			controlimplementation.FieldImplementationDate:            {Type: field.TypeTime, Column: controlimplementation.FieldImplementationDate},
 			controlimplementation.FieldVerified:                      {Type: field.TypeBool, Column: controlimplementation.FieldVerified},
 			controlimplementation.FieldVerificationDate:              {Type: field.TypeTime, Column: controlimplementation.FieldVerificationDate},
@@ -1447,6 +1448,8 @@ var schemaGraph = func() *sqlgraph.Schema {
 			evidence.FieldName:                    {Type: field.TypeString, Column: evidence.FieldName},
 			evidence.FieldDescription:             {Type: field.TypeString, Column: evidence.FieldDescription},
 			evidence.FieldCollectionProcedure:     {Type: field.TypeString, Column: evidence.FieldCollectionProcedure},
+			evidence.FieldEvidenceType:            {Type: field.TypeEnum, Column: evidence.FieldEvidenceType},
+			evidence.FieldContentText:             {Type: field.TypeString, Column: evidence.FieldContentText},
 			evidence.FieldCreationDate:            {Type: field.TypeTime, Column: evidence.FieldCreationDate},
 			evidence.FieldRenewalDate:             {Type: field.TypeTime, Column: evidence.FieldRenewalDate},
 			evidence.FieldSource:                  {Type: field.TypeString, Column: evidence.FieldSource},
@@ -2232,6 +2235,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			note.FieldUpdateType:            {Type: field.TypeEnum, Column: note.FieldUpdateType},
 			note.FieldDisplayDate:           {Type: field.TypeTime, Column: note.FieldDisplayDate},
 			note.FieldIsPublic:              {Type: field.TypeBool, Column: note.FieldIsPublic},
+			note.FieldChangeNotice:          {Type: field.TypeJSON, Column: note.FieldChangeNotice},
 			note.FieldNotifiedAt:            {Type: field.TypeTime, Column: note.FieldNotifiedAt},
 		},
 	}
@@ -3580,6 +3584,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			systemdetail.FieldSensitivityLevel:        {Type: field.TypeEnum, Column: systemdetail.FieldSensitivityLevel},
 			systemdetail.FieldLastReviewed:            {Type: field.TypeTime, Column: systemdetail.FieldLastReviewed},
 			systemdetail.FieldRevisionHistory:         {Type: field.TypeJSON, Column: systemdetail.FieldRevisionHistory},
+			systemdetail.FieldPortsAndProtocols:       {Type: field.TypeJSON, Column: systemdetail.FieldPortsAndProtocols},
 			systemdetail.FieldOscalMetadataJSON:       {Type: field.TypeJSON, Column: systemdetail.FieldOscalMetadataJSON},
 		},
 	}
@@ -3984,6 +3989,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersetting.FieldCertificationClass:                    {Type: field.TypeEnum, Column: trustcentersetting.FieldCertificationClass},
 			trustcentersetting.FieldServices:                              {Type: field.TypeJSON, Column: trustcentersetting.FieldServices},
 			trustcentersetting.FieldAPIAccessEnabled:                      {Type: field.TypeBool, Column: trustcentersetting.FieldAPIAccessEnabled},
+			trustcentersetting.FieldFedrampChecksEnabled:                  {Type: field.TypeBool, Column: trustcentersetting.FieldFedrampChecksEnabled},
 			trustcentersetting.FieldDisableDefaultDomain:                  {Type: field.TypeBool, Column: trustcentersetting.FieldDisableDefaultDomain},
 		},
 	}
@@ -4298,6 +4304,13 @@ var schemaGraph = func() *sqlgraph.Schema {
 			vulnerability.FieldDismissedAt:                   {Type: field.TypeTime, Column: vulnerability.FieldDismissedAt},
 			vulnerability.FieldDismissedReason:               {Type: field.TypeString, Column: vulnerability.FieldDismissedReason},
 			vulnerability.FieldDismissedComment:              {Type: field.TypeString, Column: vulnerability.FieldDismissedComment},
+			vulnerability.FieldInternetReachable:             {Type: field.TypeBool, Column: vulnerability.FieldInternetReachable},
+			vulnerability.FieldLikelyExploitable:             {Type: field.TypeBool, Column: vulnerability.FieldLikelyExploitable},
+			vulnerability.FieldEvaluatedAt:                   {Type: field.TypeTime, Column: vulnerability.FieldEvaluatedAt},
+			vulnerability.FieldDueAt:                         {Type: field.TypeTime, Column: vulnerability.FieldDueAt},
+			vulnerability.FieldDisposition:                   {Type: field.TypeEnum, Column: vulnerability.FieldDisposition},
+			vulnerability.FieldAcceptanceRationale:           {Type: field.TypeString, Column: vulnerability.FieldAcceptanceRationale},
+			vulnerability.FieldImpactAssessment:              {Type: field.TypeJSON, Column: vulnerability.FieldImpactAssessment},
 			vulnerability.FieldFixedAt:                       {Type: field.TypeTime, Column: vulnerability.FieldFixedAt},
 			vulnerability.FieldAutoDismissedAt:               {Type: field.TypeTime, Column: vulnerability.FieldAutoDismissedAt},
 			vulnerability.FieldExternalURI:                   {Type: field.TypeString, Column: vulnerability.FieldExternalURI},
@@ -27146,6 +27159,11 @@ func (f *ControlImplementationFilter) WhereStatus(p entql.StringP) {
 	f.Where(p.Field(controlimplementation.FieldStatus))
 }
 
+// WhereStatementType applies the entql string predicate on the statement_type field.
+func (f *ControlImplementationFilter) WhereStatementType(p entql.StringP) {
+	f.Where(p.Field(controlimplementation.FieldStatementType))
+}
+
 // WhereImplementationDate applies the entql time.Time predicate on the implementation_date field.
 func (f *ControlImplementationFilter) WhereImplementationDate(p entql.TimeP) {
 	f.Where(p.Field(controlimplementation.FieldImplementationDate))
@@ -32295,6 +32313,16 @@ func (f *EvidenceFilter) WhereDescription(p entql.StringP) {
 // WhereCollectionProcedure applies the entql string predicate on the collection_procedure field.
 func (f *EvidenceFilter) WhereCollectionProcedure(p entql.StringP) {
 	f.Where(p.Field(evidence.FieldCollectionProcedure))
+}
+
+// WhereEvidenceType applies the entql string predicate on the evidence_type field.
+func (f *EvidenceFilter) WhereEvidenceType(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldEvidenceType))
+}
+
+// WhereContentText applies the entql string predicate on the content_text field.
+func (f *EvidenceFilter) WhereContentText(p entql.StringP) {
+	f.Where(p.Field(evidence.FieldContentText))
 }
 
 // WhereCreationDate applies the entql time.Time predicate on the creation_date field.
@@ -39640,6 +39668,11 @@ func (f *NoteFilter) WhereDisplayDate(p entql.TimeP) {
 // WhereIsPublic applies the entql bool predicate on the is_public field.
 func (f *NoteFilter) WhereIsPublic(p entql.BoolP) {
 	f.Where(p.Field(note.FieldIsPublic))
+}
+
+// WhereChangeNotice applies the entql json.RawMessage predicate on the change_notice field.
+func (f *NoteFilter) WhereChangeNotice(p entql.BytesP) {
+	f.Where(p.Field(note.FieldChangeNotice))
 }
 
 // WhereNotifiedAt applies the entql time.Time predicate on the notified_at field.
@@ -52784,6 +52817,11 @@ func (f *SystemDetailFilter) WhereRevisionHistory(p entql.BytesP) {
 	f.Where(p.Field(systemdetail.FieldRevisionHistory))
 }
 
+// WherePortsAndProtocols applies the entql json.RawMessage predicate on the ports_and_protocols field.
+func (f *SystemDetailFilter) WherePortsAndProtocols(p entql.BytesP) {
+	f.Where(p.Field(systemdetail.FieldPortsAndProtocols))
+}
+
 // WhereOscalMetadataJSON applies the entql json.RawMessage predicate on the oscal_metadata_json field.
 func (f *SystemDetailFilter) WhereOscalMetadataJSON(p entql.BytesP) {
 	f.Where(p.Field(systemdetail.FieldOscalMetadataJSON))
@@ -55943,6 +55981,11 @@ func (f *TrustCenterSettingFilter) WhereAPIAccessEnabled(p entql.BoolP) {
 	f.Where(p.Field(trustcentersetting.FieldAPIAccessEnabled))
 }
 
+// WhereFedrampChecksEnabled applies the entql bool predicate on the fedramp_checks_enabled field.
+func (f *TrustCenterSettingFilter) WhereFedrampChecksEnabled(p entql.BoolP) {
+	f.Where(p.Field(trustcentersetting.FieldFedrampChecksEnabled))
+}
+
 // WhereDisableDefaultDomain applies the entql bool predicate on the disable_default_domain field.
 func (f *TrustCenterSettingFilter) WhereDisableDefaultDomain(p entql.BoolP) {
 	f.Where(p.Field(trustcentersetting.FieldDisableDefaultDomain))
@@ -58095,6 +58138,41 @@ func (f *VulnerabilityFilter) WhereDismissedReason(p entql.StringP) {
 // WhereDismissedComment applies the entql string predicate on the dismissed_comment field.
 func (f *VulnerabilityFilter) WhereDismissedComment(p entql.StringP) {
 	f.Where(p.Field(vulnerability.FieldDismissedComment))
+}
+
+// WhereInternetReachable applies the entql bool predicate on the internet_reachable field.
+func (f *VulnerabilityFilter) WhereInternetReachable(p entql.BoolP) {
+	f.Where(p.Field(vulnerability.FieldInternetReachable))
+}
+
+// WhereLikelyExploitable applies the entql bool predicate on the likely_exploitable field.
+func (f *VulnerabilityFilter) WhereLikelyExploitable(p entql.BoolP) {
+	f.Where(p.Field(vulnerability.FieldLikelyExploitable))
+}
+
+// WhereEvaluatedAt applies the entql time.Time predicate on the evaluated_at field.
+func (f *VulnerabilityFilter) WhereEvaluatedAt(p entql.TimeP) {
+	f.Where(p.Field(vulnerability.FieldEvaluatedAt))
+}
+
+// WhereDueAt applies the entql time.Time predicate on the due_at field.
+func (f *VulnerabilityFilter) WhereDueAt(p entql.TimeP) {
+	f.Where(p.Field(vulnerability.FieldDueAt))
+}
+
+// WhereDisposition applies the entql string predicate on the disposition field.
+func (f *VulnerabilityFilter) WhereDisposition(p entql.StringP) {
+	f.Where(p.Field(vulnerability.FieldDisposition))
+}
+
+// WhereAcceptanceRationale applies the entql string predicate on the acceptance_rationale field.
+func (f *VulnerabilityFilter) WhereAcceptanceRationale(p entql.StringP) {
+	f.Where(p.Field(vulnerability.FieldAcceptanceRationale))
+}
+
+// WhereImpactAssessment applies the entql json.RawMessage predicate on the impact_assessment field.
+func (f *VulnerabilityFilter) WhereImpactAssessment(p entql.BytesP) {
+	f.Where(p.Field(vulnerability.FieldImpactAssessment))
 }
 
 // WhereFixedAt applies the entql time.Time predicate on the fixed_at field.

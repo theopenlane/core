@@ -994,15 +994,15 @@ func init() {
 	// evidencehistory.DefaultWorkflowEligibleMarker holds the default value on creation for the workflow_eligible_marker field.
 	evidencehistory.DefaultWorkflowEligibleMarker = evidencehistoryDescWorkflowEligibleMarker.Default.(bool)
 	// evidencehistoryDescCreationDate is the schema descriptor for creation_date field.
-	evidencehistoryDescCreationDate := evidencehistoryFields[30].Descriptor()
+	evidencehistoryDescCreationDate := evidencehistoryFields[32].Descriptor()
 	// evidencehistory.DefaultCreationDate holds the default value on creation for the creation_date field.
 	evidencehistory.DefaultCreationDate = evidencehistoryDescCreationDate.Default.(func() models.DateTime)
 	// evidencehistoryDescRenewalDate is the schema descriptor for renewal_date field.
-	evidencehistoryDescRenewalDate := evidencehistoryFields[31].Descriptor()
+	evidencehistoryDescRenewalDate := evidencehistoryFields[33].Descriptor()
 	// evidencehistory.DefaultRenewalDate holds the default value on creation for the renewal_date field.
 	evidencehistory.DefaultRenewalDate = evidencehistoryDescRenewalDate.Default.(func() models.DateTime)
 	// evidencehistoryDescIsAutomated is the schema descriptor for is_automated field.
-	evidencehistoryDescIsAutomated := evidencehistoryFields[33].Descriptor()
+	evidencehistoryDescIsAutomated := evidencehistoryFields[35].Descriptor()
 	// evidencehistory.DefaultIsAutomated holds the default value on creation for the is_automated field.
 	evidencehistory.DefaultIsAutomated = evidencehistoryDescIsAutomated.Default.(bool)
 	// evidencehistoryDescID is the schema descriptor for id field.
@@ -2751,8 +2751,12 @@ func init() {
 	trustcentersettinghistoryDescAPIAccessEnabled := trustcentersettinghistoryFields[56].Descriptor()
 	// trustcentersettinghistory.DefaultAPIAccessEnabled holds the default value on creation for the api_access_enabled field.
 	trustcentersettinghistory.DefaultAPIAccessEnabled = trustcentersettinghistoryDescAPIAccessEnabled.Default.(bool)
+	// trustcentersettinghistoryDescFedrampChecksEnabled is the schema descriptor for fedramp_checks_enabled field.
+	trustcentersettinghistoryDescFedrampChecksEnabled := trustcentersettinghistoryFields[57].Descriptor()
+	// trustcentersettinghistory.DefaultFedrampChecksEnabled holds the default value on creation for the fedramp_checks_enabled field.
+	trustcentersettinghistory.DefaultFedrampChecksEnabled = trustcentersettinghistoryDescFedrampChecksEnabled.Default.(bool)
 	// trustcentersettinghistoryDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[57].Descriptor()
+	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[58].Descriptor()
 	// trustcentersettinghistory.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersettinghistory.DefaultDisableDefaultDomain = trustcentersettinghistoryDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettinghistoryDescID is the schema descriptor for id field.

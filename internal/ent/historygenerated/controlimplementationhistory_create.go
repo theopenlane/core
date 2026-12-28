@@ -456,6 +456,20 @@ func (_c *ControlImplementationHistoryCreate) SetNillableStatus(v *enums.Documen
 	return _c
 }
 
+// SetStatementType sets the "statement_type" field.
+func (_c *ControlImplementationHistoryCreate) SetStatementType(v enums.ControlStatementType) *ControlImplementationHistoryCreate {
+	_c.mutation.SetStatementType(v)
+	return _c
+}
+
+// SetNillableStatementType sets the "statement_type" field if the given value is not nil.
+func (_c *ControlImplementationHistoryCreate) SetNillableStatementType(v *enums.ControlStatementType) *ControlImplementationHistoryCreate {
+	if v != nil {
+		_c.SetStatementType(*v)
+	}
+	return _c
+}
+
 // SetImplementationDate sets the "implementation_date" field.
 func (_c *ControlImplementationHistoryCreate) SetImplementationDate(v time.Time) *ControlImplementationHistoryCreate {
 	_c.mutation.SetImplementationDate(v)
@@ -602,6 +616,10 @@ func (_c *ControlImplementationHistoryCreate) defaults() error {
 		v := controlimplementationhistory.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.StatementType(); !ok {
+		v := controlimplementationhistory.DefaultStatementType
+		_c.mutation.SetStatementType(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if controlimplementationhistory.DefaultID == nil {
 			return fmt.Errorf("historygenerated: uninitialized controlimplementationhistory.DefaultID (forgotten import historygenerated/runtime?)")
@@ -628,6 +646,11 @@ func (_c *ControlImplementationHistoryCreate) check() error {
 	if v, ok := _c.mutation.Status(); ok {
 		if err := controlimplementationhistory.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`historygenerated: validator failed for field "ControlImplementationHistory.status": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.StatementType(); ok {
+		if err := controlimplementationhistory.StatementTypeValidator(v); err != nil {
+			return &ValidationError{Name: "statement_type", err: fmt.Errorf(`historygenerated: validator failed for field "ControlImplementationHistory.statement_type": %w`, err)}
 		}
 	}
 	return nil
@@ -792,6 +815,10 @@ func (_c *ControlImplementationHistoryCreate) createSpec() (*ControlImplementati
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(controlimplementationhistory.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.StatementType(); ok {
+		_spec.SetField(controlimplementationhistory.FieldStatementType, field.TypeEnum, value)
+		_node.StatementType = value
 	}
 	if value, ok := _c.mutation.ImplementationDate(); ok {
 		_spec.SetField(controlimplementationhistory.FieldImplementationDate, field.TypeTime, value)

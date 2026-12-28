@@ -635,6 +635,7 @@ type ComplexityRoot struct {
 		SourceDefinitionVersion       func(childComplexity int) int
 		SourceInstanceID              func(childComplexity int) int
 		SourceKey                     func(childComplexity int) int
+		StatementType                 func(childComplexity int) int
 		Status                        func(childComplexity int) int
 		SystemInternalID              func(childComplexity int) int
 		SystemOwned                   func(childComplexity int) int
@@ -1011,6 +1012,7 @@ type ComplexityRoot struct {
 	EvidenceHistory struct {
 		AuditorReferenceID      func(childComplexity int) int
 		CollectionProcedure     func(childComplexity int) int
+		ContentText             func(childComplexity int) int
 		CreatedAt               func(childComplexity int) int
 		CreatedBy               func(childComplexity int) int
 		CreationDate            func(childComplexity int) int
@@ -1018,6 +1020,7 @@ type ComplexityRoot struct {
 		DisplayID               func(childComplexity int) int
 		EnvironmentID           func(childComplexity int) int
 		EnvironmentName         func(childComplexity int) int
+		EvidenceType            func(childComplexity int) int
 		ExternalID              func(childComplexity int) int
 		ExternalUUID            func(childComplexity int) int
 		HistoryTime             func(childComplexity int) int
@@ -1600,6 +1603,7 @@ type ComplexityRoot struct {
 	}
 
 	NoteHistory struct {
+		ChangeNotice          func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
 		DiscussionID          func(childComplexity int) int
@@ -2659,6 +2663,7 @@ type ComplexityRoot struct {
 		Operation               func(childComplexity int) int
 		OscalMetadataJSON       func(childComplexity int) int
 		OwnerID                 func(childComplexity int) int
+		PortsAndProtocols       func(childComplexity int) int
 		Ref                     func(childComplexity int) int
 		RevisionHistory         func(childComplexity int) int
 		SensitivityLevel        func(childComplexity int) int
@@ -3007,6 +3012,7 @@ type ComplexityRoot struct {
 		Environment                           func(childComplexity int) int
 		FaviconLocalFileID                    func(childComplexity int) int
 		FaviconRemoteURL                      func(childComplexity int) int
+		FedrampChecksEnabled                  func(childComplexity int) int
 		Font                                  func(childComplexity int) int
 		ForegroundColor                       func(childComplexity int) int
 		HeroImageLocalFileID                  func(childComplexity int) int
@@ -3264,6 +3270,7 @@ type ComplexityRoot struct {
 	}
 
 	VulnerabilityHistory struct {
+		AcceptanceRationale           func(childComplexity int) int
 		AssignedTo                    func(childComplexity int) int
 		AssignedToGroupID             func(childComplexity int) int
 		AssignedToIdentityHolderID    func(childComplexity int) int
@@ -3283,8 +3290,11 @@ type ComplexityRoot struct {
 		DismissedReason               func(childComplexity int) int
 		DisplayID                     func(childComplexity int) int
 		DisplayName                   func(childComplexity int) int
+		Disposition                   func(childComplexity int) int
+		DueAt                         func(childComplexity int) int
 		EnvironmentID                 func(childComplexity int) int
 		EnvironmentName               func(childComplexity int) int
+		EvaluatedAt                   func(childComplexity int) int
 		Exploitability                func(childComplexity int) int
 		ExternalID                    func(childComplexity int) int
 		ExternalOwnerID               func(childComplexity int) int
@@ -3295,6 +3305,7 @@ type ComplexityRoot struct {
 		HistoryTime                   func(childComplexity int) int
 		ID                            func(childComplexity int) int
 		Impact                        func(childComplexity int) int
+		ImpactAssessment              func(childComplexity int) int
 		Impacts                       func(childComplexity int) int
 		IntegrationRunID              func(childComplexity int) int
 		InternalNotes                 func(childComplexity int) int
@@ -3302,6 +3313,8 @@ type ComplexityRoot struct {
 		InternalOwnerGroupID          func(childComplexity int) int
 		InternalOwnerIdentityHolderID func(childComplexity int) int
 		InternalOwnerUserID           func(childComplexity int) int
+		InternetReachable             func(childComplexity int) int
+		LikelyExploitable             func(childComplexity int) int
 		ManagedBy                     func(childComplexity int) int
 		ManifestPath                  func(childComplexity int) int
 		Metadata                      func(childComplexity int) int
@@ -6516,6 +6529,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ControlImplementationHistory.SourceKey(childComplexity), true
+	case "ControlImplementationHistory.statementType":
+		if e.ComplexityRoot.ControlImplementationHistory.StatementType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ControlImplementationHistory.StatementType(childComplexity), true
 	case "ControlImplementationHistory.status":
 		if e.ComplexityRoot.ControlImplementationHistory.Status == nil {
 			break
@@ -8313,6 +8332,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EvidenceHistory.CollectionProcedure(childComplexity), true
+	case "EvidenceHistory.contentText":
+		if e.ComplexityRoot.EvidenceHistory.ContentText == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.ContentText(childComplexity), true
 	case "EvidenceHistory.createdAt":
 		if e.ComplexityRoot.EvidenceHistory.CreatedAt == nil {
 			break
@@ -8355,6 +8380,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.EvidenceHistory.EnvironmentName(childComplexity), true
+	case "EvidenceHistory.evidenceType":
+		if e.ComplexityRoot.EvidenceHistory.EvidenceType == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EvidenceHistory.EvidenceType(childComplexity), true
 	case "EvidenceHistory.externalID":
 		if e.ComplexityRoot.EvidenceHistory.ExternalID == nil {
 			break
@@ -11184,6 +11215,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.NarrativeHistoryEdge.Node(childComplexity), true
 
+	case "NoteHistory.changeNotice":
+		if e.ComplexityRoot.NoteHistory.ChangeNotice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.NoteHistory.ChangeNotice(childComplexity), true
 	case "NoteHistory.createdAt":
 		if e.ComplexityRoot.NoteHistory.CreatedAt == nil {
 			break
@@ -16860,6 +16897,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.SystemDetailHistory.OwnerID(childComplexity), true
+	case "SystemDetailHistory.portsAndProtocols":
+		if e.ComplexityRoot.SystemDetailHistory.PortsAndProtocols == nil {
+			break
+		}
+
+		return e.ComplexityRoot.SystemDetailHistory.PortsAndProtocols(childComplexity), true
 	case "SystemDetailHistory.ref":
 		if e.ComplexityRoot.SystemDetailHistory.Ref == nil {
 			break
@@ -18489,6 +18532,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.FaviconRemoteURL(childComplexity), true
+	case "TrustCenterSettingHistory.fedrampChecksEnabled":
+		if e.ComplexityRoot.TrustCenterSettingHistory.FedrampChecksEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.FedrampChecksEnabled(childComplexity), true
 	case "TrustCenterSettingHistory.font":
 		if e.ComplexityRoot.TrustCenterSettingHistory.Font == nil {
 			break
@@ -19674,6 +19723,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.VendorScoringConfigHistoryEdge.Node(childComplexity), true
 
+	case "VulnerabilityHistory.acceptanceRationale":
+		if e.ComplexityRoot.VulnerabilityHistory.AcceptanceRationale == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.AcceptanceRationale(childComplexity), true
 	case "VulnerabilityHistory.assignedTo":
 		if e.ComplexityRoot.VulnerabilityHistory.AssignedTo == nil {
 			break
@@ -19788,6 +19843,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VulnerabilityHistory.DisplayName(childComplexity), true
+	case "VulnerabilityHistory.disposition":
+		if e.ComplexityRoot.VulnerabilityHistory.Disposition == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.Disposition(childComplexity), true
+	case "VulnerabilityHistory.dueAt":
+		if e.ComplexityRoot.VulnerabilityHistory.DueAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.DueAt(childComplexity), true
 	case "VulnerabilityHistory.environmentID":
 		if e.ComplexityRoot.VulnerabilityHistory.EnvironmentID == nil {
 			break
@@ -19800,6 +19867,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VulnerabilityHistory.EnvironmentName(childComplexity), true
+	case "VulnerabilityHistory.evaluatedAt":
+		if e.ComplexityRoot.VulnerabilityHistory.EvaluatedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.EvaluatedAt(childComplexity), true
 	case "VulnerabilityHistory.exploitability":
 		if e.ComplexityRoot.VulnerabilityHistory.Exploitability == nil {
 			break
@@ -19860,6 +19933,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VulnerabilityHistory.Impact(childComplexity), true
+	case "VulnerabilityHistory.impactAssessment":
+		if e.ComplexityRoot.VulnerabilityHistory.ImpactAssessment == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.ImpactAssessment(childComplexity), true
 	case "VulnerabilityHistory.impacts":
 		if e.ComplexityRoot.VulnerabilityHistory.Impacts == nil {
 			break
@@ -19902,6 +19981,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.VulnerabilityHistory.InternalOwnerUserID(childComplexity), true
+	case "VulnerabilityHistory.internetReachable":
+		if e.ComplexityRoot.VulnerabilityHistory.InternetReachable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.InternetReachable(childComplexity), true
+	case "VulnerabilityHistory.likelyExploitable":
+		if e.ComplexityRoot.VulnerabilityHistory.LikelyExploitable == nil {
+			break
+		}
+
+		return e.ComplexityRoot.VulnerabilityHistory.LikelyExploitable(childComplexity), true
 	case "VulnerabilityHistory.managedBy":
 		if e.ComplexityRoot.VulnerabilityHistory.ManagedBy == nil {
 			break
@@ -21075,6 +21166,18 @@ scalar TrustCenterServiceOverview
 TrustCenterService JSON object
 """
 scalar TrustCenterService
+"""
+VulnerabilityImpactAssessment JSON object
+"""
+scalar VulnerabilityImpactAssessment
+"""
+PortProtocol JSON object
+"""
+scalar PortProtocol
+"""
+ChangeNotice JSON object
+"""
+scalar ChangeNotice
 """
 EnrichmentProduct JSON object
 """
@@ -24724,6 +24827,8 @@ enum ControlHistoryControlImplementationStatus @goModel(model: "github.com/theop
   PARTIALLY_IMPLEMENTED
   INHERITED
   NOT_APPLICABLE
+  ALTERNATIVE
+  NOT_IMPLEMENTED
 }
 """
 ControlHistoryControlSource is enum for the field source
@@ -25040,6 +25145,10 @@ type ControlImplementationHistory implements Node {
   """
   status: ControlImplementationHistoryDocumentStatus
   """
+  what the statement describes, how the control is implemented, validated or assessed
+  """
+  statementType: ControlImplementationHistoryControlStatementType
+  """
   date the control was implemented
   """
   implementationDate: Time
@@ -25076,6 +25185,14 @@ type ControlImplementationHistoryConnection {
   Identifies the total count of items in the connection.
   """
   totalCount: Int!
+}
+"""
+ControlImplementationHistoryControlStatementType is enum for the field statement_type
+"""
+enum ControlImplementationHistoryControlStatementType @goModel(model: "github.com/theopenlane/core/common/enums.ControlStatementType") {
+  IMPLEMENTATION
+  VALIDATION
+  ASSESSMENT
 }
 """
 ControlImplementationHistoryDocumentStatus is enum for the field status
@@ -27753,6 +27870,14 @@ type EvidenceHistory implements Node {
   """
   collectionProcedure: String
   """
+  the type of the evidence
+  """
+  evidenceType: EvidenceHistoryEvidenceType
+  """
+  the evidence content as text
+  """
+  contentText: String
+  """
   the date the evidence was retrieved
   """
   creationDate: DateTime!
@@ -27828,6 +27953,18 @@ enum EvidenceHistoryEvidenceStatus @goModel(model: "github.com/theopenlane/core/
   MISSING_ARTIFACT
   NEEDS_RENEWAL
   REJECTED
+}
+"""
+EvidenceHistoryEvidenceType is enum for the field evidence_type
+"""
+enum EvidenceHistoryEvidenceType @goModel(model: "github.com/theopenlane/core/common/enums.EvidenceType") {
+  LOG
+  REPORT
+  SCREENSHOT
+  CONFIGURATION
+  POLICY
+  PROCEDURE
+  AUDIT_RECORD
 }
 """
 EvidenceHistoryFrequency is enum for the field review_frequency
@@ -31578,6 +31715,10 @@ type NoteHistory implements Node {
   """
   isPublic: Boolean
   """
+  details of the change a trust center post announces
+  """
+  changeNotice: ChangeNotice
+  """
   when subscribers were notified about this post
   """
   notifiedAt: Time
@@ -31650,6 +31791,8 @@ enum NoteHistoryTrustCenterUpdateType @goModel(model: "github.com/theopenlane/co
   SECURITY
   CHANGE
   SUBPROCESSOR
+  PLANNED_CHANGE
+  RECOMMENDATION
 }
 """
 NoteHistoryWhereInput is used for filtering NoteHistory objects.
@@ -39303,6 +39446,8 @@ enum SubcontrolHistoryControlImplementationStatus @goModel(model: "github.com/th
   PARTIALLY_IMPLEMENTED
   INHERITED
   NOT_APPLICABLE
+  ALTERNATIVE
+  NOT_IMPLEMENTED
 }
 """
 SubcontrolHistoryControlSource is enum for the field source
@@ -39824,6 +39969,10 @@ type SystemDetailHistory implements Node {
   structured revision history for OSCAL metadata
   """
   revisionHistory: [Any!]
+  """
+  ports and protocols the system uses
+  """
+  portsAndProtocols: [PortProtocol!]
   """
   optional escape hatch for additional OSCAL metadata fields
   """
@@ -42266,6 +42415,10 @@ type TrustCenterSettingHistory implements Node {
   """
   apiAccessEnabled: Boolean
   """
+  whether the console shows FedRAMP compatibility checks for the trust center settings
+  """
+  fedrampChecksEnabled: Boolean
+  """
   if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
   """
   disableDefaultDomain: Boolean
@@ -44324,6 +44477,34 @@ type VulnerabilityHistory implements Node {
   """
   dismissedComment: String
   """
+  true when the affected resource is reachable from the internet
+  """
+  internetReachable: Boolean
+  """
+  true when exploitation of the vulnerability is likely
+  """
+  likelyExploitable: Boolean
+  """
+  timestamp when evaluation of the vulnerability was completed
+  """
+  evaluatedAt: DateTime
+  """
+  timestamp when the vulnerability is due to be resolved
+  """
+  dueAt: DateTime
+  """
+  how the vulnerability was resolved or treated
+  """
+  disposition: VulnerabilityHistoryVulnerabilityDisposition
+  """
+  why the vulnerability was accepted
+  """
+  acceptanceRationale: String
+  """
+  assessed impact of the vulnerability and how it is being reduced
+  """
+  impactAssessment: VulnerabilityImpactAssessment
+  """
   timestamp when the vulnerability was marked as fixed
   """
   fixedAt: DateTime
@@ -44420,6 +44601,16 @@ enum VulnerabilityHistorySecurityLevel @goModel(model: "github.com/theopenlane/c
   MEDIUM
   HIGH
   CRITICAL
+}
+"""
+VulnerabilityHistoryVulnerabilityDisposition is enum for the field disposition
+"""
+enum VulnerabilityHistoryVulnerabilityDisposition @goModel(model: "github.com/theopenlane/core/common/enums.VulnerabilityDisposition") {
+  FULLY_MITIGATED
+  PARTIALLY_MITIGATED
+  REMEDIATED
+  FALSE_POSITIVE
+  ACCEPTED
 }
 """
 VulnerabilityHistoryWhereInput is used for filtering VulnerabilityHistory objects.
@@ -46579,6 +46770,8 @@ func (ec *executionContext) childFields_ControlImplementationHistory(ctx context
 		return ec.fieldContext_ControlImplementationHistory_title(ctx, field)
 	case "status":
 		return ec.fieldContext_ControlImplementationHistory_status(ctx, field)
+	case "statementType":
+		return ec.fieldContext_ControlImplementationHistory_statementType(ctx, field)
 	case "implementationDate":
 		return ec.fieldContext_ControlImplementationHistory_implementationDate(ctx, field)
 	case "verified":
@@ -47373,6 +47566,10 @@ func (ec *executionContext) childFields_EvidenceHistory(ctx context.Context, fie
 		return ec.fieldContext_EvidenceHistory_description(ctx, field)
 	case "collectionProcedure":
 		return ec.fieldContext_EvidenceHistory_collectionProcedure(ctx, field)
+	case "evidenceType":
+		return ec.fieldContext_EvidenceHistory_evidenceType(ctx, field)
+	case "contentText":
+		return ec.fieldContext_EvidenceHistory_contentText(ctx, field)
 	case "creationDate":
 		return ec.fieldContext_EvidenceHistory_creationDate(ctx, field)
 	case "renewalDate":
@@ -48543,6 +48740,8 @@ func (ec *executionContext) childFields_NoteHistory(ctx context.Context, field g
 		return ec.fieldContext_NoteHistory_displayDate(ctx, field)
 	case "isPublic":
 		return ec.fieldContext_NoteHistory_isPublic(ctx, field)
+	case "changeNotice":
+		return ec.fieldContext_NoteHistory_changeNotice(ctx, field)
 	case "notifiedAt":
 		return ec.fieldContext_NoteHistory_notifiedAt(ctx, field)
 	}
@@ -50485,6 +50684,8 @@ func (ec *executionContext) childFields_SystemDetailHistory(ctx context.Context,
 		return ec.fieldContext_SystemDetailHistory_lastReviewed(ctx, field)
 	case "revisionHistory":
 		return ec.fieldContext_SystemDetailHistory_revisionHistory(ctx, field)
+	case "portsAndProtocols":
+		return ec.fieldContext_SystemDetailHistory_portsAndProtocols(ctx, field)
 	case "oscalMetadataJSON":
 		return ec.fieldContext_SystemDetailHistory_oscalMetadataJSON(ctx, field)
 	}
@@ -51221,6 +51422,8 @@ func (ec *executionContext) childFields_TrustCenterSettingHistory(ctx context.Co
 		return ec.fieldContext_TrustCenterSettingHistory_services(ctx, field)
 	case "apiAccessEnabled":
 		return ec.fieldContext_TrustCenterSettingHistory_apiAccessEnabled(ctx, field)
+	case "fedrampChecksEnabled":
+		return ec.fieldContext_TrustCenterSettingHistory_fedrampChecksEnabled(ctx, field)
 	case "disableDefaultDomain":
 		return ec.fieldContext_TrustCenterSettingHistory_disableDefaultDomain(ctx, field)
 	}
@@ -51825,6 +52028,20 @@ func (ec *executionContext) childFields_VulnerabilityHistory(ctx context.Context
 		return ec.fieldContext_VulnerabilityHistory_dismissedReason(ctx, field)
 	case "dismissedComment":
 		return ec.fieldContext_VulnerabilityHistory_dismissedComment(ctx, field)
+	case "internetReachable":
+		return ec.fieldContext_VulnerabilityHistory_internetReachable(ctx, field)
+	case "likelyExploitable":
+		return ec.fieldContext_VulnerabilityHistory_likelyExploitable(ctx, field)
+	case "evaluatedAt":
+		return ec.fieldContext_VulnerabilityHistory_evaluatedAt(ctx, field)
+	case "dueAt":
+		return ec.fieldContext_VulnerabilityHistory_dueAt(ctx, field)
+	case "disposition":
+		return ec.fieldContext_VulnerabilityHistory_disposition(ctx, field)
+	case "acceptanceRationale":
+		return ec.fieldContext_VulnerabilityHistory_acceptanceRationale(ctx, field)
+	case "impactAssessment":
+		return ec.fieldContext_VulnerabilityHistory_impactAssessment(ctx, field)
 	case "fixedAt":
 		return ec.fieldContext_VulnerabilityHistory_fixedAt(ctx, field)
 	case "autoDismissedAt":

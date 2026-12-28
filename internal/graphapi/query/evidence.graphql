@@ -3,6 +3,7 @@ mutation CreateBulkCSVEvidence ($input: Upload!) {
 		evidences {
 			auditorReferenceID
 			collectionProcedure
+			contentText
 			createdAt
 			createdBy
 			creationDate
@@ -10,6 +11,7 @@ mutation CreateBulkCSVEvidence ($input: Upload!) {
 			displayID
 			environmentID
 			environmentName
+			evidenceType
 			externalID
 			externalUUID
 			id
@@ -218,6 +220,7 @@ query GetEvidenceByID ($evidenceId: ID!) {
 	evidence(id: $evidenceId) {
 		auditorReferenceID
 		collectionProcedure
+		contentText
 		createdAt
 		createdBy
 		creationDate
@@ -225,6 +228,7 @@ query GetEvidenceByID ($evidenceId: ID!) {
 		displayID
 		environmentID
 		environmentName
+		evidenceType
 		externalID
 		externalUUID
 		id
@@ -403,6 +407,7 @@ mutation UpdateBulkEvidence ($ids: [ID!]!, $input: UpdateEvidenceInput!) {
 		evidences {
 			auditorReferenceID
 			collectionProcedure
+			contentText
 			createdAt
 			createdBy
 			creationDate
@@ -410,6 +415,7 @@ mutation UpdateBulkEvidence ($ids: [ID!]!, $input: UpdateEvidenceInput!) {
 			displayID
 			environmentID
 			environmentName
+			evidenceType
 			externalID
 			externalUUID
 			id
