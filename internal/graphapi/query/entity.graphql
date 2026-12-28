@@ -180,6 +180,46 @@ query GetEntities ($where: EntityWhereInput) {
 		}
 	}
 }
+query GetEntitiesCatalog ($where: EntityWhereInput) {
+	entitiesCatalog(where: $where) {
+		edges {
+			node {
+				id
+			}
+		}
+	}
+}
+query GetEntitiesCatalogAdopted ($where: EntityWhereInput) {
+	entitiesCatalog(where: $where) {
+		edges {
+			node {
+				id
+				adopted {
+					edges {
+						node {
+							id
+							owner {
+								users {
+									edges {
+										node {
+											organizations {
+												edges {
+													node {
+														id
+													}
+												}
+											}
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}
 query GetEntityByID ($entityId: ID!) {
 	entity(id: $entityId) {
 		address

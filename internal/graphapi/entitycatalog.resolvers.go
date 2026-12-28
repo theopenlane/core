@@ -104,8 +104,6 @@ func (r *queryResolver) EntitiesCatalog(ctx context.Context, after *entgql.Curso
 		}
 	}
 
-	ctx = auth.WithInternalReadContext(ctx)
-
 	query, err := withTransactionalMutation(ctx).Entity.Query().CollectFields(ctx)
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "entity"})

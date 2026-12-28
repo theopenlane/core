@@ -135,6 +135,109 @@ func TestQueryEntities(t *testing.T) {
 	(&th.Cleanup[*generated.EntityTypeDeleteOne]{Client: suite.Client.DB.EntityType, IDs: []string{entity1.EntityTypeID, entity2.EntityTypeID}}).MustDelete(th.SharedTestUser1.UserCtx, t)
 }
 
+func TestQueryEntitiesCatalog(t *testing.T) {
+	visible := (&th.EntityBuilder{Client: suite.Client, ExternallyVisible: true}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+	hidden := (&th.EntityBuilder{Client: suite.Client}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.EntityDeleteOne]{Client: suite.Client.DB.Entity, IDs: []string{visible.ID, hidden.ID}}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+		(&th.Cleanup[*generated.EntityTypeDeleteOne]{Client: suite.Client.DB.EntityType, IDs: []string{visible.EntityTypeID, hidden.EntityTypeID}}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	testCases := []struct {
+		name     string
+		client   *testclient.TestClient
+		ctx      context.Context
+		errorMsg string
+	}{
+		{
+			name:   "org member",
+			client: suite.Client.API,
+			ctx:    th.SharedViewOnlyUser.UserCtx,
+		},
+		{
+			name:   "api token",
+			client: suite.Client.APIWithToken,
+			ctx:    context.Background(),
+		},
+		{
+			name:     "api token without entity scope",
+			client:   th.SetupAPIToken(th.SharedTestUser1.UserCtx, t, []string{"control:write"}),
+			ctx:      context.Background(),
+			errorMsg: th.MissingScopeErrorMsg,
+		},
+		{
+			name:   "personal access token",
+			client: suite.Client.APIWithPAT,
+			ctx:    context.Background(),
+		},
+		{
+			name:   "user in another org",
+			client: suite.Client.API,
+			ctx:    th.SharedTestUser2.UserCtx,
+		},
+	}
+
+	where := &testclient.EntityWhereInput{IDIn: []string{visible.ID, hidden.ID}}
+
+	for _, tc := range testCases {
+		t.Run("Catalog "+tc.name, func(t *testing.T) {
+			resp, err := tc.client.GetEntitiesCatalog(tc.ctx, where)
+
+			if tc.errorMsg != "" {
+				assert.ErrorContains(t, err, tc.errorMsg)
+
+				return
+			}
+
+			assert.NilError(t, err)
+			assert.Assert(t, is.Len(resp.EntitiesCatalog.Edges, 1))
+			assert.Check(t, is.Equal(resp.EntitiesCatalog.Edges[0].Node.ID, visible.ID))
+		})
+	}
+}
+
+func TestQueryEntitiesCatalogLimitsNestedEdges(t *testing.T) {
+	users := suite.SeedFreshMinimalOrgUsers(t, false)
+	otherOrgUser := suite.UserBuilder(context.Background(), t)
+
+	visible := (&th.EntityBuilder{Client: suite.Client, ExternallyVisible: true}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+	hidden := (&th.EntityBuilder{Client: suite.Client}).MustNew(th.SharedSystemAdminUser.UserCtx, t)
+
+	t.Cleanup(func() {
+		(&th.Cleanup[*generated.EntityDeleteOne]{Client: suite.Client.DB.Entity, IDs: []string{visible.ID, hidden.ID}}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+		(&th.Cleanup[*generated.EntityTypeDeleteOne]{Client: suite.Client.DB.EntityType, IDs: []string{visible.EntityTypeID, hidden.EntityTypeID}}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	})
+
+	adopted := (&th.EntityBuilder{Client: suite.Client, CatalogID: visible.ID}).MustNew(users.Owner.UserCtx, t)
+	(&th.EntityBuilder{Client: suite.Client, CatalogID: visible.ID}).MustNew(otherOrgUser.UserCtx, t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(users.Owner.UserCtx, t)
+		th.CleanupOrganizationDataWithContext(otherOrgUser.UserCtx, t)
+	})
+
+	where := &testclient.EntityWhereInput{IDIn: []string{visible.ID, hidden.ID}}
+
+	resp, err := suite.Client.API.GetEntitiesCatalogAdopted(users.Member.UserCtx, where)
+	assert.NilError(t, err)
+	assert.Assert(t, is.Len(resp.EntitiesCatalog.Edges, 1))
+
+	catalogRow := resp.EntitiesCatalog.Edges[0].Node
+	assert.Check(t, is.Equal(catalogRow.ID, visible.ID))
+	assert.Assert(t, is.Len(catalogRow.Adopted.Edges, 1))
+
+	adoptedRow := catalogRow.Adopted.Edges[0].Node
+	assert.Check(t, is.Equal(adoptedRow.ID, adopted.ID))
+	assert.Assert(t, adoptedRow.Owner != nil)
+	assert.Check(t, is.Len(adoptedRow.Owner.Users.Edges, 3))
+
+	for _, member := range adoptedRow.Owner.Users.Edges {
+		assert.Assert(t, is.Len(member.Node.Organizations.Edges, 1))
+		assert.Check(t, is.Equal(member.Node.Organizations.Edges[0].Node.ID, users.Owner.OrganizationID))
+	}
+}
+
 func TestMutationCreateEntity(t *testing.T) {
 	entitiesToDelete := []string{}
 	entityTypesToDelete := []string{}

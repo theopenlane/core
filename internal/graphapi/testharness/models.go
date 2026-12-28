@@ -158,11 +158,13 @@ type EntityBuilder struct {
 	Client *Client
 
 	// Fields
-	Name        string
-	DisplayName string
-	TypeID      string
-	Description string
-	Tier        enums.VendorTier
+	Name              string
+	DisplayName       string
+	TypeID            string
+	Description       string
+	Tier              enums.VendorTier
+	CatalogID         string
+	ExternallyVisible bool
 }
 
 type EntityTypeBuilder struct {
@@ -1019,7 +1021,12 @@ func (e *EntityBuilder) MustNew(ctx context.Context, t *testing.T) *ent.Entity {
 		SetDisplayName(e.DisplayName).
 		SetEntityTypeID(e.TypeID).
 		SetDescription(e.Description).
-		SetTier(e.Tier)
+		SetTier(e.Tier).
+		SetExternallyVisible(e.ExternallyVisible)
+
+	if e.CatalogID != "" {
+		entity.SetCatalogID(e.CatalogID)
+	}
 
 	savedEntity, err := entity.Save(ctx)
 	RequireNoError(t, err)
