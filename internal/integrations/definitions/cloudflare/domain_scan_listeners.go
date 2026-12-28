@@ -61,22 +61,12 @@ func (s domainScanSaga) runBrandDesignScan(ctx context.Context, opts brandDesign
 		return err
 	}
 
-	config, err := json.Marshal(DomainScanGatherEnrichment{
+	result, err := types.RunRuntimeOperation[DomainScanGatherEnrichmentResult](ctx, s.services, DefinitionID, DomainScanEnrichmentOp, DomainScanGatherEnrichment{
 		Domain:          opts.domain,
 		ForceRefresh:    true,
 		BrandDesignOnly: true,
 	})
 	if err != nil {
-		return err
-	}
-
-	response, err := s.services.ExecuteRuntimeOperation(ctx, DefinitionID.ID(), DomainScanEnrichmentOp.Name(), config)
-	if err != nil {
-		return err
-	}
-
-	var result DomainScanGatherEnrichmentResult
-	if err := json.Unmarshal(response, &result); err != nil {
 		return err
 	}
 
@@ -251,23 +241,11 @@ func (s domainScanSaga) submitAndScheduleDomainScans(ctx context.Context, organi
 		domains = append(domains, domain)
 	}
 
-	config, err := json.Marshal(DomainScanSubmit{
+	result, err := types.RunRuntimeOperation[DomainScanSubmitResult](ctx, s.services, DefinitionID, DomainScanSubmitOp, DomainScanSubmit{
 		Domains: domains,
 	})
 	if err != nil {
-		return err
-	}
-
-	response, err := s.services.ExecuteRuntimeOperation(ctx, DefinitionID.ID(), DomainScanSubmitOp.Name(), config)
-	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("domain scan: failed submitting scans to cloudflare, finalizing from enrichment alone")
-
-		return errors.Join(err, s.finalizeDomainScansFromEnrichment(ctx, organizationID, scanIDs, forceRefresh, siblingScanIDs))
-	}
-
-	var result DomainScanSubmitResult
-	if err := json.Unmarshal(response, &result); err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("domain scan: failed decoding submit result, finalizing from enrichment alone")
 
 		return errors.Join(err, s.finalizeDomainScansFromEnrichment(ctx, organizationID, scanIDs, forceRefresh, siblingScanIDs))
 	}
@@ -429,26 +407,12 @@ func (s domainScanSaga) gatherDomainScanEnrichments(ctx context.Context, domains
 		g.Go(func() error {
 			domainCtx := logx.WithFields(ctx, map[string]any{"domain": domain})
 
-			config, err := json.Marshal(DomainScanGatherEnrichment{
+			result, err := types.RunRuntimeOperation[DomainScanGatherEnrichmentResult](domainCtx, s.services, DefinitionID, DomainScanEnrichmentOp, DomainScanGatherEnrichment{
 				Domain:       domain,
 				ForceRefresh: forceRefresh,
 			})
 			if err != nil {
-				logx.FromContext(domainCtx).Error().Err(err).Msg("domain scan: failed encoding enrichment gather config")
-
-				return nil
-			}
-
-			response, err := s.services.ExecuteRuntimeOperation(domainCtx, DefinitionID.ID(), DomainScanEnrichmentOp.Name(), config)
-			if err != nil {
 				logx.FromContext(domainCtx).Error().Err(err).Msg("domain scan: failed gathering enrichment")
-
-				return nil
-			}
-
-			var result DomainScanGatherEnrichmentResult
-			if err := json.Unmarshal(response, &result); err != nil {
-				logx.FromContext(domainCtx).Error().Err(err).Msg("domain scan: failed decoding gathered enrichment")
 
 				return nil
 			}
@@ -468,25 +432,11 @@ func (s domainScanSaga) gatherDomainScanEnrichments(ctx context.Context, domains
 // another attempt while the scan is still processing, giving up after the attempt budget is
 // exhausted, and finalizing the scan once ready
 func (s domainScanSaga) handlePoll(ctx context.Context, envelope DomainScanPollEnvelope) (bool, error) {
-	config, err := json.Marshal(DomainScanPoll{
+	result, err := types.RunRuntimeOperation[DomainScanPollResult](ctx, s.services, DefinitionID, DomainScanPollOp, DomainScanPoll{
 		ScanResultID: envelope.ScanResultID,
 	})
 	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("domain scan: failed encoding poll config")
-
-		return true, river.JobCancel(err)
-	}
-
-	response, err := s.services.ExecuteRuntimeOperation(ctx, DefinitionID.ID(), DomainScanPollOp.Name(), config)
-	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("domain scan: failed polling cloudflare for scan result, finalizing from enrichment alone")
-
-		return s.finalizeDomainScanWithoutResult(ctx, envelope, err)
-	}
-
-	var result DomainScanPollResult
-	if err := json.Unmarshal(response, &result); err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("domain scan: failed decoding poll result, finalizing from enrichment alone")
 
 		return s.finalizeDomainScanWithoutResult(ctx, envelope, err)
 	}
@@ -600,22 +550,12 @@ func (s domainScanSaga) finalizeDomainScan(ctx context.Context, organizationID, 
 		}
 	}
 
-	config, err := json.Marshal(DomainScanBuildReport{
+	enriched, err := types.RunRuntimeOperation[DomainScanBuildReportResult](ctx, s.services, DefinitionID, DomainScanBuildReportOp, DomainScanBuildReport{
 		InternalScanID: internalScanID,
 		Result:         resultJSON,
 		Enrichment:     enrichment,
 	})
 	if err != nil {
-		return status, err
-	}
-
-	response, err := s.services.ExecuteRuntimeOperation(ctx, DefinitionID.ID(), DomainScanBuildReportOp.Name(), config)
-	if err != nil {
-		return status, err
-	}
-
-	var enriched DomainScanBuildReportResult
-	if err := json.Unmarshal(response, &enriched); err != nil {
 		return status, err
 	}
 

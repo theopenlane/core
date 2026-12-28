@@ -115,16 +115,14 @@ func defaultShareLinkCodeContent(req ShareLinkCodeEmail) MessageContent {
 // shareLinkAccessExample seeds the editor and preview with wording that names the organization and the share
 var shareLinkAccessExample = ShareLinkAccessRequest{
 	Email: "jordan.avery@example.com", FirstName: "Jordan", LastName: "Avery",
-	OrgName:   "Acme Security",
-	ShareName: "Audit evidence",
-	URL:       "https://example.com/share",
-	MessageContent: MessageContent{
-		Subject:    "{{ .orgName }} shared a file with you",
-		Preheader:  "{{ .orgName }} shared a file with you",
-		Title:      "{{ .orgName }} shared a file with you",
-		Intros:     []string{"Open the share page and enter this email address to receive a verification code and download " + shareLinkNameFallback + "."},
-		ButtonText: shareLinkButtonText,
-	},
+	OrgName:    "Acme Security",
+	ShareName:  "Audit evidence",
+	URL:        "https://example.com/share",
+	Subject:    "{{ .orgName }} shared a file with you",
+	Preheader:  "{{ .orgName }} shared a file with you",
+	Title:      "{{ .orgName }} shared a file with you",
+	Intros:     []string{"Open the share page and enter this email address to receive a verification code and download " + shareLinkNameFallback + "."},
+	ButtonText: shareLinkButtonText,
 }
 
 // shareLinkCodeAccessExample seeds the editor and preview with wording that names the organization and the share
@@ -134,12 +132,10 @@ var shareLinkCodeAccessExample = ShareLinkCodeAccessRequest{
 	ShareName:        "Audit evidence",
 	Code:             "123456",
 	ExpiresInMinutes: 10, //nolint:mnd
-	MessageContent: MessageContent{
-		Subject:   "Your verification code for a file shared by {{ .orgName }}",
-		Preheader: "Your verification code for a file shared by {{ .orgName }}",
-		Title:     "{{ .orgName }} shared a file with you",
-		Intros:    []string{"Enter the code below on the share page to verify this email address and download " + shareLinkNameFallback + "."},
-	},
+	Subject:          "Your verification code for a file shared by {{ .orgName }}",
+	Preheader:        "Your verification code for a file shared by {{ .orgName }}",
+	Title:            "{{ .orgName }} shared a file with you",
+	Intros:           []string{"Enter the code below on the share page to verify this email address and download " + shareLinkNameFallback + "."},
 }
 
 var shareLinkAccess = RegisterEmailOperation(Operation[ShareLinkAccessRequest]{

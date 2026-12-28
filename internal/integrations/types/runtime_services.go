@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 
+	"github.com/theopenlane/utils/jsonx"
+
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/pkg/gala"
 )
@@ -34,4 +36,21 @@ type RuntimeServices interface {
 	ResolveOwnerIntegration(ctx context.Context, definitionID, ownerID string, prefer ...func(*generated.Integration) bool) (string, error)
 	// TriggerReconcile moves an installation operation's queued reconcile loop up to run now, reporting whether a queued loop was found
 	TriggerReconcile(ctx context.Context, integrationID, operationName string) (bool, error)
+}
+
+// RunRuntimeOperation runs the definition's runtime operation with the typed config and decodes its typed result
+func RunRuntimeOperation[Result, Config any](ctx context.Context, services RuntimeServices, definition DefinitionRef, op OperationRef[Config], cfg Config) (Result, error) {
+	var result Result
+
+	config, err := json.Marshal(cfg)
+	if err != nil {
+		return result, err
+	}
+
+	response, err := services.ExecuteRuntimeOperation(ctx, definition.ID(), op.Name(), config)
+	if err != nil {
+		return result, err
+	}
+
+	return jsonx.Decode[Result](response)
 }

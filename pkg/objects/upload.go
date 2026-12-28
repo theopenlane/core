@@ -360,6 +360,40 @@ type spoolFile struct {
 	*os.File
 }
 
+// ReadSeekerAt is a reader that can also seek and read at arbitrary offsets, such as a zip archive needs
+type ReadSeekerAt interface {
+	io.ReadSeeker
+	io.ReaderAt
+}
+
+// ReaderToReaderAt buffers r like ReaderToSeeker and returns it with its size, release it with ReleaseSeeker
+func ReaderToReaderAt(r io.Reader) (ReadSeekerAt, int64, error) {
+	seeker, err := ReaderToSeeker(r)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	readerAt, ok := seeker.(ReadSeekerAt)
+	if !ok {
+		ReleaseSeeker(seeker)
+
+		return nil, 0, ErrReaderNotRandomAccess
+	}
+
+	size, err := readerAt.Seek(0, io.SeekEnd)
+	if err == nil {
+		_, err = readerAt.Seek(0, io.SeekStart)
+	}
+
+	if err != nil {
+		ReleaseSeeker(seeker)
+
+		return nil, 0, err
+	}
+
+	return readerAt, size, nil
+}
+
 // ReleaseSeeker removes the temporary file ReaderToSeeker spooled a large reader into; any other seeker belongs to its caller and is left open
 func ReleaseSeeker(seeker io.ReadSeeker) {
 	spool, ok := seeker.(*spoolFile)

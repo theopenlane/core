@@ -152,6 +152,19 @@ func TestBufferedReaderSeek(t *testing.T) {
 	assert.Check(t, is.DeepEqual([]byte("world"), buf))
 }
 
+func TestBufferedReaderReadAt(t *testing.T) {
+	br := NewBufferedReader([]byte("hello world"))
+
+	buf := make([]byte, 5)
+	n, err := br.ReadAt(buf, 6)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(5, n))
+	assert.Check(t, is.DeepEqual([]byte("world"), buf))
+
+	_, err = br.ReadAt(buf, 20)
+	assert.Check(t, is.ErrorIs(err, io.EOF))
+}
+
 func TestBufferedReaderClose(t *testing.T) {
 	data := []byte("test")
 	br := NewBufferedReader(data)
