@@ -38,6 +38,8 @@ const (
 
 	// edgePathPrefix is the path prefix Cloudflare serves from the edge
 	edgePathPrefix = "/cdn-cgi/"
+	// storagePathPrefix is the path prefix the storage worker serves, covered by its own rule
+	storagePathPrefix = "/v1/storage/"
 	// paramPattern matches a single path parameter segment
 	paramPattern = "[^/]+"
 	// wildcardPattern matches the remainder of a wildcard route
@@ -113,7 +115,7 @@ func inventoryExpression(host string, routes echo.Routes) string {
 		return fmt.Sprintf("(%s eq %q and (%s))", methodField, method, pathClause(paths[method]))
 	})
 
-	return fmt.Sprintf("%s eq %q and not (%s eq %q or starts_with(%s, %q) or %s)", hostField, host, methodField, http.MethodOptions, pathField, edgePathPrefix, strings.Join(clauses, " or "))
+	return fmt.Sprintf("%s eq %q and not (%s eq %q or starts_with(%s, %q) or starts_with(%s, %q) or %s)", hostField, host, methodField, http.MethodOptions, pathField, edgePathPrefix, pathField, storagePathPrefix, strings.Join(clauses, " or "))
 }
 
 // pathClause matches the given route paths, static ones by exact value and parameterized ones by a single regex
