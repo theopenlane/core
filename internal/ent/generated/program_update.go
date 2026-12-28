@@ -25,7 +25,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
 	"github.com/theopenlane/core/v2/internal/ent/generated/note"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
@@ -301,26 +300,6 @@ func (_u *ProgramUpdate) SetNillableExternalID(v *string) *ProgramUpdate {
 // ClearExternalID clears the value of the "external_id" field.
 func (_u *ProgramUpdate) ClearExternalID() *ProgramUpdate {
 	_u.mutation.ClearExternalID()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *ProgramUpdate) SetOwnerID(v string) *ProgramUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ProgramUpdate) SetNillableOwnerID(v *string) *ProgramUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ProgramUpdate) ClearOwnerID() *ProgramUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -709,11 +688,6 @@ func (_u *ProgramUpdate) AddIntegrationRuns(v ...*IntegrationRun) *ProgramUpdate
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ProgramUpdate) SetOwner(v *Organization) *ProgramUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *ProgramUpdate) AddBlockedGroupIDs(ids ...string) *ProgramUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -1078,12 +1052,6 @@ func (_u *ProgramUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *ProgramUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ProgramUpdate) ClearOwner() *ProgramUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -1604,11 +1572,6 @@ func (_u *ProgramUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ProgramUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := program.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Program.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := program.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Program.name": %w`, err)}
@@ -1865,35 +1828,6 @@ func (_u *ProgramUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   program.OwnerTable,
-			Columns: []string{program.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   program.OwnerTable,
-			Columns: []string{program.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -3242,26 +3176,6 @@ func (_u *ProgramUpdateOne) ClearExternalID() *ProgramUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ProgramUpdateOne) SetOwnerID(v string) *ProgramUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ProgramUpdateOne) SetNillableOwnerID(v *string) *ProgramUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ProgramUpdateOne) ClearOwnerID() *ProgramUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetProgramKindName sets the "program_kind_name" field.
 func (_u *ProgramUpdateOne) SetProgramKindName(v string) *ProgramUpdateOne {
 	_u.mutation.SetProgramKindName(v)
@@ -3647,11 +3561,6 @@ func (_u *ProgramUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *ProgramUpd
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ProgramUpdateOne) SetOwner(v *Organization) *ProgramUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *ProgramUpdateOne) AddBlockedGroupIDs(ids ...string) *ProgramUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -4016,12 +3925,6 @@ func (_u *ProgramUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *Program
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ProgramUpdateOne) ClearOwner() *ProgramUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -4555,11 +4458,6 @@ func (_u *ProgramUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *ProgramUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := program.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Program.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.Name(); ok {
 		if err := program.NameValidator(v); err != nil {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Program.name": %w`, err)}
@@ -4833,35 +4731,6 @@ func (_u *ProgramUpdateOne) sqlSave(ctx context.Context) (_node *Program, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   program.OwnerTable,
-			Columns: []string{program.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   program.OwnerTable,
-			Columns: []string{program.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

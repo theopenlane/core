@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
-	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/generated/webauthn"
 )
 
@@ -78,20 +77,6 @@ func (_u *WebauthnUpdate) AppendTags(v []string) *WebauthnUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *WebauthnUpdate) ClearTags() *WebauthnUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *WebauthnUpdate) SetOwnerID(v string) *WebauthnUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *WebauthnUpdate) SetNillableOwnerID(v *string) *WebauthnUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
 	return _u
 }
 
@@ -214,20 +199,9 @@ func (_u *WebauthnUpdate) SetNillableUserVerified(v *bool) *WebauthnUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *WebauthnUpdate) SetOwner(v *User) *WebauthnUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the WebauthnMutation object of the builder.
 func (_u *WebauthnUpdate) Mutation() *WebauthnMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *WebauthnUpdate) ClearOwner() *WebauthnUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -368,35 +342,6 @@ func (_u *WebauthnUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.UserVerified(); ok {
 		_spec.SetField(webauthn.FieldUserVerified, field.TypeBool, value)
 	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webauthn.OwnerTable,
-			Columns: []string{webauthn.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webauthn.OwnerTable,
-			Columns: []string{webauthn.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -466,20 +411,6 @@ func (_u *WebauthnUpdateOne) AppendTags(v []string) *WebauthnUpdateOne {
 // ClearTags clears the value of the "tags" field.
 func (_u *WebauthnUpdateOne) ClearTags() *WebauthnUpdateOne {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *WebauthnUpdateOne) SetOwnerID(v string) *WebauthnUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *WebauthnUpdateOne) SetNillableOwnerID(v *string) *WebauthnUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
 	return _u
 }
 
@@ -602,20 +533,9 @@ func (_u *WebauthnUpdateOne) SetNillableUserVerified(v *bool) *WebauthnUpdateOne
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the User entity.
-func (_u *WebauthnUpdateOne) SetOwner(v *User) *WebauthnUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // Mutation returns the WebauthnMutation object of the builder.
 func (_u *WebauthnUpdateOne) Mutation() *WebauthnMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the User entity.
-func (_u *WebauthnUpdateOne) ClearOwner() *WebauthnUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the WebauthnUpdate builder.
@@ -785,35 +705,6 @@ func (_u *WebauthnUpdateOne) sqlSave(ctx context.Context) (_node *Webauthn, err 
 	}
 	if value, ok := _u.mutation.UserVerified(); ok {
 		_spec.SetField(webauthn.FieldUserVerified, field.TypeBool, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webauthn.OwnerTable,
-			Columns: []string{webauthn.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   webauthn.OwnerTable,
-			Columns: []string{webauthn.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(user.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Webauthn{config: _u.config}

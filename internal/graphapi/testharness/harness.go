@@ -388,7 +388,6 @@ func (suite *GraphTestSuite) SetupSuite(t *testing.T) {
 	// Set trust center config for hooks
 	hooks.SetTrustCenterConfig(hooks.TrustCenterConfig{
 		CnameTarget:              CnameTargetTest,
-		PreviewZoneID:            MappableDomainZoneTestID,
 		DefaultTrustCenterDomain: DefaultDomainTest,
 	})
 

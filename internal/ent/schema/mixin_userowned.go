@@ -92,6 +92,7 @@ func withSoftDeleteIndex() userOwnedOption {
 // Fields of the UserOwnedMixin
 func (userOwned UserOwnedMixin) Fields() []ent.Field {
 	ownerIDField := field.String(ownerFieldName).
+		Immutable().
 		Annotations(
 			entgql.Skip(),
 		).
@@ -115,6 +116,7 @@ func (userOwned UserOwnedMixin) Edges() []ent.Edge {
 	ownerEdge := edge.
 		From("owner", User.Type).
 		Field(ownerFieldName).
+		Immutable().
 		Ref(userOwned.Ref).
 		Annotations(
 			entgql.Skip(entgql.SkipMutationUpdateInput, entgql.SkipMutationCreateInput),

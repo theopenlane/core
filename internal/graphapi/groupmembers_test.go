@@ -24,12 +24,11 @@ func TestQueryGroupMembers(t *testing.T) {
 	groupMember := (&th.GroupMemberBuilder{Client: suite.Client, GroupID: group.ID}).MustNew(th.SharedTestUser1.UserCtx, t)
 
 	testCases := []struct {
-		name        string
-		queryID     string
-		client      *testclient.TestClient
-		ctx         context.Context
-		expected    *ent.GroupMembership
-		errExpected bool
+		name     string
+		queryID  string
+		client   *testclient.TestClient
+		ctx      context.Context
+		expected *ent.GroupMembership
 	}{
 		{
 			name:     "happy path, get group member by group id",
@@ -60,20 +59,18 @@ func TestQueryGroupMembers(t *testing.T) {
 			expected: groupMember,
 		},
 		{
-			name:        "get group member by group id, no access",
-			queryID:     group.ID,
-			client:      suite.Client.API,
-			ctx:         th.SharedTestUser2.UserCtx,
-			expected:    nil, // no results are returned because the group provided is not found for that user
-			errExpected: true,
+			name:     "get group member by group id, no access",
+			queryID:  group.ID,
+			client:   suite.Client.API,
+			ctx:      th.SharedTestUser2.UserCtx,
+			expected: nil, // no results are returned because the group provided is not found for that user
 		},
 		{
-			name:        "invalid-id",
-			queryID:     "tacos-for-dinner",
-			client:      suite.Client.API,
-			ctx:         th.SharedTestUser1.UserCtx,
-			expected:    nil, // no results are returned because the group provided is not found for that user
-			errExpected: false,
+			name:     "invalid-id",
+			queryID:  "tacos-for-dinner",
+			client:   suite.Client.API,
+			ctx:      th.SharedTestUser1.UserCtx,
+			expected: nil, // no results are returned because the group provided is not found for that user
 		},
 	}
 
@@ -84,12 +81,6 @@ func TestQueryGroupMembers(t *testing.T) {
 				GroupID: &groupID,
 			}
 			resp, err := tc.client.GetGroupMembersByGroupID(tc.ctx, &whereInput)
-
-			if tc.errExpected {
-				assert.ErrorContains(t, err, th.NotFoundErrorMsg)
-
-				return
-			}
 
 			assert.NilError(t, err)
 

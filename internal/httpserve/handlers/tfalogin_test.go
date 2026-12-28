@@ -109,11 +109,6 @@ func (suite *HandlerTestSuite) tfaEnforcedUser(t *testing.T, ctx context.Context
 	}).Save(testCtx)
 	assert.NilError(t, err)
 
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(testCtx)
-	assert.NilError(t, err)
-
 	err = suite.db.UserSetting.UpdateOneID(testUser.UserInfo.Edges.Setting.ID).SetDefaultOrgID(org.ID).Exec(testCtx)
 	assert.NilError(t, err)
 

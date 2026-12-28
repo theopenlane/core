@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"github.com/samber/lo"
+
+	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
 // maxSubdomainDepth bounds how many levels of commonSubdomains are nested (e.g. mail.<apex> -> send.mail.<apex>)
@@ -16,8 +18,8 @@ const maxSubdomainDepth = 2
 // GetDNSVendorInfo resolves MX/SPF/DMARC at the apex, probes commonSubdomains for MX/TXT/CNAME/DKIM,
 // and derives vendor names from whatever's found rather than a maintained lookup table
 func GetDNSVendorInfo(ctx context.Context, rawURL string) (*DNSVendorInfo, error) {
-	host, ok := apexDomain(rawURL)
-	if !ok {
+	host, err := urlx.ApexDomain(rawURL)
+	if err != nil {
 		return nil, fmt.Errorf("%w: %q", ErrInvalidDomain, rawURL)
 	}
 

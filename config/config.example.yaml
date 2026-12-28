@@ -626,9 +626,10 @@ server:
         certfile: server.crt
         certkey: server.key
         enabled: false
+    trustcenterallowlistbucket: ""
     trustcentercacherefreshsecret: ""
     trustcentercnametarget: cname.openlane-dns.com
-    trustcenterpreviewzoneid: ""
+    trustcenterpreviewdomain: ""
     writetimeout: 0
 sessions:
     absolutetimeout: 86400000000000

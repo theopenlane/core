@@ -16,7 +16,6 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -141,26 +140,6 @@ func (_u *OauthGrantUpdate) AppendTags(v []string) *OauthGrantUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *OauthGrantUpdate) ClearTags() *OauthGrantUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *OauthGrantUpdate) SetOwnerID(v string) *OauthGrantUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *OauthGrantUpdate) SetNillableOwnerID(v *string) *OauthGrantUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *OauthGrantUpdate) ClearOwnerID() *OauthGrantUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -362,11 +341,6 @@ func (_u *OauthGrantUpdate) ClearRevokedAt() *OauthGrantUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *OauthGrantUpdate) SetOwner(v *Organization) *OauthGrantUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
 func (_u *OauthGrantUpdate) AddOauthTokenIDs(ids ...string) *OauthGrantUpdate {
 	_u.mutation.AddOauthTokenIDs(ids...)
@@ -385,12 +359,6 @@ func (_u *OauthGrantUpdate) AddOauthTokens(v ...*OauthToken) *OauthGrantUpdate {
 // Mutation returns the OauthGrantMutation object of the builder.
 func (_u *OauthGrantUpdate) Mutation() *OauthGrantMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *OauthGrantUpdate) ClearOwner() *OauthGrantUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearOauthTokens clears all "oauth_tokens" edges to the OauthToken entity.
@@ -458,11 +426,6 @@ func (_u *OauthGrantUpdate) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OauthGrantUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := oauthgrant.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "OauthGrant.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.ClientName(); ok {
 		if err := oauthgrant.ClientNameValidator(v); err != nil {
 			return &ValidationError{Name: "client_name", err: fmt.Errorf(`generated: validator failed for field "OauthGrant.client_name": %w`, err)}
@@ -605,35 +568,6 @@ func (_u *OauthGrantUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.RevokedAtCleared() {
 		_spec.ClearField(oauthgrant.FieldRevokedAt, field.TypeTime)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthgrant.OwnerTable,
-			Columns: []string{oauthgrant.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthgrant.OwnerTable,
-			Columns: []string{oauthgrant.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.OauthTokensCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -809,26 +743,6 @@ func (_u *OauthGrantUpdateOne) AppendTags(v []string) *OauthGrantUpdateOne {
 // ClearTags clears the value of the "tags" field.
 func (_u *OauthGrantUpdateOne) ClearTags() *OauthGrantUpdateOne {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *OauthGrantUpdateOne) SetOwnerID(v string) *OauthGrantUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *OauthGrantUpdateOne) SetNillableOwnerID(v *string) *OauthGrantUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *OauthGrantUpdateOne) ClearOwnerID() *OauthGrantUpdateOne {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -1030,11 +944,6 @@ func (_u *OauthGrantUpdateOne) ClearRevokedAt() *OauthGrantUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *OauthGrantUpdateOne) SetOwner(v *Organization) *OauthGrantUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by IDs.
 func (_u *OauthGrantUpdateOne) AddOauthTokenIDs(ids ...string) *OauthGrantUpdateOne {
 	_u.mutation.AddOauthTokenIDs(ids...)
@@ -1053,12 +962,6 @@ func (_u *OauthGrantUpdateOne) AddOauthTokens(v ...*OauthToken) *OauthGrantUpdat
 // Mutation returns the OauthGrantMutation object of the builder.
 func (_u *OauthGrantUpdateOne) Mutation() *OauthGrantMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *OauthGrantUpdateOne) ClearOwner() *OauthGrantUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearOauthTokens clears all "oauth_tokens" edges to the OauthToken entity.
@@ -1139,11 +1042,6 @@ func (_u *OauthGrantUpdateOne) defaults() error {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *OauthGrantUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := oauthgrant.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "OauthGrant.owner_id": %w`, err)}
-		}
-	}
 	if v, ok := _u.mutation.ClientName(); ok {
 		if err := oauthgrant.ClientNameValidator(v); err != nil {
 			return &ValidationError{Name: "client_name", err: fmt.Errorf(`generated: validator failed for field "OauthGrant.client_name": %w`, err)}
@@ -1303,35 +1201,6 @@ func (_u *OauthGrantUpdateOne) sqlSave(ctx context.Context) (_node *OauthGrant, 
 	}
 	if _u.mutation.RevokedAtCleared() {
 		_spec.ClearField(oauthgrant.FieldRevokedAt, field.TypeTime)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthgrant.OwnerTable,
-			Columns: []string{oauthgrant.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   oauthgrant.OwnerTable,
-			Columns: []string{oauthgrant.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.OauthTokensCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -99,12 +99,7 @@ func HookTrustCenter() ent.Hook {
 
 			if trustCenter.PreviewDomainID != "" {
 				// delete the old preview if it exists
-				if err = enqueueJob(ctx, m.Job,
-					jobspec.DeletePreviewDomainArgs{
-						CustomDomainID:           trustCenter.PreviewDomainID,
-						TrustCenterPreviewZoneID: trustCenterConfig.PreviewZoneID,
-					}, nil,
-				); err != nil {
+				if err = m.Client().CustomDomain.DeleteOneID(trustCenter.PreviewDomainID).Exec(auth.WithInternalOperationContext(ctx)); err != nil {
 					return nil, err
 				}
 			}
@@ -274,12 +269,9 @@ func HookTrustCenterDelete() ent.Hook {
 				return nil, err
 			}
 
-			// If preview domain is set, kick off the delete preview job
+			// If preview domain is set, delete it
 			if previewDomainID != "" {
-				if err := enqueueJob(ctx, m.Job, jobspec.DeletePreviewDomainArgs{
-					CustomDomainID:           previewDomainID,
-					TrustCenterPreviewZoneID: trustCenterConfig.PreviewZoneID,
-				}, nil); err != nil {
+				if err := m.Client().CustomDomain.DeleteOneID(previewDomainID).Exec(auth.WithInternalOperationContext(ctx)); err != nil && !generated.IsNotFound(err) {
 					return nil, err
 				}
 			}

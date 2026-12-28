@@ -12,6 +12,8 @@ var (
 	installation = types.InstallationOf[InstallationMetadata]()
 	// apiToken is the connection for the Cloudflare API token
 	apiToken = types.ConnectionOf[CredentialSchema]()
+	// R2ObjectWriteOp is the operation ref for writing a JSON document into an R2 bucket
+	R2ObjectWriteOp = types.OperationPayloadOf[R2ObjectWrite]()
 )
 
 const (

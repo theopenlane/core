@@ -13,6 +13,8 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 
+	"github.com/theopenlane/core/v2/internal/ent/entityops"
+	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
 	access "github.com/theopenlane/core/v2/internal/ent/privacy"
@@ -57,6 +59,22 @@ func AddIDPredicate(ctx context.Context, q Query) error {
 
 	objectType := rule.GetFGAObjectType(q)
 
+	// limit memberships and history to the caller's organizations before the scope check can skip the filter
+	if (isMembership || isHistory) && !auth.HasCrossOrgCapabilities(ctx) {
+		caller, ok := auth.CallerFromContext(ctx)
+		if !ok {
+			return auth.ErrNoAuthUser
+		}
+
+		if isHistory {
+			if err := addHistoryOrgFilter(ctx, q, caller); err != nil {
+				return err
+			}
+		} else if err := addObjectOwnerFilter(ctx, q, strcase.SnakeCase(objectType), caller.OrgIDs()); err != nil {
+			return err
+		}
+	}
+
 	// Never skip the filter for organization queries, as we need to ensure the user has access to the organization itself
 	isOrganizationQuery := strings.EqualFold(objectType, "organization")
 
@@ -99,6 +117,52 @@ func AddIDPredicate(ctx context.Context, q Query) error {
 			sql.FieldIn("id", objectIDs...),
 		)
 	}
+
+	return nil
+}
+
+// addHistoryOrgFilter limits history to the caller's organizations, fga alone allows public records from any organization
+func addHistoryOrgFilter(ctx context.Context, q Query, caller *auth.Caller) error {
+	schema, ok := entityops.LookupSchema(strings.TrimSuffix(q.Type(), "History"))
+	if !ok {
+		logx.FromContext(ctx).Error().Str("query_type", q.Type()).Msg("history has no matching schema")
+
+		return ErrRetrievingObjects
+	}
+
+	orgIDs := caller.OrgIDs()
+
+	switch {
+	case schema.OwnerField != "":
+		// system owned records have no owner, which history stores as null on create and empty on update and delete
+		q.WhereP(sql.OrPredicates(sql.FieldIn(schema.OwnerField, orgIDs...), sql.FieldIsNull(schema.OwnerField), sql.FieldEQ(schema.OwnerField, "")))
+	case schema.Name == generated.TypeOrganization:
+		q.WhereP(sql.FieldIn("ref", orgIDs...))
+	case schema.Name == generated.TypeFile:
+		// support callers skip fga, so they cannot see files without an organization
+		q.WhereP(fileHistoryOwnedByOrgsP(orgIDs, !caller.Has(auth.CapOrgSupport)))
+	case schema.Name == generated.TypeTrustCenterNDARequest:
+		// nda requests have no owner, the trust center does
+		return addObjectOwnerFilter(ctx, q, entityops.SchemaTrustCenter.Snake, orgIDs)
+	default:
+		logx.FromContext(ctx).Error().Str("query_type", q.Type()).Msg("history has no organization scoping")
+
+		return ErrRetrievingObjects
+	}
+
+	return nil
+}
+
+// addObjectOwnerFilter limits the query to rows whose parent object is owned by one of the given organizations
+func addObjectOwnerFilter(ctx context.Context, q Query, objectOwner string, orgIDs []string) error {
+	parentSchema, ok := entityops.LookupSchema(objectOwner)
+	if !ok || parentSchema.OwnerField == "" {
+		logx.FromContext(ctx).Error().Str("query_type", q.Type()).Str("object_owner", objectOwner).Msg("object owner has no organization scoping")
+
+		return ErrRetrievingObjects
+	}
+
+	q.WhereP(parentOwnedByOrgsP(parentSchema.Plural, parentSchema.OwnerField, objectOwner+"_id", orgIDs))
 
 	return nil
 }

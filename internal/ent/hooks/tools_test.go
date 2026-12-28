@@ -105,8 +105,7 @@ func (s *HookTestSuite) setupSuite() {
 	s.client = s.setupClient()
 
 	hooks.SetTrustCenterConfig(hooks.TrustCenterConfig{
-		CnameTarget:   cnameTargetTest,
-		PreviewZoneID: previewMappableZoneIDTest,
+		CnameTarget: cnameTargetTest,
 	})
 
 	ctx := auth.WithInternalOperationContext(context.Background())

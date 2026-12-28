@@ -30,7 +30,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/internalpolicy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/narrative"
 	"github.com/theopenlane/core/v2/internal/ent/generated/note"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/procedure"
 	"github.com/theopenlane/core/v2/internal/ent/generated/program"
@@ -322,26 +321,6 @@ func (_u *InternalPolicyUpdate) SetNillableExternalID(v *string) *InternalPolicy
 // ClearExternalID clears the value of the "external_id" field.
 func (_u *InternalPolicyUpdate) ClearExternalID() *InternalPolicyUpdate {
 	_u.mutation.ClearExternalID()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *InternalPolicyUpdate) SetOwnerID(v string) *InternalPolicyUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *InternalPolicyUpdate) SetNillableOwnerID(v *string) *InternalPolicyUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *InternalPolicyUpdate) ClearOwnerID() *InternalPolicyUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -960,11 +939,6 @@ func (_u *InternalPolicyUpdate) AddIntegrationRuns(v ...*IntegrationRun) *Intern
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *InternalPolicyUpdate) SetOwner(v *Organization) *InternalPolicyUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *InternalPolicyUpdate) AddBlockedGroupIDs(ids ...string) *InternalPolicyUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -1334,12 +1308,6 @@ func (_u *InternalPolicyUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *Int
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *InternalPolicyUpdate) ClearOwner() *InternalPolicyUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -2232,35 +2200,6 @@ func (_u *InternalPolicyUpdate) sqlSave(ctx context.Context) (_node int, err err
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   internalpolicy.OwnerTable,
-			Columns: []string{internalpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   internalpolicy.OwnerTable,
-			Columns: []string{internalpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -3700,26 +3639,6 @@ func (_u *InternalPolicyUpdateOne) ClearExternalID() *InternalPolicyUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *InternalPolicyUpdateOne) SetOwnerID(v string) *InternalPolicyUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *InternalPolicyUpdateOne) SetNillableOwnerID(v *string) *InternalPolicyUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *InternalPolicyUpdateOne) ClearOwnerID() *InternalPolicyUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetInternalNotes sets the "internal_notes" field.
 func (_u *InternalPolicyUpdateOne) SetInternalNotes(v string) *InternalPolicyUpdateOne {
 	_u.mutation.SetInternalNotes(v)
@@ -4335,11 +4254,6 @@ func (_u *InternalPolicyUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *Int
 	return _u.AddIntegrationRunIDs(ids...)
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *InternalPolicyUpdateOne) SetOwner(v *Organization) *InternalPolicyUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *InternalPolicyUpdateOne) AddBlockedGroupIDs(ids ...string) *InternalPolicyUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -4709,12 +4623,6 @@ func (_u *InternalPolicyUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *InternalPolicyUpdateOne) ClearOwner() *InternalPolicyUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearBlockedGroups clears all "blocked_groups" edges to the Group entity.
@@ -5637,35 +5545,6 @@ func (_u *InternalPolicyUpdateOne) sqlSave(ctx context.Context) (_node *Internal
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   internalpolicy.OwnerTable,
-			Columns: []string{internalpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   internalpolicy.OwnerTable,
-			Columns: []string{internalpolicy.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

@@ -209,6 +209,16 @@ func TestNDAAutoApprovalRules(t *testing.T) {
 		},
 		{
 			ctx:   tcOrg.Owner.UserCtx,
+			name:  "partial domain match is declined",
+			email: gofakeit.LetterN(12) + "@openlane.io",
+			options: models.TrustCenterNDARequestSetting{
+				ApproveFromExistingRequestDomain: true,
+				ApproveFromContactDomain:         true,
+			},
+			status: enums.TrustCenterNDARequestStatusDeclined,
+		},
+		{
+			ctx:   tcOrg.Owner.UserCtx,
 			name:  "approved request in another organization is excluded",
 			email: gofakeit.LetterN(12) + "@" + org2ContactDomain,
 			options: models.TrustCenterNDARequestSetting{

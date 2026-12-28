@@ -164,6 +164,7 @@ func (g Group) Edges() []ent.Edge {
 			fromSchema: g,
 			name:       "setting",
 			t:          GroupSetting.Type,
+			immutable:  true,
 			annotations: []schema.Annotation{
 				entx.CascadeAnnotationField("Group"),
 				accessmap.EdgeNoAuthCheck(),

@@ -214,6 +214,7 @@ func (u User) Edges() []ent.Edge {
 			fromSchema:    u,
 			name:          "setting",
 			t:             UserSetting.Type,
+			immutable:     true,
 			required:      true,
 			cascadeDelete: "User",
 		}),

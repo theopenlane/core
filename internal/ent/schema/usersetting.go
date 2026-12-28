@@ -14,6 +14,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
+	"github.com/theopenlane/core/v2/internal/graphapi/directives"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/entx/accessmap"
 )
@@ -51,7 +52,9 @@ func (UserSetting) Mixin() []ent.Mixin {
 // Fields of the UserSetting
 func (UserSetting) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("user_id").Optional(),
+		field.String("user_id").
+			Immutable().
+			Optional(),
 		field.String("delegate_user_id").
 			Comment("user id to delegate workflow approvals to").
 			Optional().
@@ -80,7 +83,10 @@ func (UserSetting) Fields() []ent.Field {
 			GoType(enums.UserStatus("")).
 			Default(string(enums.UserStatusActive)),
 		field.Bool("email_confirmed").Default(false).
-			Comment("whether the user has confirmed their email address"),
+			Comment("whether the user has confirmed their email address").
+			Annotations(
+				directives.ReadOnlyDirectiveAnnotation,
+			),
 		field.Bool("is_webauthn_allowed").
 			Comment("specifies a user may complete authentication by verifying a WebAuthn capable device").
 			Annotations(
@@ -111,6 +117,7 @@ func (u UserSetting) Edges() []ent.Edge {
 			edgeSchema: User{},
 			ref:        "setting",
 			field:      "user_id",
+			immutable:  true,
 			annotations: []schema.Annotation{
 				accessmap.EdgeNoAuthCheck(),
 			},

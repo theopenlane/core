@@ -15,7 +15,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subscriber"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -142,26 +141,6 @@ func (_u *SubscriberUpdate) AppendTags(v []string) *SubscriberUpdate {
 // ClearTags clears the value of the "tags" field.
 func (_u *SubscriberUpdate) ClearTags() *SubscriberUpdate {
 	_u.mutation.ClearTags()
-	return _u
-}
-
-// SetOwnerID sets the "owner_id" field.
-func (_u *SubscriberUpdate) SetOwnerID(v string) *SubscriberUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *SubscriberUpdate) SetNillableOwnerID(v *string) *SubscriberUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *SubscriberUpdate) ClearOwnerID() *SubscriberUpdate {
-	_u.mutation.ClearOwnerID()
 	return _u
 }
 
@@ -350,11 +329,6 @@ func (_u *SubscriberUpdate) ClearUserID() *SubscriberUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *SubscriberUpdate) SetOwner(v *Organization) *SubscriberUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *SubscriberUpdate) AddEventIDs(ids ...string) *SubscriberUpdate {
 	_u.mutation.AddEventIDs(ids...)
@@ -398,12 +372,6 @@ func (_u *SubscriberUpdate) SetUser(v *User) *SubscriberUpdate {
 // Mutation returns the SubscriberMutation object of the builder.
 func (_u *SubscriberUpdate) Mutation() *SubscriberMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *SubscriberUpdate) ClearOwner() *SubscriberUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -627,35 +595,6 @@ func (_u *SubscriberUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.AddedSendAttempts(); ok {
 		_spec.AddField(subscriber.FieldSendAttempts, field.TypeInt, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   subscriber.OwnerTable,
-			Columns: []string{subscriber.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   subscriber.OwnerTable,
-			Columns: []string{subscriber.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -937,26 +876,6 @@ func (_u *SubscriberUpdateOne) ClearTags() *SubscriberUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *SubscriberUpdateOne) SetOwnerID(v string) *SubscriberUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *SubscriberUpdateOne) SetNillableOwnerID(v *string) *SubscriberUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *SubscriberUpdateOne) ClearOwnerID() *SubscriberUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetEmail sets the "email" field.
 func (_u *SubscriberUpdateOne) SetEmail(v string) *SubscriberUpdateOne {
 	_u.mutation.SetEmail(v)
@@ -1142,11 +1061,6 @@ func (_u *SubscriberUpdateOne) ClearUserID() *SubscriberUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *SubscriberUpdateOne) SetOwner(v *Organization) *SubscriberUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *SubscriberUpdateOne) AddEventIDs(ids ...string) *SubscriberUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -1190,12 +1104,6 @@ func (_u *SubscriberUpdateOne) SetUser(v *User) *SubscriberUpdateOne {
 // Mutation returns the SubscriberMutation object of the builder.
 func (_u *SubscriberUpdateOne) Mutation() *SubscriberMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *SubscriberUpdateOne) ClearOwner() *SubscriberUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -1449,35 +1357,6 @@ func (_u *SubscriberUpdateOne) sqlSave(ctx context.Context) (_node *Subscriber, 
 	}
 	if value, ok := _u.mutation.AddedSendAttempts(); ok {
 		_spec.AddField(subscriber.FieldSendAttempts, field.TypeInt, value)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   subscriber.OwnerTable,
-			Columns: []string{subscriber.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   subscriber.OwnerTable,
-			Columns: []string{subscriber.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{

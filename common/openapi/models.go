@@ -3173,17 +3173,6 @@ func (AccountRolesMeResponse) ExampleSet() map[string]any {
 	}
 }
 
-// AcmeSolverRequest is the request to solve an acme challenge
-type AcmeSolverRequest struct {
-	// Path is the path value
-	Path string `param:"path" description:"The path to the acme challenge" example:"01J4HMNDSZCCQBTY93BF9CBF5D"`
-}
-
-// ExampleAcmeSolverRequest is an example ACME solver request for OpenAPI documentation
-var ExampleAcmeSolverRequest = AcmeSolverRequest{
-	Path: "01J4HMNDSZCCQBTY93BF9CBF5D",
-}
-
 // =========
 // CLI LOGIN
 // =========

@@ -313,7 +313,6 @@ func TestUpdateDNSVerification(t *testing.T) {
 				DNSVerificationStatus:       new(enums.DNSVerificationStatusActive),
 				AcmeChallengeStatusReason:   new("all good!"),
 				DNSVerificationStatusReason: new("all good for the domain!"),
-				OwnerID:                     new(th.SharedTestUser1.OrganizationID),
 			},
 		},
 		{

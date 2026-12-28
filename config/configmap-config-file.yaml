@@ -202,6 +202,12 @@ data:
       {{- if .Values.openlane.coreConfiguration.server.sharelinkcnametarget }}
       sharelinkcnametarget: {{ .Values.openlane.coreConfiguration.server.sharelinkcnametarget | quote }}
       {{- end }}
+      {{- if .Values.openlane.coreConfiguration.server.trustcenterpreviewdomain }}
+      trustcenterpreviewdomain: {{ .Values.openlane.coreConfiguration.server.trustcenterpreviewdomain | quote }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.server.trustcenterallowlistbucket }}
+      trustcenterallowlistbucket: {{ .Values.openlane.coreConfiguration.server.trustcenterallowlistbucket | quote }}
+      {{- end }}
       {{- if .Values.openlane.coreConfiguration.server.notificationlookbackdays }}
       notificationlookbackdays: {{ .Values.openlane.coreConfiguration.server.notificationlookbackdays }}
       {{- end }}

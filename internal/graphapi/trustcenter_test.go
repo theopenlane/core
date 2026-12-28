@@ -27,6 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/mappedcontrol"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcenterhistory"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
@@ -97,6 +98,20 @@ func TestQueryTrustCenterByID(t *testing.T) {
 	}
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+func TestQueryTrustCenterHistory(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+
+	t.Cleanup(func() {
+		th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+	})
+
+	th.CheckHistoryOrgAccess(t, *tcOrg.Owner, func(ctx context.Context) (bool, error) {
+		return suite.Client.DB.HistoryClient.TrustCenterHistory.Query().Where(trustcenterhistory.Ref(tcOrg.TrustCenter.ID)).Exist(ctx)
+	})
 }
 
 func TestQueryTrustCenters(t *testing.T) {
@@ -1844,12 +1859,9 @@ func TestMutationDeleteTrustCenterWithPreviewDomain(t *testing.T) {
 	assert.Assert(t, resp != nil)
 	assert.Check(t, is.Equal(trustCenter.ID, resp.DeleteTrustCenter.DeletedID))
 
-	// Verify a job was queued to delete the preview domain
-	// Note: We can't easily verify the exact job args without accessing the river queue,
-	// but we can verify the preview domain still exists (it will be deleted by the job worker)
 	exists, err := suite.Client.DB.CustomDomain.Query().Where(customdomain.ID(previewDomain.ID)).Exist(dbCtx)
 	assert.NilError(t, err)
-	assert.Check(t, exists, "preview domain should still exist (will be deleted by job)")
+	assert.Check(t, !exists, "preview domain should be deleted with the trust center")
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }

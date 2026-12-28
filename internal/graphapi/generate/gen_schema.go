@@ -127,11 +127,13 @@ func generateClient() {
 	}
 
 	if err := generator.Generate(context.Background(), cfg); err != nil {
-		log.Error().Err(err).Msg("Failed to generate gqlgenc client")
+		log.Fatal().Err(err).Msg("Failed to generate gqlgenc client")
 	}
 
 	// update checksum file
-	genhelpers.SetSchemaChecksum(clientChecksumFile, clientInputPaths...)
+	if err := genhelpers.SetSchemaChecksum(clientChecksumFile, clientInputPaths...); err != nil {
+		log.Fatal().Err(err).Msg("Failed to save test client checksum")
+	}
 }
 
 func generateClientSchema(execSchema graphql.ExecutableSchema, path string) {

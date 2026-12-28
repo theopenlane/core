@@ -36,8 +36,6 @@ func SetTrustCenterConfig(cfg TrustCenterConfig) {
 type TrustCenterConfig struct {
 	// CnameTarget is the CNAME target custom trust center domains point at
 	CnameTarget string
-	// PreviewZoneID is the cloudflare zone id that holds trust center preview domain records
-	PreviewZoneID string
 	// DefaultTrustCenterDomain is the shared domain slugged trust centers are served from
 	DefaultTrustCenterDomain string
 	// CacheRefreshScheme is the URL scheme used for cache refresh requests (http in tests, https otherwise)
@@ -45,6 +43,8 @@ type TrustCenterConfig struct {
 	// CacheRefreshSecret is the shared secret sent on cache refresh requests so the trust center
 	// frontend can authenticate the forced-fresh render; no header is sent when empty
 	CacheRefreshSecret string
+	// AllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
+	AllowlistBucket string
 }
 
 // trustCenterOverviewPolicy is the HTML sanitization policy applied to the trust center overview,

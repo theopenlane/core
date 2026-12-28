@@ -181606,7 +181606,25 @@ func (ec *executionContext) _UserSetting_emailConfirmed(ctx context.Context, fie
 		func(ctx context.Context) (any, error) {
 			return obj.EmailConfirmed, nil
 		},
-		nil,
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				ifArg, err := ec.unmarshalOBoolean2ᚖbool(ctx, false)
+				if err != nil {
+					var zeroVal bool
+					return zeroVal, err
+				}
+				if ec.Directives.Hidden == nil {
+					var zeroVal bool
+					return zeroVal, errors.New("directive hidden is not implemented")
+				}
+				return ec.Directives.Hidden(ctx, obj, directive0, ifArg)
+			}
+
+			next = directive1
+			return next
+		},
 		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
 			return ec.marshalNBoolean2bool(ctx, selections, v)
 		},
@@ -245685,11 +245703,28 @@ func (ec *executionContext) unmarshalInputCreateUserSettingInput(ctx context.Con
 			it.Status = data
 		case "emailConfirmed":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("emailConfirmed"))
-			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
-			if err != nil {
-				return it, err
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOBoolean2ᚖbool(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				if ec.Directives.ReadOnly == nil {
+					var zeroVal *bool
+					return zeroVal, errors.New("directive readOnly is not implemented")
+				}
+				return ec.Directives.ReadOnly(ctx, obj, directive0)
 			}
-			it.EmailConfirmed = data
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*bool); ok {
+				it.EmailConfirmed = data
+			} else if tmp == nil {
+				it.EmailConfirmed = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *bool`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
 		case "isTfaEnabled":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isTfaEnabled"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -373519,7 +373554,7 @@ func (ec *executionContext) unmarshalInputUpdateAPITokenInput(ctx context.Contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "name", "expiresAt", "clearExpiresAt", "description", "clearDescription", "scopes", "appendScopes", "clearScopes", "lastUsedAt", "clearLastUsedAt", "isActive", "clearIsActive", "revokedReason", "clearRevokedReason", "revokedBy", "clearRevokedBy", "revokedAt", "clearRevokedAt", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "name", "expiresAt", "clearExpiresAt", "description", "clearDescription", "scopes", "appendScopes", "clearScopes", "lastUsedAt", "clearLastUsedAt", "isActive", "clearIsActive", "revokedReason", "clearRevokedReason", "revokedBy", "clearRevokedBy", "revokedAt", "clearRevokedAt"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -373673,20 +373708,6 @@ func (ec *executionContext) unmarshalInputUpdateAPITokenInput(ctx context.Contex
 				return it, err
 			}
 			it.ClearRevokedAt = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -375305,7 +375326,7 @@ func (ec *executionContext) unmarshalInputUpdateAssessmentPolicyInput(ctx contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"externalID", "clearExternalID", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"externalID", "clearExternalID", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -375347,20 +375368,6 @@ func (ec *executionContext) unmarshalInputUpdateAssessmentPolicyInput(ctx contex
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -377693,7 +377700,7 @@ func (ec *executionContext) unmarshalInputUpdateContactInput(ctx context.Context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "fullName", "clearFullName", "title", "clearTitle", "company", "clearCompany", "email", "clearEmail", "phoneNumber", "clearPhoneNumber", "address", "clearAddress", "status", "integrationID", "clearIntegrationID", "observedAt", "clearObservedAt", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addEntityIDs", "removeEntityIDs", "clearEntities", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "addFileIDs", "removeFileIDs", "clearFiles", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "fullName", "clearFullName", "title", "clearTitle", "company", "clearCompany", "email", "clearEmail", "phoneNumber", "clearPhoneNumber", "address", "clearAddress", "status", "integrationID", "clearIntegrationID", "observedAt", "clearObservedAt", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addEntityIDs", "removeEntityIDs", "clearEntities", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "addFileIDs", "removeFileIDs", "clearFiles", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -377875,20 +377882,6 @@ func (ec *executionContext) unmarshalInputUpdateContactInput(ctx context.Context
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addEntityIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addEntityIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -380942,7 +380935,7 @@ func (ec *executionContext) unmarshalInputUpdateCustomDomainInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "trustCenterID", "clearTrustCenterID", "ownerID", "clearOwner", "dnsVerificationID", "clearDNSVerification"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "trustCenterID", "clearTrustCenterID", "dnsVerificationID", "clearDNSVerification"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -381076,20 +381069,6 @@ func (ec *executionContext) unmarshalInputUpdateCustomDomainInput(ctx context.Co
 				return it, err
 			}
 			it.ClearTrustCenterID = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "dnsVerificationID":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("dnsVerificationID"))
 			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
@@ -381132,7 +381111,7 @@ func (ec *executionContext) unmarshalInputUpdateCustomTypeEnumInput(ctx context.
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "description", "clearDescription", "color", "clearColor", "icon", "clearIcon", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addTaskIDs", "removeTaskIDs", "clearTasks", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addRiskIDs", "removeRiskIDs", "clearRisks", "addRiskCategoryIDs", "removeRiskCategoryIDs", "clearRiskCategories", "addInternalPolicyIDs", "removeInternalPolicyIDs", "clearInternalPolicies", "addProcedureIDs", "removeProcedureIDs", "clearProcedures", "addActionPlanIDs", "removeActionPlanIDs", "clearActionPlans", "addProgramIDs", "removeProgramIDs", "clearPrograms", "addPlatformIDs", "removePlatformIDs", "clearPlatforms"}
+	fieldsInOrder := [...]string{"externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "description", "clearDescription", "color", "clearColor", "icon", "clearIcon", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addTaskIDs", "removeTaskIDs", "clearTasks", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addRiskIDs", "removeRiskIDs", "clearRisks", "addRiskCategoryIDs", "removeRiskCategoryIDs", "clearRiskCategories", "addInternalPolicyIDs", "removeInternalPolicyIDs", "clearInternalPolicies", "addProcedureIDs", "removeProcedureIDs", "clearProcedures", "addActionPlanIDs", "removeActionPlanIDs", "clearActionPlans", "addProgramIDs", "removeProgramIDs", "clearPrograms", "addPlatformIDs", "removePlatformIDs", "clearPlatforms"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -381308,20 +381287,6 @@ func (ec *executionContext) unmarshalInputUpdateCustomTypeEnumInput(ctx context.
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addTaskIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addTaskIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -381560,7 +381525,7 @@ func (ec *executionContext) unmarshalInputUpdateDNSVerificationInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "dnsTxtRecord", "dnsTxtValue", "dnsVerificationStatus", "dnsVerificationStatusReason", "clearDNSVerificationStatusReason", "acmeChallengePath", "clearAcmeChallengePath", "expectedAcmeChallengeValue", "clearExpectedAcmeChallengeValue", "acmeChallengeStatus", "acmeChallengeStatusReason", "clearAcmeChallengeStatusReason", "ownerID", "clearOwner", "addCustomDomainIDs", "removeCustomDomainIDs", "clearCustomDomains"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "dnsTxtRecord", "dnsTxtValue", "dnsVerificationStatus", "dnsVerificationStatusReason", "clearDNSVerificationStatusReason", "acmeChallengePath", "clearAcmeChallengePath", "expectedAcmeChallengeValue", "clearExpectedAcmeChallengeValue", "acmeChallengeStatus", "acmeChallengeStatusReason", "clearAcmeChallengeStatusReason", "addCustomDomainIDs", "removeCustomDomainIDs", "clearCustomDomains"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -381672,20 +381637,6 @@ func (ec *executionContext) unmarshalInputUpdateDNSVerificationInput(ctx context
 				return it, err
 			}
 			it.ClearAcmeChallengeStatusReason = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addCustomDomainIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addCustomDomainIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -382260,7 +382211,7 @@ func (ec *executionContext) unmarshalInputUpdateDirectoryGroupInput(ctx context.
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "email", "clearEmail", "displayName", "clearDisplayName", "description", "clearDescription", "classification", "status", "externalSharingAllowed", "clearExternalSharingAllowed", "memberCount", "clearMemberCount", "addedAt", "clearAddedAt", "removedAt", "clearRemovedAt", "profile", "clearProfile", "metadata", "clearMetadata", "sourceVersion", "clearSourceVersion", "directoryName", "clearDirectoryName", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "environmentID", "clearEnvironment", "scopeID", "clearScope", "integrationID", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "email", "clearEmail", "displayName", "clearDisplayName", "description", "clearDescription", "classification", "status", "externalSharingAllowed", "clearExternalSharingAllowed", "memberCount", "clearMemberCount", "addedAt", "clearAddedAt", "removedAt", "clearRemovedAt", "profile", "clearProfile", "metadata", "clearMetadata", "sourceVersion", "clearSourceVersion", "directoryName", "clearDirectoryName", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "environmentID", "clearEnvironment", "scopeID", "clearScope", "integrationID", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -382505,20 +382456,6 @@ func (ec *executionContext) unmarshalInputUpdateDirectoryGroupInput(ctx context.
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "environmentID":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("environmentID"))
 			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
@@ -382603,7 +382540,7 @@ func (ec *executionContext) unmarshalInputUpdateDirectoryMembershipInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "role", "clearRole", "source", "clearSource", "directoryName", "clearDirectoryName", "addedAt", "clearAddedAt", "removedAt", "clearRemovedAt", "metadata", "clearMetadata", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "environmentID", "clearEnvironment", "scopeID", "clearScope", "integrationID", "addEventIDs", "removeEventIDs", "clearEvents", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs"}
+	fieldsInOrder := [...]string{"environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "role", "clearRole", "source", "clearSource", "directoryName", "clearDirectoryName", "addedAt", "clearAddedAt", "removedAt", "clearRemovedAt", "metadata", "clearMetadata", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "environmentID", "clearEnvironment", "scopeID", "clearScope", "integrationID", "addEventIDs", "removeEventIDs", "clearEvents", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -382743,20 +382680,6 @@ func (ec *executionContext) unmarshalInputUpdateDirectoryMembershipInput(ctx con
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "environmentID":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("environmentID"))
 			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
@@ -385404,7 +385327,7 @@ func (ec *executionContext) unmarshalInputUpdateEntityTypeInput(ctx context.Cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "ownerID", "clearOwner", "addEntityIDs", "removeEntityIDs", "clearEntities"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "addEntityIDs", "removeEntityIDs", "clearEntities"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -385531,20 +385454,6 @@ func (ec *executionContext) unmarshalInputUpdateEntityTypeInput(ctx context.Cont
 				return it, err
 			}
 			it.Name = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addEntityIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addEntityIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -386494,7 +386403,7 @@ func (ec *executionContext) unmarshalInputUpdateExportInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"status", "errorMessage", "clearErrorMessage", "exportMetadata", "clearExportMetadata", "ownerID", "clearOwner", "addEventIDs", "removeEventIDs", "clearEvents", "addFileIDs", "removeFileIDs", "clearFiles"}
+	fieldsInOrder := [...]string{"status", "errorMessage", "clearErrorMessage", "exportMetadata", "clearExportMetadata", "addEventIDs", "removeEventIDs", "clearEvents", "addFileIDs", "removeFileIDs", "clearFiles"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -386536,20 +386445,6 @@ func (ec *executionContext) unmarshalInputUpdateExportInput(ctx context.Context,
 				return it, err
 			}
 			it.ClearExportMetadata = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addEventIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addEventIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -387426,7 +387321,7 @@ func (ec *executionContext) unmarshalInputUpdateFindingControlInput(ctx context.
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"externalStandard", "clearExternalStandard", "externalStandardVersion", "clearExternalStandardVersion", "externalControlID", "clearExternalControlID", "source", "clearSource", "metadata", "clearMetadata", "discoveredAt", "clearDiscoveredAt", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"externalStandard", "clearExternalStandard", "externalStandardVersion", "clearExternalStandardVersion", "externalControlID", "clearExternalControlID", "source", "clearSource", "metadata", "clearMetadata", "discoveredAt", "clearDiscoveredAt"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -387517,20 +387412,6 @@ func (ec *executionContext) unmarshalInputUpdateFindingControlInput(ctx context.
 				return it, err
 			}
 			it.ClearDiscoveredAt = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -388964,7 +388845,7 @@ func (ec *executionContext) unmarshalInputUpdateGroupInput(ctx context.Context, 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "name", "description", "clearDescription", "logoURL", "clearLogoURL", "displayName", "oscalRole", "clearOscalRole", "oscalPartyUUID", "clearOscalPartyUUID", "oscalContactUuids", "appendOscalContactUuids", "clearOscalContactUuids", "scimExternalID", "clearScimExternalID", "scimDisplayName", "clearScimDisplayName", "scimActive", "clearScimActive", "scimGroupMailing", "clearScimGroupMailing", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addProgramEditorIDs", "removeProgramEditorIDs", "clearProgramEditors", "addProgramBlockedGroupIDs", "removeProgramBlockedGroupIDs", "clearProgramBlockedGroups", "addProgramViewerIDs", "removeProgramViewerIDs", "clearProgramViewers", "addReportEditorIDs", "removeReportEditorIDs", "clearReportEditors", "addReportBlockedGroupIDs", "removeReportBlockedGroupIDs", "clearReportBlockedGroups", "addReportViewerIDs", "removeReportViewerIDs", "clearReportViewers", "addRiskEditorIDs", "removeRiskEditorIDs", "clearRiskEditors", "addRiskBlockedGroupIDs", "removeRiskBlockedGroupIDs", "clearRiskBlockedGroups", "addRiskViewerIDs", "removeRiskViewerIDs", "clearRiskViewers", "addControlObjectiveEditorIDs", "removeControlObjectiveEditorIDs", "clearControlObjectiveEditors", "addControlObjectiveBlockedGroupIDs", "removeControlObjectiveBlockedGroupIDs", "clearControlObjectiveBlockedGroups", "addControlObjectiveViewerIDs", "removeControlObjectiveViewerIDs", "clearControlObjectiveViewers", "addNarrativeEditorIDs", "removeNarrativeEditorIDs", "clearNarrativeEditors", "addNarrativeBlockedGroupIDs", "removeNarrativeBlockedGroupIDs", "clearNarrativeBlockedGroups", "addNarrativeViewerIDs", "removeNarrativeViewerIDs", "clearNarrativeViewers", "addControlImplementationEditorIDs", "removeControlImplementationEditorIDs", "clearControlImplementationEditors", "addControlImplementationBlockedGroupIDs", "removeControlImplementationBlockedGroupIDs", "clearControlImplementationBlockedGroups", "addControlImplementationViewerIDs", "removeControlImplementationViewerIDs", "clearControlImplementationViewers", "addActionPlanEditorIDs", "removeActionPlanEditorIDs", "clearActionPlanEditors", "addActionPlanBlockedGroupIDs", "removeActionPlanBlockedGroupIDs", "clearActionPlanBlockedGroups", "addActionPlanViewerIDs", "removeActionPlanViewerIDs", "clearActionPlanViewers", "addPlatformEditorIDs", "removePlatformEditorIDs", "clearPlatformEditors", "addPlatformBlockedGroupIDs", "removePlatformBlockedGroupIDs", "clearPlatformBlockedGroups", "addPlatformViewerIDs", "removePlatformViewerIDs", "clearPlatformViewers", "addCampaignEditorIDs", "removeCampaignEditorIDs", "clearCampaignEditors", "addCampaignBlockedGroupIDs", "removeCampaignBlockedGroupIDs", "clearCampaignBlockedGroups", "addCampaignViewerIDs", "removeCampaignViewerIDs", "clearCampaignViewers", "addProcedureEditorIDs", "removeProcedureEditorIDs", "clearProcedureEditors", "addProcedureBlockedGroupIDs", "removeProcedureBlockedGroupIDs", "clearProcedureBlockedGroups", "addInternalPolicyEditorIDs", "removeInternalPolicyEditorIDs", "clearInternalPolicyEditors", "addInternalPolicyBlockedGroupIDs", "removeInternalPolicyBlockedGroupIDs", "clearInternalPolicyBlockedGroups", "addControlEditorIDs", "removeControlEditorIDs", "clearControlEditors", "addControlBlockedGroupIDs", "removeControlBlockedGroupIDs", "clearControlBlockedGroups", "addMappedControlEditorIDs", "removeMappedControlEditorIDs", "clearMappedControlEditors", "addMappedControlBlockedGroupIDs", "removeMappedControlBlockedGroupIDs", "clearMappedControlBlockedGroups", "addScanEditorIDs", "removeScanEditorIDs", "clearScanEditors", "addScanBlockedGroupIDs", "removeScanBlockedGroupIDs", "clearScanBlockedGroups", "addEntityEditorIDs", "removeEntityEditorIDs", "clearEntityEditors", "addEntityBlockedGroupIDs", "removeEntityBlockedGroupIDs", "clearEntityBlockedGroups", "addFindingEditorIDs", "removeFindingEditorIDs", "clearFindingEditors", "addFindingBlockedGroupIDs", "removeFindingBlockedGroupIDs", "clearFindingBlockedGroups", "addReviewEditorIDs", "removeReviewEditorIDs", "clearReviewEditors", "addReviewBlockedGroupIDs", "removeReviewBlockedGroupIDs", "clearReviewBlockedGroups", "addRemediationEditorIDs", "removeRemediationEditorIDs", "clearRemediationEditors", "addRemediationBlockedGroupIDs", "removeRemediationBlockedGroupIDs", "clearRemediationBlockedGroups", "settingID", "clearSetting", "addEventIDs", "removeEventIDs", "clearEvents", "addIntegrationIDs", "removeIntegrationIDs", "clearIntegrations", "avatarFileID", "clearAvatarFile", "addFileIDs", "removeFileIDs", "clearFiles", "addTaskIDs", "removeTaskIDs", "clearTasks", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "addGroupMembers", "removeGroupMembers", "updateGroupSettings", "inheritGroupPermissions"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "name", "description", "clearDescription", "logoURL", "clearLogoURL", "displayName", "oscalRole", "clearOscalRole", "oscalPartyUUID", "clearOscalPartyUUID", "oscalContactUuids", "appendOscalContactUuids", "clearOscalContactUuids", "scimExternalID", "clearScimExternalID", "scimDisplayName", "clearScimDisplayName", "scimActive", "clearScimActive", "scimGroupMailing", "clearScimGroupMailing", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addProgramEditorIDs", "removeProgramEditorIDs", "clearProgramEditors", "addProgramBlockedGroupIDs", "removeProgramBlockedGroupIDs", "clearProgramBlockedGroups", "addProgramViewerIDs", "removeProgramViewerIDs", "clearProgramViewers", "addReportEditorIDs", "removeReportEditorIDs", "clearReportEditors", "addReportBlockedGroupIDs", "removeReportBlockedGroupIDs", "clearReportBlockedGroups", "addReportViewerIDs", "removeReportViewerIDs", "clearReportViewers", "addRiskEditorIDs", "removeRiskEditorIDs", "clearRiskEditors", "addRiskBlockedGroupIDs", "removeRiskBlockedGroupIDs", "clearRiskBlockedGroups", "addRiskViewerIDs", "removeRiskViewerIDs", "clearRiskViewers", "addControlObjectiveEditorIDs", "removeControlObjectiveEditorIDs", "clearControlObjectiveEditors", "addControlObjectiveBlockedGroupIDs", "removeControlObjectiveBlockedGroupIDs", "clearControlObjectiveBlockedGroups", "addControlObjectiveViewerIDs", "removeControlObjectiveViewerIDs", "clearControlObjectiveViewers", "addNarrativeEditorIDs", "removeNarrativeEditorIDs", "clearNarrativeEditors", "addNarrativeBlockedGroupIDs", "removeNarrativeBlockedGroupIDs", "clearNarrativeBlockedGroups", "addNarrativeViewerIDs", "removeNarrativeViewerIDs", "clearNarrativeViewers", "addControlImplementationEditorIDs", "removeControlImplementationEditorIDs", "clearControlImplementationEditors", "addControlImplementationBlockedGroupIDs", "removeControlImplementationBlockedGroupIDs", "clearControlImplementationBlockedGroups", "addControlImplementationViewerIDs", "removeControlImplementationViewerIDs", "clearControlImplementationViewers", "addActionPlanEditorIDs", "removeActionPlanEditorIDs", "clearActionPlanEditors", "addActionPlanBlockedGroupIDs", "removeActionPlanBlockedGroupIDs", "clearActionPlanBlockedGroups", "addActionPlanViewerIDs", "removeActionPlanViewerIDs", "clearActionPlanViewers", "addPlatformEditorIDs", "removePlatformEditorIDs", "clearPlatformEditors", "addPlatformBlockedGroupIDs", "removePlatformBlockedGroupIDs", "clearPlatformBlockedGroups", "addPlatformViewerIDs", "removePlatformViewerIDs", "clearPlatformViewers", "addCampaignEditorIDs", "removeCampaignEditorIDs", "clearCampaignEditors", "addCampaignBlockedGroupIDs", "removeCampaignBlockedGroupIDs", "clearCampaignBlockedGroups", "addCampaignViewerIDs", "removeCampaignViewerIDs", "clearCampaignViewers", "addProcedureEditorIDs", "removeProcedureEditorIDs", "clearProcedureEditors", "addProcedureBlockedGroupIDs", "removeProcedureBlockedGroupIDs", "clearProcedureBlockedGroups", "addInternalPolicyEditorIDs", "removeInternalPolicyEditorIDs", "clearInternalPolicyEditors", "addInternalPolicyBlockedGroupIDs", "removeInternalPolicyBlockedGroupIDs", "clearInternalPolicyBlockedGroups", "addControlEditorIDs", "removeControlEditorIDs", "clearControlEditors", "addControlBlockedGroupIDs", "removeControlBlockedGroupIDs", "clearControlBlockedGroups", "addMappedControlEditorIDs", "removeMappedControlEditorIDs", "clearMappedControlEditors", "addMappedControlBlockedGroupIDs", "removeMappedControlBlockedGroupIDs", "clearMappedControlBlockedGroups", "addScanEditorIDs", "removeScanEditorIDs", "clearScanEditors", "addScanBlockedGroupIDs", "removeScanBlockedGroupIDs", "clearScanBlockedGroups", "addEntityEditorIDs", "removeEntityEditorIDs", "clearEntityEditors", "addEntityBlockedGroupIDs", "removeEntityBlockedGroupIDs", "clearEntityBlockedGroups", "addFindingEditorIDs", "removeFindingEditorIDs", "clearFindingEditors", "addFindingBlockedGroupIDs", "removeFindingBlockedGroupIDs", "clearFindingBlockedGroups", "addReviewEditorIDs", "removeReviewEditorIDs", "clearReviewEditors", "addReviewBlockedGroupIDs", "removeReviewBlockedGroupIDs", "clearReviewBlockedGroups", "addRemediationEditorIDs", "removeRemediationEditorIDs", "clearRemediationEditors", "addRemediationBlockedGroupIDs", "removeRemediationBlockedGroupIDs", "clearRemediationBlockedGroups", "addEventIDs", "removeEventIDs", "clearEvents", "addIntegrationIDs", "removeIntegrationIDs", "clearIntegrations", "avatarFileID", "clearAvatarFile", "addFileIDs", "removeFileIDs", "clearFiles", "addTaskIDs", "removeTaskIDs", "clearTasks", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "addGroupMembers", "removeGroupMembers", "updateGroupSettings", "inheritGroupPermissions"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -389174,20 +389055,6 @@ func (ec *executionContext) unmarshalInputUpdateGroupInput(ctx context.Context, 
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addProgramEditorIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addProgramEditorIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -390133,20 +390000,6 @@ func (ec *executionContext) unmarshalInputUpdateGroupInput(ctx context.Context, 
 				return it, err
 			}
 			it.ClearRemediationBlockedGroups = data
-		case "settingID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("settingID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.SettingID = data
-		case "clearSetting":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearSetting"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearSetting = data
 		case "addEventIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addEventIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -390414,7 +390267,7 @@ func (ec *executionContext) unmarshalInputUpdateGroupSettingInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"visibility", "joinPolicy", "syncToSlack", "clearSyncToSlack", "syncToGithub", "clearSyncToGithub", "groupID", "clearGroup"}
+	fieldsInOrder := [...]string{"visibility", "joinPolicy", "syncToSlack", "clearSyncToSlack", "syncToGithub", "clearSyncToGithub"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -390463,20 +390316,6 @@ func (ec *executionContext) unmarshalInputUpdateGroupSettingInput(ctx context.Co
 				return it, err
 			}
 			it.ClearSyncToGithub = data
-		case "groupID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("groupID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.GroupID = data
-		case "clearGroup":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearGroup"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearGroup = data
 		}
 	}
 	return it, nil
@@ -390505,7 +390344,7 @@ func (ec *executionContext) unmarshalInputUpdateHushInput(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "description", "clearDescription", "kind", "clearKind", "metadata", "clearMetadata", "lastUsedAt", "clearLastUsedAt", "expiresAt", "clearExpiresAt", "ownerID", "clearOwner", "addIntegrationIDs", "removeIntegrationIDs", "clearIntegrations", "addFileIDs", "removeFileIDs", "clearFiles", "addEventIDs", "removeEventIDs", "clearEvents"}
+	fieldsInOrder := [...]string{"internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "description", "clearDescription", "kind", "clearKind", "metadata", "clearMetadata", "lastUsedAt", "clearLastUsedAt", "expiresAt", "clearExpiresAt", "addIntegrationIDs", "removeIntegrationIDs", "clearIntegrations", "addFileIDs", "removeFileIDs", "clearFiles", "addEventIDs", "removeEventIDs", "clearEvents"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -390681,20 +390520,6 @@ func (ec *executionContext) unmarshalInputUpdateHushInput(ctx context.Context, o
 				return it, err
 			}
 			it.ClearExpiresAt = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addIntegrationIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addIntegrationIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -391640,7 +391465,7 @@ func (ec *executionContext) unmarshalInputUpdateInternalPolicyInput(ctx context.
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "revision", "clearRevision", "externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "status", "clearStatus", "managementMode", "clearManagementMode", "details", "clearDetails", "detailsJSON", "appendDetailsJSON", "clearDetailsJSON", "approvalRequired", "clearApprovalRequired", "reviewDue", "clearReviewDue", "reviewFrequency", "clearReviewFrequency", "tagSuggestions", "appendTagSuggestions", "clearTagSuggestions", "dismissedTagSuggestions", "appendDismissedTagSuggestions", "clearDismissedTagSuggestions", "controlSuggestions", "appendControlSuggestions", "clearControlSuggestions", "dismissedControlSuggestions", "appendDismissedControlSuggestions", "clearDismissedControlSuggestions", "improvementSuggestions", "appendImprovementSuggestions", "clearImprovementSuggestions", "dismissedImprovementSuggestions", "appendDismissedImprovementSuggestions", "clearDismissedImprovementSuggestions", "url", "clearURL", "externalFileID", "clearExternalFileID", "externalContents", "clearExternalContents", "internalPolicyKindName", "clearInternalPolicyKindName", "environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "workflowEligibleMarker", "clearWorkflowEligibleMarker", "externalUUID", "clearExternalUUID", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "approverID", "clearApprover", "delegateID", "clearDelegate", "internalPolicyKindID", "clearInternalPolicyKind", "environmentID", "clearEnvironment", "scopeID", "clearScope", "addControlObjectiveIDs", "removeControlObjectiveIDs", "clearControlObjectives", "addControlImplementationIDs", "removeControlImplementationIDs", "clearControlImplementations", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addProcedureIDs", "removeProcedureIDs", "clearProcedures", "addNarrativeIDs", "removeNarrativeIDs", "clearNarratives", "addTaskIDs", "removeTaskIDs", "clearTasks", "addRiskIDs", "removeRiskIDs", "clearRisks", "addProgramIDs", "removeProgramIDs", "clearPrograms", "fileID", "clearFile", "addCommentIDs", "removeCommentIDs", "clearComments", "addDiscussionIDs", "removeDiscussionIDs", "clearDiscussions", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs", "addAssetIDs", "removeAssetIDs", "clearAssets", "addEntityIDs", "removeEntityIDs", "clearEntities", "addIdentityHolderIDs", "removeIdentityHolderIDs", "clearIdentityHolders", "addReviewIDs", "removeReviewIDs", "clearReviews", "addIntegrationIDs", "removeIntegrationIDs", "clearIntegrations", "addDiscussion", "updateDiscussion", "deleteDiscussion", "addComment", "deleteComment", "RevisionBump"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "revision", "clearRevision", "externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "status", "clearStatus", "managementMode", "clearManagementMode", "details", "clearDetails", "detailsJSON", "appendDetailsJSON", "clearDetailsJSON", "approvalRequired", "clearApprovalRequired", "reviewDue", "clearReviewDue", "reviewFrequency", "clearReviewFrequency", "tagSuggestions", "appendTagSuggestions", "clearTagSuggestions", "dismissedTagSuggestions", "appendDismissedTagSuggestions", "clearDismissedTagSuggestions", "controlSuggestions", "appendControlSuggestions", "clearControlSuggestions", "dismissedControlSuggestions", "appendDismissedControlSuggestions", "clearDismissedControlSuggestions", "improvementSuggestions", "appendImprovementSuggestions", "clearImprovementSuggestions", "dismissedImprovementSuggestions", "appendDismissedImprovementSuggestions", "clearDismissedImprovementSuggestions", "url", "clearURL", "externalFileID", "clearExternalFileID", "externalContents", "clearExternalContents", "internalPolicyKindName", "clearInternalPolicyKindName", "environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "workflowEligibleMarker", "clearWorkflowEligibleMarker", "externalUUID", "clearExternalUUID", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "approverID", "clearApprover", "delegateID", "clearDelegate", "internalPolicyKindID", "clearInternalPolicyKind", "environmentID", "clearEnvironment", "scopeID", "clearScope", "addControlObjectiveIDs", "removeControlObjectiveIDs", "clearControlObjectives", "addControlImplementationIDs", "removeControlImplementationIDs", "clearControlImplementations", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addProcedureIDs", "removeProcedureIDs", "clearProcedures", "addNarrativeIDs", "removeNarrativeIDs", "clearNarratives", "addTaskIDs", "removeTaskIDs", "clearTasks", "addRiskIDs", "removeRiskIDs", "clearRisks", "addProgramIDs", "removeProgramIDs", "clearPrograms", "fileID", "clearFile", "addCommentIDs", "removeCommentIDs", "clearComments", "addDiscussionIDs", "removeDiscussionIDs", "clearDiscussions", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs", "addAssetIDs", "removeAssetIDs", "clearAssets", "addEntityIDs", "removeEntityIDs", "clearEntities", "addIdentityHolderIDs", "removeIdentityHolderIDs", "clearIdentityHolders", "addReviewIDs", "removeReviewIDs", "clearReviews", "addIntegrationIDs", "removeIntegrationIDs", "clearIntegrations", "addDiscussion", "updateDiscussion", "deleteDiscussion", "addComment", "deleteComment", "RevisionBump"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -392159,20 +391984,6 @@ func (ec *executionContext) unmarshalInputUpdateInternalPolicyInput(ctx context.
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -392738,7 +392549,7 @@ func (ec *executionContext) unmarshalInputUpdateInviteInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"expires", "clearExpires", "status", "role", "sendAttempts", "ownershipTransfer", "clearOwnershipTransfer", "ssoExempt", "clearSSOExempt", "ownerID", "clearOwner", "addEventIDs", "removeEventIDs", "clearEvents", "addGroupIDs", "removeGroupIDs", "clearGroups"}
+	fieldsInOrder := [...]string{"expires", "clearExpires", "status", "role", "sendAttempts", "ownershipTransfer", "clearOwnershipTransfer", "ssoExempt", "clearSSOExempt", "addEventIDs", "removeEventIDs", "clearEvents", "addGroupIDs", "removeGroupIDs", "clearGroups"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -392808,20 +392619,6 @@ func (ec *executionContext) unmarshalInputUpdateInviteInput(ctx context.Context,
 				return it, err
 			}
 			it.ClearSSOExempt = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addEventIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addEventIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -392969,7 +392766,7 @@ func (ec *executionContext) unmarshalInputUpdateMappedControlInput(ctx context.C
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "mappingType", "relation", "clearRelation", "confidence", "clearConfidence", "source", "clearSource", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "addFromControlIDs", "removeFromControlIDs", "clearFromControls", "addToControlIDs", "removeToControlIDs", "clearToControls", "addFromSubcontrolIDs", "removeFromSubcontrolIDs", "clearFromSubcontrols", "addToSubcontrolIDs", "removeToSubcontrolIDs", "clearToSubcontrols"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "mappingType", "relation", "clearRelation", "confidence", "clearConfidence", "source", "clearSource", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "addFromControlIDs", "removeFromControlIDs", "clearFromControls", "addToControlIDs", "removeToControlIDs", "clearToControls", "addFromSubcontrolIDs", "removeFromSubcontrolIDs", "clearFromSubcontrols", "addToSubcontrolIDs", "removeToSubcontrolIDs", "clearToSubcontrols"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -393173,20 +392970,6 @@ func (ec *executionContext) unmarshalInputUpdateMappedControlInput(ctx context.C
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -394028,7 +393811,7 @@ func (ec *executionContext) unmarshalInputUpdateNotificationInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "readAt", "clearReadAt", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "readAt", "clearReadAt"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -394070,20 +393853,6 @@ func (ec *executionContext) unmarshalInputUpdateNotificationInput(ctx context.Co
 				return it, err
 			}
 			it.ClearReadAt = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -394112,7 +393881,7 @@ func (ec *executionContext) unmarshalInputUpdateNotificationPreferenceInput(ctx 
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"channel", "status", "provider", "clearProvider", "destination", "clearDestination", "config", "clearConfig", "enabled", "cadence", "priority", "clearPriority", "topicPatterns", "appendTopicPatterns", "clearTopicPatterns", "topicOverrides", "clearTopicOverrides", "muteUntil", "clearMuteUntil", "quietHoursStart", "clearQuietHoursStart", "quietHoursEnd", "clearQuietHoursEnd", "timezone", "clearTimezone", "isDefault", "verifiedAt", "clearVerifiedAt", "lastUsedAt", "clearLastUsedAt", "lastError", "clearLastError", "metadata", "clearMetadata", "ownerID", "clearOwner", "notificationTemplateID", "clearNotificationTemplate"}
+	fieldsInOrder := [...]string{"channel", "status", "provider", "clearProvider", "destination", "clearDestination", "config", "clearConfig", "enabled", "cadence", "priority", "clearPriority", "topicPatterns", "appendTopicPatterns", "clearTopicPatterns", "topicOverrides", "clearTopicOverrides", "muteUntil", "clearMuteUntil", "quietHoursStart", "clearQuietHoursStart", "quietHoursEnd", "clearQuietHoursEnd", "timezone", "clearTimezone", "isDefault", "verifiedAt", "clearVerifiedAt", "lastUsedAt", "clearLastUsedAt", "lastError", "clearLastError", "metadata", "clearMetadata", "notificationTemplateID", "clearNotificationTemplate"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -394357,20 +394126,6 @@ func (ec *executionContext) unmarshalInputUpdateNotificationPreferenceInput(ctx 
 				return it, err
 			}
 			it.ClearMetadata = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "notificationTemplateID":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("notificationTemplateID"))
 			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
@@ -394841,7 +394596,7 @@ func (ec *executionContext) unmarshalInputUpdateOauthGrantInput(ctx context.Cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "isActive", "revokedReason", "clearRevokedReason", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "isActive", "revokedReason", "clearRevokedReason"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -394890,20 +394645,6 @@ func (ec *executionContext) unmarshalInputUpdateOauthGrantInput(ctx context.Cont
 				return it, err
 			}
 			it.ClearRevokedReason = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -395051,7 +394792,7 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationBrandingSettingInput
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "primaryColor", "clearPrimaryColor", "secondaryColor", "clearSecondaryColor", "backgroundColor", "clearBackgroundColor", "textColor", "clearTextColor", "fontFamily", "clearFontFamily", "organizationID", "clearOrganization"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "primaryColor", "clearPrimaryColor", "secondaryColor", "clearSecondaryColor", "backgroundColor", "clearBackgroundColor", "textColor", "clearTextColor", "fontFamily", "clearFontFamily"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -395149,20 +394890,6 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationBrandingSettingInput
 				return it, err
 			}
 			it.ClearFontFamily = data
-		case "organizationID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("organizationID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OrganizationID = data
-		case "clearOrganization":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOrganization"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOrganization = data
 		}
 	}
 	return it, nil
@@ -395191,7 +394918,7 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationInput(ctx context.Co
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "displayName", "description", "clearDescription", "avatarRemoteURL", "clearAvatarRemoteURL", "avatarUpdatedAt", "clearAvatarUpdatedAt", "addAccessGrantCreatorIDs", "removeAccessGrantCreatorIDs", "clearAccessGrantCreators", "addActionPlanCreatorIDs", "removeActionPlanCreatorIDs", "clearActionPlanCreators", "addAPITokenCreatorIDs", "removeAPITokenCreatorIDs", "clearAPITokenCreators", "addAssessmentCreatorIDs", "removeAssessmentCreatorIDs", "clearAssessmentCreators", "addAssessmentPolicyCreatorIDs", "removeAssessmentPolicyCreatorIDs", "clearAssessmentPolicyCreators", "addAssetCreatorIDs", "removeAssetCreatorIDs", "clearAssetCreators", "addCampaignCreatorIDs", "removeCampaignCreatorIDs", "clearCampaignCreators", "addCampaignTargetCreatorIDs", "removeCampaignTargetCreatorIDs", "clearCampaignTargetCreators", "addCheckResultCreatorIDs", "removeCheckResultCreatorIDs", "clearCheckResultCreators", "addContactCreatorIDs", "removeContactCreatorIDs", "clearContactCreators", "addControlCreatorIDs", "removeControlCreatorIDs", "clearControlCreators", "addControlImplementationCreatorIDs", "removeControlImplementationCreatorIDs", "clearControlImplementationCreators", "addControlObjectiveCreatorIDs", "removeControlObjectiveCreatorIDs", "clearControlObjectiveCreators", "addCustomDomainCreatorIDs", "removeCustomDomainCreatorIDs", "clearCustomDomainCreators", "addCustomTypeEnumCreatorIDs", "removeCustomTypeEnumCreatorIDs", "clearCustomTypeEnumCreators", "addDirectoryAccountCreatorIDs", "removeDirectoryAccountCreatorIDs", "clearDirectoryAccountCreators", "addDirectoryGroupCreatorIDs", "removeDirectoryGroupCreatorIDs", "clearDirectoryGroupCreators", "addDirectoryMembershipCreatorIDs", "removeDirectoryMembershipCreatorIDs", "clearDirectoryMembershipCreators", "addDiscussionCreatorIDs", "removeDiscussionCreatorIDs", "clearDiscussionCreators", "addDocumentDataCreatorIDs", "removeDocumentDataCreatorIDs", "clearDocumentDataCreators", "addEmailTemplateCreatorIDs", "removeEmailTemplateCreatorIDs", "clearEmailTemplateCreators", "addEntityCreatorIDs", "removeEntityCreatorIDs", "clearEntityCreators", "addEntityTypeCreatorIDs", "removeEntityTypeCreatorIDs", "clearEntityTypeCreators", "addEvidenceCreatorIDs", "removeEvidenceCreatorIDs", "clearEvidenceCreators", "addFileCreatorIDs", "removeFileCreatorIDs", "clearFileCreators", "addFindingCreatorIDs", "removeFindingCreatorIDs", "clearFindingCreators", "addFindingControlCreatorIDs", "removeFindingControlCreatorIDs", "clearFindingControlCreators", "addGroupCreatorIDs", "removeGroupCreatorIDs", "clearGroupCreators", "addGroupMembershipCreatorIDs", "removeGroupMembershipCreatorIDs", "clearGroupMembershipCreators", "addGroupSettingCreatorIDs", "removeGroupSettingCreatorIDs", "clearGroupSettingCreators", "addHushCreatorIDs", "removeHushCreatorIDs", "clearHushCreators", "addIdentityHolderCreatorIDs", "removeIdentityHolderCreatorIDs", "clearIdentityHolderCreators", "addInternalPolicyCreatorIDs", "removeInternalPolicyCreatorIDs", "clearInternalPolicyCreators", "addInviteCreatorIDs", "removeInviteCreatorIDs", "clearInviteCreators", "addMappedControlCreatorIDs", "removeMappedControlCreatorIDs", "clearMappedControlCreators", "addNarrativeCreatorIDs", "removeNarrativeCreatorIDs", "clearNarrativeCreators", "addNoteCreatorIDs", "removeNoteCreatorIDs", "clearNoteCreators", "addNotificationTemplateCreatorIDs", "removeNotificationTemplateCreatorIDs", "clearNotificationTemplateCreators", "addOauthGrantCreatorIDs", "removeOauthGrantCreatorIDs", "clearOauthGrantCreators", "addOrgMembershipCreatorIDs", "removeOrgMembershipCreatorIDs", "clearOrgMembershipCreators", "addPlatformCreatorIDs", "removePlatformCreatorIDs", "clearPlatformCreators", "addProcedureCreatorIDs", "removeProcedureCreatorIDs", "clearProcedureCreators", "addProgramCreatorIDs", "removeProgramCreatorIDs", "clearProgramCreators", "addProgramMembershipCreatorIDs", "removeProgramMembershipCreatorIDs", "clearProgramMembershipCreators", "addRemediationCreatorIDs", "removeRemediationCreatorIDs", "clearRemediationCreators", "addReportCreatorIDs", "removeReportCreatorIDs", "clearReportCreators", "addReportMembershipCreatorIDs", "removeReportMembershipCreatorIDs", "clearReportMembershipCreators", "addReviewCreatorIDs", "removeReviewCreatorIDs", "clearReviewCreators", "addRiskCreatorIDs", "removeRiskCreatorIDs", "clearRiskCreators", "addScanCreatorIDs", "removeScanCreatorIDs", "clearScanCreators", "addShareLinkCreatorIDs", "removeShareLinkCreatorIDs", "clearShareLinkCreators", "addSLADefinitionCreatorIDs", "removeSLADefinitionCreatorIDs", "clearSLADefinitionCreators", "addStandardCreatorIDs", "removeStandardCreatorIDs", "clearStandardCreators", "addSubcontrolCreatorIDs", "removeSubcontrolCreatorIDs", "clearSubcontrolCreators", "addSubprocessorCreatorIDs", "removeSubprocessorCreatorIDs", "clearSubprocessorCreators", "addSubscriberCreatorIDs", "removeSubscriberCreatorIDs", "clearSubscriberCreators", "addSystemDetailCreatorIDs", "removeSystemDetailCreatorIDs", "clearSystemDetailCreators", "addTagDefinitionCreatorIDs", "removeTagDefinitionCreatorIDs", "clearTagDefinitionCreators", "addTaskCreatorIDs", "removeTaskCreatorIDs", "clearTaskCreators", "addTemplateCreatorIDs", "removeTemplateCreatorIDs", "clearTemplateCreators", "addTrustCenterCreatorIDs", "removeTrustCenterCreatorIDs", "clearTrustCenterCreators", "addTrustCenterComplianceCreatorIDs", "removeTrustCenterComplianceCreatorIDs", "clearTrustCenterComplianceCreators", "addTrustCenterDocCreatorIDs", "removeTrustCenterDocCreatorIDs", "clearTrustCenterDocCreators", "addTrustCenterEntityCreatorIDs", "removeTrustCenterEntityCreatorIDs", "clearTrustCenterEntityCreators", "addTrustCenterFaqCreatorIDs", "removeTrustCenterFaqCreatorIDs", "clearTrustCenterFaqCreators", "addTrustCenterNdaRequestCreatorIDs", "removeTrustCenterNdaRequestCreatorIDs", "clearTrustCenterNdaRequestCreators", "addTrustCenterSubprocessorCreatorIDs", "removeTrustCenterSubprocessorCreatorIDs", "clearTrustCenterSubprocessorCreators", "addTrustCenterWatermarkConfigCreatorIDs", "removeTrustCenterWatermarkConfigCreatorIDs", "clearTrustCenterWatermarkConfigCreators", "addVendorRiskScoreCreatorIDs", "removeVendorRiskScoreCreatorIDs", "clearVendorRiskScoreCreators", "addVendorScoringConfigCreatorIDs", "removeVendorScoringConfigCreatorIDs", "clearVendorScoringConfigCreators", "addVulnerabilityCreatorIDs", "removeVulnerabilityCreatorIDs", "clearVulnerabilityCreators", "addWorkflowDefinitionCreatorIDs", "removeWorkflowDefinitionCreatorIDs", "clearWorkflowDefinitionCreators", "addCampaignManagerIDs", "removeCampaignManagerIDs", "clearCampaignManager", "addComplianceManagerIDs", "removeComplianceManagerIDs", "clearComplianceManager", "addGroupManagerIDs", "removeGroupManagerIDs", "clearGroupManager", "addIntegrationManagerIDs", "removeIntegrationManagerIDs", "clearIntegrationManager", "addPolicyManagerIDs", "removePolicyManagerIDs", "clearPolicyManager", "addRegistryManagerIDs", "removeRegistryManagerIDs", "clearRegistryManager", "addRiskManagerIDs", "removeRiskManagerIDs", "clearRiskManager", "addShareLinkManagerIDs", "removeShareLinkManagerIDs", "clearShareLinkManager", "addTrustCenterManagerIDs", "removeTrustCenterManagerIDs", "clearTrustCenterManager", "addWorkflowManagerIDs", "removeWorkflowManagerIDs", "clearWorkflowManager", "settingID", "clearSetting", "addPersonalAccessTokenIDs", "removePersonalAccessTokenIDs", "clearPersonalAccessTokens", "brandingSettingID", "clearBrandingSetting", "addFileIDs", "removeFileIDs", "clearFiles", "addEventIDs", "removeEventIDs", "clearEvents", "avatarFileID", "clearAvatarFile", "addOrgSubscriptionIDs", "removeOrgSubscriptionIDs", "clearOrgSubscriptions", "addInviteIDs", "removeInviteIDs", "clearInvites", "addImpersonationEventIDs", "removeImpersonationEventIDs", "clearImpersonationEvents", "addOrgMembers", "removeOrgMembers", "updateOrgSettings"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "displayName", "description", "clearDescription", "avatarRemoteURL", "clearAvatarRemoteURL", "avatarUpdatedAt", "clearAvatarUpdatedAt", "addAccessGrantCreatorIDs", "removeAccessGrantCreatorIDs", "clearAccessGrantCreators", "addActionPlanCreatorIDs", "removeActionPlanCreatorIDs", "clearActionPlanCreators", "addAPITokenCreatorIDs", "removeAPITokenCreatorIDs", "clearAPITokenCreators", "addAssessmentCreatorIDs", "removeAssessmentCreatorIDs", "clearAssessmentCreators", "addAssessmentPolicyCreatorIDs", "removeAssessmentPolicyCreatorIDs", "clearAssessmentPolicyCreators", "addAssetCreatorIDs", "removeAssetCreatorIDs", "clearAssetCreators", "addCampaignCreatorIDs", "removeCampaignCreatorIDs", "clearCampaignCreators", "addCampaignTargetCreatorIDs", "removeCampaignTargetCreatorIDs", "clearCampaignTargetCreators", "addCheckResultCreatorIDs", "removeCheckResultCreatorIDs", "clearCheckResultCreators", "addContactCreatorIDs", "removeContactCreatorIDs", "clearContactCreators", "addControlCreatorIDs", "removeControlCreatorIDs", "clearControlCreators", "addControlImplementationCreatorIDs", "removeControlImplementationCreatorIDs", "clearControlImplementationCreators", "addControlObjectiveCreatorIDs", "removeControlObjectiveCreatorIDs", "clearControlObjectiveCreators", "addCustomDomainCreatorIDs", "removeCustomDomainCreatorIDs", "clearCustomDomainCreators", "addCustomTypeEnumCreatorIDs", "removeCustomTypeEnumCreatorIDs", "clearCustomTypeEnumCreators", "addDirectoryAccountCreatorIDs", "removeDirectoryAccountCreatorIDs", "clearDirectoryAccountCreators", "addDirectoryGroupCreatorIDs", "removeDirectoryGroupCreatorIDs", "clearDirectoryGroupCreators", "addDirectoryMembershipCreatorIDs", "removeDirectoryMembershipCreatorIDs", "clearDirectoryMembershipCreators", "addDiscussionCreatorIDs", "removeDiscussionCreatorIDs", "clearDiscussionCreators", "addDocumentDataCreatorIDs", "removeDocumentDataCreatorIDs", "clearDocumentDataCreators", "addEmailTemplateCreatorIDs", "removeEmailTemplateCreatorIDs", "clearEmailTemplateCreators", "addEntityCreatorIDs", "removeEntityCreatorIDs", "clearEntityCreators", "addEntityTypeCreatorIDs", "removeEntityTypeCreatorIDs", "clearEntityTypeCreators", "addEvidenceCreatorIDs", "removeEvidenceCreatorIDs", "clearEvidenceCreators", "addFileCreatorIDs", "removeFileCreatorIDs", "clearFileCreators", "addFindingCreatorIDs", "removeFindingCreatorIDs", "clearFindingCreators", "addFindingControlCreatorIDs", "removeFindingControlCreatorIDs", "clearFindingControlCreators", "addGroupCreatorIDs", "removeGroupCreatorIDs", "clearGroupCreators", "addGroupMembershipCreatorIDs", "removeGroupMembershipCreatorIDs", "clearGroupMembershipCreators", "addGroupSettingCreatorIDs", "removeGroupSettingCreatorIDs", "clearGroupSettingCreators", "addHushCreatorIDs", "removeHushCreatorIDs", "clearHushCreators", "addIdentityHolderCreatorIDs", "removeIdentityHolderCreatorIDs", "clearIdentityHolderCreators", "addInternalPolicyCreatorIDs", "removeInternalPolicyCreatorIDs", "clearInternalPolicyCreators", "addInviteCreatorIDs", "removeInviteCreatorIDs", "clearInviteCreators", "addMappedControlCreatorIDs", "removeMappedControlCreatorIDs", "clearMappedControlCreators", "addNarrativeCreatorIDs", "removeNarrativeCreatorIDs", "clearNarrativeCreators", "addNoteCreatorIDs", "removeNoteCreatorIDs", "clearNoteCreators", "addNotificationTemplateCreatorIDs", "removeNotificationTemplateCreatorIDs", "clearNotificationTemplateCreators", "addOauthGrantCreatorIDs", "removeOauthGrantCreatorIDs", "clearOauthGrantCreators", "addOrgMembershipCreatorIDs", "removeOrgMembershipCreatorIDs", "clearOrgMembershipCreators", "addPlatformCreatorIDs", "removePlatformCreatorIDs", "clearPlatformCreators", "addProcedureCreatorIDs", "removeProcedureCreatorIDs", "clearProcedureCreators", "addProgramCreatorIDs", "removeProgramCreatorIDs", "clearProgramCreators", "addProgramMembershipCreatorIDs", "removeProgramMembershipCreatorIDs", "clearProgramMembershipCreators", "addRemediationCreatorIDs", "removeRemediationCreatorIDs", "clearRemediationCreators", "addReportCreatorIDs", "removeReportCreatorIDs", "clearReportCreators", "addReportMembershipCreatorIDs", "removeReportMembershipCreatorIDs", "clearReportMembershipCreators", "addReviewCreatorIDs", "removeReviewCreatorIDs", "clearReviewCreators", "addRiskCreatorIDs", "removeRiskCreatorIDs", "clearRiskCreators", "addScanCreatorIDs", "removeScanCreatorIDs", "clearScanCreators", "addShareLinkCreatorIDs", "removeShareLinkCreatorIDs", "clearShareLinkCreators", "addSLADefinitionCreatorIDs", "removeSLADefinitionCreatorIDs", "clearSLADefinitionCreators", "addStandardCreatorIDs", "removeStandardCreatorIDs", "clearStandardCreators", "addSubcontrolCreatorIDs", "removeSubcontrolCreatorIDs", "clearSubcontrolCreators", "addSubprocessorCreatorIDs", "removeSubprocessorCreatorIDs", "clearSubprocessorCreators", "addSubscriberCreatorIDs", "removeSubscriberCreatorIDs", "clearSubscriberCreators", "addSystemDetailCreatorIDs", "removeSystemDetailCreatorIDs", "clearSystemDetailCreators", "addTagDefinitionCreatorIDs", "removeTagDefinitionCreatorIDs", "clearTagDefinitionCreators", "addTaskCreatorIDs", "removeTaskCreatorIDs", "clearTaskCreators", "addTemplateCreatorIDs", "removeTemplateCreatorIDs", "clearTemplateCreators", "addTrustCenterCreatorIDs", "removeTrustCenterCreatorIDs", "clearTrustCenterCreators", "addTrustCenterComplianceCreatorIDs", "removeTrustCenterComplianceCreatorIDs", "clearTrustCenterComplianceCreators", "addTrustCenterDocCreatorIDs", "removeTrustCenterDocCreatorIDs", "clearTrustCenterDocCreators", "addTrustCenterEntityCreatorIDs", "removeTrustCenterEntityCreatorIDs", "clearTrustCenterEntityCreators", "addTrustCenterFaqCreatorIDs", "removeTrustCenterFaqCreatorIDs", "clearTrustCenterFaqCreators", "addTrustCenterNdaRequestCreatorIDs", "removeTrustCenterNdaRequestCreatorIDs", "clearTrustCenterNdaRequestCreators", "addTrustCenterSubprocessorCreatorIDs", "removeTrustCenterSubprocessorCreatorIDs", "clearTrustCenterSubprocessorCreators", "addTrustCenterWatermarkConfigCreatorIDs", "removeTrustCenterWatermarkConfigCreatorIDs", "clearTrustCenterWatermarkConfigCreators", "addVendorRiskScoreCreatorIDs", "removeVendorRiskScoreCreatorIDs", "clearVendorRiskScoreCreators", "addVendorScoringConfigCreatorIDs", "removeVendorScoringConfigCreatorIDs", "clearVendorScoringConfigCreators", "addVulnerabilityCreatorIDs", "removeVulnerabilityCreatorIDs", "clearVulnerabilityCreators", "addWorkflowDefinitionCreatorIDs", "removeWorkflowDefinitionCreatorIDs", "clearWorkflowDefinitionCreators", "addCampaignManagerIDs", "removeCampaignManagerIDs", "clearCampaignManager", "addComplianceManagerIDs", "removeComplianceManagerIDs", "clearComplianceManager", "addGroupManagerIDs", "removeGroupManagerIDs", "clearGroupManager", "addIntegrationManagerIDs", "removeIntegrationManagerIDs", "clearIntegrationManager", "addPolicyManagerIDs", "removePolicyManagerIDs", "clearPolicyManager", "addRegistryManagerIDs", "removeRegistryManagerIDs", "clearRegistryManager", "addRiskManagerIDs", "removeRiskManagerIDs", "clearRiskManager", "addShareLinkManagerIDs", "removeShareLinkManagerIDs", "clearShareLinkManager", "addTrustCenterManagerIDs", "removeTrustCenterManagerIDs", "clearTrustCenterManager", "addWorkflowManagerIDs", "removeWorkflowManagerIDs", "clearWorkflowManager", "addPersonalAccessTokenIDs", "removePersonalAccessTokenIDs", "clearPersonalAccessTokens", "addFileIDs", "removeFileIDs", "clearFiles", "addEventIDs", "removeEventIDs", "clearEvents", "avatarFileID", "clearAvatarFile", "addOrgSubscriptionIDs", "removeOrgSubscriptionIDs", "clearOrgSubscriptions", "addInviteIDs", "removeInviteIDs", "clearInvites", "addImpersonationEventIDs", "removeImpersonationEventIDs", "clearImpersonationEvents", "addOrgMembers", "removeOrgMembers", "updateOrgSettings"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -396990,20 +396717,6 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationInput(ctx context.Co
 				return it, err
 			}
 			it.ClearWorkflowManager = data
-		case "settingID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("settingID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.SettingID = data
-		case "clearSetting":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearSetting"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearSetting = data
 		case "addPersonalAccessTokenIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addPersonalAccessTokenIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -397025,20 +396738,6 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationInput(ctx context.Co
 				return it, err
 			}
 			it.ClearPersonalAccessTokens = data
-		case "brandingSettingID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("brandingSettingID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.BrandingSettingID = data
-		case "clearBrandingSetting":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearBrandingSetting"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearBrandingSetting = data
 		case "addFileIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addFileIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -397213,7 +396912,7 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationSettingInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "domains", "appendDomains", "clearDomains", "billingContact", "clearBillingContact", "billingEmail", "clearBillingEmail", "billingPhone", "clearBillingPhone", "billingAddress", "clearBillingAddress", "taxIdentifier", "clearTaxIdentifier", "geoLocation", "clearGeoLocation", "billingNotificationsEnabled", "allowedEmailDomains", "appendAllowedEmailDomains", "clearAllowedEmailDomains", "allowMatchingDomainsAutojoin", "clearAllowMatchingDomainsAutojoin", "externalSharingEnabled", "clearExternalSharingEnabled", "identityProvider", "clearIdentityProvider", "identityProviderClientID", "clearIdentityProviderClientID", "identityProviderClientSecret", "clearIdentityProviderClientSecret", "identityProviderMetadataEndpoint", "clearIdentityProviderMetadataEndpoint", "identityProviderEntityID", "clearIdentityProviderEntityID", "oidcDiscoveryEndpoint", "clearOidcDiscoveryEndpoint", "samlSigninURL", "clearSamlSigninURL", "samlIssuer", "clearSamlIssuer", "samlCert", "clearSamlCert", "identityProviderLoginEnforced", "identityProviderJitProvisioning", "jitAllowedEmailDomains", "appendJitAllowedEmailDomains", "clearJitAllowedEmailDomains", "multifactorAuthEnforced", "clearMultifactorAuthEnforced", "ssoExemptDomains", "appendSSOExemptDomains", "clearSSOExemptDomains", "allowSupportAccess", "clearAllowSupportAccess", "pendingDeletionAt", "clearPendingDeletionAt", "organizationID", "clearOrganization", "addFileIDs", "removeFileIDs", "clearFiles"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "domains", "appendDomains", "clearDomains", "billingContact", "clearBillingContact", "billingEmail", "clearBillingEmail", "billingPhone", "clearBillingPhone", "billingAddress", "clearBillingAddress", "taxIdentifier", "clearTaxIdentifier", "geoLocation", "clearGeoLocation", "billingNotificationsEnabled", "allowedEmailDomains", "appendAllowedEmailDomains", "clearAllowedEmailDomains", "allowMatchingDomainsAutojoin", "clearAllowMatchingDomainsAutojoin", "externalSharingEnabled", "clearExternalSharingEnabled", "identityProvider", "clearIdentityProvider", "identityProviderClientID", "clearIdentityProviderClientID", "identityProviderClientSecret", "clearIdentityProviderClientSecret", "identityProviderMetadataEndpoint", "clearIdentityProviderMetadataEndpoint", "identityProviderEntityID", "clearIdentityProviderEntityID", "oidcDiscoveryEndpoint", "clearOidcDiscoveryEndpoint", "samlSigninURL", "clearSamlSigninURL", "samlIssuer", "clearSamlIssuer", "samlCert", "clearSamlCert", "identityProviderLoginEnforced", "identityProviderJitProvisioning", "jitAllowedEmailDomains", "appendJitAllowedEmailDomains", "clearJitAllowedEmailDomains", "multifactorAuthEnforced", "clearMultifactorAuthEnforced", "ssoExemptDomains", "appendSSOExemptDomains", "clearSSOExemptDomains", "allowSupportAccess", "clearAllowSupportAccess", "pendingDeletionAt", "clearPendingDeletionAt", "addFileIDs", "removeFileIDs", "clearFiles"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -397626,20 +397325,6 @@ func (ec *executionContext) unmarshalInputUpdateOrganizationSettingInput(ctx con
 				return it, err
 			}
 			it.ClearPendingDeletionAt = data
-		case "organizationID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("organizationID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OrganizationID = data
-		case "clearOrganization":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOrganization"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOrganization = data
 		case "addFileIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addFileIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -399278,7 +398963,7 @@ func (ec *executionContext) unmarshalInputUpdateProcedureInput(ctx context.Conte
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "revision", "clearRevision", "externalID", "clearExternalID", "name", "status", "clearStatus", "managementMode", "clearManagementMode", "details", "clearDetails", "detailsJSON", "appendDetailsJSON", "clearDetailsJSON", "approvalRequired", "clearApprovalRequired", "reviewDue", "clearReviewDue", "reviewFrequency", "clearReviewFrequency", "tagSuggestions", "appendTagSuggestions", "clearTagSuggestions", "dismissedTagSuggestions", "appendDismissedTagSuggestions", "clearDismissedTagSuggestions", "controlSuggestions", "appendControlSuggestions", "clearControlSuggestions", "dismissedControlSuggestions", "appendDismissedControlSuggestions", "clearDismissedControlSuggestions", "improvementSuggestions", "appendImprovementSuggestions", "clearImprovementSuggestions", "dismissedImprovementSuggestions", "appendDismissedImprovementSuggestions", "clearDismissedImprovementSuggestions", "url", "clearURL", "externalFileID", "clearExternalFileID", "externalContents", "clearExternalContents", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "procedureKindName", "clearProcedureKindName", "environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "workflowEligibleMarker", "clearWorkflowEligibleMarker", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "approverID", "clearApprover", "delegateID", "clearDelegate", "procedureKindID", "clearProcedureKind", "environmentID", "clearEnvironment", "scopeID", "clearScope", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addInternalPolicyIDs", "removeInternalPolicyIDs", "clearInternalPolicies", "addProgramIDs", "removeProgramIDs", "clearPrograms", "addNarrativeIDs", "removeNarrativeIDs", "clearNarratives", "addRiskIDs", "removeRiskIDs", "clearRisks", "addTaskIDs", "removeTaskIDs", "clearTasks", "addCommentIDs", "removeCommentIDs", "clearComments", "addDiscussionIDs", "removeDiscussionIDs", "clearDiscussions", "fileID", "clearFile", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs", "addDiscussion", "updateDiscussion", "deleteDiscussion", "addComment", "deleteComment", "RevisionBump"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "revision", "clearRevision", "externalID", "clearExternalID", "name", "status", "clearStatus", "managementMode", "clearManagementMode", "details", "clearDetails", "detailsJSON", "appendDetailsJSON", "clearDetailsJSON", "approvalRequired", "clearApprovalRequired", "reviewDue", "clearReviewDue", "reviewFrequency", "clearReviewFrequency", "tagSuggestions", "appendTagSuggestions", "clearTagSuggestions", "dismissedTagSuggestions", "appendDismissedTagSuggestions", "clearDismissedTagSuggestions", "controlSuggestions", "appendControlSuggestions", "clearControlSuggestions", "dismissedControlSuggestions", "appendDismissedControlSuggestions", "clearDismissedControlSuggestions", "improvementSuggestions", "appendImprovementSuggestions", "clearImprovementSuggestions", "dismissedImprovementSuggestions", "appendDismissedImprovementSuggestions", "clearDismissedImprovementSuggestions", "url", "clearURL", "externalFileID", "clearExternalFileID", "externalContents", "clearExternalContents", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "procedureKindName", "clearProcedureKindName", "environmentName", "clearEnvironmentName", "scopeName", "clearScopeName", "workflowEligibleMarker", "clearWorkflowEligibleMarker", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "approverID", "clearApprover", "delegateID", "clearDelegate", "procedureKindID", "clearProcedureKind", "environmentID", "clearEnvironment", "scopeID", "clearScope", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addInternalPolicyIDs", "removeInternalPolicyIDs", "clearInternalPolicies", "addProgramIDs", "removeProgramIDs", "clearPrograms", "addNarrativeIDs", "removeNarrativeIDs", "clearNarratives", "addRiskIDs", "removeRiskIDs", "clearRisks", "addTaskIDs", "removeTaskIDs", "clearTasks", "addCommentIDs", "removeCommentIDs", "clearComments", "addDiscussionIDs", "removeDiscussionIDs", "clearDiscussions", "fileID", "clearFile", "addWorkflowObjectRefIDs", "removeWorkflowObjectRefIDs", "clearWorkflowObjectRefs", "addDiscussion", "updateDiscussion", "deleteDiscussion", "addComment", "deleteComment", "RevisionBump"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -399783,20 +399468,6 @@ func (ec *executionContext) unmarshalInputUpdateProcedureInput(ctx context.Conte
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -400215,7 +399886,7 @@ func (ec *executionContext) unmarshalInputUpdateProgramInput(ctx context.Context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "programKindName", "clearProgramKindName", "externalUUID", "clearExternalUUID", "name", "description", "clearDescription", "status", "frameworkName", "clearFrameworkName", "startDate", "clearStartDate", "endDate", "clearEndDate", "observationPeriodStartDate", "clearObservationPeriodStartDate", "observationPeriodEndDate", "clearObservationPeriodEndDate", "fieldworkStartDate", "clearFieldworkStartDate", "fieldworkEndDate", "clearFieldworkEndDate", "auditorReady", "auditorWriteComments", "auditorReadComments", "auditFirm", "clearAuditFirm", "auditor", "clearAuditor", "auditorEmail", "clearAuditorEmail", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "addViewerIDs", "removeViewerIDs", "clearViewers", "programKindID", "clearProgramKind", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addControlObjectiveIDs", "removeControlObjectiveIDs", "clearControlObjectives", "addInternalPolicyIDs", "removeInternalPolicyIDs", "clearInternalPolicies", "addProcedureIDs", "removeProcedureIDs", "clearProcedures", "addRiskIDs", "removeRiskIDs", "clearRisks", "addTaskIDs", "removeTaskIDs", "clearTasks", "addNoteIDs", "removeNoteIDs", "clearNotes", "addFileIDs", "removeFileIDs", "clearFiles", "addEvidenceIDs", "removeEvidenceIDs", "clearEvidence", "addNarrativeIDs", "removeNarrativeIDs", "clearNarratives", "addActionPlanIDs", "removeActionPlanIDs", "clearActionPlans", "addSystemDetailIDs", "removeSystemDetailIDs", "clearSystemDetails", "addFindingIDs", "removeFindingIDs", "clearFindings", "addVulnerabilityIDs", "removeVulnerabilityIDs", "clearVulnerabilities", "addReviewIDs", "removeReviewIDs", "clearReviews", "addRemediationIDs", "removeRemediationIDs", "clearRemediations", "programOwnerID", "clearProgramOwner", "addProgramMembers", "removeProgramMembers"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "externalID", "clearExternalID", "programKindName", "clearProgramKindName", "externalUUID", "clearExternalUUID", "name", "description", "clearDescription", "status", "frameworkName", "clearFrameworkName", "startDate", "clearStartDate", "endDate", "clearEndDate", "observationPeriodStartDate", "clearObservationPeriodStartDate", "observationPeriodEndDate", "clearObservationPeriodEndDate", "fieldworkStartDate", "clearFieldworkStartDate", "fieldworkEndDate", "clearFieldworkEndDate", "auditorReady", "auditorWriteComments", "auditorReadComments", "auditFirm", "clearAuditFirm", "auditor", "clearAuditor", "auditorEmail", "clearAuditorEmail", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "addViewerIDs", "removeViewerIDs", "clearViewers", "programKindID", "clearProgramKind", "addControlIDs", "removeControlIDs", "clearControls", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addControlObjectiveIDs", "removeControlObjectiveIDs", "clearControlObjectives", "addInternalPolicyIDs", "removeInternalPolicyIDs", "clearInternalPolicies", "addProcedureIDs", "removeProcedureIDs", "clearProcedures", "addRiskIDs", "removeRiskIDs", "clearRisks", "addTaskIDs", "removeTaskIDs", "clearTasks", "addNoteIDs", "removeNoteIDs", "clearNotes", "addFileIDs", "removeFileIDs", "clearFiles", "addEvidenceIDs", "removeEvidenceIDs", "clearEvidence", "addNarrativeIDs", "removeNarrativeIDs", "clearNarratives", "addActionPlanIDs", "removeActionPlanIDs", "clearActionPlans", "addSystemDetailIDs", "removeSystemDetailIDs", "clearSystemDetails", "addFindingIDs", "removeFindingIDs", "clearFindings", "addVulnerabilityIDs", "removeVulnerabilityIDs", "clearVulnerabilities", "addReviewIDs", "removeReviewIDs", "clearReviews", "addRemediationIDs", "removeRemediationIDs", "clearRemediations", "programOwnerID", "clearProgramOwner", "addProgramMembers", "removeProgramMembers"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -400495,20 +400166,6 @@ func (ec *executionContext) unmarshalInputUpdateProgramInput(ctx context.Context
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -401942,7 +401599,7 @@ func (ec *executionContext) unmarshalInputUpdateReportInput(ctx context.Context,
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "reportKindName", "clearReportKindName", "name", "query", "variables", "clearVariables", "status", "visibility", "clearVisibility", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "addViewerIDs", "removeViewerIDs", "clearViewers", "reportKindID", "clearReportKind", "reportOwnerID", "clearReportOwner"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "reportKindName", "clearReportKindName", "name", "query", "variables", "clearVariables", "status", "visibility", "clearVisibility", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "addViewerIDs", "removeViewerIDs", "clearViewers", "reportKindID", "clearReportKind", "reportOwnerID", "clearReportOwner"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -402033,20 +401690,6 @@ func (ec *executionContext) unmarshalInputUpdateReportInput(ctx context.Context,
 				return it, err
 			}
 			it.ClearVisibility = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -404456,7 +404099,7 @@ func (ec *executionContext) unmarshalInputUpdateSLADefinitionInput(ctx context.C
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "slaDays", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "slaDays", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -404491,20 +404134,6 @@ func (ec *executionContext) unmarshalInputUpdateSLADefinitionInput(ctx context.C
 				return it, err
 			}
 			it.SLADays = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -405374,7 +405003,7 @@ func (ec *executionContext) unmarshalInputUpdateShareLinkInput(ctx context.Conte
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"name", "clearName", "message", "clearMessage", "maxUses", "clearMaxUses", "revokedAt", "clearRevokedAt", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"name", "clearName", "message", "clearMessage", "maxUses", "clearMaxUses", "revokedAt", "clearRevokedAt"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -405437,20 +405066,6 @@ func (ec *executionContext) unmarshalInputUpdateShareLinkInput(ctx context.Conte
 				return it, err
 			}
 			it.ClearRevokedAt = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -405479,7 +405094,7 @@ func (ec *executionContext) unmarshalInputUpdateStandardInput(ctx context.Contex
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "revision", "clearRevision", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "shortName", "clearShortName", "framework", "clearFramework", "description", "clearDescription", "governingBodyLogoURL", "clearGoverningBodyLogoURL", "governingBody", "clearGoverningBody", "domains", "appendDomains", "clearDomains", "link", "clearLink", "status", "clearStatus", "isPublic", "clearIsPublic", "freeToUse", "clearFreeToUse", "standardType", "clearStandardType", "version", "clearVersion", "ownerID", "clearOwner", "addControlIDs", "removeControlIDs", "clearControls", "addTrustCenterComplianceIDs", "removeTrustCenterComplianceIDs", "clearTrustCenterCompliances", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs", "addApplicablePlatformIDs", "removeApplicablePlatformIDs", "clearApplicablePlatforms", "logoFileID", "clearLogoFile", "RevisionBump"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "revision", "clearRevision", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "name", "shortName", "clearShortName", "framework", "clearFramework", "description", "clearDescription", "governingBodyLogoURL", "clearGoverningBodyLogoURL", "governingBody", "clearGoverningBody", "domains", "appendDomains", "clearDomains", "link", "clearLink", "status", "clearStatus", "isPublic", "clearIsPublic", "freeToUse", "clearFreeToUse", "standardType", "clearStandardType", "version", "clearVersion", "addControlIDs", "removeControlIDs", "clearControls", "addTrustCenterComplianceIDs", "removeTrustCenterComplianceIDs", "clearTrustCenterCompliances", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs", "addApplicablePlatformIDs", "removeApplicablePlatformIDs", "clearApplicablePlatforms", "logoFileID", "clearLogoFile", "RevisionBump"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -405859,20 +405474,6 @@ func (ec *executionContext) unmarshalInputUpdateStandardInput(ctx context.Contex
 				return it, err
 			}
 			it.ClearVersion = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addControlIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addControlIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -407766,7 +407367,7 @@ func (ec *executionContext) unmarshalInputUpdateSubscriberInput(ctx context.Cont
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "email", "phoneNumber", "clearPhoneNumber", "unsubscribed", "ownerID", "clearOwner", "addEventIDs", "removeEventIDs", "clearEvents", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "contactID", "clearContact", "userID", "clearUser"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "email", "phoneNumber", "clearPhoneNumber", "unsubscribed", "addEventIDs", "removeEventIDs", "clearEvents", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "contactID", "clearContact", "userID", "clearUser"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -407822,20 +407423,6 @@ func (ec *executionContext) unmarshalInputUpdateSubscriberInput(ctx context.Cont
 				return it, err
 			}
 			it.Unsubscribed = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addEventIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addEventIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -408328,7 +407915,7 @@ func (ec *executionContext) unmarshalInputUpdateTagDefinitionInput(ctx context.C
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "aliases", "appendAliases", "clearAliases", "description", "clearDescription", "color", "clearColor", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns", "ownerID", "clearOwner"}
+	fieldsInOrder := [...]string{"externalID", "clearExternalID", "internalNotes", "clearInternalNotes", "systemInternalID", "clearSystemInternalID", "aliases", "appendAliases", "clearAliases", "description", "clearDescription", "color", "clearColor", "addIntegrationRunIDs", "removeIntegrationRunIDs", "clearIntegrationRuns"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -408511,20 +408098,6 @@ func (ec *executionContext) unmarshalInputUpdateTagDefinitionInput(ctx context.C
 				return it, err
 			}
 			it.ClearIntegrationRuns = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		}
 	}
 	return it, nil
@@ -410418,7 +409991,7 @@ func (ec *executionContext) unmarshalInputUpdateTrustCenterInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "pirschDomainID", "clearPirschDomainID", "pirschIdentificationCode", "clearPirschIdentificationCode", "pirschAccessLink", "clearPirschAccessLink", "previewStatus", "clearPreviewStatus", "subprocessorURL", "clearSubprocessorURL", "ownerID", "clearOwner", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "customDomainID", "clearCustomDomain", "previewDomainID", "clearPreviewDomain", "watermarkConfigID", "clearWatermarkConfig", "addTrustCenterSubprocessorIDs", "removeTrustCenterSubprocessorIDs", "clearTrustCenterSubprocessors", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs", "addTrustCenterComplianceIDs", "removeTrustCenterComplianceIDs", "clearTrustCenterCompliances", "addTemplateIDs", "removeTemplateIDs", "clearTemplates", "addPostIDs", "removePostIDs", "clearPosts", "addTrustCenterEntityIDs", "removeTrustCenterEntityIDs", "clearTrustCenterEntities", "addTrustCenterNdaRequestIDs", "removeTrustCenterNdaRequestIDs", "clearTrustCenterNdaRequests", "addTrustCenterFaqIDs", "removeTrustCenterFaqIDs", "clearTrustCenterFaqs", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers", "addEmailTemplateIDs", "removeEmailTemplateIDs", "clearEmailTemplates", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addPost", "deletePost", "updateTrustCenterSetting"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "pirschDomainID", "clearPirschDomainID", "pirschIdentificationCode", "clearPirschIdentificationCode", "pirschAccessLink", "clearPirschAccessLink", "previewStatus", "clearPreviewStatus", "subprocessorURL", "clearSubprocessorURL", "addBlockedGroupIDs", "removeBlockedGroupIDs", "clearBlockedGroups", "addEditorIDs", "removeEditorIDs", "clearEditors", "customDomainID", "clearCustomDomain", "previewDomainID", "clearPreviewDomain", "watermarkConfigID", "clearWatermarkConfig", "addTrustCenterSubprocessorIDs", "removeTrustCenterSubprocessorIDs", "clearTrustCenterSubprocessors", "addTrustCenterDocIDs", "removeTrustCenterDocIDs", "clearTrustCenterDocs", "addTrustCenterComplianceIDs", "removeTrustCenterComplianceIDs", "clearTrustCenterCompliances", "addTemplateIDs", "removeTemplateIDs", "clearTemplates", "addPostIDs", "removePostIDs", "clearPosts", "addTrustCenterEntityIDs", "removeTrustCenterEntityIDs", "clearTrustCenterEntities", "addTrustCenterNdaRequestIDs", "removeTrustCenterNdaRequestIDs", "clearTrustCenterNdaRequests", "addTrustCenterFaqIDs", "removeTrustCenterFaqIDs", "clearTrustCenterFaqs", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers", "addEmailTemplateIDs", "removeEmailTemplateIDs", "clearEmailTemplates", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addPost", "deletePost", "updateTrustCenterSetting"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -410612,20 +410185,6 @@ func (ec *executionContext) unmarshalInputUpdateTrustCenterInput(ctx context.Con
 				return it, err
 			}
 			it.ClearSubprocessorURL = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addBlockedGroupIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addBlockedGroupIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -412095,7 +411654,7 @@ func (ec *executionContext) unmarshalInputUpdateUserInput(ctx context.Context, o
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "email", "firstName", "clearFirstName", "lastName", "clearLastName", "displayName", "avatarRemoteURL", "clearAvatarRemoteURL", "avatarUpdatedAt", "clearAvatarUpdatedAt", "lastSeen", "clearLastSeen", "lastLoginProvider", "clearLastLoginProvider", "password", "clearPassword", "sub", "clearSub", "authProvider", "role", "clearRole", "scimExternalID", "clearScimExternalID", "scimUsername", "clearScimUsername", "scimActive", "clearScimActive", "scimPreferredLanguage", "clearScimPreferredLanguage", "scimLocale", "clearScimLocale", "addPersonalAccessTokenIDs", "removePersonalAccessTokenIDs", "clearPersonalAccessTokens", "addTfaSettingIDs", "removeTfaSettingIDs", "clearTfaSettings", "settingID", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers", "addGroupIDs", "removeGroupIDs", "clearGroups", "addOrganizationIDs", "removeOrganizationIDs", "clearOrganizations", "addWebauthnIDs", "removeWebauthnIDs", "clearWebauthns", "avatarFileID", "clearAvatarFile", "addEventIDs", "removeEventIDs", "clearEvents", "addActionPlanIDs", "removeActionPlanIDs", "clearActionPlans", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addAssignerTaskIDs", "removeAssignerTaskIDs", "clearAssignerTasks", "addAssigneeTaskIDs", "removeAssigneeTaskIDs", "clearAssigneeTasks", "addProgramIDs", "removeProgramIDs", "clearPrograms", "addProgramsOwnedIDs", "removeProgramsOwnedIDs", "clearProgramsOwned", "addReportIDs", "removeReportIDs", "clearReports", "addReportsOwnedIDs", "removeReportsOwnedIDs", "clearReportsOwned", "addPlatformsOwnedIDs", "removePlatformsOwnedIDs", "clearPlatformsOwned", "addIdentityHolderProfileIDs", "removeIdentityHolderProfileIDs", "clearIdentityHolderProfiles", "addImpersonationEventIDs", "removeImpersonationEventIDs", "clearImpersonationEvents", "addTargetedImpersonationIDs", "removeTargetedImpersonationIDs", "clearTargetedImpersonations"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "email", "firstName", "clearFirstName", "lastName", "clearLastName", "displayName", "avatarRemoteURL", "clearAvatarRemoteURL", "avatarUpdatedAt", "clearAvatarUpdatedAt", "lastSeen", "clearLastSeen", "lastLoginProvider", "clearLastLoginProvider", "password", "clearPassword", "sub", "clearSub", "authProvider", "role", "clearRole", "scimExternalID", "clearScimExternalID", "scimUsername", "clearScimUsername", "scimActive", "clearScimActive", "scimPreferredLanguage", "clearScimPreferredLanguage", "scimLocale", "clearScimLocale", "addPersonalAccessTokenIDs", "removePersonalAccessTokenIDs", "clearPersonalAccessTokens", "addTfaSettingIDs", "removeTfaSettingIDs", "clearTfaSettings", "addSubscriberIDs", "removeSubscriberIDs", "clearSubscribers", "addGroupIDs", "removeGroupIDs", "clearGroups", "addOrganizationIDs", "removeOrganizationIDs", "clearOrganizations", "addWebauthnIDs", "removeWebauthnIDs", "clearWebauthns", "avatarFileID", "clearAvatarFile", "addEventIDs", "removeEventIDs", "clearEvents", "addActionPlanIDs", "removeActionPlanIDs", "clearActionPlans", "addCampaignIDs", "removeCampaignIDs", "clearCampaigns", "addCampaignTargetIDs", "removeCampaignTargetIDs", "clearCampaignTargets", "addSubcontrolIDs", "removeSubcontrolIDs", "clearSubcontrols", "addAssignerTaskIDs", "removeAssignerTaskIDs", "clearAssignerTasks", "addAssigneeTaskIDs", "removeAssigneeTaskIDs", "clearAssigneeTasks", "addProgramIDs", "removeProgramIDs", "clearPrograms", "addProgramsOwnedIDs", "removeProgramsOwnedIDs", "clearProgramsOwned", "addReportIDs", "removeReportIDs", "clearReports", "addReportsOwnedIDs", "removeReportsOwnedIDs", "clearReportsOwned", "addPlatformsOwnedIDs", "removePlatformsOwnedIDs", "clearPlatformsOwned", "addIdentityHolderProfileIDs", "removeIdentityHolderProfileIDs", "clearIdentityHolderProfiles", "addImpersonationEventIDs", "removeImpersonationEventIDs", "clearImpersonationEvents", "addTargetedImpersonationIDs", "removeTargetedImpersonationIDs", "clearTargetedImpersonations"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -412382,13 +411941,6 @@ func (ec *executionContext) unmarshalInputUpdateUserInput(ctx context.Context, o
 				return it, err
 			}
 			it.ClearTfaSettings = data
-		case "settingID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("settingID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.SettingID = data
 		case "addSubscriberIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addSubscriberIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -412830,7 +412382,7 @@ func (ec *executionContext) unmarshalInputUpdateUserSettingInput(ctx context.Con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "delegateUserID", "clearDelegateUserID", "delegateStartAt", "clearDelegateStartAt", "delegateEndAt", "clearDelegateEndAt", "locked", "silencedAt", "clearSilencedAt", "suspendedAt", "clearSuspendedAt", "status", "emailConfirmed", "isTfaEnabled", "clearIsTfaEnabled", "userID", "clearUser", "defaultOrgID", "clearDefaultOrg"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "delegateUserID", "clearDelegateUserID", "delegateStartAt", "clearDelegateStartAt", "delegateEndAt", "clearDelegateEndAt", "locked", "silencedAt", "clearSilencedAt", "suspendedAt", "clearSuspendedAt", "status", "emailConfirmed", "isTfaEnabled", "clearIsTfaEnabled", "defaultOrgID", "clearDefaultOrg"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -412944,11 +412496,28 @@ func (ec *executionContext) unmarshalInputUpdateUserSettingInput(ctx context.Con
 			it.Status = data
 		case "emailConfirmed":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("emailConfirmed"))
-			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
-			if err != nil {
-				return it, err
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOBoolean2ᚖbool(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				if ec.Directives.ReadOnly == nil {
+					var zeroVal *bool
+					return zeroVal, errors.New("directive readOnly is not implemented")
+				}
+				return ec.Directives.ReadOnly(ctx, obj, directive0)
 			}
-			it.EmailConfirmed = data
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*bool); ok {
+				it.EmailConfirmed = data
+			} else if tmp == nil {
+				it.EmailConfirmed = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *bool`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
 		case "isTfaEnabled":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("isTfaEnabled"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -412963,20 +412532,6 @@ func (ec *executionContext) unmarshalInputUpdateUserSettingInput(ctx context.Con
 				return it, err
 			}
 			it.ClearIsTfaEnabled = data
-		case "userID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("userID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.UserID = data
-		case "clearUser":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearUser"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearUser = data
 		case "defaultOrgID":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("defaultOrgID"))
 			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
@@ -413222,7 +412777,7 @@ func (ec *executionContext) unmarshalInputUpdateVendorScoringConfigInput(ctx con
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "questions", "scoringMode", "riskThresholds", "ownerID", "clearOwner", "addVendorRiskScoreIDs", "removeVendorRiskScoreIDs", "clearVendorRiskScores"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "questions", "scoringMode", "riskThresholds", "addVendorRiskScoreIDs", "removeVendorRiskScoreIDs", "clearVendorRiskScores"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -413271,20 +412826,6 @@ func (ec *executionContext) unmarshalInputUpdateVendorScoringConfigInput(ctx con
 				return it, err
 			}
 			it.RiskThresholds = data
-		case "ownerID":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
-			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.OwnerID = data
-		case "clearOwner":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearOwner"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearOwner = data
 		case "addVendorRiskScoreIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addVendorRiskScoreIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)

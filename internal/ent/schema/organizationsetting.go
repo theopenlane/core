@@ -84,6 +84,7 @@ func (OrganizationSetting) Fields() []ent.Field {
 			Default(enums.Amer.String()).
 			Optional(),
 		field.String("organization_id").
+			Immutable().
 			Comment("the ID of the organization the settings belong to").
 			Optional(),
 		field.Bool("billing_notifications_enabled").
@@ -189,6 +190,7 @@ func (o OrganizationSetting) Edges() []ent.Edge {
 			fromSchema: o,
 			edgeSchema: Organization{},
 			field:      "organization_id",
+			immutable:  true,
 			ref:        "setting",
 		}),
 		defaultEdgeToWithPagination(o, File{}),

@@ -66,8 +66,6 @@ func (suite *HandlerTestSuite) ssoEnforcedOrg() *ent.Organization {
 	}).Save(ownerCtx)
 	assert.NilError(t, err)
 
-	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ownerCtx))
-
 	suite.enforceSSOOnSetting(ownerCtx, setting.ID)
 
 	return org
@@ -380,7 +378,6 @@ func TestAutoJoinSuppressedWhenSSOEnforced(t *testing.T) {
 	}).Save(ctx)
 	assert.NilError(t, err)
 
-	assert.NilError(t, suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetOrganizationID(org.ID).Exec(ctx))
 	suite.enforceSSOOnSetting(ctx, setting.ID)
 
 	// a brand-new user on the allowed domain confirms their email, which triggers the auto-join hook

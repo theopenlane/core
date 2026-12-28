@@ -40,6 +40,7 @@ func (OrganizationBrandingSetting) PluralName() string {
 func (OrganizationBrandingSetting) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("organization_id").
+			Immutable().
 			Comment("the ID of the organization the settings belong to").
 			Optional(),
 		field.Bool("remove_assessment_branding").
@@ -88,6 +89,7 @@ func (b OrganizationBrandingSetting) Edges() []ent.Edge {
 			fromSchema: b,
 			edgeSchema: Organization{},
 			field:      "organization_id",
+			immutable:  true,
 			ref:        "branding_setting",
 		}),
 	}

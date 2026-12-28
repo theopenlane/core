@@ -64,6 +64,9 @@ func handleOrganizationCascadeDelete(inv entityops.Invocation, _ entityops.Mutat
 		return err
 	}
 
+	// the cascade emits no trust center events
+	requestTrustCenterAllowlist(inv)
+
 	logx.FromContext(inv.Context).Info().Msg("organization cascade delete completed")
 
 	return nil

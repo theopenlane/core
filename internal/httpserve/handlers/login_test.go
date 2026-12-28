@@ -344,11 +344,6 @@ func TestLoginHandlerSSOEnforced(t *testing.T) {
 	}).Save(ownerCtx)
 	assert.NilError(t, err)
 
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(ownerCtx)
-	assert.NilError(t, err)
-
 	suite.enforceSSOOnSetting(ownerCtx, setting.ID)
 
 	// Create a non-owner user
@@ -406,11 +401,6 @@ func TestLoginHandlerSSOEnforcedOwnerBypass(t *testing.T) {
 	}).Save(ownerCtx)
 	assert.NilError(t, err)
 
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(ownerCtx)
-	assert.NilError(t, err)
-
 	suite.enforceSSOOnSetting(ownerCtx, setting.ID)
 	// OrganizationCreate hook automatically adds the creating user as the organization owner
 
@@ -457,11 +447,6 @@ func TestLoginHandlerTFAEnforced(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(testCtx)
-	assert.NilError(t, err)
-
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(testCtx)
 	assert.NilError(t, err)
 
 	// Set user's default org to the TFA-enforced org
@@ -526,11 +511,6 @@ func TestLoginHandlerTFAEnforcedUserHasTFA(t *testing.T) {
 		Name:      ulids.New().String(),
 		SettingID: &setting.ID,
 	}).Save(testCtx)
-	assert.NilError(t, err)
-
-	err = suite.db.OrganizationSetting.UpdateOneID(setting.ID).
-		SetOrganizationID(org.ID).
-		Exec(testCtx)
 	assert.NilError(t, err)
 
 	// Set user's default org to the TFA-enforced org

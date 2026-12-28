@@ -14,7 +14,6 @@ import (
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
 
-	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/logx"
 )
 
@@ -174,7 +173,7 @@ func (c *Config) browserBranding(ctx context.Context, domain string) (*BrandDesi
 	ctx, cancel := context.WithTimeout(ctx, brandingBrowserTimeout)
 	defer cancel()
 
-	target, err := urlx.Parse(domain)
+	target, err := validateURL(ctx, domain)
 	if err != nil {
 		return nil, err
 	}
@@ -260,7 +259,7 @@ func (c *Config) browserBranding(ctx context.Context, domain string) (*BrandDesi
 		LoaderID  string `json:"loaderId"`
 		ErrorText string `json:"errorText"`
 	}
-	if err := cdp.callMethod(navigationCtx, "Page.navigate", map[string]any{"url": target.String()}, &navigation); err != nil {
+	if err := cdp.callMethod(navigationCtx, "Page.navigate", map[string]any{"url": target}, &navigation); err != nil {
 		return nil, err
 	}
 	if navigation.ErrorText != "" {

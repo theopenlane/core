@@ -60,8 +60,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgprice"
@@ -1606,25 +1604,6 @@ func (_u *OrganizationUpdate) AddChildren(v ...*Organization) *OrganizationUpdat
 	return _u.AddChildIDs(ids...)
 }
 
-// SetSettingID sets the "setting" edge to the OrganizationSetting entity by ID.
-func (_u *OrganizationUpdate) SetSettingID(id string) *OrganizationUpdate {
-	_u.mutation.SetSettingID(id)
-	return _u
-}
-
-// SetNillableSettingID sets the "setting" edge to the OrganizationSetting entity by ID if the given value is not nil.
-func (_u *OrganizationUpdate) SetNillableSettingID(id *string) *OrganizationUpdate {
-	if id != nil {
-		_u = _u.SetSettingID(*id)
-	}
-	return _u
-}
-
-// SetSetting sets the "setting" edge to the OrganizationSetting entity.
-func (_u *OrganizationUpdate) SetSetting(v *OrganizationSetting) *OrganizationUpdate {
-	return _u.SetSettingID(v.ID)
-}
-
 // AddPersonalAccessTokenIDs adds the "personal_access_tokens" edge to the PersonalAccessToken entity by IDs.
 func (_u *OrganizationUpdate) AddPersonalAccessTokenIDs(ids ...string) *OrganizationUpdate {
 	_u.mutation.AddPersonalAccessTokenIDs(ids...)
@@ -1638,25 +1617,6 @@ func (_u *OrganizationUpdate) AddPersonalAccessTokens(v ...*PersonalAccessToken)
 		ids[i] = v[i].ID
 	}
 	return _u.AddPersonalAccessTokenIDs(ids...)
-}
-
-// SetBrandingSettingID sets the "branding_setting" edge to the OrganizationBrandingSetting entity by ID.
-func (_u *OrganizationUpdate) SetBrandingSettingID(id string) *OrganizationUpdate {
-	_u.mutation.SetBrandingSettingID(id)
-	return _u
-}
-
-// SetNillableBrandingSettingID sets the "branding_setting" edge to the OrganizationBrandingSetting entity by ID if the given value is not nil.
-func (_u *OrganizationUpdate) SetNillableBrandingSettingID(id *string) *OrganizationUpdate {
-	if id != nil {
-		_u = _u.SetBrandingSettingID(*id)
-	}
-	return _u
-}
-
-// SetBrandingSetting sets the "branding_setting" edge to the OrganizationBrandingSetting entity.
-func (_u *OrganizationUpdate) SetBrandingSetting(v *OrganizationBrandingSetting) *OrganizationUpdate {
-	return _u.SetBrandingSettingID(v.ID)
 }
 
 // AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by IDs.
@@ -4686,12 +4646,6 @@ func (_u *OrganizationUpdate) RemoveChildren(v ...*Organization) *OrganizationUp
 	return _u.RemoveChildIDs(ids...)
 }
 
-// ClearSetting clears the "setting" edge to the OrganizationSetting entity.
-func (_u *OrganizationUpdate) ClearSetting() *OrganizationUpdate {
-	_u.mutation.ClearSetting()
-	return _u
-}
-
 // ClearPersonalAccessTokens clears all "personal_access_tokens" edges to the PersonalAccessToken entity.
 func (_u *OrganizationUpdate) ClearPersonalAccessTokens() *OrganizationUpdate {
 	_u.mutation.ClearPersonalAccessTokens()
@@ -4711,12 +4665,6 @@ func (_u *OrganizationUpdate) RemovePersonalAccessTokens(v ...*PersonalAccessTok
 		ids[i] = v[i].ID
 	}
 	return _u.RemovePersonalAccessTokenIDs(ids...)
-}
-
-// ClearBrandingSetting clears the "branding_setting" edge to the OrganizationBrandingSetting entity.
-func (_u *OrganizationUpdate) ClearBrandingSetting() *OrganizationUpdate {
-	_u.mutation.ClearBrandingSetting()
-	return _u
 }
 
 // ClearAPITokens clears all "api_tokens" edges to the APIToken entity.
@@ -10387,35 +10335,6 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.SettingTable,
-			Columns: []string{organization.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationsetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.SettingTable,
-			Columns: []string{organization.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationsetting.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.PersonalAccessTokensCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -10454,35 +10373,6 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(personalaccesstoken.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.BrandingSettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.BrandingSettingTable,
-			Columns: []string{organization.BrandingSettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationbrandingsetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BrandingSettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.BrandingSettingTable,
-			Columns: []string{organization.BrandingSettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationbrandingsetting.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -15831,25 +15721,6 @@ func (_u *OrganizationUpdateOne) AddChildren(v ...*Organization) *OrganizationUp
 	return _u.AddChildIDs(ids...)
 }
 
-// SetSettingID sets the "setting" edge to the OrganizationSetting entity by ID.
-func (_u *OrganizationUpdateOne) SetSettingID(id string) *OrganizationUpdateOne {
-	_u.mutation.SetSettingID(id)
-	return _u
-}
-
-// SetNillableSettingID sets the "setting" edge to the OrganizationSetting entity by ID if the given value is not nil.
-func (_u *OrganizationUpdateOne) SetNillableSettingID(id *string) *OrganizationUpdateOne {
-	if id != nil {
-		_u = _u.SetSettingID(*id)
-	}
-	return _u
-}
-
-// SetSetting sets the "setting" edge to the OrganizationSetting entity.
-func (_u *OrganizationUpdateOne) SetSetting(v *OrganizationSetting) *OrganizationUpdateOne {
-	return _u.SetSettingID(v.ID)
-}
-
 // AddPersonalAccessTokenIDs adds the "personal_access_tokens" edge to the PersonalAccessToken entity by IDs.
 func (_u *OrganizationUpdateOne) AddPersonalAccessTokenIDs(ids ...string) *OrganizationUpdateOne {
 	_u.mutation.AddPersonalAccessTokenIDs(ids...)
@@ -15863,25 +15734,6 @@ func (_u *OrganizationUpdateOne) AddPersonalAccessTokens(v ...*PersonalAccessTok
 		ids[i] = v[i].ID
 	}
 	return _u.AddPersonalAccessTokenIDs(ids...)
-}
-
-// SetBrandingSettingID sets the "branding_setting" edge to the OrganizationBrandingSetting entity by ID.
-func (_u *OrganizationUpdateOne) SetBrandingSettingID(id string) *OrganizationUpdateOne {
-	_u.mutation.SetBrandingSettingID(id)
-	return _u
-}
-
-// SetNillableBrandingSettingID sets the "branding_setting" edge to the OrganizationBrandingSetting entity by ID if the given value is not nil.
-func (_u *OrganizationUpdateOne) SetNillableBrandingSettingID(id *string) *OrganizationUpdateOne {
-	if id != nil {
-		_u = _u.SetBrandingSettingID(*id)
-	}
-	return _u
-}
-
-// SetBrandingSetting sets the "branding_setting" edge to the OrganizationBrandingSetting entity.
-func (_u *OrganizationUpdateOne) SetBrandingSetting(v *OrganizationBrandingSetting) *OrganizationUpdateOne {
-	return _u.SetBrandingSettingID(v.ID)
 }
 
 // AddAPITokenIDs adds the "api_tokens" edge to the APIToken entity by IDs.
@@ -18911,12 +18763,6 @@ func (_u *OrganizationUpdateOne) RemoveChildren(v ...*Organization) *Organizatio
 	return _u.RemoveChildIDs(ids...)
 }
 
-// ClearSetting clears the "setting" edge to the OrganizationSetting entity.
-func (_u *OrganizationUpdateOne) ClearSetting() *OrganizationUpdateOne {
-	_u.mutation.ClearSetting()
-	return _u
-}
-
 // ClearPersonalAccessTokens clears all "personal_access_tokens" edges to the PersonalAccessToken entity.
 func (_u *OrganizationUpdateOne) ClearPersonalAccessTokens() *OrganizationUpdateOne {
 	_u.mutation.ClearPersonalAccessTokens()
@@ -18936,12 +18782,6 @@ func (_u *OrganizationUpdateOne) RemovePersonalAccessTokens(v ...*PersonalAccess
 		ids[i] = v[i].ID
 	}
 	return _u.RemovePersonalAccessTokenIDs(ids...)
-}
-
-// ClearBrandingSetting clears the "branding_setting" edge to the OrganizationBrandingSetting entity.
-func (_u *OrganizationUpdateOne) ClearBrandingSetting() *OrganizationUpdateOne {
-	_u.mutation.ClearBrandingSetting()
-	return _u
 }
 
 // ClearAPITokens clears all "api_tokens" edges to the APIToken entity.
@@ -24642,35 +24482,6 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.SettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.SettingTable,
-			Columns: []string{organization.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationsetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.SettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.SettingTable,
-			Columns: []string{organization.SettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationsetting.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
 	if _u.mutation.PersonalAccessTokensCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -24709,35 +24520,6 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(personalaccesstoken.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.BrandingSettingCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.BrandingSettingTable,
-			Columns: []string{organization.BrandingSettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationbrandingsetting.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.BrandingSettingIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
-			Inverse: false,
-			Table:   organization.BrandingSettingTable,
-			Columns: []string{organization.BrandingSettingColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organizationbrandingsetting.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

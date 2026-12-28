@@ -61,9 +61,8 @@ type Resolver struct {
 type trustCenterSettings struct {
 	// defaultTrustCenterDomain is the default domain for trust center
 	defaultTrustCenterDomain string
-	// trustCenterPreviewZoneID is the preview zone id for trustcenters.
-	// needed here because the mutation struct does not have the cfg ( applies to the other properties of this struct too)
-	trustCenterPreviewZoneID string
+	// trustCenterPreviewDomain is the domain trust center preview hostnames are created under
+	trustCenterPreviewDomain string
 }
 
 // subscriptionSettings holds the settings for subscriptions

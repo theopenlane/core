@@ -430,7 +430,6 @@ func RegisterRoutes(router *Router) error {
 		register2faHandler,
 		registerExampleCSVHandler,
 		registerWebAuthnWellKnownHandler,
-		registerAcmeSolverHandler,
 		registerCSRFHandler,
 		registerWebfingerHandler,
 		registerSSOLoginHandler,

@@ -59,6 +59,7 @@ func (GroupSetting) Fields() []ent.Field {
 			Optional().
 			Default(false),
 		field.String("group_id").
+			Immutable().
 			Comment("the group id associated with the settings").
 			Optional(),
 	}
@@ -71,6 +72,7 @@ func (g GroupSetting) Edges() []ent.Edge {
 			fromSchema: g,
 			edgeSchema: Group{},
 			field:      "group_id",
+			immutable:  true,
 			ref:        "setting",
 		}),
 	}

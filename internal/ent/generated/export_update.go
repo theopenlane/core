@@ -16,7 +16,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
 	"github.com/theopenlane/core/v2/internal/ent/generated/export"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -126,26 +125,6 @@ func (_u *ExportUpdate) ClearDeletedBy() *ExportUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ExportUpdate) SetOwnerID(v string) *ExportUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ExportUpdate) SetNillableOwnerID(v *string) *ExportUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ExportUpdate) ClearOwnerID() *ExportUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetStatus sets the "status" field.
 func (_u *ExportUpdate) SetStatus(v enums.ExportStatus) *ExportUpdate {
 	_u.mutation.SetStatus(v)
@@ -200,11 +179,6 @@ func (_u *ExportUpdate) ClearExportMetadata() *ExportUpdate {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ExportUpdate) SetOwner(v *Organization) *ExportUpdate {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *ExportUpdate) AddEventIDs(ids ...string) *ExportUpdate {
 	_u.mutation.AddEventIDs(ids...)
@@ -238,12 +212,6 @@ func (_u *ExportUpdate) AddFiles(v ...*File) *ExportUpdate {
 // Mutation returns the ExportMutation object of the builder.
 func (_u *ExportUpdate) Mutation() *ExportMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ExportUpdate) ClearOwner() *ExportUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -417,35 +385,6 @@ func (_u *ExportUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.ExportMetadataCleared() {
 		_spec.ClearField(export.FieldExportMetadata, field.TypeJSON)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   export.OwnerTable,
-			Columns: []string{export.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   export.OwnerTable,
-			Columns: []string{export.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -651,26 +590,6 @@ func (_u *ExportUpdateOne) ClearDeletedBy() *ExportUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *ExportUpdateOne) SetOwnerID(v string) *ExportUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *ExportUpdateOne) SetNillableOwnerID(v *string) *ExportUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *ExportUpdateOne) ClearOwnerID() *ExportUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // SetStatus sets the "status" field.
 func (_u *ExportUpdateOne) SetStatus(v enums.ExportStatus) *ExportUpdateOne {
 	_u.mutation.SetStatus(v)
@@ -725,11 +644,6 @@ func (_u *ExportUpdateOne) ClearExportMetadata() *ExportUpdateOne {
 	return _u
 }
 
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *ExportUpdateOne) SetOwner(v *Organization) *ExportUpdateOne {
-	return _u.SetOwnerID(v.ID)
-}
-
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *ExportUpdateOne) AddEventIDs(ids ...string) *ExportUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -763,12 +677,6 @@ func (_u *ExportUpdateOne) AddFiles(v ...*File) *ExportUpdateOne {
 // Mutation returns the ExportMutation object of the builder.
 func (_u *ExportUpdateOne) Mutation() *ExportMutation {
 	return _u.mutation
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *ExportUpdateOne) ClearOwner() *ExportUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // ClearEvents clears all "events" edges to the Event entity.
@@ -972,35 +880,6 @@ func (_u *ExportUpdateOne) sqlSave(ctx context.Context) (_node *Export, err erro
 	}
 	if _u.mutation.ExportMetadataCleared() {
 		_spec.ClearField(export.FieldExportMetadata, field.TypeJSON)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   export.OwnerTable,
-			Columns: []string{export.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   export.OwnerTable,
-			Columns: []string{export.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
