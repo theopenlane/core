@@ -17,17 +17,19 @@ import (
 	"github.com/theopenlane/iam/auth"
 
 	models "github.com/theopenlane/core/common/openapi"
+	"github.com/theopenlane/logx"
+
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgsubscription"
 	"github.com/theopenlane/core/v2/internal/ent/generated/personalaccesstoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	catalogprices "github.com/theopenlane/core/v2/internal/entitlements"
 	em "github.com/theopenlane/core/v2/internal/entitlements/entmapping"
 	"github.com/theopenlane/core/v2/pkg/entitlements"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
-	"github.com/theopenlane/logx"
 )
 
 const (
@@ -285,6 +287,7 @@ func (h *Handler) invalidateAPITokens(ctx context.Context, orgID string) error {
 func (h *Handler) invalidatePersonalAccessTokens(ctx context.Context, orgID string) error {
 	// the user owned mixin filters updates to the caller's own tokens and only skips on an allow decision, so revoking every member's tokens needs it
 	internalCtx := auth.WithOrgInternalCaller(ctx, orgID)
+	internalCtx = privacy.DecisionContext(internalCtx, privacy.Allow)
 
 	num, err := h.DBClient.PersonalAccessToken.Update().
 		RemoveOrganizationIDs(orgID).
