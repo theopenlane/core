@@ -1413,10 +1413,6 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 		SchemaName: "GroupSetting",
 		Rules:      []CSVReferenceRule{},
 	},
-	"Hush": {
-		SchemaName: "Hush",
-		Rules:      []CSVReferenceRule{},
-	},
 	"IdentityHolder": {
 		SchemaName: "IdentityHolder",
 		Rules: []CSVReferenceRule{
@@ -3163,24 +3159,6 @@ type GroupSettingCSVUpdateInput struct {
 
 // CSVInputWrapper marks GroupSettingCSVUpdateInput for CSV header preprocessing.
 func (GroupSettingCSVUpdateInput) CSVInputWrapper() {}
-
-// HushCSVInput wraps CreateHushInput with CSV reference columns.
-type HushCSVInput struct {
-	Input generated.CreateHushInput
-}
-
-// CSVInputWrapper marks HushCSVInput for CSV header preprocessing.
-func (HushCSVInput) CSVInputWrapper() {}
-
-// HushCSVUpdateInput wraps UpdateHushInput with CSV reference columns for bulk updates.
-type HushCSVUpdateInput struct {
-	// ID is the entity ID to update
-	ID    string `csv:"ID"`
-	Input generated.UpdateHushInput
-}
-
-// CSVInputWrapper marks HushCSVUpdateInput for CSV header preprocessing.
-func (HushCSVUpdateInput) CSVInputWrapper() {}
 
 // IdentityHolderCSVInput wraps CreateIdentityHolderInput with CSV reference columns.
 type IdentityHolderCSVInput struct {

@@ -148,6 +148,7 @@ func (Hush) Policy() ent.Policy {
 func (Hush) Annotations() []schema.Annotation {
 	return []schema.Annotation{
 		entx.FileCategory(SchemaHush),
+		entx.QueryGenSkip(true),
 		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
 	}
 }
