@@ -337,8 +337,8 @@ github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0 h1:X1sLctw+2
 github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0/go.mod h1:Rj52vWFF9chfJCWqbsfmZz3yxnHLs27eFZqa8lK2PPw=
 github.com/theopenlane/core/common v1.2.7 h1:ugPExMBuvH7R/yKGdIq9dPk8KM0sTbdZaR+FQt9n9YA=
 github.com/theopenlane/core/common v1.2.7/go.mod h1:T9Yvkt0e5MIq73wDdqz9lwyAd7Zq2CpN1VDwzrFwMys=
-github.com/theopenlane/core/v2 v2.24.0 h1:6BWa2mQ49aRmjd09Z4MnrCOUzw+PmVAJ1iQzUpQAmb8=
-github.com/theopenlane/core/v2 v2.24.0/go.mod h1:DV/AoWLuVX100ZSvuOWYJE5gespehpsxZguUNDr78UI=
+github.com/theopenlane/core/v2 v2.25.1 h1:xRboTS4HuGxI2J2E3HEPbyzEzxg63sWHPoTRB6UzBNw=
+github.com/theopenlane/core/v2 v2.25.1/go.mod h1:ZsJ9FhsHRWxeDq86gOwtO35iAfX2UYjCnNkqCXzH2zw=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
 github.com/theopenlane/echox v0.4.1/go.mod h1:gWLMT8AP2ne9kMc2+X2V0/O5/LyyEcVh+BaytBzv6y0=
 github.com/theopenlane/go-client v0.17.5 h1:wQoNQ6OhLlYWZbaMBZ6YCRnNVMEvEaxZx1L9Uc+Ep04=
@@ -346,6 +346,7 @@ github.com/theopenlane/go-client v0.17.5/go.mod h1:/NUO+9EFhe/1DK71F6XNBUIYfTGkP
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
 github.com/theopenlane/httpsling v0.3.0/go.mod h1:iJc3XRLYTFIpfCnPpLZVMBP0xsWIPAb7ozARtQoclAE=
 github.com/theopenlane/iam v0.43.7 h1:gbTRUipNhwY4E0zRHq7mIUFXS2FhSgslNToUlIsJDdk=
+github.com/theopenlane/iam v0.43.7/go.mod h1:SZDGxZsc4IqII77yXX82mxfV2kBgbxDGKdDqSW2Z9ww=
 github.com/theopenlane/logx v0.1.1 h1:V9pYUKuWdsi3ejcZ83f29h8KJbVqnZqmKhThsWU5+pE=
 github.com/theopenlane/logx v0.1.1/go.mod h1:xhSn1p6b0XUcXKv7q6NC+I5neBAgrT9G2YDJ93WrzgA=
 github.com/theopenlane/utils v0.7.6 h1:pt4FQ0axTqJc4nQqcmxqHt6lTWJla9Ll+N3+nRwsnVk=
@@ -363,6 +364,7 @@ github.com/valyala/bytebufferpool v1.0.0/go.mod h1:6bBcMArwyJ5K/AmCkWv1jt77kVWyC
 github.com/valyala/fasttemplate v1.2.2 h1:lxLXG0uE3Qnshl9QyaK6XJxMXlQZELvChBOCmQD0Loo=
 github.com/valyala/fasttemplate v1.2.2/go.mod h1:KHLXt3tVN2HBp8eijSv/kGJopbvo7S+qRAEEKiv+SiQ=
 github.com/vektah/gqlparser/v2 v2.5.67 h1:On7u4oLxAsKvHmhpCY8zq4zBFOfdIFyX9e3pkynZtEs=
+github.com/vektah/gqlparser/v2 v2.5.67/go.mod h1:zvBIwPFFi54dqSxQ+pf+c0YG8XFG9BeYbGXCm1mXT7A=
 github.com/vmihailenco/msgpack/v5 v5.4.1 h1:cQriyiUvjTwOHg8QZaPihLWeRAAVoCpE00IUPn0Bjt8=
 github.com/vmihailenco/msgpack/v5 v5.4.1/go.mod h1:GaZTsDaehaPpQVyxrf5mtQlH+pc21PIudVV/E3rRQok=
 github.com/vmihailenco/tagparser/v2 v2.0.0 h1:y09buUbR+b5aycVFQs/g70pqKVZNBmxwAhO7/IwNM9g=
@@ -416,6 +418,7 @@ golang.org/x/crypto v0.0.0-20210921155107-089bfa567519/go.mod h1:GvvjBRRGRdwPK5y
 golang.org/x/crypto v0.62.0 h1:fnfBGeDTM7ALeYoo88VbAksoKfWscObCOiUvImAbwZo=
 golang.org/x/crypto v0.62.0/go.mod h1:qywgRrkk8CUzHAezvsBJWGQjrBXHTAgebh8POubonFg=
 golang.org/x/exp v0.0.0-20261221221335-b60be12c2001 h1:3lIWPYDjtq0tNi9p9znXm2uQA+O8wCwfsFJo1YX3iuo=
+golang.org/x/exp v0.0.0-20261221221335-b60be12c2001/go.mod h1:yQNWZSf4gBbOR5JnOhNe004XISHw2NlzKE9YD4krasM=
 golang.org/x/image v0.48.0 h1:1AvuPcuoOTJpA7s4VZ5umrb90T3So0rkB/bSGmxkxik=
 golang.org/x/image v0.48.0/go.mod h1:mmtg64iqJKGqEgy+r13dfybl85tmxUd2lMnmaiSdWYY=
 golang.org/x/mod v0.6.0-dev.0.20220419223038-86c51ed26bb4/go.mod h1:jJ57K6gSWd91VN4djpZkiMVwK6gcyfeH4XE8wZrZaV4=
