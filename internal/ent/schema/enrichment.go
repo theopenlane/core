@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 )
 
@@ -128,7 +129,7 @@ func (Enrichment) Policy() ent.Policy {
 			policy.CanCreateObjectsUnderParents([]string{
 				Entity{}.Name(),
 			}),
-			entfga.CheckEditAccess[*generated.EnrichmentMutation](),
+			rule.CheckObjectAccess(),
 		),
 	)
 }
