@@ -37,6 +37,14 @@ var (
 	ErrDomainScanMaxAttemptsReached = errors.New("cloudflare: domain scan max poll attempts reached")
 	// ErrInstallationRequired indicates the operation requires a resolved installation
 	ErrInstallationRequired = errors.New("cloudflare: installation required")
+	// ErrQueuePullFailed indicates a queue pull failed
+	ErrQueuePullFailed = errors.New("cloudflare: queue pull failed")
+	// ErrQueueAckFailed indicates a queue acknowledge failed
+	ErrQueueAckFailed = errors.New("cloudflare: queue acknowledge failed")
+	// ErrQueueMessageDecode indicates a message body could not be decoded
+	ErrQueueMessageDecode = errors.New("cloudflare: queue message decode failed")
+	// ErrQueuePushFailed indicates a queue push failed
+	ErrQueuePushFailed = errors.New("cloudflare: queue push failed")
 	// ErrR2ObjectUploadFailed indicates the R2 object upload request failed
 	ErrR2ObjectUploadFailed = errors.New("cloudflare: r2 object upload failed")
 )

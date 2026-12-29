@@ -783,6 +783,16 @@ coreConfiguration:
             - hs-banner
             - hs-analytics
         scanttl: 86400  # @schema type:integer; default:86400
+      # -- Listen cycle over the Cloudflare Queues of the operator-owned account that have a registered listener; each queue needs an HTTP pull consumer and the API token needs Queues Edit
+      queuelisten:
+        # -- Messages requested per pull; the Queues API returns at most 100
+        batchsize: 100  # @schema type:integer; default:100
+        # -- Maximum batches pulled from one queue per cycle
+        maxbatches: 10  # @schema type:integer; default:10
+        # -- Seconds a pulled batch stays leased before the queue delivers it again
+        visibilitytimeout: 120  # @schema type:integer; default:120
+        # -- Seconds the queue holds back a message that could not be handed to its listeners
+        retrydelay: 300  # @schema type:integer; default:300
     githubapp:
       appslug: ""  # @schema type:string
     slack:

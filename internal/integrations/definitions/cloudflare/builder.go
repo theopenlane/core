@@ -77,6 +77,24 @@ func Builder(runtime *RuntimeConfig) registry.Builder {
 				DomainScanBuildReportOp.Description("Build the onboarding domain scan report from a completed URL Scanner result and gathered enrichment").Registration(),
 				domainScanRequestOp.Description("Request a domain scan for a single domain").Registration(),
 				DomainScanImportOp.HandlesRequest(runDomainScanImport).Description("Import a reviewer-accepted domain scan report into real records").Registration(),
+				QueueListenOp.
+					Handles(queueListenHandler(runtime.QueueListen)).
+					Policy(types.ExecutionPolicy{Scheduled: true, SkipRunRecord: true}).
+					Schedule(&gala.Schedule{MinInterval: queueListenMinInterval, MaxInterval: queueListenMaxInterval}).
+					CustomerSelectable(false).
+					Internal().
+					SkipDefaultLookback().
+					DisabledForAll(!runtime.Provisioned()).
+					Description("Hand the messages of the Cloudflare Queues that have a registered listener to those listeners").
+					Registration(),
+				QueuePublishOp.
+					Handles(publishQueueMessage).
+					Policy(types.ExecutionPolicy{SkipRunRecord: true}).
+					CustomerSelectable(false).
+					Internal().
+					DisabledForAll(!runtime.Provisioned()).
+					Description("Publish a message to a Cloudflare Queue").
+					Registration(),
 				R2ObjectWriteOp.
 					Handles(runR2ObjectWrite).
 					Policy(types.ExecutionPolicy{SkipRunRecord: true}).

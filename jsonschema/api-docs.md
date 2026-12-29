@@ -157,7 +157,13 @@ Config contains the configuration for the core server
     "integrations": {
         "awssecurityhub": {},
         "cloudflareruntime": {
-            "domainscan": {}
+            "domainscan": {},
+            "queuelisten": {
+                "batchsize": 100,
+                "maxbatches": 10,
+                "visibilitytimeout": 120,
+                "retrydelay": 300
+            }
         },
         "githubapp": {},
         "slack": {},
@@ -2098,7 +2104,13 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 {
     "awssecurityhub": {},
     "cloudflareruntime": {
-        "domainscan": {}
+        "domainscan": {},
+        "queuelisten": {
+            "batchsize": 100,
+            "maxbatches": 10,
+            "visibilitytimeout": 120,
+            "retrydelay": 300
+        }
     },
     "githubapp": {},
     "slack": {},
@@ -2195,13 +2207,20 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 |**apitoken**|`string`|Cloudflare API token for the operator-owned account<br/>||
 |**accountid**|`string`|Cloudflare account ID for the operator-owned account<br/>||
 |[**domainscan**](#defsdomainscanreportconfig)|`object`|||
+|[**queuelisten**](#defscloudflarequeuelisten)|`object`|||
 
 **Additional Properties:** not allowed   
 **Example**
 
 ```json
 {
-    "domainscan": {}
+    "domainscan": {},
+    "queuelisten": {
+        "batchsize": 100,
+        "maxbatches": 10,
+        "visibilitytimeout": 120,
+        "retrydelay": 300
+    }
 }
 ```
 
@@ -2226,6 +2245,31 @@ KeyWatcher contains settings for the key watcher that manages JWT signing keys
 **Items**
 
 **Item Type:** `string`   
+   
+<a name="defscloudflarequeuelisten"></a>
+#### $defs/cloudflare\.QueueListen: object
+
+**Properties**
+
+|Name|Type|Description|Required|
+|----|----|-----------|--------|
+|**batchsize**|`integer`|Messages requested per pull; the Queues API returns at most 100<br/>Default: `100`<br/>||
+|**maxbatches**|`integer`|Maximum batches pulled from one queue per cycle<br/>Default: `10`<br/>||
+|**visibilitytimeout**|`integer`|Seconds a pulled batch stays leased before the queue delivers it again<br/>Default: `120`<br/>||
+|**retrydelay**|`integer`|Seconds the queue holds back a message that could not be handed to its listeners<br/>Default: `300`<br/>||
+
+**Additional Properties:** not allowed   
+**Example**
+
+```json
+{
+    "batchsize": 100,
+    "maxbatches": 10,
+    "visibilitytimeout": 120,
+    "retrydelay": 300
+}
+```
+
    
 <a name="defsgithubappconfig"></a>
 ### $defs/githubapp\.Config: object

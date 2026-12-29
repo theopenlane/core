@@ -1332,6 +1332,21 @@ data:
           scanttl: {{ .Values.openlane.coreConfiguration.integrations.cloudflareruntime.domainscan.scanttl }}
           {{- end }}
         {{- end }}
+        {{- if .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten }}
+        queuelisten:
+          {{- if .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.batchsize }}
+          batchsize: {{ .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.batchsize }}
+          {{- end }}
+          {{- if .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.maxbatches }}
+          maxbatches: {{ .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.maxbatches }}
+          {{- end }}
+          {{- if .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.visibilitytimeout }}
+          visibilitytimeout: {{ .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.visibilitytimeout }}
+          {{- end }}
+          {{- if .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.retrydelay }}
+          retrydelay: {{ .Values.openlane.coreConfiguration.integrations.cloudflareruntime.queuelisten.retrydelay }}
+          {{- end }}
+        {{- end }}
       {{- end }}
       {{- if .Values.openlane.coreConfiguration.integrations.githubapp }}
       githubapp:

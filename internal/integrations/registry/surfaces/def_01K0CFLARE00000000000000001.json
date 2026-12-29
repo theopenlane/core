@@ -1,6 +1,6 @@
 {
-  "hash": "8caeb4fe8fa0fbb4d3c06d619901c2efb6e78b94770f5c0e4eec6a5caae9a134",
-  "version": "01MATSYBY1M3CEEPWPDPCZDCB4",
+  "hash": "be4750e7fe5e819319100839f38f10102543f1adf62b2e5a52e937709a022b75",
+  "version": "01MAZGSHHSR7N3J9E3KJFZ3PT4",
   "surface": {
     "id": "def_01K0CFLARE00000000000000001",
     "credentials": [
@@ -153,6 +153,12 @@
           }
         },
         "upgrade": true
+      },
+      {
+        "name": "QueueListen"
+      },
+      {
+        "name": "QueuePublish"
       },
       {
         "name": "R2ObjectWrite"

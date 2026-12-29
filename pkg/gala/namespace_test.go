@@ -206,3 +206,31 @@ func TestUniqueOnceExtendsByStateToTerminal(t *testing.T) {
 		}
 	}
 }
+
+// TestListenedSuffixes covers the lookup of a namespace's listened topics
+func TestListenedSuffixes(t *testing.T) {
+	runtime, err := NewGala(context.Background(), Config{DispatchMode: DispatchModeInMemory})
+	if err != nil {
+		t.Fatalf("unexpected in-memory gala initialization error: %v", err)
+	}
+
+	t.Cleanup(func() {
+		_ = runtime.Close()
+	})
+
+	namespace := NewKind("listened").Child("queues")
+	handle := func(HandlerContext, runtimeTestPayload) error { return nil }
+
+	if _, err := Register(runtime,
+		Definition[runtimeTestPayload]{Topic: NamespacedTopic[runtimeTestPayload](namespace, "b"), Handle: handle},
+		Definition[runtimeTestPayload]{Topic: NamespacedTopic[runtimeTestPayload](namespace, "a"), Handle: handle},
+		Definition[runtimeTestPayload]{Topic: NamespacedTopic[runtimeTestPayload](NewKind("listened").Child("other"), "c"), Handle: handle},
+	); err != nil {
+		t.Fatalf("unexpected listener registration error: %v", err)
+	}
+
+	suffixes := runtime.ListenedSuffixes(namespace)
+	if len(suffixes) != 2 || suffixes[0] != "a" || suffixes[1] != "b" {
+		t.Fatalf("expected the namespace's listened suffixes in order, got %v", suffixes)
+	}
+}

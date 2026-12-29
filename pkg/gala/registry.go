@@ -364,6 +364,20 @@ func (r *registry) InterestedIn(topic TopicName, operation string) bool {
 	return false
 }
 
+// listenedSuffixes returns the sorted suffixes of the listened topics under the prefix
+func (r *registry) listenedSuffixes(prefix string) []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	suffixes := lo.FilterMap(lo.Keys(r.listeners), func(topic TopicName, _ int) (string, bool) {
+		return strings.CutPrefix(string(topic), prefix)
+	})
+
+	sort.Strings(suffixes)
+
+	return suffixes
+}
+
 // listenerMatches reports whether a listener matches the trimmed operation
 func listenerMatches(listener registeredListener, operation string) bool {
 	if len(listener.ops) == 0 {
