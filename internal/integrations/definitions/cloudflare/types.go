@@ -49,8 +49,6 @@ type RuntimeConfig struct {
 	AccountID string `json:"accountid" koanf:"accountid" jsonschema:"description=Cloudflare account ID for the operator-owned account"`
 	// DomainScan configures vendor/technology classification for onboarding domain scan reports
 	DomainScan domainscan.ReportConfig `json:"domainscan" koanf:"domainscan" jsonschema:"description=Vendor/technology classification and enrichment behavior for onboarding domain scan reports"`
-	// QueueListen configures the Cloudflare Queue listen cycle
-	QueueListen QueueListen `json:"queuelisten" koanf:"queuelisten" jsonschema:"description=Listen cycle over the Cloudflare Queues of the operator-owned account that have a registered listener; each queue needs an HTTP pull consumer and the API token needs Queues Edit"`
 }
 
 // Provisioned reports whether the runtime config has the fields required for Cloudflare API calls
