@@ -896,8 +896,8 @@ github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0 h1:X1sLctw+2
 github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0/go.mod h1:Rj52vWFF9chfJCWqbsfmZz3yxnHLs27eFZqa8lK2PPw=
 github.com/theopenlane/celx v0.0.1 h1:5c3m53PWF/FnLgK8cRRSbdN9WbM4zMYFt2KIl4eVQd8=
 github.com/theopenlane/celx v0.0.1/go.mod h1:BXttOASQO7kkos4dkReYb0RADCL7rp9wAfHWfK67aFs=
-github.com/theopenlane/core/common v1.2.7 h1:ugPExMBuvH7R/yKGdIq9dPk8KM0sTbdZaR+FQt9n9YA=
-github.com/theopenlane/core/common v1.2.7/go.mod h1:T9Yvkt0e5MIq73wDdqz9lwyAd7Zq2CpN1VDwzrFwMys=
+github.com/theopenlane/core/common v1.2.8 h1:GZ1f/kNqipxdMqNkOhARRW3amoLXsXb4hIpmGm0/CWg=
+github.com/theopenlane/core/common v1.2.8/go.mod h1:ZSLk1XrUql/PBT7twglvN9R7kZNCxq5spA+X8lBlT+4=
 github.com/theopenlane/echo-prometheus v0.1.0 h1:1zMejBVHe5w4zLHS+k5FV9S/46QBiwO6ggTSKi6r/7E=
 github.com/theopenlane/echo-prometheus v0.1.0/go.mod h1:Eiiv1ZLXKMsteQ3T+H1tFfSSZuXSvQfZp95qr5hmGkA=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
@@ -906,8 +906,8 @@ github.com/theopenlane/eddy v0.1.0 h1:mtsBL9COYCJWMkjxPOb7LefPaysyPVmYb4idy7kL4l
 github.com/theopenlane/eddy v0.1.0/go.mod h1:UvovGX5x0N9RdKk2Kb5CMbGziRUasARDy8xSEAT8aDs=
 github.com/theopenlane/entx v0.39.3 h1:pMQZBp5OuHMpQDp5nA8uJxOIbHwWmxFW4UThHVe0GWc=
 github.com/theopenlane/entx v0.39.3/go.mod h1:m9AW0rpCm/TIxiO3V5hY5voShKQvLZGt13fqifHPYPg=
-github.com/theopenlane/go-client v0.17.5 h1:wQoNQ6OhLlYWZbaMBZ6YCRnNVMEvEaxZx1L9Uc+Ep04=
-github.com/theopenlane/go-client v0.17.5/go.mod h1:/NUO+9EFhe/1DK71F6XNBUIYfTGkPjtCinyqjnyNRtI=
+github.com/theopenlane/go-client v0.18.5 h1:vboGv053xiyRI7oFXxMJPd1d3x9+aB2+1u7XSKOhKN4=
+github.com/theopenlane/go-client v0.18.5/go.mod h1:7cO9A9G/bjBdwX43Yy8pZMwEkfrdlWkQ55YLrIil7Nw=
 github.com/theopenlane/gqlgen-plugins v0.19.4 h1:kQGXyiev7tLTfv6ym2FmwZ/ImWi+XxAssCKXW6ODMys=
 github.com/theopenlane/gqlgen-plugins v0.19.4/go.mod h1:KMmpj9UomMMlIS3YvqueRi4jdFlbcLS4Frpbmhdb+ko=
 github.com/theopenlane/httpsling v0.3.0 h1:Bad0dGdqCqAB8UVDyVo+YCevzRvGHhmkK22F7T3pXtY=
