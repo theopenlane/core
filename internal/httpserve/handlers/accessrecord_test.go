@@ -84,6 +84,7 @@ func TestRequestAccessRecord(t *testing.T) {
 		SetOwnerID(suite.testUser1.OrganizationID).
 		Save(suite.testUser1.UserCtx)
 	assert.NilError(t, err)
+	t.Cleanup(func() { _ = suite.db.CustomDomain.DeleteOneID(customDomain.ID).Exec(internalCtx) })
 
 	tc, err := suite.db.TrustCenter.Create().
 		SetSlug("access-record-request").
