@@ -16,6 +16,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 )
@@ -312,6 +313,79 @@ func TestSwitchHandlerSSOSessionTFAEnforced(t *testing.T) {
 			assert.Check(t, is.Equal(tc.needsLogin, out.NeedsLogin))
 			assert.Check(t, is.Equal(!tc.needsLogin, out.NeedsTFA))
 			assert.Check(t, is.Equal("", out.AccessToken))
+		})
+	}
+}
+
+func TestDeleteOrganizationSessionEnforcement(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name            string
+		tfaRequired     bool
+		tfaEnabled      bool
+		ssoExempt       bool
+		noMembership    bool
+		expectedDefault bool
+	}{
+		{name: "sso required"},
+		{name: "sso required, exempt member", ssoExempt: true, expectedDefault: true},
+		{name: "tfa required, not set up", tfaRequired: true},
+		{name: "tfa required, set up", tfaRequired: true, tfaEnabled: true, expectedDefault: true},
+		{name: "not a direct member", noMembership: true},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			suite := suite.setupParallelTest(t)
+
+			var defaultOrgID string
+			if tc.tfaRequired {
+				owner := suite.userBuilderWithInput(context.Background(), &userInput{confirmedUser: true})
+				defaultOrgID = owner.OrganizationID
+
+				assert.NilError(t, suite.db.OrganizationSetting.Update().
+					Where(organizationsetting.OrganizationID(defaultOrgID)).
+					SetMultifactorAuthEnforced(true).
+					Exec(owner.UserCtx))
+			} else {
+				defaultOrgID = suite.ssoEnforcedOrg().ID
+			}
+
+			member := suite.userBuilderWithInput(context.Background(), &userInput{confirmedUser: true, tfaEnabled: tc.tfaEnabled})
+
+			setupCtx := auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(member.ID, defaultOrgID))
+			setupCtx = ent.NewContext(setupCtx, suite.db)
+
+			if !tc.noMembership {
+				assert.NilError(t, suite.db.OrgMembership.Create().SetInput(ent.CreateOrgMembershipInput{
+					OrganizationID: defaultOrgID,
+					UserID:         member.ID,
+					Role:           &enums.RoleMember,
+					SSOExempt:      &tc.ssoExempt,
+				}).Exec(setupCtx))
+			}
+
+			assert.NilError(t, suite.db.UserSetting.UpdateOneID(member.UserInfo.Edges.Setting.ID).
+				SetDefaultOrgID(defaultOrgID).
+				Exec(setupCtx))
+
+			deleteCtx := ent.NewContext(auth.NewTestContextWithOrgID(member.ID, member.OrganizationID), suite.db)
+			assert.NilError(t, suite.db.Organization.DeleteOneID(member.OrganizationID).Exec(deleteCtx))
+
+			ec, err := echocontext.EchoContextFromContext(deleteCtx)
+			assert.NilError(t, err)
+
+			response := http.Response{Header: ec.Response().Header()}
+			accessCookie, ok := cookieMap(response.Cookies())[auth.AccessTokenCookie]
+			assert.Assert(t, ok)
+
+			expectedOrgID := member.PersonalOrgID
+			if tc.expectedDefault {
+				expectedOrgID = defaultOrgID
+			}
+
+			assert.Check(t, is.Equal(expectedOrgID, accessTokenClaims(t, accessCookie.Value)["org"]))
 		})
 	}
 }
