@@ -5729,7 +5729,7 @@ var (
 				Unique:  true,
 				Columns: []*schema.Column{InvitesColumns[11], InvitesColumns[21]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "deleted_at is NULL and status not in ('INVITATION_ACCEPTED', 'INVITATION_DECLINED')",
+					Where: "deleted_at is NULL AND status != 'INVITATION_ACCEPTED' AND status != 'INVITATION_DECLINED'",
 				},
 			},
 		},

@@ -150,7 +150,7 @@ func (i Invite) Mixin() []ent.Mixin {
 func (Invite) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("recipient", ownerFieldName).
-			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL and status not in ('INVITATION_ACCEPTED', 'INVITATION_DECLINED')")),
+			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL AND status != 'INVITATION_ACCEPTED' AND status != 'INVITATION_DECLINED'")),
 	}
 }
 
