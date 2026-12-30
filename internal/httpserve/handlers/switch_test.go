@@ -318,7 +318,7 @@ func TestSwitchHandlerSSOSessionTFAEnforced(t *testing.T) {
 }
 
 func TestDeleteOrganizationSessionEnforcement(t *testing.T) {
-	suite := suite.setupParallelTest(t)
+	t.Parallel()
 
 	tests := []struct {
 		name            string
