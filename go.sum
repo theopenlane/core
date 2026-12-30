@@ -784,8 +784,8 @@ github.com/redis/go-redis/v9 v9.24.1 h1:WZ9a1QO2mkLFLYyQ1IPFvS4xBuCuZy9eXtIxppdj
 github.com/redis/go-redis/v9 v9.24.1/go.mod h1:ted97kpLnB4S2KJkTkw+7GzRjgkFnU909IIrksu+ut4=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
 github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec/go.mod h1:qqbHyh8v60DhA7CoWK5oRCqLrMHRGoxYCSS9EjAz6Eo=
-github.com/resend/resend-go/v4 v4.19.0 h1:FnLh9tgDGKDWkyCgPpbh6MPaP1XMeIbUZGz9Sxh0hgA=
-github.com/resend/resend-go/v4 v4.19.0/go.mod h1:96jCV9Fb2HoQAnPOgGXURcbBZxCtLrul8e5iwKJ/E/g=
+github.com/resend/resend-go/v4 v4.20.1 h1:XzvUY4w0ESR3CyCJOsvBKuZqb8Nl1oAbpRpYJ2qkDAM=
+github.com/resend/resend-go/v4 v4.20.1/go.mod h1:96jCV9Fb2HoQAnPOgGXURcbBZxCtLrul8e5iwKJ/E/g=
 github.com/riverqueue/river v0.51.3 h1:m6Kdzi0aaAbhVlLjKBsPwuxrm2GKqTRKwKJeoNHKnbg=
 github.com/riverqueue/river v0.51.3/go.mod h1:lLHIkj7fVnWUrcJhyZFZLeIOeN//PJEm/1D+gnTtZcc=
 github.com/riverqueue/river/riverdriver v0.51.3 h1:sbJ4GxSjnC/YHVYNfFx8/APBMCFhoOWE+FeWWP83mFo=
