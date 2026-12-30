@@ -293,6 +293,45 @@ func TestJoinRequest(t *testing.T) {
 		assert.Check(t, is.Len(pending(t, requester.UserInfo.Email), 1))
 	})
 
+	t.Run("declining keeps the request as declined and lets the user ask again", func(t *testing.T) {
+		rec := request(t, restricted.UserCtx)
+		assert.Assert(t, is.Equal(http.StatusCreated, rec.Code), rec.Body.String())
+
+		invites := pending(t, restricted.UserInfo.Email)
+		assert.Assert(t, is.Len(invites, 1))
+
+		memberCtx := ent.NewContext(auth.NewTestContextWithOrgID(member.ID, owner.OrganizationID), suite.db)
+		approverCtx := ent.NewContext(owner.UserCtx, suite.db)
+
+		err := suite.db.Invite.UpdateOneID(invites[0].ID).SetStatus(enums.InvitationDeclined).Exec(memberCtx)
+		assert.Check(t, err != nil)
+		assert.Check(t, is.Len(pending(t, restricted.UserInfo.Email), 1))
+
+		err = suite.db.Invite.UpdateOneID(invites[0].ID).SetStatus(enums.InvitationDeclined).Exec(approverCtx)
+		assert.NilError(t, err)
+
+		declined, err := suite.db.Invite.Query().Where(invite.ID(invites[0].ID)).Only(ownerCtx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.InvitationDeclined, declined.Status))
+		assert.Check(t, is.Len(pending(t, restricted.UserInfo.Email), 0))
+		assert.Check(t, !isMember(t, restricted.ID))
+
+		err = suite.db.Invite.UpdateOneID(invites[0].ID).SetStatus(enums.InvitationDeclined).Exec(approverCtx)
+		assert.ErrorIs(t, err, hooks.ErrInviteNotPending)
+
+		err = suite.db.Invite.UpdateOneID(invites[0].ID).SetStatus(enums.InvitationAccepted).Exec(approverCtx)
+		assert.ErrorIs(t, err, hooks.ErrInviteNotPending)
+		assert.Check(t, !isMember(t, restricted.ID))
+
+		listed := joinable(t, restricted.UserCtx)
+		assert.Assert(t, is.Len(listed.Organizations, 1))
+		assert.Check(t, !listed.Organizations[0].Requested)
+
+		rec = request(t, restricted.UserCtx)
+		assert.Check(t, is.Equal(http.StatusCreated, rec.Code), rec.Body.String())
+		assert.Check(t, is.Len(pending(t, restricted.UserInfo.Email), 1))
+	})
+
 	t.Run("approval adds the requester and records who approved", func(t *testing.T) {
 		invites := pending(t, requester.UserInfo.Email)
 		assert.Assert(t, is.Len(invites, 1))

@@ -176,7 +176,7 @@ const DefaultStatus enums.InviteStatus = "INVITATION_SENT"
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s enums.InviteStatus) error {
 	switch s.String() {
-	case "INVITATION_SENT", "APPROVAL_REQUIRED", "INVITATION_ACCEPTED", "INVITATION_EXPIRED":
+	case "INVITATION_SENT", "APPROVAL_REQUIRED", "INVITATION_ACCEPTED", "INVITATION_EXPIRED", "INVITATION_DECLINED":
 		return nil
 	default:
 		return fmt.Errorf("invite: invalid enum value for status field: %q", s)

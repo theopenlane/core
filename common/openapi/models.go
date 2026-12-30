@@ -1239,6 +1239,8 @@ type WebauthnBeginRegistrationResponse struct {
 	*protocol.CredentialCreation
 	// Session is the session value
 	Session string `json:"session,omitempty"`
+	// NeedsLogin is set when the user must confirm their own credentials to continue
+	NeedsLogin bool `json:"needs_login,omitempty"`
 }
 
 // ExampleResponse returns an example WebauthnBeginRegistrationResponse for OpenAPI documentation

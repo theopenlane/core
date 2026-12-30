@@ -46,7 +46,10 @@ func (h *Handler) BeginWebauthnRegistration(ctx echo.Context) error {
 	}
 
 	if caller.SSOOrganizationID != "" {
-		return h.Forbidden(ctx, auth.ErrSSOSessionRestricted)
+		return h.Success(ctx, &models.WebauthnBeginRegistrationResponse{
+			Reply:      rout.Reply{Success: true},
+			NeedsLogin: true,
+		})
 	}
 
 	entUser, _, err := h.getUserByID(reqCtx, caller.SubjectID)

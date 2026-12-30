@@ -215,6 +215,12 @@ func HookInviteAccepted() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.InviteFunc(func(ctx context.Context, m *generated.InviteMutation) (generated.Value, error) {
 			status, ok := m.Status()
+			if ok && status == enums.InvitationDeclined {
+				if err := requirePendingInvite(ctx, m); err != nil {
+					return nil, err
+				}
+			}
+
 			if !ok || status != enums.InvitationAccepted {
 				// nothing to do here
 				return next.Mutate(ctx, m)
@@ -402,6 +408,24 @@ func HookInviteAccepted() ent.Hook {
 			return retValue, err
 		})
 	}, ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne)
+}
+
+// requirePendingInvite rejects declining an invitation that was already accepted or declined
+func requirePendingInvite(ctx context.Context, m *generated.InviteMutation) error {
+	id, _ := m.ID()
+
+	pending, err := m.Client().Invite.Query().
+		Where(invite.ID(id), invite.StatusIn(PendingInviteStatuses...)).
+		Exist(ctx)
+	if err != nil {
+		return err
+	}
+
+	if !pending {
+		return ErrInviteNotPending
+	}
+
+	return nil
 }
 
 // validateCanCreateInvite checks if the mutation is for a personal org and denies if true or

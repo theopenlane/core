@@ -206,6 +206,8 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.BadRequest(ctx, err)
 	}
 
+	h.clearAuthFlowCookies(ctx.Response().Writer, "state", "nonce")
+
 	// some providers (e.g. Entra ID) omit email_verified, so only an explicit false is rejected
 	if _, ok := tokens.IDTokenClaims.Claims["email_verified"]; ok && !bool(tokens.IDTokenClaims.EmailVerified) {
 		metrics.RecordLogin(false)
@@ -227,7 +229,7 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 			return err
 		}
 
-		h.clearAuthFlowCookies(ctx.Response().Writer, "state", "nonce", "organization_id")
+		h.clearAuthFlowCookies(ctx.Response().Writer, "organization_id")
 
 		return h.Success(ctx, rout.Reply{Success: true})
 	}
@@ -342,8 +344,12 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 
 	switch {
 	case entUser.Edges.Setting.IsTfaEnabled:
+		h.clearAuthFlowCookies(ctx.Response().Writer, "organization_id")
+
 		return h.startTFAAuthentication(ctx, pendingRequest)
 	case orgStatus.OrgTFAEnforced:
+		h.clearAuthFlowCookies(ctx.Response().Writer, "organization_id")
+
 		return h.startTFAEnrollment(ctx, entUser, pendingRequest)
 	}
 

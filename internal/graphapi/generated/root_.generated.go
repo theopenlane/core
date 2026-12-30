@@ -100899,6 +100899,7 @@ enum InviteInviteStatus @goModel(model: "github.com/theopenlane/core/common/enum
   APPROVAL_REQUIRED
   INVITATION_ACCEPTED
   INVITATION_EXPIRED
+  INVITATION_DECLINED
 }
 """
 Ordering options for Invite connections

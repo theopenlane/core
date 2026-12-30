@@ -41,8 +41,6 @@ func consoleOutput(e any) error {
 		}
 
 		e = nodes
-	case *graphclient.CreateOrgMembership:
-		e = v.CreateOrgMembership.OrgMembership
 	case *graphclient.UpdateOrgMembership:
 		e = v.UpdateOrgMembership.OrgMembership
 	case *graphclient.DeleteOrgMembership:

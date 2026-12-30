@@ -59,6 +59,7 @@ func TestBeginWebauthnRegistration(t *testing.T) {
 		email        string
 		ctx          context.Context
 		expectedCode int
+		needsLogin   bool
 	}{
 		{
 			name:         "authenticated user registers own passkey",
@@ -117,10 +118,11 @@ func TestBeginWebauthnRegistration(t *testing.T) {
 			expectedCode: http.StatusUnauthorized,
 		},
 		{
-			name:         "sso session cannot register a passkey",
+			name:         "sso session must confirm its login before registering a passkey",
 			email:        existingUser.UserInfo.Email,
 			ctx:          auth.WithCallerSSOOrganization(existingUser.UserCtx, existingUser.OrganizationID),
-			expectedCode: http.StatusForbidden,
+			expectedCode: http.StatusOK,
+			needsLogin:   true,
 		},
 	}
 
@@ -143,8 +145,9 @@ func TestBeginWebauthnRegistration(t *testing.T) {
 
 			var out models.WebauthnBeginRegistrationResponse
 			assert.NilError(t, json.NewDecoder(recorder.Body).Decode(&out))
-			assert.Assert(t, out.CredentialCreation != nil)
-			assert.Assert(t, len(out.Session) > 0)
+			assert.Check(t, is.Equal(tc.needsLogin, out.NeedsLogin))
+			assert.Check(t, is.Equal(tc.needsLogin, out.CredentialCreation == nil))
+			assert.Check(t, is.Equal(tc.needsLogin, out.Session == ""))
 		})
 	}
 
