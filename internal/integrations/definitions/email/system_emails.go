@@ -19,6 +19,9 @@ import (
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
+// visitorSignInCodeSubject is the subject of the trust center visitor sign-in code email
+const visitorSignInCodeSubject = "Your trust center sign-in code"
+
 // defaultHeader returns the standard header block used by all system emails
 func defaultHeader(cfg RuntimeEmailConfig) render.HeaderBlock {
 	if cfg.HeaderLogoURL == "" {
@@ -261,6 +264,15 @@ type OrgDeletionNoticeEmail struct {
 	BillingURL string `json:"billingURL,omitempty" jsonschema:"description=Billing link the button points at"`
 }
 
+// VisitorSignInCodeEmail is the input for the verification code a trust center visitor signs in to an application with
+type VisitorSignInCodeEmail struct {
+	RecipientInfo
+	// Code is the verification code the visitor enters on the sign-in page
+	Code string `json:"code" jsonschema:"required,description=Verification code"`
+	// ExpiresInMinutes is how long the code stays valid
+	ExpiresInMinutes int `json:"expires_in_minutes" jsonschema:"required,description=Minutes until the code expires"`
+}
+
 // ShareLinkCodeEmail is the input for the share link verification code sent to a recipient-bound share
 type ShareLinkCodeEmail struct {
 	RecipientInfo
@@ -317,6 +329,7 @@ var (
 	OrgDeletionNoticeOp    = types.OperationPayloadOf[OrgDeletionNoticeEmail]()             //nolint:revive
 	TCNDAApprovalRequestOp = types.OperationPayloadOf[TrustCenterNDAApprovalRequestEmail]() //nolint:revive
 	ShareLinkCodeOp        = types.OperationPayloadOf[ShareLinkCodeEmail]()                 //nolint:revive
+	VisitorSignInCodeOp    = types.OperationPayloadOf[VisitorSignInCodeEmail]()             //nolint:revive
 	ShareLinkOp            = types.OperationPayloadOf[ShareLinkEmail]()                     //nolint:revive
 )
 
@@ -823,6 +836,25 @@ var _ = RegisterEmailOperation(Operation[OrgDeletionNoticeEmail]{
 	},
 })
 
+var _ = RegisterEmailOperation(Operation[VisitorSignInCodeEmail]{
+	Op: VisitorSignInCodeOp, Theme: baseTheme,
+	Description: "System email delivering the verification code a trust center visitor signs in with",
+	Subject: func(_ RuntimeEmailConfig, _ VisitorSignInCodeEmail) string {
+		return visitorSignInCodeSubject
+	},
+	Build: func(cfg RuntimeEmailConfig, req VisitorSignInCodeEmail) render.ContentBody {
+		return verificationCodeBody(cfg, req.Code, req.ExpiresInMinutes, MessageContent{
+			Preheader: visitorSignInCodeSubject,
+			Title:     "Verify your email address",
+			// the application's name is left out, since anyone can register one and choose the text
+			Intros: []string{
+				"Enter the code below on the sign-in page to connect your AI assistant to trust centers.",
+				"Only enter this code if you started the connection. Never share it with anyone.",
+			},
+		})
+	},
+})
+
 var shareLinkCodeEmail = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
 	Op: ShareLinkCodeOp, Theme: baseTheme,
 	Description: "System email delivering the verification code for a share link bound to the recipient's email address",
@@ -830,7 +862,7 @@ var shareLinkCodeEmail = RegisterEmailOperation(Operation[ShareLinkCodeEmail]{
 		return defaultShareLinkCodeContent(req).Subject
 	},
 	Build: func(cfg RuntimeEmailConfig, req ShareLinkCodeEmail) render.ContentBody {
-		return shareLinkCodeBody(cfg, req, defaultShareLinkCodeContent(req))
+		return verificationCodeBody(cfg, req.Code, req.ExpiresInMinutes, defaultShareLinkCodeContent(req))
 	},
 })
 

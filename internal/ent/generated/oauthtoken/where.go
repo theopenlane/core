@@ -146,6 +146,31 @@ func OauthGrantID(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldOauthGrantID, v))
 }
 
+// OauthVisitorID applies equality check predicate on the "oauth_visitor_id" field. It's identical to OauthVisitorIDEQ.
+func OauthVisitorID(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldOauthVisitorID, v))
+}
+
+// VisitorEmail applies equality check predicate on the "visitor_email" field. It's identical to VisitorEmailEQ.
+func VisitorEmail(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldVisitorEmail, v))
+}
+
+// CodeHash applies equality check predicate on the "code_hash" field. It's identical to CodeHashEQ.
+func CodeHash(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldCodeHash, v))
+}
+
+// CodeExpiresAt applies equality check predicate on the "code_expires_at" field. It's identical to CodeExpiresAtEQ.
+func CodeExpiresAt(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldCodeExpiresAt, v))
+}
+
+// CodeAttempts applies equality check predicate on the "code_attempts" field. It's identical to CodeAttemptsEQ.
+func CodeAttempts(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldCodeAttempts, v))
+}
+
 // ParentTokenID applies equality check predicate on the "parent_token_id" field. It's identical to ParentTokenIDEQ.
 func ParentTokenID(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldParentTokenID, v))
@@ -1251,6 +1276,296 @@ func OauthGrantIDContainsFold(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldContainsFold(FieldOauthGrantID, v))
 }
 
+// OauthVisitorIDEQ applies the EQ predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDNEQ applies the NEQ predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDNEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDIn applies the In predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldOauthVisitorID, vs...))
+}
+
+// OauthVisitorIDNotIn applies the NotIn predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDNotIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldOauthVisitorID, vs...))
+}
+
+// OauthVisitorIDGT applies the GT predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDGT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDGTE applies the GTE predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDGTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDLT applies the LT predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDLT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDLTE applies the LTE predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDLTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDContains applies the Contains predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDContains(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContains(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDHasPrefix applies the HasPrefix predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDHasPrefix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasPrefix(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDHasSuffix applies the HasSuffix predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDHasSuffix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasSuffix(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDIsNil applies the IsNil predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDIsNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIsNull(FieldOauthVisitorID))
+}
+
+// OauthVisitorIDNotNil applies the NotNil predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDNotNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotNull(FieldOauthVisitorID))
+}
+
+// OauthVisitorIDEqualFold applies the EqualFold predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDEqualFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEqualFold(FieldOauthVisitorID, v))
+}
+
+// OauthVisitorIDContainsFold applies the ContainsFold predicate on the "oauth_visitor_id" field.
+func OauthVisitorIDContainsFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContainsFold(FieldOauthVisitorID, v))
+}
+
+// VisitorEmailEQ applies the EQ predicate on the "visitor_email" field.
+func VisitorEmailEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldVisitorEmail, v))
+}
+
+// VisitorEmailNEQ applies the NEQ predicate on the "visitor_email" field.
+func VisitorEmailNEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldVisitorEmail, v))
+}
+
+// VisitorEmailIn applies the In predicate on the "visitor_email" field.
+func VisitorEmailIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldVisitorEmail, vs...))
+}
+
+// VisitorEmailNotIn applies the NotIn predicate on the "visitor_email" field.
+func VisitorEmailNotIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldVisitorEmail, vs...))
+}
+
+// VisitorEmailGT applies the GT predicate on the "visitor_email" field.
+func VisitorEmailGT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldVisitorEmail, v))
+}
+
+// VisitorEmailGTE applies the GTE predicate on the "visitor_email" field.
+func VisitorEmailGTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldVisitorEmail, v))
+}
+
+// VisitorEmailLT applies the LT predicate on the "visitor_email" field.
+func VisitorEmailLT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldVisitorEmail, v))
+}
+
+// VisitorEmailLTE applies the LTE predicate on the "visitor_email" field.
+func VisitorEmailLTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldVisitorEmail, v))
+}
+
+// VisitorEmailContains applies the Contains predicate on the "visitor_email" field.
+func VisitorEmailContains(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContains(FieldVisitorEmail, v))
+}
+
+// VisitorEmailHasPrefix applies the HasPrefix predicate on the "visitor_email" field.
+func VisitorEmailHasPrefix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasPrefix(FieldVisitorEmail, v))
+}
+
+// VisitorEmailHasSuffix applies the HasSuffix predicate on the "visitor_email" field.
+func VisitorEmailHasSuffix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasSuffix(FieldVisitorEmail, v))
+}
+
+// VisitorEmailIsNil applies the IsNil predicate on the "visitor_email" field.
+func VisitorEmailIsNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIsNull(FieldVisitorEmail))
+}
+
+// VisitorEmailNotNil applies the NotNil predicate on the "visitor_email" field.
+func VisitorEmailNotNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotNull(FieldVisitorEmail))
+}
+
+// VisitorEmailEqualFold applies the EqualFold predicate on the "visitor_email" field.
+func VisitorEmailEqualFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEqualFold(FieldVisitorEmail, v))
+}
+
+// VisitorEmailContainsFold applies the ContainsFold predicate on the "visitor_email" field.
+func VisitorEmailContainsFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContainsFold(FieldVisitorEmail, v))
+}
+
+// CodeHashEQ applies the EQ predicate on the "code_hash" field.
+func CodeHashEQ(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldCodeHash, v))
+}
+
+// CodeHashNEQ applies the NEQ predicate on the "code_hash" field.
+func CodeHashNEQ(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldCodeHash, v))
+}
+
+// CodeHashIn applies the In predicate on the "code_hash" field.
+func CodeHashIn(vs ...[]byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldCodeHash, vs...))
+}
+
+// CodeHashNotIn applies the NotIn predicate on the "code_hash" field.
+func CodeHashNotIn(vs ...[]byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldCodeHash, vs...))
+}
+
+// CodeHashGT applies the GT predicate on the "code_hash" field.
+func CodeHashGT(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldCodeHash, v))
+}
+
+// CodeHashGTE applies the GTE predicate on the "code_hash" field.
+func CodeHashGTE(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldCodeHash, v))
+}
+
+// CodeHashLT applies the LT predicate on the "code_hash" field.
+func CodeHashLT(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldCodeHash, v))
+}
+
+// CodeHashLTE applies the LTE predicate on the "code_hash" field.
+func CodeHashLTE(v []byte) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldCodeHash, v))
+}
+
+// CodeHashIsNil applies the IsNil predicate on the "code_hash" field.
+func CodeHashIsNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIsNull(FieldCodeHash))
+}
+
+// CodeHashNotNil applies the NotNil predicate on the "code_hash" field.
+func CodeHashNotNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotNull(FieldCodeHash))
+}
+
+// CodeExpiresAtEQ applies the EQ predicate on the "code_expires_at" field.
+func CodeExpiresAtEQ(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldCodeExpiresAt, v))
+}
+
+// CodeExpiresAtNEQ applies the NEQ predicate on the "code_expires_at" field.
+func CodeExpiresAtNEQ(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldCodeExpiresAt, v))
+}
+
+// CodeExpiresAtIn applies the In predicate on the "code_expires_at" field.
+func CodeExpiresAtIn(vs ...time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldCodeExpiresAt, vs...))
+}
+
+// CodeExpiresAtNotIn applies the NotIn predicate on the "code_expires_at" field.
+func CodeExpiresAtNotIn(vs ...time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldCodeExpiresAt, vs...))
+}
+
+// CodeExpiresAtGT applies the GT predicate on the "code_expires_at" field.
+func CodeExpiresAtGT(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldCodeExpiresAt, v))
+}
+
+// CodeExpiresAtGTE applies the GTE predicate on the "code_expires_at" field.
+func CodeExpiresAtGTE(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldCodeExpiresAt, v))
+}
+
+// CodeExpiresAtLT applies the LT predicate on the "code_expires_at" field.
+func CodeExpiresAtLT(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldCodeExpiresAt, v))
+}
+
+// CodeExpiresAtLTE applies the LTE predicate on the "code_expires_at" field.
+func CodeExpiresAtLTE(v time.Time) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldCodeExpiresAt, v))
+}
+
+// CodeExpiresAtIsNil applies the IsNil predicate on the "code_expires_at" field.
+func CodeExpiresAtIsNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIsNull(FieldCodeExpiresAt))
+}
+
+// CodeExpiresAtNotNil applies the NotNil predicate on the "code_expires_at" field.
+func CodeExpiresAtNotNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotNull(FieldCodeExpiresAt))
+}
+
+// CodeAttemptsEQ applies the EQ predicate on the "code_attempts" field.
+func CodeAttemptsEQ(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldCodeAttempts, v))
+}
+
+// CodeAttemptsNEQ applies the NEQ predicate on the "code_attempts" field.
+func CodeAttemptsNEQ(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldCodeAttempts, v))
+}
+
+// CodeAttemptsIn applies the In predicate on the "code_attempts" field.
+func CodeAttemptsIn(vs ...int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldCodeAttempts, vs...))
+}
+
+// CodeAttemptsNotIn applies the NotIn predicate on the "code_attempts" field.
+func CodeAttemptsNotIn(vs ...int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldCodeAttempts, vs...))
+}
+
+// CodeAttemptsGT applies the GT predicate on the "code_attempts" field.
+func CodeAttemptsGT(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldCodeAttempts, v))
+}
+
+// CodeAttemptsGTE applies the GTE predicate on the "code_attempts" field.
+func CodeAttemptsGTE(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldCodeAttempts, v))
+}
+
+// CodeAttemptsLT applies the LT predicate on the "code_attempts" field.
+func CodeAttemptsLT(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldCodeAttempts, v))
+}
+
+// CodeAttemptsLTE applies the LTE predicate on the "code_attempts" field.
+func CodeAttemptsLTE(v int) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldCodeAttempts, v))
+}
+
 // ParentTokenIDEQ applies the EQ predicate on the "parent_token_id" field.
 func ParentTokenIDEQ(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldParentTokenID, v))
@@ -1341,6 +1656,29 @@ func HasOauthGrant() predicate.OauthToken {
 func HasOauthGrantWith(preds ...predicate.OauthGrant) predicate.OauthToken {
 	return predicate.OauthToken(func(s *sql.Selector) {
 		step := newOauthGrantStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasOauthVisitor applies the HasEdge predicate on the "oauth_visitor" edge.
+func HasOauthVisitor() predicate.OauthToken {
+	return predicate.OauthToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, OauthVisitorTable, OauthVisitorColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasOauthVisitorWith applies the HasEdge predicate on the "oauth_visitor" edge with a given conditions (other predicates).
+func HasOauthVisitorWith(preds ...predicate.OauthVisitor) predicate.OauthToken {
+	return predicate.OauthToken(func(s *sql.Selector) {
+		step := newOauthVisitorStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

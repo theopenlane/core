@@ -92330,6 +92330,11 @@ func (_q *TrustCenterSettingQuery) collectField(ctx context.Context, oneNode boo
 				selectedFields = append(selectedFields, trustcentersetting.FieldDisableDefaultDomain)
 				fieldSeen[trustcentersetting.FieldDisableDefaultDomain] = struct{}{}
 			}
+		case "aiConnectorEnabled":
+			if _, ok := fieldSeen[trustcentersetting.FieldAiConnectorEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersetting.FieldAiConnectorEnabled)
+				fieldSeen[trustcentersetting.FieldAiConnectorEnabled] = struct{}{}
+			}
 		case "id":
 		case "__typename":
 		default:

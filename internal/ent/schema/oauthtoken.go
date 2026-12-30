@@ -95,6 +95,23 @@ func (OauthToken) Fields() []ent.Field {
 		field.String("oauth_grant_id").
 			Comment("the grant the token was issued under, empty for pending requests").
 			Optional(),
+		field.String("oauth_visitor_id").
+			Comment("the trust center visitor connection the token was issued under, never set together with a grant").
+			Optional(),
+		field.String("visitor_email").
+			Comment("for a pending visitor REQUEST, the unverified email address the current verification code was sent to").
+			Optional(),
+		field.Bytes("code_hash").
+			Comment("for a pending visitor REQUEST, the sha256 of the current verification code").
+			Sensitive().
+			Optional(),
+		field.Time("code_expires_at").
+			Comment("for a pending visitor REQUEST, when the current verification code stops being accepted").
+			Optional().
+			Nillable(),
+		field.Int("code_attempts").
+			Comment("for a pending visitor REQUEST, the number of verification attempts across every code sent").
+			Default(0),
 		field.String("parent_token_id").
 			Comment("the access token this one was exchanged from, so revoking the parent revokes it too").
 			Optional().
@@ -110,6 +127,11 @@ func (t OauthToken) Edges() []ent.Edge {
 			edgeSchema: OauthGrant{},
 			field:      "oauth_grant_id",
 		}),
+		uniqueEdgeFrom(&edgeDefinition{
+			fromSchema: t,
+			edgeSchema: OauthVisitor{},
+			field:      "oauth_visitor_id",
+		}),
 	}
 }
 
@@ -117,6 +139,7 @@ func (t OauthToken) Edges() []ent.Edge {
 func (OauthToken) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("oauth_grant_id", "kind"),
+		index.Fields("oauth_visitor_id", "kind"),
 		index.Fields("expires_at"),
 		index.Fields("parent_token_id"),
 	}

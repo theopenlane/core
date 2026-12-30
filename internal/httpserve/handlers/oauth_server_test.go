@@ -425,6 +425,9 @@ func TestCheckOAuthAccessClients(t *testing.T) {
 	registeredOnly := testOAuthServerConfig
 	registeredOnly.RegisteredClientsOnly = true
 
+	withVisitorApp := testOAuthServerConfig
+	withVisitorApp.Apps = map[string]oauthserver.App{"trustcenter": {Resource: "https://trust.example.com/mcp", VisitorSignInURL: "https://trust.example.com/connect"}}
+
 	testCases := []struct {
 		name     string
 		config   oauthserver.Config
@@ -463,6 +466,13 @@ func TestCheckOAuthAccessClients(t *testing.T) {
 			config:   registeredOnly,
 			clientID: testPartnerClientID,
 			resource: testAPIResource,
+		},
+		{
+			name:     "visitor app rejects users and organizations",
+			config:   withVisitorApp,
+			clientID: testUnregisteredClientID,
+			resource: "https://trust.example.com/mcp",
+			expected: handlers.ErrOAuthVisitorApp,
 		},
 	}
 

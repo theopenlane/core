@@ -6436,8 +6436,13 @@ var (
 		{Name: "resource", Type: field.TypeString, Nullable: true},
 		{Name: "scopes", Type: field.TypeJSON, Nullable: true},
 		{Name: "user_id", Type: field.TypeString, Nullable: true},
+		{Name: "visitor_email", Type: field.TypeString, Nullable: true},
+		{Name: "code_hash", Type: field.TypeBytes, Nullable: true},
+		{Name: "code_expires_at", Type: field.TypeTime, Nullable: true},
+		{Name: "code_attempts", Type: field.TypeInt, Default: 0},
 		{Name: "parent_token_id", Type: field.TypeString, Nullable: true},
 		{Name: "oauth_grant_id", Type: field.TypeString, Nullable: true},
+		{Name: "oauth_visitor_id", Type: field.TypeString, Nullable: true},
 	}
 	// OauthTokensTable holds the schema information for the "oauth_tokens" table.
 	OauthTokensTable = &schema.Table{
@@ -6447,8 +6452,14 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "oauth_tokens_oauth_grants_oauth_tokens",
-				Columns:    []*schema.Column{OauthTokensColumns[19]},
+				Columns:    []*schema.Column{OauthTokensColumns[23]},
 				RefColumns: []*schema.Column{OauthGrantsColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "oauth_tokens_oauth_visitors_oauth_tokens",
+				Columns:    []*schema.Column{OauthTokensColumns[24]},
+				RefColumns: []*schema.Column{OauthVisitorsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -6456,7 +6467,12 @@ var (
 			{
 				Name:    "oauthtoken_oauth_grant_id_kind",
 				Unique:  false,
-				Columns: []*schema.Column{OauthTokensColumns[19], OauthTokensColumns[6]},
+				Columns: []*schema.Column{OauthTokensColumns[23], OauthTokensColumns[6]},
+			},
+			{
+				Name:    "oauthtoken_oauth_visitor_id_kind",
+				Unique:  false,
+				Columns: []*schema.Column{OauthTokensColumns[24], OauthTokensColumns[6]},
 			},
 			{
 				Name:    "oauthtoken_expires_at",
@@ -6466,7 +6482,36 @@ var (
 			{
 				Name:    "oauthtoken_parent_token_id",
 				Unique:  false,
-				Columns: []*schema.Column{OauthTokensColumns[18]},
+				Columns: []*schema.Column{OauthTokensColumns[22]},
+			},
+		},
+	}
+	// OauthVisitorsColumns holds the columns for the "oauth_visitors" table.
+	OauthVisitorsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "email", Type: field.TypeString},
+		{Name: "client_id", Type: field.TypeString},
+		{Name: "client_name", Type: field.TypeString},
+		{Name: "revoked_at", Type: field.TypeTime, Nullable: true},
+	}
+	// OauthVisitorsTable holds the schema information for the "oauth_visitors" table.
+	OauthVisitorsTable = &schema.Table{
+		Name:       "oauth_visitors",
+		Columns:    OauthVisitorsColumns,
+		PrimaryKey: []*schema.Column{OauthVisitorsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "oauthvisitor_client_id_email",
+				Unique:  true,
+				Columns: []*schema.Column{OauthVisitorsColumns[7], OauthVisitorsColumns[6]},
+				Annotation: &entsql.IndexAnnotation{
+					Where: "revoked_at is NULL",
+				},
 			},
 		},
 	}
@@ -10042,6 +10087,7 @@ var (
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
 		{Name: "auto_approval_rules", Type: field.TypeJSON, Nullable: true},
 		{Name: "disable_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
+		{Name: "ai_connector_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "logo_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "favicon_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "hero_image_local_file_id", Type: field.TypeString, Nullable: true},
@@ -10056,31 +10102,31 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "trust_center_settings_files_logo_file",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[37]},
-				RefColumns: []*schema.Column{FilesColumns[0]},
-				OnDelete:   schema.SetNull,
-			},
-			{
-				Symbol:     "trust_center_settings_files_favicon_file",
 				Columns:    []*schema.Column{TrustCenterSettingsColumns[38]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "trust_center_settings_files_hero_image_file",
+				Symbol:     "trust_center_settings_files_favicon_file",
 				Columns:    []*schema.Column{TrustCenterSettingsColumns[39]},
 				RefColumns: []*schema.Column{FilesColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
-				Symbol:     "trust_center_settings_groups_nda_approver_group",
+				Symbol:     "trust_center_settings_files_hero_image_file",
 				Columns:    []*schema.Column{TrustCenterSettingsColumns[40]},
+				RefColumns: []*schema.Column{FilesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "trust_center_settings_groups_nda_approver_group",
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[41]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "trust_center_settings_groups_access_approver_group",
-				Columns:    []*schema.Column{TrustCenterSettingsColumns[41]},
+				Columns:    []*schema.Column{TrustCenterSettingsColumns[42]},
 				RefColumns: []*schema.Column{GroupsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -10089,27 +10135,27 @@ var (
 			{
 				Name:    "trust_center_setting_logo_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[37]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[38]},
 			},
 			{
 				Name:    "trust_center_setting_favicon_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[38]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[39]},
 			},
 			{
 				Name:    "trust_center_setting_hero_image_local_file_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[39]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[40]},
 			},
 			{
 				Name:    "trust_center_setting_nda_approver_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[40]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[41]},
 			},
 			{
 				Name:    "trust_center_setting_access_approver_group_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{TrustCenterSettingsColumns[41]},
+				Columns: []*schema.Column{TrustCenterSettingsColumns[42]},
 			},
 			{
 				Name:    "trustcentersetting_trust_center_id_environment",
@@ -17926,6 +17972,7 @@ var (
 		NotificationTemplatesTable,
 		OauthGrantsTable,
 		OauthTokensTable,
+		OauthVisitorsTable,
 		OnboardingsTable,
 		OrgMembershipsTable,
 		OrgModulesTable,
@@ -18627,6 +18674,7 @@ func init() {
 	OauthGrantsTable.ForeignKeys[0].RefTable = UsersTable
 	OauthGrantsTable.ForeignKeys[1].RefTable = OrganizationsTable
 	OauthTokensTable.ForeignKeys[0].RefTable = OauthGrantsTable
+	OauthTokensTable.ForeignKeys[1].RefTable = OauthVisitorsTable
 	OnboardingsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrgMembershipsTable.ForeignKeys[0].RefTable = OrganizationsTable
 	OrgMembershipsTable.ForeignKeys[1].RefTable = UsersTable

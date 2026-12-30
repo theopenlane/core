@@ -597,6 +597,20 @@ func (_c *TrustCenterSettingCreate) SetNillableDisableDefaultDomain(v *bool) *Tr
 	return _c
 }
 
+// SetAiConnectorEnabled sets the "ai_connector_enabled" field.
+func (_c *TrustCenterSettingCreate) SetAiConnectorEnabled(v bool) *TrustCenterSettingCreate {
+	_c.mutation.SetAiConnectorEnabled(v)
+	return _c
+}
+
+// SetNillableAiConnectorEnabled sets the "ai_connector_enabled" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableAiConnectorEnabled(v *bool) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetAiConnectorEnabled(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *TrustCenterSettingCreate) SetID(v string) *TrustCenterSettingCreate {
 	_c.mutation.SetID(v)
@@ -798,6 +812,10 @@ func (_c *TrustCenterSettingCreate) defaults() error {
 	if _, ok := _c.mutation.DisableDefaultDomain(); !ok {
 		v := trustcentersetting.DefaultDisableDefaultDomain
 		_c.mutation.SetDisableDefaultDomain(v)
+	}
+	if _, ok := _c.mutation.AiConnectorEnabled(); !ok {
+		v := trustcentersetting.DefaultAiConnectorEnabled
+		_c.mutation.SetAiConnectorEnabled(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if trustcentersetting.DefaultID == nil {
@@ -1074,6 +1092,10 @@ func (_c *TrustCenterSettingCreate) createSpec() (*TrustCenterSetting, *sqlgraph
 	if value, ok := _c.mutation.DisableDefaultDomain(); ok {
 		_spec.SetField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool, value)
 		_node.DisableDefaultDomain = value
+	}
+	if value, ok := _c.mutation.AiConnectorEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldAiConnectorEnabled, field.TypeBool, value)
+		_node.AiConnectorEnabled = value
 	}
 	if nodes := _c.mutation.BlockedGroupsIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

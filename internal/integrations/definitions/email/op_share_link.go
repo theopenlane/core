@@ -171,7 +171,7 @@ var shareLinkCodeAccess = RegisterEmailOperation(Operation[ShareLinkCodeAccessRe
 		return req.Subject
 	},
 	Build: func(cfg RuntimeEmailConfig, req ShareLinkCodeAccessRequest) render.ContentBody {
-		return shareLinkCodeBody(customShareLinkConfig(cfg, req.BrandOverrides), req.ShareLinkCodeEmail, req.MessageContent)
+		return verificationCodeBody(customShareLinkConfig(cfg, req.BrandOverrides), req.Code, req.ExpiresInMinutes, req.MessageContent)
 	},
 	Config: func(cfg RuntimeEmailConfig, req ShareLinkCodeAccessRequest) RuntimeEmailConfig {
 		return customShareLinkConfig(cfg, req.BrandOverrides)
@@ -197,16 +197,16 @@ func shareLinkBody(cfg RuntimeEmailConfig, req ShareLinkEmail, content MessageCo
 	}
 }
 
-// shareLinkCodeBody builds the verification code email body from the content, always showing the code and how long it lasts
-func shareLinkCodeBody(cfg RuntimeEmailConfig, req ShareLinkCodeEmail, content MessageContent) render.ContentBody {
+// verificationCodeBody builds a verification code email body from the content, always showing the code and how long it lasts
+func verificationCodeBody(cfg RuntimeEmailConfig, code string, expiresInMinutes int, content MessageContent) render.ContentBody {
 	return render.ContentBody{
 		Preheader: content.Preheader,
 		Header:    defaultHeader(cfg),
 		Title:     content.Title,
 		Intros:    render.IntrosBlock{Paragraphs: content.Intros},
 		Actions: []render.Action{{
-			Instructions: "This code expires in " + strconv.Itoa(req.ExpiresInMinutes) + " minutes. If you did not request it, you can ignore this email.",
-			InviteCode:   req.Code,
+			Instructions: "This code expires in " + strconv.Itoa(expiresInMinutes) + " minutes. If you did not request it, you can ignore this email.",
+			InviteCode:   code,
 		}},
 	}
 }

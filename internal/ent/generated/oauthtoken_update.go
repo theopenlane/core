@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -161,9 +162,107 @@ func (_u *OauthTokenUpdate) ClearOauthGrantID() *OauthTokenUpdate {
 	return _u
 }
 
+// SetOauthVisitorID sets the "oauth_visitor_id" field.
+func (_u *OauthTokenUpdate) SetOauthVisitorID(v string) *OauthTokenUpdate {
+	_u.mutation.SetOauthVisitorID(v)
+	return _u
+}
+
+// SetNillableOauthVisitorID sets the "oauth_visitor_id" field if the given value is not nil.
+func (_u *OauthTokenUpdate) SetNillableOauthVisitorID(v *string) *OauthTokenUpdate {
+	if v != nil {
+		_u.SetOauthVisitorID(*v)
+	}
+	return _u
+}
+
+// ClearOauthVisitorID clears the value of the "oauth_visitor_id" field.
+func (_u *OauthTokenUpdate) ClearOauthVisitorID() *OauthTokenUpdate {
+	_u.mutation.ClearOauthVisitorID()
+	return _u
+}
+
+// SetVisitorEmail sets the "visitor_email" field.
+func (_u *OauthTokenUpdate) SetVisitorEmail(v string) *OauthTokenUpdate {
+	_u.mutation.SetVisitorEmail(v)
+	return _u
+}
+
+// SetNillableVisitorEmail sets the "visitor_email" field if the given value is not nil.
+func (_u *OauthTokenUpdate) SetNillableVisitorEmail(v *string) *OauthTokenUpdate {
+	if v != nil {
+		_u.SetVisitorEmail(*v)
+	}
+	return _u
+}
+
+// ClearVisitorEmail clears the value of the "visitor_email" field.
+func (_u *OauthTokenUpdate) ClearVisitorEmail() *OauthTokenUpdate {
+	_u.mutation.ClearVisitorEmail()
+	return _u
+}
+
+// SetCodeHash sets the "code_hash" field.
+func (_u *OauthTokenUpdate) SetCodeHash(v []byte) *OauthTokenUpdate {
+	_u.mutation.SetCodeHash(v)
+	return _u
+}
+
+// ClearCodeHash clears the value of the "code_hash" field.
+func (_u *OauthTokenUpdate) ClearCodeHash() *OauthTokenUpdate {
+	_u.mutation.ClearCodeHash()
+	return _u
+}
+
+// SetCodeExpiresAt sets the "code_expires_at" field.
+func (_u *OauthTokenUpdate) SetCodeExpiresAt(v time.Time) *OauthTokenUpdate {
+	_u.mutation.SetCodeExpiresAt(v)
+	return _u
+}
+
+// SetNillableCodeExpiresAt sets the "code_expires_at" field if the given value is not nil.
+func (_u *OauthTokenUpdate) SetNillableCodeExpiresAt(v *time.Time) *OauthTokenUpdate {
+	if v != nil {
+		_u.SetCodeExpiresAt(*v)
+	}
+	return _u
+}
+
+// ClearCodeExpiresAt clears the value of the "code_expires_at" field.
+func (_u *OauthTokenUpdate) ClearCodeExpiresAt() *OauthTokenUpdate {
+	_u.mutation.ClearCodeExpiresAt()
+	return _u
+}
+
+// SetCodeAttempts sets the "code_attempts" field.
+func (_u *OauthTokenUpdate) SetCodeAttempts(v int) *OauthTokenUpdate {
+	_u.mutation.ResetCodeAttempts()
+	_u.mutation.SetCodeAttempts(v)
+	return _u
+}
+
+// SetNillableCodeAttempts sets the "code_attempts" field if the given value is not nil.
+func (_u *OauthTokenUpdate) SetNillableCodeAttempts(v *int) *OauthTokenUpdate {
+	if v != nil {
+		_u.SetCodeAttempts(*v)
+	}
+	return _u
+}
+
+// AddCodeAttempts adds value to the "code_attempts" field.
+func (_u *OauthTokenUpdate) AddCodeAttempts(v int) *OauthTokenUpdate {
+	_u.mutation.AddCodeAttempts(v)
+	return _u
+}
+
 // SetOauthGrant sets the "oauth_grant" edge to the OauthGrant entity.
 func (_u *OauthTokenUpdate) SetOauthGrant(v *OauthGrant) *OauthTokenUpdate {
 	return _u.SetOauthGrantID(v.ID)
+}
+
+// SetOauthVisitor sets the "oauth_visitor" edge to the OauthVisitor entity.
+func (_u *OauthTokenUpdate) SetOauthVisitor(v *OauthVisitor) *OauthTokenUpdate {
+	return _u.SetOauthVisitorID(v.ID)
 }
 
 // Mutation returns the OauthTokenMutation object of the builder.
@@ -174,6 +273,12 @@ func (_u *OauthTokenUpdate) Mutation() *OauthTokenMutation {
 // ClearOauthGrant clears the "oauth_grant" edge to the OauthGrant entity.
 func (_u *OauthTokenUpdate) ClearOauthGrant() *OauthTokenUpdate {
 	_u.mutation.ClearOauthGrant()
+	return _u
+}
+
+// ClearOauthVisitor clears the "oauth_visitor" edge to the OauthVisitor entity.
+func (_u *OauthTokenUpdate) ClearOauthVisitor() *OauthTokenUpdate {
+	_u.mutation.ClearOauthVisitor()
 	return _u
 }
 
@@ -293,6 +398,30 @@ func (_u *OauthTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if _u.mutation.UserIDCleared() {
 		_spec.ClearField(oauthtoken.FieldUserID, field.TypeString)
 	}
+	if value, ok := _u.mutation.VisitorEmail(); ok {
+		_spec.SetField(oauthtoken.FieldVisitorEmail, field.TypeString, value)
+	}
+	if _u.mutation.VisitorEmailCleared() {
+		_spec.ClearField(oauthtoken.FieldVisitorEmail, field.TypeString)
+	}
+	if value, ok := _u.mutation.CodeHash(); ok {
+		_spec.SetField(oauthtoken.FieldCodeHash, field.TypeBytes, value)
+	}
+	if _u.mutation.CodeHashCleared() {
+		_spec.ClearField(oauthtoken.FieldCodeHash, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.CodeExpiresAt(); ok {
+		_spec.SetField(oauthtoken.FieldCodeExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.CodeExpiresAtCleared() {
+		_spec.ClearField(oauthtoken.FieldCodeExpiresAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.CodeAttempts(); ok {
+		_spec.SetField(oauthtoken.FieldCodeAttempts, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedCodeAttempts(); ok {
+		_spec.AddField(oauthtoken.FieldCodeAttempts, field.TypeInt, value)
+	}
 	if _u.mutation.ParentTokenIDCleared() {
 		_spec.ClearField(oauthtoken.FieldParentTokenID, field.TypeString)
 	}
@@ -318,6 +447,35 @@ func (_u *OauthTokenUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(oauthgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OauthVisitorCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   oauthtoken.OauthVisitorTable,
+			Columns: []string{oauthtoken.OauthVisitorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthvisitor.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OauthVisitorIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   oauthtoken.OauthVisitorTable,
+			Columns: []string{oauthtoken.OauthVisitorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthvisitor.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -477,9 +635,107 @@ func (_u *OauthTokenUpdateOne) ClearOauthGrantID() *OauthTokenUpdateOne {
 	return _u
 }
 
+// SetOauthVisitorID sets the "oauth_visitor_id" field.
+func (_u *OauthTokenUpdateOne) SetOauthVisitorID(v string) *OauthTokenUpdateOne {
+	_u.mutation.SetOauthVisitorID(v)
+	return _u
+}
+
+// SetNillableOauthVisitorID sets the "oauth_visitor_id" field if the given value is not nil.
+func (_u *OauthTokenUpdateOne) SetNillableOauthVisitorID(v *string) *OauthTokenUpdateOne {
+	if v != nil {
+		_u.SetOauthVisitorID(*v)
+	}
+	return _u
+}
+
+// ClearOauthVisitorID clears the value of the "oauth_visitor_id" field.
+func (_u *OauthTokenUpdateOne) ClearOauthVisitorID() *OauthTokenUpdateOne {
+	_u.mutation.ClearOauthVisitorID()
+	return _u
+}
+
+// SetVisitorEmail sets the "visitor_email" field.
+func (_u *OauthTokenUpdateOne) SetVisitorEmail(v string) *OauthTokenUpdateOne {
+	_u.mutation.SetVisitorEmail(v)
+	return _u
+}
+
+// SetNillableVisitorEmail sets the "visitor_email" field if the given value is not nil.
+func (_u *OauthTokenUpdateOne) SetNillableVisitorEmail(v *string) *OauthTokenUpdateOne {
+	if v != nil {
+		_u.SetVisitorEmail(*v)
+	}
+	return _u
+}
+
+// ClearVisitorEmail clears the value of the "visitor_email" field.
+func (_u *OauthTokenUpdateOne) ClearVisitorEmail() *OauthTokenUpdateOne {
+	_u.mutation.ClearVisitorEmail()
+	return _u
+}
+
+// SetCodeHash sets the "code_hash" field.
+func (_u *OauthTokenUpdateOne) SetCodeHash(v []byte) *OauthTokenUpdateOne {
+	_u.mutation.SetCodeHash(v)
+	return _u
+}
+
+// ClearCodeHash clears the value of the "code_hash" field.
+func (_u *OauthTokenUpdateOne) ClearCodeHash() *OauthTokenUpdateOne {
+	_u.mutation.ClearCodeHash()
+	return _u
+}
+
+// SetCodeExpiresAt sets the "code_expires_at" field.
+func (_u *OauthTokenUpdateOne) SetCodeExpiresAt(v time.Time) *OauthTokenUpdateOne {
+	_u.mutation.SetCodeExpiresAt(v)
+	return _u
+}
+
+// SetNillableCodeExpiresAt sets the "code_expires_at" field if the given value is not nil.
+func (_u *OauthTokenUpdateOne) SetNillableCodeExpiresAt(v *time.Time) *OauthTokenUpdateOne {
+	if v != nil {
+		_u.SetCodeExpiresAt(*v)
+	}
+	return _u
+}
+
+// ClearCodeExpiresAt clears the value of the "code_expires_at" field.
+func (_u *OauthTokenUpdateOne) ClearCodeExpiresAt() *OauthTokenUpdateOne {
+	_u.mutation.ClearCodeExpiresAt()
+	return _u
+}
+
+// SetCodeAttempts sets the "code_attempts" field.
+func (_u *OauthTokenUpdateOne) SetCodeAttempts(v int) *OauthTokenUpdateOne {
+	_u.mutation.ResetCodeAttempts()
+	_u.mutation.SetCodeAttempts(v)
+	return _u
+}
+
+// SetNillableCodeAttempts sets the "code_attempts" field if the given value is not nil.
+func (_u *OauthTokenUpdateOne) SetNillableCodeAttempts(v *int) *OauthTokenUpdateOne {
+	if v != nil {
+		_u.SetCodeAttempts(*v)
+	}
+	return _u
+}
+
+// AddCodeAttempts adds value to the "code_attempts" field.
+func (_u *OauthTokenUpdateOne) AddCodeAttempts(v int) *OauthTokenUpdateOne {
+	_u.mutation.AddCodeAttempts(v)
+	return _u
+}
+
 // SetOauthGrant sets the "oauth_grant" edge to the OauthGrant entity.
 func (_u *OauthTokenUpdateOne) SetOauthGrant(v *OauthGrant) *OauthTokenUpdateOne {
 	return _u.SetOauthGrantID(v.ID)
+}
+
+// SetOauthVisitor sets the "oauth_visitor" edge to the OauthVisitor entity.
+func (_u *OauthTokenUpdateOne) SetOauthVisitor(v *OauthVisitor) *OauthTokenUpdateOne {
+	return _u.SetOauthVisitorID(v.ID)
 }
 
 // Mutation returns the OauthTokenMutation object of the builder.
@@ -490,6 +746,12 @@ func (_u *OauthTokenUpdateOne) Mutation() *OauthTokenMutation {
 // ClearOauthGrant clears the "oauth_grant" edge to the OauthGrant entity.
 func (_u *OauthTokenUpdateOne) ClearOauthGrant() *OauthTokenUpdateOne {
 	_u.mutation.ClearOauthGrant()
+	return _u
+}
+
+// ClearOauthVisitor clears the "oauth_visitor" edge to the OauthVisitor entity.
+func (_u *OauthTokenUpdateOne) ClearOauthVisitor() *OauthTokenUpdateOne {
+	_u.mutation.ClearOauthVisitor()
 	return _u
 }
 
@@ -639,6 +901,30 @@ func (_u *OauthTokenUpdateOne) sqlSave(ctx context.Context) (_node *OauthToken, 
 	if _u.mutation.UserIDCleared() {
 		_spec.ClearField(oauthtoken.FieldUserID, field.TypeString)
 	}
+	if value, ok := _u.mutation.VisitorEmail(); ok {
+		_spec.SetField(oauthtoken.FieldVisitorEmail, field.TypeString, value)
+	}
+	if _u.mutation.VisitorEmailCleared() {
+		_spec.ClearField(oauthtoken.FieldVisitorEmail, field.TypeString)
+	}
+	if value, ok := _u.mutation.CodeHash(); ok {
+		_spec.SetField(oauthtoken.FieldCodeHash, field.TypeBytes, value)
+	}
+	if _u.mutation.CodeHashCleared() {
+		_spec.ClearField(oauthtoken.FieldCodeHash, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.CodeExpiresAt(); ok {
+		_spec.SetField(oauthtoken.FieldCodeExpiresAt, field.TypeTime, value)
+	}
+	if _u.mutation.CodeExpiresAtCleared() {
+		_spec.ClearField(oauthtoken.FieldCodeExpiresAt, field.TypeTime)
+	}
+	if value, ok := _u.mutation.CodeAttempts(); ok {
+		_spec.SetField(oauthtoken.FieldCodeAttempts, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.AddedCodeAttempts(); ok {
+		_spec.AddField(oauthtoken.FieldCodeAttempts, field.TypeInt, value)
+	}
 	if _u.mutation.ParentTokenIDCleared() {
 		_spec.ClearField(oauthtoken.FieldParentTokenID, field.TypeString)
 	}
@@ -664,6 +950,35 @@ func (_u *OauthTokenUpdateOne) sqlSave(ctx context.Context) (_node *OauthToken, 
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(oauthgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OauthVisitorCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   oauthtoken.OauthVisitorTable,
+			Columns: []string{oauthtoken.OauthVisitorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthvisitor.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OauthVisitorIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   oauthtoken.OauthVisitorTable,
+			Columns: []string{oauthtoken.OauthVisitorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthvisitor.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

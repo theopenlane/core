@@ -61,6 +61,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
@@ -642,6 +643,33 @@ func OauthGrantEdgeCleanup(ctx context.Context, id string) error {
 func OauthTokenEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
+func OauthVisitorEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	{
+		ids, err := FromContext(ctx).OauthToken.Query().Where(oauthtoken.HasOauthVisitorWith(oauthvisitor.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying oauthtoken ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := OauthTokenEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up oauthtoken edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).OauthToken.Query().Where((oauthtoken.HasOauthVisitorWith(oauthvisitor.ID(id)))).Exist(ctx); err == nil && exists {
+		if oauthtokenCount, err := FromContext(ctx).OauthToken.Delete().Where(oauthtoken.HasOauthVisitorWith(oauthvisitor.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", oauthtokenCount).Msg("error deleting oauthtoken")
+			return err
+		}
+	}
 
 	return nil
 }
@@ -3602,6 +3630,7 @@ func init() {
 	edgeCleanups["NotificationTemplate"] = NotificationTemplateEdgeCleanup
 	edgeCleanups["OauthGrant"] = OauthGrantEdgeCleanup
 	edgeCleanups["OauthToken"] = OauthTokenEdgeCleanup
+	edgeCleanups["OauthVisitor"] = OauthVisitorEdgeCleanup
 	edgeCleanups["Onboarding"] = OnboardingEdgeCleanup
 	edgeCleanups["OrgMembership"] = OrgMembershipEdgeCleanup
 	edgeCleanups["OrgModule"] = OrgModuleEdgeCleanup

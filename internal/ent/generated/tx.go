@@ -120,6 +120,8 @@ type Tx struct {
 	OauthGrant *OauthGrantClient
 	// OauthToken is the client for interacting with the OauthToken builders.
 	OauthToken *OauthTokenClient
+	// OauthVisitor is the client for interacting with the OauthVisitor builders.
+	OauthVisitor *OauthVisitorClient
 	// Onboarding is the client for interacting with the Onboarding builders.
 	Onboarding *OnboardingClient
 	// OrgMembership is the client for interacting with the OrgMembership builders.
@@ -417,6 +419,7 @@ func (tx *Tx) init() {
 	tx.NotificationTemplate = NewNotificationTemplateClient(tx.config)
 	tx.OauthGrant = NewOauthGrantClient(tx.config)
 	tx.OauthToken = NewOauthTokenClient(tx.config)
+	tx.OauthVisitor = NewOauthVisitorClient(tx.config)
 	tx.Onboarding = NewOnboardingClient(tx.config)
 	tx.OrgMembership = NewOrgMembershipClient(tx.config)
 	tx.OrgModule = NewOrgModuleClient(tx.config)

@@ -4,9 +4,12 @@ import (
 	"crypto/subtle"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
+
+	iamoauth "github.com/theopenlane/iam/oauthserver"
 
 	"github.com/theopenlane/core/common/models"
 )
@@ -24,6 +27,14 @@ var (
 	ErrAppExchangeNeedsSecret = errors.New("auth.oauthserver.apps entries with exchangeto need an introspectionsecret")
 	// ErrAppUnknownExchangeTarget is returned when exchangeto names an app that isn't configured
 	ErrAppUnknownExchangeTarget = errors.New("auth.oauthserver.apps exchangeto can only name apps under auth.oauthserver.apps")
+	// ErrAppVisitorNeedsSecret is returned when a visitor app has no introspection secret to authenticate its resource server
+	ErrAppVisitorNeedsSecret = errors.New("auth.oauthserver.apps entries with a visitorsigninurl need an introspectionsecret")
+	// ErrAppVisitorSignInURL is returned when a visitor app's sign-in page isn't an absolute https URL
+	ErrAppVisitorSignInURL = errors.New("auth.oauthserver.apps visitorsigninurl must be an absolute https URL, http is only allowed on localhost")
+	// ErrAppVisitorExchange is returned when a visitor app has an exchangeto or is named in another app's
+	ErrAppVisitorExchange = errors.New("auth.oauthserver.apps entries with a visitorsigninurl can't exchange tokens with other apps")
+	// ErrAppVisitorAPI is returned when the API app is a visitor app, which would let visitor tokens call the API
+	ErrAppVisitorAPI = errors.New("auth.oauthserver.apiapp can't have a visitorsigninurl")
 	// ErrAPIAppMissing is returned when apps are configured but apiapp isn't one of them
 	ErrAPIAppMissing = errors.New("auth.oauthserver.apiapp must name an app under auth.oauthserver.apps")
 	// ErrClientNoClientID is returned when an auth.oauthserver.clients entry has no clientid
@@ -60,12 +71,19 @@ type App struct {
 	IntrospectionSecret string `json:"introspectionsecret" koanf:"introspectionsecret" sensitive:"true"`
 	// ExchangeTo are the names of the apps the application's resource server may exchange its tokens for, authenticated by the introspection secret
 	ExchangeTo []string `json:"exchangeto" koanf:"exchangeto"`
+	// VisitorSignInURL is the page where trust center visitors sign in with a verified email, set only on apps for visitors without an Openlane account
+	VisitorSignInURL string `json:"visitorsigninurl" koanf:"visitorsigninurl"`
 	// DisplayName is the name shown in the console, empty keeps the app out of the console list
 	DisplayName string `json:"displayname" koanf:"displayname"`
 	// Description is the summary shown in the console
 	Description string `json:"description" koanf:"description"`
 	// IconURL is the logo shown in the console
 	IconURL string `json:"iconurl" koanf:"iconurl"`
+}
+
+// ForVisitors reports whether the application is for trust center visitors instead of Openlane users
+func (a App) ForVisitors() bool {
+	return a.VisitorSignInURL != ""
 }
 
 // Client is a known application that connects through the OAuth server, listed for the console
@@ -90,6 +108,10 @@ var appNamePattern = regexp.MustCompile(`^[a-z0-9]+$`)
 
 // Validate checks the apps and clients are consistent, so a misconfigured server fails at startup instead of on a request
 func (c Config) Validate() error {
+	if c.Apps[c.APIApp].ForVisitors() {
+		return fmt.Errorf("%w: %q", ErrAppVisitorAPI, c.APIApp)
+	}
+
 	if err := c.validateApps(); err != nil {
 		return err
 	}
@@ -136,14 +158,49 @@ func (c Config) validateApps() error {
 			return fmt.Errorf("%w: %q", ErrAppExchangeNeedsSecret, name)
 		}
 
+		if err := app.validateVisitors(); err != nil {
+			return fmt.Errorf("%w: %q", err, name)
+		}
+
 		for _, target := range app.ExchangeTo {
-			if _, ok := c.Apps[target]; !ok {
+			targetApp, ok := c.Apps[target]
+			if !ok {
 				return fmt.Errorf("%w: %q names %q", ErrAppUnknownExchangeTarget, name, target)
+			}
+
+			if targetApp.ForVisitors() {
+				return fmt.Errorf("%w: %q names %q", ErrAppVisitorExchange, name, target)
 			}
 		}
 	}
 
 	return nil
+}
+
+// validateVisitors checks a visitor app has a safe sign-in page, can authenticate its resource server, and can't trade its tokens for another app's
+func (a App) validateVisitors() error {
+	switch {
+	case !a.ForVisitors():
+		return nil
+	case !validSignInURL(a.VisitorSignInURL):
+		return ErrAppVisitorSignInURL
+	case a.IntrospectionSecret == "":
+		return ErrAppVisitorNeedsSecret
+	case len(a.ExchangeTo) > 0:
+		return ErrAppVisitorExchange
+	default:
+		return nil
+	}
+}
+
+// validSignInURL reports whether a sign-in page is an absolute https URL, or http on a loopback host for local development
+func validSignInURL(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.Hostname() == "" {
+		return false
+	}
+
+	return u.Scheme == "https" || (u.Scheme == "http" && iamoauth.IsLoopbackHost(u.Hostname()))
 }
 
 // validateClients checks every client has a unique clientid and only names configured apps

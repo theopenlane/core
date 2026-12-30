@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 
 	"github.com/theopenlane/logx"
@@ -22,13 +23,14 @@ import (
 // OauthTokenQuery is the builder for querying OauthToken entities.
 type OauthTokenQuery struct {
 	config
-	ctx            *QueryContext
-	order          []oauthtoken.OrderOption
-	inters         []Interceptor
-	predicates     []predicate.OauthToken
-	withOauthGrant *OauthGrantQuery
-	loadTotal      []func(context.Context, []*OauthToken) error
-	modifiers      []func(*sql.Selector)
+	ctx              *QueryContext
+	order            []oauthtoken.OrderOption
+	inters           []Interceptor
+	predicates       []predicate.OauthToken
+	withOauthGrant   *OauthGrantQuery
+	withOauthVisitor *OauthVisitorQuery
+	loadTotal        []func(context.Context, []*OauthToken) error
+	modifiers        []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
@@ -80,6 +82,28 @@ func (_q *OauthTokenQuery) QueryOauthGrant() *OauthGrantQuery {
 			sqlgraph.From(oauthtoken.Table, oauthtoken.FieldID, selector),
 			sqlgraph.To(oauthgrant.Table, oauthgrant.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, oauthtoken.OauthGrantTable, oauthtoken.OauthGrantColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOauthVisitor chains the current query on the "oauth_visitor" edge.
+func (_q *OauthTokenQuery) QueryOauthVisitor() *OauthVisitorQuery {
+	query := (&OauthVisitorClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(oauthtoken.Table, oauthtoken.FieldID, selector),
+			sqlgraph.To(oauthvisitor.Table, oauthvisitor.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, oauthtoken.OauthVisitorTable, oauthtoken.OauthVisitorColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -274,12 +298,13 @@ func (_q *OauthTokenQuery) Clone() *OauthTokenQuery {
 		return nil
 	}
 	return &OauthTokenQuery{
-		config:         _q.config,
-		ctx:            _q.ctx.Clone(),
-		order:          append([]oauthtoken.OrderOption{}, _q.order...),
-		inters:         append([]Interceptor{}, _q.inters...),
-		predicates:     append([]predicate.OauthToken{}, _q.predicates...),
-		withOauthGrant: _q.withOauthGrant.Clone(),
+		config:           _q.config,
+		ctx:              _q.ctx.Clone(),
+		order:            append([]oauthtoken.OrderOption{}, _q.order...),
+		inters:           append([]Interceptor{}, _q.inters...),
+		predicates:       append([]predicate.OauthToken{}, _q.predicates...),
+		withOauthGrant:   _q.withOauthGrant.Clone(),
+		withOauthVisitor: _q.withOauthVisitor.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -295,6 +320,17 @@ func (_q *OauthTokenQuery) WithOauthGrant(opts ...func(*OauthGrantQuery)) *Oauth
 		opt(query)
 	}
 	_q.withOauthGrant = query
+	return _q
+}
+
+// WithOauthVisitor tells the query-builder to eager-load the nodes that are connected to
+// the "oauth_visitor" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OauthTokenQuery) WithOauthVisitor(opts ...func(*OauthVisitorQuery)) *OauthTokenQuery {
+	query := (&OauthVisitorClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOauthVisitor = query
 	return _q
 }
 
@@ -382,8 +418,9 @@ func (_q *OauthTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*O
 	var (
 		nodes       = []*OauthToken{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withOauthGrant != nil,
+			_q.withOauthVisitor != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -410,6 +447,12 @@ func (_q *OauthTokenQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*O
 	if query := _q.withOauthGrant; query != nil {
 		if err := _q.loadOauthGrant(ctx, query, nodes, nil,
 			func(n *OauthToken, e *OauthGrant) { n.Edges.OauthGrant = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOauthVisitor; query != nil {
+		if err := _q.loadOauthVisitor(ctx, query, nodes, nil,
+			func(n *OauthToken, e *OauthVisitor) { n.Edges.OauthVisitor = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -450,6 +493,35 @@ func (_q *OauthTokenQuery) loadOauthGrant(ctx context.Context, query *OauthGrant
 	}
 	return nil
 }
+func (_q *OauthTokenQuery) loadOauthVisitor(ctx context.Context, query *OauthVisitorQuery, nodes []*OauthToken, init func(*OauthToken), assign func(*OauthToken, *OauthVisitor)) error {
+	ids := make([]string, 0, len(nodes))
+	nodeids := make(map[string][]*OauthToken)
+	for i := range nodes {
+		fk := nodes[i].OauthVisitorID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(oauthvisitor.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "oauth_visitor_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
 func (_q *OauthTokenQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
@@ -481,6 +553,9 @@ func (_q *OauthTokenQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withOauthGrant != nil {
 			_spec.Node.AddColumnOnce(oauthtoken.FieldOauthGrantID)
+		}
+		if _q.withOauthVisitor != nil {
+			_spec.Node.AddColumnOnce(oauthtoken.FieldOauthVisitorID)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

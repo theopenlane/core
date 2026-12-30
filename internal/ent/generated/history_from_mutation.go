@@ -27020,6 +27020,10 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetDisableDefaultDomain(disableDefaultDomain)
 	}
 
+	if aiConnectorEnabled, exists := m.AiConnectorEnabled(); exists {
+		create = create.SetAiConnectorEnabled(aiConnectorEnabled)
+	}
+
 	_, err := create.Save(ctx)
 
 	return err
@@ -27300,6 +27304,12 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain)
 		}
 
+		if aiConnectorEnabled, exists := m.AiConnectorEnabled(); exists {
+			create = create.SetAiConnectorEnabled(aiConnectorEnabled)
+		} else {
+			create = create.SetAiConnectorEnabled(trustcentersetting.AiConnectorEnabled)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -27379,6 +27389,7 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetEnableAutoApproval(trustcentersetting.EnableAutoApproval).
 			SetAutoApprovalRules(trustcentersetting.AutoApprovalRules).
 			SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain).
+			SetAiConnectorEnabled(trustcentersetting.AiConnectorEnabled).
 			Save(ctx)
 		if err != nil {
 			return err

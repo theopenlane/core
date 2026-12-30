@@ -43,6 +43,8 @@ var (
 	ErrOAuthClientNotRegistered = errors.New("this application is not registered with Openlane")
 	// ErrOAuthClientNotAllowed is returned when a registered client requests a resource it isn't registered for
 	ErrOAuthClientNotAllowed = errors.New("this application isn't allowed to access the requested resource")
+	// ErrOAuthVisitorApp is returned when an Openlane user or organization tries to connect an application that is only for trust center visitors
+	ErrOAuthVisitorApp = errors.New("this application is only for trust center visitors")
 	// ErrIntegrationsNotEnabled is returned when the integrations runtime is not configured on this server
 	ErrIntegrationsNotEnabled = errors.New("integrations are not enabled")
 	// ErrCredentialRequiresAuthFlow is returned when credentials are posted for a connection that is configured through its auth flow

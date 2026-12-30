@@ -73,6 +73,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -260,6 +261,8 @@ type Client struct {
 	OauthGrant *OauthGrantClient
 	// OauthToken is the client for interacting with the OauthToken builders.
 	OauthToken *OauthTokenClient
+	// OauthVisitor is the client for interacting with the OauthVisitor builders.
+	OauthVisitor *OauthVisitorClient
 	// Onboarding is the client for interacting with the Onboarding builders.
 	Onboarding *OnboardingClient
 	// OrgMembership is the client for interacting with the OrgMembership builders.
@@ -446,6 +449,7 @@ func (c *Client) init() {
 	c.NotificationTemplate = NewNotificationTemplateClient(c.config)
 	c.OauthGrant = NewOauthGrantClient(c.config)
 	c.OauthToken = NewOauthTokenClient(c.config)
+	c.OauthVisitor = NewOauthVisitorClient(c.config)
 	c.Onboarding = NewOnboardingClient(c.config)
 	c.OrgMembership = NewOrgMembershipClient(c.config)
 	c.OrgModule = NewOrgModuleClient(c.config)
@@ -754,6 +758,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		NotificationTemplate:        NewNotificationTemplateClient(cfg),
 		OauthGrant:                  NewOauthGrantClient(cfg),
 		OauthToken:                  NewOauthTokenClient(cfg),
+		OauthVisitor:                NewOauthVisitorClient(cfg),
 		Onboarding:                  NewOnboardingClient(cfg),
 		OrgMembership:               NewOrgMembershipClient(cfg),
 		OrgModule:                   NewOrgModuleClient(cfg),
@@ -883,6 +888,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		NotificationTemplate:        NewNotificationTemplateClient(cfg),
 		OauthGrant:                  NewOauthGrantClient(cfg),
 		OauthToken:                  NewOauthTokenClient(cfg),
+		OauthVisitor:                NewOauthVisitorClient(cfg),
 		Onboarding:                  NewOnboardingClient(cfg),
 		OrgMembership:               NewOrgMembershipClient(cfg),
 		OrgModule:                   NewOrgModuleClient(cfg),
@@ -980,8 +986,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.IntegrationRun, c.IntegrationWebhook, c.InternalPolicy, c.Invite,
 		c.MappableDomain, c.MappedControl, c.Narrative, c.Note, c.Notification,
 		c.NotificationPreference, c.NotificationTemplate, c.OauthGrant, c.OauthToken,
-		c.Onboarding, c.OrgMembership, c.OrgModule, c.OrgPrice, c.OrgProduct,
-		c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
+		c.OauthVisitor, c.Onboarding, c.OrgMembership, c.OrgModule, c.OrgPrice,
+		c.OrgProduct, c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
 		c.OrganizationSetting, c.PasswordResetToken, c.PersonalAccessToken, c.Platform,
 		c.Procedure, c.Program, c.ProgramMembership, c.Remediation, c.Report,
 		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.ShareLink,
@@ -1015,8 +1021,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.IntegrationRun, c.IntegrationWebhook, c.InternalPolicy, c.Invite,
 		c.MappableDomain, c.MappedControl, c.Narrative, c.Note, c.Notification,
 		c.NotificationPreference, c.NotificationTemplate, c.OauthGrant, c.OauthToken,
-		c.Onboarding, c.OrgMembership, c.OrgModule, c.OrgPrice, c.OrgProduct,
-		c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
+		c.OauthVisitor, c.Onboarding, c.OrgMembership, c.OrgModule, c.OrgPrice,
+		c.OrgProduct, c.OrgSubscription, c.Organization, c.OrganizationBrandingSetting,
 		c.OrganizationSetting, c.PasswordResetToken, c.PersonalAccessToken, c.Platform,
 		c.Procedure, c.Program, c.ProgramMembership, c.Remediation, c.Report,
 		c.ReportMembership, c.Review, c.Risk, c.SLADefinition, c.Scan, c.ShareLink,
@@ -1221,6 +1227,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.OauthGrant.mutate(ctx, m)
 	case *OauthTokenMutation:
 		return c.OauthToken.mutate(ctx, m)
+	case *OauthVisitorMutation:
+		return c.OauthVisitor.mutate(ctx, m)
 	case *OnboardingMutation:
 		return c.Onboarding.mutate(ctx, m)
 	case *OrgMembershipMutation:
@@ -19031,6 +19039,22 @@ func (c *OauthTokenClient) QueryOauthGrant(_m *OauthToken) *OauthGrantQuery {
 	return query
 }
 
+// QueryOauthVisitor queries the oauth_visitor edge of a OauthToken.
+func (c *OauthTokenClient) QueryOauthVisitor(_m *OauthToken) *OauthVisitorQuery {
+	query := (&OauthVisitorClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(oauthtoken.Table, oauthtoken.FieldID, id),
+			sqlgraph.To(oauthvisitor.Table, oauthvisitor.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, oauthtoken.OauthVisitorTable, oauthtoken.OauthVisitorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *OauthTokenClient) Hooks() []Hook {
 	hooks := c.hooks.OauthToken
@@ -19054,6 +19078,156 @@ func (c *OauthTokenClient) mutate(ctx context.Context, m *OauthTokenMutation) (V
 		return (&OauthTokenDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("generated: unknown OauthToken mutation op: %q", m.Op())
+	}
+}
+
+// OauthVisitorClient is a client for the OauthVisitor schema.
+type OauthVisitorClient struct {
+	config
+}
+
+// NewOauthVisitorClient returns a client for the OauthVisitor from the given config.
+func NewOauthVisitorClient(c config) *OauthVisitorClient {
+	return &OauthVisitorClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `oauthvisitor.Hooks(f(g(h())))`.
+func (c *OauthVisitorClient) Use(hooks ...Hook) {
+	c.hooks.OauthVisitor = append(c.hooks.OauthVisitor, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `oauthvisitor.Intercept(f(g(h())))`.
+func (c *OauthVisitorClient) Intercept(interceptors ...Interceptor) {
+	c.inters.OauthVisitor = append(c.inters.OauthVisitor, interceptors...)
+}
+
+// Create returns a builder for creating a OauthVisitor entity.
+func (c *OauthVisitorClient) Create() *OauthVisitorCreate {
+	mutation := newOauthVisitorMutation(c.config, OpCreate)
+	return &OauthVisitorCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of OauthVisitor entities.
+func (c *OauthVisitorClient) CreateBulk(builders ...*OauthVisitorCreate) *OauthVisitorCreateBulk {
+	return &OauthVisitorCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *OauthVisitorClient) MapCreateBulk(slice any, setFunc func(*OauthVisitorCreate, int)) *OauthVisitorCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &OauthVisitorCreateBulk{err: fmt.Errorf("calling to OauthVisitorClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*OauthVisitorCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &OauthVisitorCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for OauthVisitor.
+func (c *OauthVisitorClient) Update() *OauthVisitorUpdate {
+	mutation := newOauthVisitorMutation(c.config, OpUpdate)
+	return &OauthVisitorUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *OauthVisitorClient) UpdateOne(_m *OauthVisitor) *OauthVisitorUpdateOne {
+	mutation := newOauthVisitorMutation(c.config, OpUpdateOne, withOauthVisitor(_m))
+	return &OauthVisitorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *OauthVisitorClient) UpdateOneID(id string) *OauthVisitorUpdateOne {
+	mutation := newOauthVisitorMutation(c.config, OpUpdateOne, withOauthVisitorID(id))
+	return &OauthVisitorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for OauthVisitor.
+func (c *OauthVisitorClient) Delete() *OauthVisitorDelete {
+	mutation := newOauthVisitorMutation(c.config, OpDelete)
+	return &OauthVisitorDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *OauthVisitorClient) DeleteOne(_m *OauthVisitor) *OauthVisitorDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *OauthVisitorClient) DeleteOneID(id string) *OauthVisitorDeleteOne {
+	builder := c.Delete().Where(oauthvisitor.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &OauthVisitorDeleteOne{builder}
+}
+
+// Query returns a query builder for OauthVisitor.
+func (c *OauthVisitorClient) Query() *OauthVisitorQuery {
+	return &OauthVisitorQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeOauthVisitor},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a OauthVisitor entity by its id.
+func (c *OauthVisitorClient) Get(ctx context.Context, id string) (*OauthVisitor, error) {
+	return c.Query().Where(oauthvisitor.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *OauthVisitorClient) GetX(ctx context.Context, id string) *OauthVisitor {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryOauthTokens queries the oauth_tokens edge of a OauthVisitor.
+func (c *OauthVisitorClient) QueryOauthTokens(_m *OauthVisitor) *OauthTokenQuery {
+	query := (&OauthTokenClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(oauthvisitor.Table, oauthvisitor.FieldID, id),
+			sqlgraph.To(oauthtoken.Table, oauthtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, oauthvisitor.OauthTokensTable, oauthvisitor.OauthTokensColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *OauthVisitorClient) Hooks() []Hook {
+	hooks := c.hooks.OauthVisitor
+	return append(hooks[:len(hooks):len(hooks)], oauthvisitor.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *OauthVisitorClient) Interceptors() []Interceptor {
+	return c.inters.OauthVisitor
+}
+
+func (c *OauthVisitorClient) mutate(ctx context.Context, m *OauthVisitorMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&OauthVisitorCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&OauthVisitorUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&OauthVisitorUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&OauthVisitorDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("generated: unknown OauthVisitor mutation op: %q", m.Op())
 	}
 }
 
@@ -38565,8 +38739,8 @@ type (
 		GroupSetting, Hush, IdentityHolder, ImpersonationEvent, Integration,
 		IntegrationRun, IntegrationWebhook, InternalPolicy, Invite, MappableDomain,
 		MappedControl, Narrative, Note, Notification, NotificationPreference,
-		NotificationTemplate, OauthGrant, OauthToken, Onboarding, OrgMembership,
-		OrgModule, OrgPrice, OrgProduct, OrgSubscription, Organization,
+		NotificationTemplate, OauthGrant, OauthToken, OauthVisitor, Onboarding,
+		OrgMembership, OrgModule, OrgPrice, OrgProduct, OrgSubscription, Organization,
 		OrganizationBrandingSetting, OrganizationSetting, PasswordResetToken,
 		PersonalAccessToken, Platform, Procedure, Program, ProgramMembership,
 		Remediation, Report, ReportMembership, Review, Risk, SLADefinition, Scan,
@@ -38590,8 +38764,8 @@ type (
 		GroupSetting, Hush, IdentityHolder, ImpersonationEvent, Integration,
 		IntegrationRun, IntegrationWebhook, InternalPolicy, Invite, MappableDomain,
 		MappedControl, Narrative, Note, Notification, NotificationPreference,
-		NotificationTemplate, OauthGrant, OauthToken, Onboarding, OrgMembership,
-		OrgModule, OrgPrice, OrgProduct, OrgSubscription, Organization,
+		NotificationTemplate, OauthGrant, OauthToken, OauthVisitor, Onboarding,
+		OrgMembership, OrgModule, OrgPrice, OrgProduct, OrgSubscription, Organization,
 		OrganizationBrandingSetting, OrganizationSetting, PasswordResetToken,
 		PersonalAccessToken, Platform, Procedure, Program, ProgramMembership,
 		Remediation, Report, ReportMembership, Review, Risk, SLADefinition, Scan,

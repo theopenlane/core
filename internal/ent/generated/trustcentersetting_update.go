@@ -765,6 +765,26 @@ func (_u *TrustCenterSettingUpdate) ClearDisableDefaultDomain() *TrustCenterSett
 	return _u
 }
 
+// SetAiConnectorEnabled sets the "ai_connector_enabled" field.
+func (_u *TrustCenterSettingUpdate) SetAiConnectorEnabled(v bool) *TrustCenterSettingUpdate {
+	_u.mutation.SetAiConnectorEnabled(v)
+	return _u
+}
+
+// SetNillableAiConnectorEnabled sets the "ai_connector_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableAiConnectorEnabled(v *bool) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetAiConnectorEnabled(*v)
+	}
+	return _u
+}
+
+// ClearAiConnectorEnabled clears the value of the "ai_connector_enabled" field.
+func (_u *TrustCenterSettingUpdate) ClearAiConnectorEnabled() *TrustCenterSettingUpdate {
+	_u.mutation.ClearAiConnectorEnabled()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterSettingUpdate) AddBlockedGroupIDs(ids ...string) *TrustCenterSettingUpdate {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -1282,6 +1302,12 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool)
+	}
+	if value, ok := _u.mutation.AiConnectorEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldAiConnectorEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.AiConnectorEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldAiConnectorEnabled, field.TypeBool)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -2272,6 +2298,26 @@ func (_u *TrustCenterSettingUpdateOne) ClearDisableDefaultDomain() *TrustCenterS
 	return _u
 }
 
+// SetAiConnectorEnabled sets the "ai_connector_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) SetAiConnectorEnabled(v bool) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetAiConnectorEnabled(v)
+	return _u
+}
+
+// SetNillableAiConnectorEnabled sets the "ai_connector_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableAiConnectorEnabled(v *bool) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetAiConnectorEnabled(*v)
+	}
+	return _u
+}
+
+// ClearAiConnectorEnabled clears the value of the "ai_connector_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) ClearAiConnectorEnabled() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearAiConnectorEnabled()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterSettingUpdateOne) AddBlockedGroupIDs(ids ...string) *TrustCenterSettingUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -2819,6 +2865,12 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersetting.FieldDisableDefaultDomain, field.TypeBool)
+	}
+	if value, ok := _u.mutation.AiConnectorEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldAiConnectorEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.AiConnectorEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldAiConnectorEnabled, field.TypeBool)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -102,6 +102,7 @@ query GetTrustCenterSettingByID ($trustCenterSettingId: ID!) {
 		accentColor
 		accessApprovalRules
 		accessApproverGroupID
+		aiConnectorEnabled
 		allowSubscribers
 		autoApprovalRules
 		backgroundColor

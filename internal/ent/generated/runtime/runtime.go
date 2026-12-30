@@ -61,6 +61,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -5042,10 +5043,76 @@ func init() {
 	oauthtokenDescClientID := oauthtokenFields[5].Descriptor()
 	// oauthtoken.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
 	oauthtoken.ClientIDValidator = oauthtokenDescClientID.Validators[0].(func(string) error)
+	// oauthtokenDescCodeAttempts is the schema descriptor for code_attempts field.
+	oauthtokenDescCodeAttempts := oauthtokenFields[17].Descriptor()
+	// oauthtoken.DefaultCodeAttempts holds the default value on creation for the code_attempts field.
+	oauthtoken.DefaultCodeAttempts = oauthtokenDescCodeAttempts.Default.(int)
 	// oauthtokenDescID is the schema descriptor for id field.
 	oauthtokenDescID := oauthtokenMixinFields3[0].Descriptor()
 	// oauthtoken.DefaultID holds the default value on creation for the id field.
 	oauthtoken.DefaultID = oauthtokenDescID.Default.(func() string)
+	oauthvisitorMixin := schema.OauthVisitor{}.Mixin()
+	oauthvisitor.Policy = privacy.NewPolicies(schema.OauthVisitor{})
+	oauthvisitor.Hooks[0] = func(next ent.Mutator) ent.Mutator {
+		return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+			if err := oauthvisitor.Policy.EvalMutation(ctx, m); err != nil {
+				return nil, err
+			}
+			return next.Mutate(ctx, m)
+		})
+	}
+	oauthvisitorMixinHooks0 := oauthvisitorMixin[0].Hooks()
+	oauthvisitorMixinHooks1 := oauthvisitorMixin[1].Hooks()
+
+	oauthvisitor.Hooks[1] = oauthvisitorMixinHooks0[0]
+
+	oauthvisitor.Hooks[2] = oauthvisitorMixinHooks1[0]
+	oauthvisitorMixinFields0 := oauthvisitorMixin[0].Fields()
+	_ = oauthvisitorMixinFields0
+	oauthvisitorMixinFields3 := oauthvisitorMixin[3].Fields()
+	_ = oauthvisitorMixinFields3
+	oauthvisitorFields := schema.OauthVisitor{}.Fields()
+	_ = oauthvisitorFields
+	// oauthvisitorDescCreatedAt is the schema descriptor for created_at field.
+	oauthvisitorDescCreatedAt := oauthvisitorMixinFields0[0].Descriptor()
+	// oauthvisitor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	oauthvisitor.DefaultCreatedAt = oauthvisitorDescCreatedAt.Default.(func() time.Time)
+	// oauthvisitorDescUpdatedAt is the schema descriptor for updated_at field.
+	oauthvisitorDescUpdatedAt := oauthvisitorMixinFields0[1].Descriptor()
+	// oauthvisitor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	oauthvisitor.DefaultUpdatedAt = oauthvisitorDescUpdatedAt.Default.(func() time.Time)
+	// oauthvisitor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	oauthvisitor.UpdateDefaultUpdatedAt = oauthvisitorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// oauthvisitorDescEmail is the schema descriptor for email field.
+	oauthvisitorDescEmail := oauthvisitorFields[0].Descriptor()
+	// oauthvisitor.EmailValidator is a validator for the "email" field. It is called by the builders before save.
+	oauthvisitor.EmailValidator = func() func(string) error {
+		validators := oauthvisitorDescEmail.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(email string) error {
+			for _, fn := range fns {
+				if err := fn(email); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// oauthvisitorDescClientID is the schema descriptor for client_id field.
+	oauthvisitorDescClientID := oauthvisitorFields[1].Descriptor()
+	// oauthvisitor.ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
+	oauthvisitor.ClientIDValidator = oauthvisitorDescClientID.Validators[0].(func(string) error)
+	// oauthvisitorDescClientName is the schema descriptor for client_name field.
+	oauthvisitorDescClientName := oauthvisitorFields[2].Descriptor()
+	// oauthvisitor.ClientNameValidator is a validator for the "client_name" field. It is called by the builders before save.
+	oauthvisitor.ClientNameValidator = oauthvisitorDescClientName.Validators[0].(func(string) error)
+	// oauthvisitorDescID is the schema descriptor for id field.
+	oauthvisitorDescID := oauthvisitorMixinFields3[0].Descriptor()
+	// oauthvisitor.DefaultID holds the default value on creation for the id field.
+	oauthvisitor.DefaultID = oauthvisitorDescID.Default.(func() string)
 	onboardingMixin := schema.Onboarding{}.Mixin()
 	onboarding.Policy = privacy.NewPolicies(schema.Onboarding{})
 	onboarding.Hooks[0] = func(next ent.Mutator) ent.Mutator {
@@ -8841,6 +8908,10 @@ func init() {
 	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[33].Descriptor()
 	// trustcentersetting.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersetting.DefaultDisableDefaultDomain = trustcentersettingDescDisableDefaultDomain.Default.(bool)
+	// trustcentersettingDescAiConnectorEnabled is the schema descriptor for ai_connector_enabled field.
+	trustcentersettingDescAiConnectorEnabled := trustcentersettingFields[34].Descriptor()
+	// trustcentersetting.DefaultAiConnectorEnabled holds the default value on creation for the ai_connector_enabled field.
+	trustcentersetting.DefaultAiConnectorEnabled = trustcentersettingDescAiConnectorEnabled.Default.(bool)
 	// trustcentersettingDescID is the schema descriptor for id field.
 	trustcentersettingDescID := trustcentersettingMixinFields4[0].Descriptor()
 	// trustcentersetting.DefaultID holds the default value on creation for the id field.

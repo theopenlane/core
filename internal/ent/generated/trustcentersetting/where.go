@@ -251,6 +251,11 @@ func DisableDefaultDomain(v bool) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldDisableDefaultDomain, v))
 }
 
+// AiConnectorEnabled applies equality check predicate on the "ai_connector_enabled" field. It's identical to AiConnectorEnabledEQ.
+func AiConnectorEnabled(v bool) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEQ(FieldAiConnectorEnabled, v))
+}
+
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
 func CreatedAtEQ(v time.Time) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldCreatedAt, v))
@@ -2639,6 +2644,26 @@ func DisableDefaultDomainIsNil() predicate.TrustCenterSetting {
 // DisableDefaultDomainNotNil applies the NotNil predicate on the "disable_default_domain" field.
 func DisableDefaultDomainNotNil() predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldDisableDefaultDomain))
+}
+
+// AiConnectorEnabledEQ applies the EQ predicate on the "ai_connector_enabled" field.
+func AiConnectorEnabledEQ(v bool) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEQ(FieldAiConnectorEnabled, v))
+}
+
+// AiConnectorEnabledNEQ applies the NEQ predicate on the "ai_connector_enabled" field.
+func AiConnectorEnabledNEQ(v bool) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNEQ(FieldAiConnectorEnabled, v))
+}
+
+// AiConnectorEnabledIsNil applies the IsNil predicate on the "ai_connector_enabled" field.
+func AiConnectorEnabledIsNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldIsNull(FieldAiConnectorEnabled))
+}
+
+// AiConnectorEnabledNotNil applies the NotNil predicate on the "ai_connector_enabled" field.
+func AiConnectorEnabledNotNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldAiConnectorEnabled))
 }
 
 // HasBlockedGroups applies the HasEdge predicate on the "blocked_groups" edge.

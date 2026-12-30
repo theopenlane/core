@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/iam/oauthserver"
 )
 
@@ -56,6 +57,16 @@ type OauthToken struct {
 	UserID string `json:"user_id,omitempty"`
 	// the grant the token was issued under, empty for pending requests
 	OauthGrantID string `json:"oauth_grant_id,omitempty"`
+	// the trust center visitor connection the token was issued under, never set together with a grant
+	OauthVisitorID string `json:"oauth_visitor_id,omitempty"`
+	// for a pending visitor REQUEST, the unverified email address the current verification code was sent to
+	VisitorEmail string `json:"visitor_email,omitempty"`
+	// for a pending visitor REQUEST, the sha256 of the current verification code
+	CodeHash []byte `json:"-"`
+	// for a pending visitor REQUEST, when the current verification code stops being accepted
+	CodeExpiresAt *time.Time `json:"code_expires_at,omitempty"`
+	// for a pending visitor REQUEST, the number of verification attempts across every code sent
+	CodeAttempts int `json:"code_attempts,omitempty"`
 	// the access token this one was exchanged from, so revoking the parent revokes it too
 	ParentTokenID string `json:"parent_token_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -68,9 +79,11 @@ type OauthToken struct {
 type OauthTokenEdges struct {
 	// OauthGrant holds the value of the oauth_grant edge.
 	OauthGrant *OauthGrant `json:"oauth_grant,omitempty"`
+	// OauthVisitor holds the value of the oauth_visitor edge.
+	OauthVisitor *OauthVisitor `json:"oauth_visitor,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 	// totalCount holds the count of the edges above.
 	totalCount [1]map[string]int
 }
@@ -86,16 +99,29 @@ func (e OauthTokenEdges) OauthGrantOrErr() (*OauthGrant, error) {
 	return nil, &NotLoadedError{edge: "oauth_grant"}
 }
 
+// OauthVisitorOrErr returns the OauthVisitor value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OauthTokenEdges) OauthVisitorOrErr() (*OauthVisitor, error) {
+	if e.OauthVisitor != nil {
+		return e.OauthVisitor, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: oauthvisitor.Label}
+	}
+	return nil, &NotLoadedError{edge: "oauth_visitor"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*OauthToken) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case oauthtoken.FieldScopes:
+		case oauthtoken.FieldScopes, oauthtoken.FieldCodeHash:
 			values[i] = new([]byte)
-		case oauthtoken.FieldID, oauthtoken.FieldCreatedBy, oauthtoken.FieldUpdatedBy, oauthtoken.FieldUpdatedByImpersonator, oauthtoken.FieldKind, oauthtoken.FieldTokenHash, oauthtoken.FieldKeyVersion, oauthtoken.FieldClientID, oauthtoken.FieldRedirectURI, oauthtoken.FieldCodeChallenge, oauthtoken.FieldState, oauthtoken.FieldResource, oauthtoken.FieldUserID, oauthtoken.FieldOauthGrantID, oauthtoken.FieldParentTokenID:
+		case oauthtoken.FieldCodeAttempts:
+			values[i] = new(sql.NullInt64)
+		case oauthtoken.FieldID, oauthtoken.FieldCreatedBy, oauthtoken.FieldUpdatedBy, oauthtoken.FieldUpdatedByImpersonator, oauthtoken.FieldKind, oauthtoken.FieldTokenHash, oauthtoken.FieldKeyVersion, oauthtoken.FieldClientID, oauthtoken.FieldRedirectURI, oauthtoken.FieldCodeChallenge, oauthtoken.FieldState, oauthtoken.FieldResource, oauthtoken.FieldUserID, oauthtoken.FieldOauthGrantID, oauthtoken.FieldOauthVisitorID, oauthtoken.FieldVisitorEmail, oauthtoken.FieldParentTokenID:
 			values[i] = new(sql.NullString)
-		case oauthtoken.FieldCreatedAt, oauthtoken.FieldUpdatedAt, oauthtoken.FieldExpiresAt, oauthtoken.FieldConsumedAt:
+		case oauthtoken.FieldCreatedAt, oauthtoken.FieldUpdatedAt, oauthtoken.FieldExpiresAt, oauthtoken.FieldConsumedAt, oauthtoken.FieldCodeExpiresAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -230,6 +256,37 @@ func (_m *OauthToken) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OauthGrantID = value.String
 			}
+		case oauthtoken.FieldOauthVisitorID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field oauth_visitor_id", values[i])
+			} else if value.Valid {
+				_m.OauthVisitorID = value.String
+			}
+		case oauthtoken.FieldVisitorEmail:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field visitor_email", values[i])
+			} else if value.Valid {
+				_m.VisitorEmail = value.String
+			}
+		case oauthtoken.FieldCodeHash:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field code_hash", values[i])
+			} else if value != nil {
+				_m.CodeHash = *value
+			}
+		case oauthtoken.FieldCodeExpiresAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field code_expires_at", values[i])
+			} else if value.Valid {
+				_m.CodeExpiresAt = new(time.Time)
+				*_m.CodeExpiresAt = value.Time
+			}
+		case oauthtoken.FieldCodeAttempts:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field code_attempts", values[i])
+			} else if value.Valid {
+				_m.CodeAttempts = int(value.Int64)
+			}
 		case oauthtoken.FieldParentTokenID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field parent_token_id", values[i])
@@ -252,6 +309,11 @@ func (_m *OauthToken) Value(name string) (ent.Value, error) {
 // QueryOauthGrant queries the "oauth_grant" edge of the OauthToken entity.
 func (_m *OauthToken) QueryOauthGrant() *OauthGrantQuery {
 	return NewOauthTokenClient(_m.config).QueryOauthGrant(_m)
+}
+
+// QueryOauthVisitor queries the "oauth_visitor" edge of the OauthToken entity.
+func (_m *OauthToken) QueryOauthVisitor() *OauthVisitorQuery {
+	return NewOauthTokenClient(_m.config).QueryOauthVisitor(_m)
 }
 
 // Update returns a builder for updating this OauthToken.
@@ -333,6 +395,22 @@ func (_m *OauthToken) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("oauth_grant_id=")
 	builder.WriteString(_m.OauthGrantID)
+	builder.WriteString(", ")
+	builder.WriteString("oauth_visitor_id=")
+	builder.WriteString(_m.OauthVisitorID)
+	builder.WriteString(", ")
+	builder.WriteString("visitor_email=")
+	builder.WriteString(_m.VisitorEmail)
+	builder.WriteString(", ")
+	builder.WriteString("code_hash=<sensitive>")
+	builder.WriteString(", ")
+	if v := _m.CodeExpiresAt; v != nil {
+		builder.WriteString("code_expires_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("code_attempts=")
+	builder.WriteString(fmt.Sprintf("%v", _m.CodeAttempts))
 	builder.WriteString(", ")
 	builder.WriteString("parent_token_id=")
 	builder.WriteString(_m.ParentTokenID)

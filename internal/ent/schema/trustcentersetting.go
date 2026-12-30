@@ -227,6 +227,10 @@ func (TrustCenterSetting) Fields() []ent.Field {
 			Default(true).
 			Comment("if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing").
 			Optional(),
+		field.Bool("ai_connector_enabled").
+			Comment("whether visitors can connect their AI assistant to the trust center").
+			Default(false).
+			Optional(),
 	}
 }
 

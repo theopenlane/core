@@ -62,6 +62,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -1633,6 +1634,33 @@ func (f TraverseOauthToken) Traverse(ctx context.Context, q generated.Query) err
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *generated.OauthTokenQuery", q)
+}
+
+// The OauthVisitorFunc type is an adapter to allow the use of ordinary function as a Querier.
+type OauthVisitorFunc func(context.Context, *generated.OauthVisitorQuery) (generated.Value, error)
+
+// Query calls f(ctx, q).
+func (f OauthVisitorFunc) Query(ctx context.Context, q generated.Query) (generated.Value, error) {
+	if q, ok := q.(*generated.OauthVisitorQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *generated.OauthVisitorQuery", q)
+}
+
+// The TraverseOauthVisitor type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseOauthVisitor func(context.Context, *generated.OauthVisitorQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseOauthVisitor) Intercept(next generated.Querier) generated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseOauthVisitor) Traverse(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.OauthVisitorQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *generated.OauthVisitorQuery", q)
 }
 
 // The OnboardingFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -3258,6 +3286,8 @@ func NewQuery(q generated.Query) (Query, error) {
 		return &query[*generated.OauthGrantQuery, predicate.OauthGrant, oauthgrant.OrderOption]{typ: generated.TypeOauthGrant, tq: q}, nil
 	case *generated.OauthTokenQuery:
 		return &query[*generated.OauthTokenQuery, predicate.OauthToken, oauthtoken.OrderOption]{typ: generated.TypeOauthToken, tq: q}, nil
+	case *generated.OauthVisitorQuery:
+		return &query[*generated.OauthVisitorQuery, predicate.OauthVisitor, oauthvisitor.OrderOption]{typ: generated.TypeOauthVisitor, tq: q}, nil
 	case *generated.OnboardingQuery:
 		return &query[*generated.OnboardingQuery, predicate.Onboarding, onboarding.OrderOption]{typ: generated.TypeOnboarding, tq: q}, nil
 	case *generated.OrgMembershipQuery:

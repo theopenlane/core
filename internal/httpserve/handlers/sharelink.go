@@ -2,12 +2,8 @@ package handlers
 
 import (
 	"context"
-	"crypto/rand"
-	"crypto/sha256"
 	"crypto/subtle"
 	"errors"
-	"fmt"
-	"math/big"
 	"net/http"
 	"time"
 
@@ -31,19 +27,6 @@ import (
 	"github.com/theopenlane/core/v2/pkg/middleware/ratelimit"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 	"github.com/theopenlane/core/v2/pkg/objects/storage/proxy"
-)
-
-const (
-	// shareLinkCodeSpace is the number of distinct six digit verification codes
-	shareLinkCodeSpace = 1000000
-	// shareLinkCodeDigits is the number of digits in a verification code
-	shareLinkCodeDigits = 6
-	// shareLinkCodeSeparator separates the recipient hash from the code in the digest stored at rest
-	shareLinkCodeSeparator = ":"
-	// shareLinkCodeDuration is how long a verification code stays valid
-	shareLinkCodeDuration = 10 * time.Minute
-	// shareLinkCodeMaxAttempts is the number of failed verifications after which the code is invalidated
-	shareLinkCodeMaxAttempts = 5
 )
 
 // forwarderSecretPresented reports whether the request carries the configured forwarder secret; when it does not the
@@ -122,29 +105,6 @@ func recipientHashMatch(link *ent.ShareLink, presentedHash string) int {
 	return lo.Reduce(link.RecipientEmails, func(match int, recipient string, _ int) int {
 		return match | subtle.ConstantTimeCompare([]byte(presentedHash), []byte(proxy.RecipientHash(recipient)))
 	}, 0)
-}
-
-// shareLinkCodeHash returns the digest stored at rest for a verification code; it covers the recipient the code was
-// issued to, so a code only verifies together with that address
-func shareLinkCodeHash(code, recipientHash string) []byte {
-	sum := sha256.Sum256([]byte(recipientHash + shareLinkCodeSeparator + code))
-
-	return sum[:]
-}
-
-// newShareLinkCode generates a six digit verification code
-func newShareLinkCode() (string, error) {
-	n, err := rand.Int(rand.Reader, big.NewInt(shareLinkCodeSpace))
-	if err != nil {
-		return "", err
-	}
-
-	return fmt.Sprintf("%0*d", shareLinkCodeDigits, n.Int64()), nil
-}
-
-// shareLinkCodePending reports whether the share link holds a verification code that has not yet expired
-func shareLinkCodePending(link *ent.ShareLink, now time.Time) bool {
-	return len(link.CodeHash) > 0 && link.CodeExpiresAt != nil && now.Before(*link.CodeExpiresAt)
 }
 
 // shareLinkSharingEnabled reports whether the organization owning the share link still allows external sharing
@@ -302,7 +262,7 @@ func (h *Handler) ShareLinkCodeHandler(ctx echo.Context) error {
 	now := time.Now()
 
 	// one code is issued per validity window, so reissuing cannot reset the attempt cap or flood the recipient
-	if !shareLinkLive(link, now) || shareLinkCodePending(link, now) || recipientMatch(link, in.Email) != 1 {
+	if !shareLinkLive(link, now) || verificationCodePending(link.CodeHash, link.CodeExpiresAt, now) || recipientMatch(link, in.Email) != 1 {
 		return ctx.NoContent(http.StatusNoContent)
 	}
 
@@ -319,7 +279,7 @@ func (h *Handler) ShareLinkCodeHandler(ctx echo.Context) error {
 		return ctx.NoContent(http.StatusNoContent)
 	}
 
-	code, err := newShareLinkCode()
+	code, err := newVerificationCode()
 	if err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("error generating share link code")
 
@@ -327,8 +287,8 @@ func (h *Handler) ShareLinkCodeHandler(ctx echo.Context) error {
 	}
 
 	if err := client.ShareLink.UpdateOneID(link.ID).
-		SetCodeHash(shareLinkCodeHash(code, proxy.RecipientHash(in.Email))).
-		SetCodeExpiresAt(now.Add(shareLinkCodeDuration)).
+		SetCodeHash(verificationCodeHash(code, proxy.RecipientHash(in.Email))).
+		SetCodeExpiresAt(now.Add(verificationCodeDuration)).
 		SetCodeAttempts(0).
 		Exec(orgCtx); err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("error storing share link code")
@@ -342,7 +302,7 @@ func (h *Handler) ShareLinkCodeHandler(ctx echo.Context) error {
 		OrgName:          shareLinkOrgName(orgCtx, link),
 		ShareName:        link.Name,
 		Code:             code,
-		ExpiresInMinutes: int(shareLinkCodeDuration.Minutes()),
+		ExpiresInMinutes: int(verificationCodeDuration.Minutes()),
 	}); err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("error sending share link code email")
 	}
@@ -424,7 +384,7 @@ func (h *Handler) ShareLinkVerifyHandler(ctx echo.Context) error {
 	}
 
 	emailMatch := recipientMatch(link, in.Email)
-	codeMatch := subtle.ConstantTimeCompare(shareLinkCodeHash(in.Code, proxy.RecipientHash(in.Email)), link.CodeHash)
+	codeMatch := subtle.ConstantTimeCompare(verificationCodeHash(in.Code, proxy.RecipientHash(in.Email)), link.CodeHash)
 
 	// a code that has used up its attempts stays in place until it expires, so no new code can be issued to reset the cap
 	if emailMatch&codeMatch != 1 {
@@ -456,15 +416,15 @@ func (h *Handler) ShareLinkVerifyHandler(ctx echo.Context) error {
 func shareLinkCodeVerifiable(link *ent.ShareLink, now time.Time) bool {
 	return shareLinkLive(link, now) &&
 		len(link.RecipientEmails) > 0 &&
-		shareLinkCodePending(link, now) &&
-		link.CodeAttempts < shareLinkCodeMaxAttempts
+		verificationCodePending(link.CodeHash, link.CodeExpiresAt, now) &&
+		link.CodeAttempts < verificationCodeMaxAttempts
 }
 
 // claimShareLinkCodeAttempt counts one verification attempt against the current code in a single conditional update,
 // so concurrent guesses cannot exceed the attempt cap, and reports whether an attempt was still available
 func claimShareLinkCodeAttempt(ctx context.Context, links *ent.ShareLinkClient, id string) (bool, error) {
 	claimed, err := links.Update().
-		Where(sharelink.ID(id), sharelink.CodeAttemptsLT(shareLinkCodeMaxAttempts)).
+		Where(sharelink.ID(id), sharelink.CodeAttemptsLT(verificationCodeMaxAttempts)).
 		AddCodeAttempts(1).
 		Save(ctx)
 

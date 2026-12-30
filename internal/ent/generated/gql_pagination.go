@@ -48190,6 +48190,24 @@ func (_q *OauthTokenQuery) clonePage() *OauthTokenQuery {
 	}
 	c := _q.Clone()
 	c.withOauthGrant = _q.withOauthGrant.clonePage()
+	c.withOauthVisitor = _q.withOauthVisitor.clonePage()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *OauthVisitorQuery) clonePage() *OauthVisitorQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withOauthTokens = _q.withOauthTokens.clonePage()
+	if _q.withNamedOauthTokens != nil {
+		c.withNamedOauthTokens = make(map[string]*OauthTokenQuery, len(_q.withNamedOauthTokens))
+		for name, q := range _q.withNamedOauthTokens {
+			c.withNamedOauthTokens[name] = q.clonePage()
+		}
+	}
 	c.loadTotal = _q.loadTotal
 	return c
 }

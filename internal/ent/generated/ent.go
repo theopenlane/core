@@ -66,6 +66,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -236,6 +237,7 @@ func checkColumn(t, c string) error {
 			notificationtemplate.Table:        notificationtemplate.ValidColumn,
 			oauthgrant.Table:                  oauthgrant.ValidColumn,
 			oauthtoken.Table:                  oauthtoken.ValidColumn,
+			oauthvisitor.Table:                oauthvisitor.ValidColumn,
 			onboarding.Table:                  onboarding.ValidColumn,
 			orgmembership.Table:               orgmembership.ValidColumn,
 			orgmodule.Table:                   orgmodule.ValidColumn,

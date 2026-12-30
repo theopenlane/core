@@ -101,6 +101,8 @@ const (
 	FieldAutoApprovalRules = "auto_approval_rules"
 	// FieldDisableDefaultDomain holds the string denoting the disable_default_domain field in the database.
 	FieldDisableDefaultDomain = "disable_default_domain"
+	// FieldAiConnectorEnabled holds the string denoting the ai_connector_enabled field in the database.
+	FieldAiConnectorEnabled = "ai_connector_enabled"
 	// EdgeBlockedGroups holds the string denoting the blocked_groups edge name in mutations.
 	EdgeBlockedGroups = "blocked_groups"
 	// EdgeEditors holds the string denoting the editors edge name in mutations.
@@ -212,6 +214,7 @@ var Columns = []string{
 	FieldEnableAutoApproval,
 	FieldAutoApprovalRules,
 	FieldDisableDefaultDomain,
+	FieldAiConnectorEnabled,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -285,6 +288,8 @@ var (
 	DefaultAutoApprovalRules models.TrustCenterNDARequestSetting
 	// DefaultDisableDefaultDomain holds the default value on creation for the "disable_default_domain" field.
 	DefaultDisableDefaultDomain bool
+	// DefaultAiConnectorEnabled holds the default value on creation for the "ai_connector_enabled" field.
+	DefaultAiConnectorEnabled bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -514,6 +519,11 @@ func ByEnableAutoApproval(opts ...sql.OrderTermOption) OrderOption {
 // ByDisableDefaultDomain orders the results by the disable_default_domain field.
 func ByDisableDefaultDomain(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDisableDefaultDomain, opts...).ToFunc()
+}
+
+// ByAiConnectorEnabled orders the results by the ai_connector_enabled field.
+func ByAiConnectorEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAiConnectorEnabled, opts...).ToFunc()
 }
 
 // ByBlockedGroupsCount orders the results by blocked_groups count.

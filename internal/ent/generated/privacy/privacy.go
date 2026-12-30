@@ -1407,6 +1407,30 @@ func (f OauthTokenMutationRuleFunc) EvalMutation(ctx context.Context, m generate
 	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.OauthTokenMutation", m)
 }
 
+// The OauthVisitorQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type OauthVisitorQueryRuleFunc func(context.Context, *generated.OauthVisitorQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f OauthVisitorQueryRuleFunc) EvalQuery(ctx context.Context, q generated.Query) error {
+	if q, ok := q.(*generated.OauthVisitorQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("generated/privacy: unexpected query type %T, expect *generated.OauthVisitorQuery", q)
+}
+
+// The OauthVisitorMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type OauthVisitorMutationRuleFunc func(context.Context, *generated.OauthVisitorMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f OauthVisitorMutationRuleFunc) EvalMutation(ctx context.Context, m generated.Mutation) error {
+	if m, ok := m.(*generated.OauthVisitorMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("generated/privacy: unexpected mutation type %T, expect *generated.OauthVisitorMutation", m)
+}
+
 // The OnboardingQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type OnboardingQueryRuleFunc func(context.Context, *generated.OnboardingQuery) error
@@ -2894,6 +2918,8 @@ func queryFilter(q generated.Query) (Filter, error) {
 		return q.Filter(), nil
 	case *generated.OauthTokenQuery:
 		return q.Filter(), nil
+	case *generated.OauthVisitorQuery:
+		return q.Filter(), nil
 	case *generated.OnboardingQuery:
 		return q.Filter(), nil
 	case *generated.OrgMembershipQuery:
@@ -3120,6 +3146,8 @@ func mutationFilter(m generated.Mutation) (Filter, error) {
 	case *generated.OauthGrantMutation:
 		return m.Filter(), nil
 	case *generated.OauthTokenMutation:
+		return m.Filter(), nil
+	case *generated.OauthVisitorMutation:
 		return m.Filter(), nil
 	case *generated.OnboardingMutation:
 		return m.Filter(), nil

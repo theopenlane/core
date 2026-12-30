@@ -5659,6 +5659,29 @@ var (
 			return data, nil
 		},
 	}
+	SchemaOauthVisitor = &Schema{
+		SchemaDescriptor: SchemaDescriptor{
+			Name:   "OauthVisitor",
+			Snake:  "oauth_visitor",
+			Lower:  "oauthvisitor",
+			Plural: "oauth_visitors",
+		},
+		Load: func(ctx context.Context, client *generated.Client, entityID string) (json.RawMessage, error) {
+			ref := SchemaRef{Schema: "oauth_visitor", Operation: refOpLoad, EntityID: entityID}
+
+			entity, err := client.OauthVisitor.Get(ctx, entityID)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrLoadFailed, err)
+			}
+
+			data, err := json.Marshal(entity)
+			if err != nil {
+				return nil, logError(ctx, ref, ErrMarshalFailed, err)
+			}
+
+			return data, nil
+		},
+	}
 	SchemaOnboarding = &Schema{
 		SchemaDescriptor: SchemaDescriptor{
 			Name:   "Onboarding",
@@ -10173,7 +10196,10 @@ func init() {
 	}
 	SchemaOauthToken.Fields = []FieldDescriptor{
 		{Name: "client_id", Label: "ClientID", Type: "string", MatchKey: true},
+		{Name: "code_attempts", Label: "CodeAttempts", Type: "int"},
 		{Name: "code_challenge", Label: "CodeChallenge", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "code_expires_at", Label: "CodeExpiresAt", Type: "time.Time", Clearable: true},
+		{Name: "code_hash", Label: "CodeHash", Type: "[]byte", Clearable: true},
 		{Name: "consumed_at", Label: "ConsumedAt", Type: "time.Time", Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -10181,6 +10207,7 @@ func init() {
 		{Name: "key_version", Label: "KeyVersion", Type: "string", MatchKey: true},
 		{Name: "kind", Label: "Kind", Type: "oauthserver.TokenKind"},
 		{Name: "oauth_grant_id", Label: "OauthGrantID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "oauth_visitor_id", Label: "OauthVisitorID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "parent_token_id", Label: "ParentTokenID", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "redirect_uri", Label: "RedirectURI", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "resource", Label: "Resource", Type: "string", MatchKey: true, Clearable: true},
@@ -10191,6 +10218,18 @@ func init() {
 		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "user_id", Label: "UserID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "visitor_email", Label: "VisitorEmail", Type: "string", MatchKey: true, Clearable: true},
+	}
+	SchemaOauthVisitor.Fields = []FieldDescriptor{
+		{Name: "client_id", Label: "ClientID", Type: "string", MatchKey: true},
+		{Name: "client_name", Label: "ClientName", Type: "string", MatchKey: true},
+		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "email", Label: "Email", Type: "string", MatchKey: true},
+		{Name: "revoked_at", Label: "RevokedAt", Type: "time.Time", Clearable: true},
+		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
+		{Name: "updated_by", Label: "UpdatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
+		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaOnboarding.Fields = []FieldDescriptor{
 		{Name: "company_details", Label: "CompanyDetails", Type: "map[string]interface {}", Clearable: true},
@@ -11253,6 +11292,7 @@ func init() {
 		{Name: "accent_color", Label: "AccentColor", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "access_approval_rules", Label: "AccessApprovalRules", Type: "models.TrustCenterNDARequestSetting", Clearable: true},
 		{Name: "access_approver_group_id", Label: "AccessApproverGroupID", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "ai_connector_enabled", Label: "AiConnectorEnabled", Type: "bool", Clearable: true},
 		{Name: "allow_subscribers", Label: "AllowSubscribers", Type: "bool", Clearable: true},
 		{Name: "auto_approval_rules", Label: "AutoApprovalRules", Type: "models.TrustCenterNDARequestSetting", Clearable: true},
 		{Name: "background_color", Label: "BackgroundColor", Type: "string", MatchKey: true, Clearable: true},
@@ -20783,6 +20823,32 @@ func init() {
 			Unique:      true,
 			CreateField: "oauth_grant_id",
 			Field:       "oauth_grant_id",
+		},
+		{
+			Name:        "oauth_visitor",
+			Label:       "OauthVisitor",
+			Target:      SchemaOauthVisitor,
+			TargetType:  "OauthVisitor",
+			Unique:      true,
+			CreateField: "oauth_visitor_id",
+			Field:       "oauth_visitor_id",
+		},
+	}
+	SchemaOauthVisitor.Edges = []EdgeDescriptor{
+		{
+			Name:        "oauth_tokens",
+			Label:       "OauthTokens",
+			Target:      SchemaOauthToken,
+			TargetType:  "OauthToken",
+			CreateField: "oauth_token_ids",
+			AddField:    "add_oauth_token_ids",
+			LinkedIDs: func(ctx context.Context, client *generated.Client, sourceID string, targetIDs []string) ([]string, error) {
+				return client.OauthVisitor.Query().
+					Where(predicate.OauthVisitor(sql.FieldEQ("id", sourceID))).
+					QueryOauthTokens().
+					Where(predicate.OauthToken(sql.FieldIn("id", targetIDs...))).
+					IDs(ctx)
+			},
 		},
 	}
 	SchemaOnboarding.Edges = []EdgeDescriptor{
@@ -39040,6 +39106,7 @@ var allSchemas = []*Schema{
 	SchemaNotificationTemplate,
 	SchemaOauthGrant,
 	SchemaOauthToken,
+	SchemaOauthVisitor,
 	SchemaOnboarding,
 	SchemaOrgMembership,
 	SchemaOrgModule,

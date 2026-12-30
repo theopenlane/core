@@ -104,6 +104,8 @@ type TrustCenterSetting struct {
 	AutoApprovalRules models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
 	// if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing
 	DisableDefaultDomain bool `json:"disable_default_domain,omitempty"`
+	// whether visitors can connect their AI assistant to the trust center
+	AiConnectorEnabled bool `json:"ai_connector_enabled,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the TrustCenterSettingQuery when eager-loading is set.
 	Edges        TrustCenterSettingEdges `json:"edges"`
@@ -216,7 +218,7 @@ func (*TrustCenterSetting) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case trustcentersetting.FieldAccessApprovalRules, trustcentersetting.FieldAutoApprovalRules:
 			values[i] = new([]byte)
-		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldDisableDefaultDomain:
+		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldDisableDefaultDomain, trustcentersetting.FieldAiConnectorEnabled:
 			values[i] = new(sql.NullBool)
 		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldAccessApproverGroupID, trustcentersetting.FieldStatusPageURL:
 			values[i] = new(sql.NullString)
@@ -505,6 +507,12 @@ func (_m *TrustCenterSetting) assignValues(columns []string, values []any) error
 			} else if value.Valid {
 				_m.DisableDefaultDomain = value.Bool
 			}
+		case trustcentersetting.FieldAiConnectorEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field ai_connector_enabled", values[i])
+			} else if value.Valid {
+				_m.AiConnectorEnabled = value.Bool
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -722,6 +730,9 @@ func (_m *TrustCenterSetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("disable_default_domain=")
 	builder.WriteString(fmt.Sprintf("%v", _m.DisableDefaultDomain))
+	builder.WriteString(", ")
+	builder.WriteString("ai_connector_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AiConnectorEnabled))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -28772,6 +28772,7 @@ type CreateTrustCenterSettingInput struct {
 	EnableAutoApproval                    *bool                                `json:"enable_auto_approval,omitempty"`
 	AutoApprovalRules                     *models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
 	DisableDefaultDomain                  *bool                                `json:"disable_default_domain,omitempty"`
+	AiConnectorEnabled                    *bool                                `json:"ai_connector_enabled,omitempty"`
 	BlockedGroupIDs                       []string                             `json:"blocked_group_ids,omitempty"`
 	EditorIDs                             []string                             `json:"editor_ids,omitempty"`
 	LogoFileID                            *string                              `json:"logo_file_id,omitempty"`
@@ -28864,6 +28865,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	if v := i.DisableDefaultDomain; v != nil {
 		m.SetDisableDefaultDomain(*v)
 	}
+	if v := i.AiConnectorEnabled; v != nil {
+		m.SetAiConnectorEnabled(*v)
+	}
 	if v := i.BlockedGroupIDs; len(v) > 0 {
 		m.AddBlockedGroupIDs(v...)
 	}
@@ -28945,6 +28949,8 @@ type UpdateTrustCenterSettingInput struct {
 	AutoApprovalRules                          *models.TrustCenterNDARequestSetting `json:"auto_approval_rules,omitempty"`
 	ClearDisableDefaultDomain                  bool
 	DisableDefaultDomain                       *bool `json:"disable_default_domain,omitempty"`
+	ClearAiConnectorEnabled                    bool
+	AiConnectorEnabled                         *bool `json:"ai_connector_enabled,omitempty"`
 	ClearBlockedGroups                         bool
 	AddBlockedGroupIDs                         []string `json:"add_blocked_group_ids,omitempty"`
 	RemoveBlockedGroupIDs                      []string `json:"remove_blocked_group_ids,omitempty"`
@@ -29114,6 +29120,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.DisableDefaultDomain; v != nil {
 		m.SetDisableDefaultDomain(*v)
+	}
+	if i.ClearAiConnectorEnabled {
+		m.ClearAiConnectorEnabled()
+	}
+	if v := i.AiConnectorEnabled; v != nil {
+		m.SetAiConnectorEnabled(*v)
 	}
 	if i.ClearBlockedGroups {
 		m.ClearBlockedGroups()

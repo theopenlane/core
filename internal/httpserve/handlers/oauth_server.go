@@ -381,6 +381,11 @@ func (h *Handler) checkOAuthAccess(ctx context.Context, orgID, clientID, resourc
 		return ErrOAuthUnknownResource
 	}
 
+	// a grant would hand the user and organization to a resource server that only serves visitors
+	if app.ForVisitors() {
+		return ErrOAuthVisitorApp
+	}
+
 	client, err := h.checkOAuthClient(clientID, resource)
 	if err != nil {
 		return err
@@ -396,7 +401,7 @@ func (h *Handler) checkOAuthAccess(ctx context.Context, orgID, clientID, resourc
 // oauthAccessDenied reports whether an access check failed on config or plan rather than an internal error
 func oauthAccessDenied(err error) bool {
 	return errors.Is(err, ErrOAuthAppNotEnabled) || errors.Is(err, ErrOAuthUnknownResource) ||
-		errors.Is(err, ErrOAuthClientNotRegistered) || errors.Is(err, ErrOAuthClientNotAllowed)
+		errors.Is(err, ErrOAuthClientNotRegistered) || errors.Is(err, ErrOAuthClientNotAllowed) || errors.Is(err, ErrOAuthVisitorApp)
 }
 
 // oauthAccessError answers a failed access check with 403 when access is denied, and 500 when the check itself failed

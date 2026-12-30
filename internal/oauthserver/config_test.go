@@ -157,6 +157,13 @@ func testConfigWithAPIApp(name string) Config {
 	return cfg
 }
 
+func testConfigWithVisitorExchange() Config {
+	cfg := testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", IntrospectionSecret: "other", VisitorSignInURL: "https://trust.example.com/connect"})
+	cfg.Apps["mcp"] = App{Resource: testMCPResource, IntrospectionSecret: testMCPIntrospectionSecret, ExchangeTo: []string{"trustcenter"}}
+
+	return cfg
+}
+
 func TestConfigValidate(t *testing.T) {
 	testCases := []struct {
 		name     string
@@ -200,6 +207,44 @@ func TestConfigValidate(t *testing.T) {
 			name:     "exchange to an unknown app",
 			config:   testConfigWithApp("copy", App{Resource: "https://copy.example.com", IntrospectionSecret: "other", ExchangeTo: []string{"missing"}}),
 			expected: ErrAppUnknownExchangeTarget,
+		},
+		{
+			name:   "visitor app",
+			config: testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", IntrospectionSecret: "other", VisitorSignInURL: "https://trust.example.com/connect"}),
+		},
+		{
+			name:     "visitor app without a secret",
+			config:   testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", VisitorSignInURL: "https://trust.example.com/connect"}),
+			expected: ErrAppVisitorNeedsSecret,
+		},
+		{
+			name:     "visitor app with an exchange",
+			config:   testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", IntrospectionSecret: "other", VisitorSignInURL: "https://trust.example.com/connect", ExchangeTo: []string{"api"}}),
+			expected: ErrAppVisitorExchange,
+		},
+		{
+			name:     "exchange to a visitor app",
+			config:   testConfigWithVisitorExchange(),
+			expected: ErrAppVisitorExchange,
+		},
+		{
+			name:   "visitor app signing in on localhost",
+			config: testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", IntrospectionSecret: "other", VisitorSignInURL: "http://localhost:3005/connect"}),
+		},
+		{
+			name:     "visitor app signing in over http",
+			config:   testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", IntrospectionSecret: "other", VisitorSignInURL: "http://trust.example.com/connect"}),
+			expected: ErrAppVisitorSignInURL,
+		},
+		{
+			name:     "visitor app with a relative sign in url",
+			config:   testConfigWithApp("trustcenter", App{Resource: "https://trust.example.com/mcp", IntrospectionSecret: "other", VisitorSignInURL: "/connect"}),
+			expected: ErrAppVisitorSignInURL,
+		},
+		{
+			name:     "api app for visitors",
+			config:   testConfigWithApp("api", App{Resource: testAPIResource, IntrospectionSecret: "other", VisitorSignInURL: "https://trust.example.com/connect"}),
+			expected: ErrAppVisitorAPI,
 		},
 		{
 			name:     "api app missing",

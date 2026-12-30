@@ -113437,6 +113437,12 @@ type TrustCenterSettingWhereInput struct {
 	DisableDefaultDomainIsNil  bool  `json:"disableDefaultDomainIsNil,omitempty"`
 	DisableDefaultDomainNotNil bool  `json:"disableDefaultDomainNotNil,omitempty"`
 
+	// "ai_connector_enabled" field predicates.
+	AiConnectorEnabled       *bool `json:"aiConnectorEnabled,omitempty"`
+	AiConnectorEnabledNEQ    *bool `json:"aiConnectorEnabledNEQ,omitempty"`
+	AiConnectorEnabledIsNil  bool  `json:"aiConnectorEnabledIsNil,omitempty"`
+	AiConnectorEnabledNotNil bool  `json:"aiConnectorEnabledNotNil,omitempty"`
+
 	// "blocked_groups" edge predicates.
 	HasBlockedGroups     *bool              `json:"hasBlockedGroups,omitempty"`
 	HasBlockedGroupsWith []*GroupWhereInput `json:"hasBlockedGroupsWith,omitempty"`
@@ -114562,6 +114568,18 @@ func (i *TrustCenterSettingWhereInput) P() (predicate.TrustCenterSetting, error)
 	}
 	if i.DisableDefaultDomainNotNil {
 		predicates = append(predicates, trustcentersetting.DisableDefaultDomainNotNil())
+	}
+	if i.AiConnectorEnabled != nil {
+		predicates = append(predicates, trustcentersetting.AiConnectorEnabledEQ(*i.AiConnectorEnabled))
+	}
+	if i.AiConnectorEnabledNEQ != nil {
+		predicates = append(predicates, trustcentersetting.AiConnectorEnabledNEQ(*i.AiConnectorEnabledNEQ))
+	}
+	if i.AiConnectorEnabledIsNil {
+		predicates = append(predicates, trustcentersetting.AiConnectorEnabledIsNil())
+	}
+	if i.AiConnectorEnabledNotNil {
+		predicates = append(predicates, trustcentersetting.AiConnectorEnabledNotNil())
 	}
 
 	if i.HasBlockedGroups != nil {

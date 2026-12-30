@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/iam/oauthserver"
 )
 
@@ -234,6 +235,68 @@ func (_c *OauthTokenCreate) SetNillableOauthGrantID(v *string) *OauthTokenCreate
 	return _c
 }
 
+// SetOauthVisitorID sets the "oauth_visitor_id" field.
+func (_c *OauthTokenCreate) SetOauthVisitorID(v string) *OauthTokenCreate {
+	_c.mutation.SetOauthVisitorID(v)
+	return _c
+}
+
+// SetNillableOauthVisitorID sets the "oauth_visitor_id" field if the given value is not nil.
+func (_c *OauthTokenCreate) SetNillableOauthVisitorID(v *string) *OauthTokenCreate {
+	if v != nil {
+		_c.SetOauthVisitorID(*v)
+	}
+	return _c
+}
+
+// SetVisitorEmail sets the "visitor_email" field.
+func (_c *OauthTokenCreate) SetVisitorEmail(v string) *OauthTokenCreate {
+	_c.mutation.SetVisitorEmail(v)
+	return _c
+}
+
+// SetNillableVisitorEmail sets the "visitor_email" field if the given value is not nil.
+func (_c *OauthTokenCreate) SetNillableVisitorEmail(v *string) *OauthTokenCreate {
+	if v != nil {
+		_c.SetVisitorEmail(*v)
+	}
+	return _c
+}
+
+// SetCodeHash sets the "code_hash" field.
+func (_c *OauthTokenCreate) SetCodeHash(v []byte) *OauthTokenCreate {
+	_c.mutation.SetCodeHash(v)
+	return _c
+}
+
+// SetCodeExpiresAt sets the "code_expires_at" field.
+func (_c *OauthTokenCreate) SetCodeExpiresAt(v time.Time) *OauthTokenCreate {
+	_c.mutation.SetCodeExpiresAt(v)
+	return _c
+}
+
+// SetNillableCodeExpiresAt sets the "code_expires_at" field if the given value is not nil.
+func (_c *OauthTokenCreate) SetNillableCodeExpiresAt(v *time.Time) *OauthTokenCreate {
+	if v != nil {
+		_c.SetCodeExpiresAt(*v)
+	}
+	return _c
+}
+
+// SetCodeAttempts sets the "code_attempts" field.
+func (_c *OauthTokenCreate) SetCodeAttempts(v int) *OauthTokenCreate {
+	_c.mutation.SetCodeAttempts(v)
+	return _c
+}
+
+// SetNillableCodeAttempts sets the "code_attempts" field if the given value is not nil.
+func (_c *OauthTokenCreate) SetNillableCodeAttempts(v *int) *OauthTokenCreate {
+	if v != nil {
+		_c.SetCodeAttempts(*v)
+	}
+	return _c
+}
+
 // SetParentTokenID sets the "parent_token_id" field.
 func (_c *OauthTokenCreate) SetParentTokenID(v string) *OauthTokenCreate {
 	_c.mutation.SetParentTokenID(v)
@@ -265,6 +328,11 @@ func (_c *OauthTokenCreate) SetNillableID(v *string) *OauthTokenCreate {
 // SetOauthGrant sets the "oauth_grant" edge to the OauthGrant entity.
 func (_c *OauthTokenCreate) SetOauthGrant(v *OauthGrant) *OauthTokenCreate {
 	return _c.SetOauthGrantID(v.ID)
+}
+
+// SetOauthVisitor sets the "oauth_visitor" edge to the OauthVisitor entity.
+func (_c *OauthTokenCreate) SetOauthVisitor(v *OauthVisitor) *OauthTokenCreate {
+	return _c.SetOauthVisitorID(v.ID)
 }
 
 // Mutation returns the OauthTokenMutation object of the builder.
@@ -322,6 +390,10 @@ func (_c *OauthTokenCreate) defaults() error {
 		v := oauthtoken.DefaultKind
 		_c.mutation.SetKind(v)
 	}
+	if _, ok := _c.mutation.CodeAttempts(); !ok {
+		v := oauthtoken.DefaultCodeAttempts
+		_c.mutation.SetCodeAttempts(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if oauthtoken.DefaultID == nil {
 			return fmt.Errorf("generated: uninitialized oauthtoken.DefaultID (forgotten import generated/runtime?)")
@@ -363,6 +435,9 @@ func (_c *OauthTokenCreate) check() error {
 		if err := oauthtoken.ClientIDValidator(v); err != nil {
 			return &ValidationError{Name: "client_id", err: fmt.Errorf(`generated: validator failed for field "OauthToken.client_id": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.CodeAttempts(); !ok {
+		return &ValidationError{Name: "code_attempts", err: errors.New(`generated: missing required field "OauthToken.code_attempts"`)}
 	}
 	return nil
 }
@@ -467,6 +542,22 @@ func (_c *OauthTokenCreate) createSpec() (*OauthToken, *sqlgraph.CreateSpec) {
 		_spec.SetField(oauthtoken.FieldUserID, field.TypeString, value)
 		_node.UserID = value
 	}
+	if value, ok := _c.mutation.VisitorEmail(); ok {
+		_spec.SetField(oauthtoken.FieldVisitorEmail, field.TypeString, value)
+		_node.VisitorEmail = value
+	}
+	if value, ok := _c.mutation.CodeHash(); ok {
+		_spec.SetField(oauthtoken.FieldCodeHash, field.TypeBytes, value)
+		_node.CodeHash = value
+	}
+	if value, ok := _c.mutation.CodeExpiresAt(); ok {
+		_spec.SetField(oauthtoken.FieldCodeExpiresAt, field.TypeTime, value)
+		_node.CodeExpiresAt = &value
+	}
+	if value, ok := _c.mutation.CodeAttempts(); ok {
+		_spec.SetField(oauthtoken.FieldCodeAttempts, field.TypeInt, value)
+		_node.CodeAttempts = value
+	}
 	if value, ok := _c.mutation.ParentTokenID(); ok {
 		_spec.SetField(oauthtoken.FieldParentTokenID, field.TypeString, value)
 		_node.ParentTokenID = value
@@ -486,6 +577,23 @@ func (_c *OauthTokenCreate) createSpec() (*OauthToken, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.OauthGrantID = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OauthVisitorIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   oauthtoken.OauthVisitorTable,
+			Columns: []string{oauthtoken.OauthVisitorColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(oauthvisitor.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.OauthVisitorID = nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -657,6 +657,18 @@ func (f OauthTokenFunc) Mutate(ctx context.Context, m generated.Mutation) (gener
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.OauthTokenMutation", m)
 }
 
+// The OauthVisitorFunc type is an adapter to allow the use of ordinary
+// function as OauthVisitor mutator.
+type OauthVisitorFunc func(context.Context, *generated.OauthVisitorMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f OauthVisitorFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.OauthVisitorMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.OauthVisitorMutation", m)
+}
+
 // The OnboardingFunc type is an adapter to allow the use of ordinary
 // function as Onboarding mutator.
 type OnboardingFunc func(context.Context, *generated.OnboardingMutation) (generated.Value, error)

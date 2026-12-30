@@ -65,6 +65,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
@@ -4711,6 +4712,23 @@ func init() {
 			},
 			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
 				return client.OauthToken.Query().Where(oauthtoken.CreatedByEQ(userID)).IDs(ctx)
+			},
+		},
+	}
+	SchemaOauthVisitor.targets = []objectTarget{
+		{
+			key:   "CREATED_BY",
+			label: "CreatedBy",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				row, err := client.OauthVisitor.Query().Where(oauthvisitor.IDEQ(id)).Select(oauthvisitor.FieldCreatedBy).Only(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return lo.Compact([]string{row.CreatedBy}), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.OauthVisitor.Query().Where(oauthvisitor.CreatedByEQ(userID)).IDs(ctx)
 			},
 		},
 	}

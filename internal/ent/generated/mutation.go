@@ -68,6 +68,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/notificationtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthvisitor"
 	"github.com/theopenlane/core/v2/internal/ent/generated/onboarding"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationbrandingsetting"
@@ -191,6 +192,7 @@ const (
 	TypeNotificationTemplate        = "NotificationTemplate"
 	TypeOauthGrant                  = "OauthGrant"
 	TypeOauthToken                  = "OauthToken"
+	TypeOauthVisitor                = "OauthVisitor"
 	TypeOnboarding                  = "Onboarding"
 	TypeOrgMembership               = "OrgMembership"
 	TypeOrgModule                   = "OrgModule"
@@ -169723,10 +169725,17 @@ type OauthTokenMutation struct {
 	scopes                  *[]string
 	appendscopes            []string
 	user_id                 *string
+	visitor_email           *string
+	code_hash               *[]byte
+	code_expires_at         *time.Time
+	code_attempts           *int
+	addcode_attempts        *int
 	parent_token_id         *string
 	clearedFields           map[string]struct{}
 	oauth_grant             *string
 	clearedoauth_grant      bool
+	oauth_visitor           *string
+	clearedoauth_visitor    bool
 	done                    bool
 	oldValue                func(context.Context) (*OauthToken, error)
 	predicates              []predicate.OauthToken
@@ -170669,6 +170678,258 @@ func (m *OauthTokenMutation) ResetOauthGrantID() {
 	delete(m.clearedFields, oauthtoken.FieldOauthGrantID)
 }
 
+// SetOauthVisitorID sets the "oauth_visitor_id" field.
+func (m *OauthTokenMutation) SetOauthVisitorID(s string) {
+	m.oauth_visitor = &s
+}
+
+// OauthVisitorID returns the value of the "oauth_visitor_id" field in the mutation.
+func (m *OauthTokenMutation) OauthVisitorID() (r string, exists bool) {
+	v := m.oauth_visitor
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOauthVisitorID returns the old "oauth_visitor_id" field's value of the OauthToken entity.
+// If the OauthToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthTokenMutation) OldOauthVisitorID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOauthVisitorID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOauthVisitorID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOauthVisitorID: %w", err)
+	}
+	return oldValue.OauthVisitorID, nil
+}
+
+// ClearOauthVisitorID clears the value of the "oauth_visitor_id" field.
+func (m *OauthTokenMutation) ClearOauthVisitorID() {
+	m.oauth_visitor = nil
+	m.clearedFields[oauthtoken.FieldOauthVisitorID] = struct{}{}
+}
+
+// OauthVisitorIDCleared returns if the "oauth_visitor_id" field was cleared in this mutation.
+func (m *OauthTokenMutation) OauthVisitorIDCleared() bool {
+	_, ok := m.clearedFields[oauthtoken.FieldOauthVisitorID]
+	return ok
+}
+
+// ResetOauthVisitorID resets all changes to the "oauth_visitor_id" field.
+func (m *OauthTokenMutation) ResetOauthVisitorID() {
+	m.oauth_visitor = nil
+	delete(m.clearedFields, oauthtoken.FieldOauthVisitorID)
+}
+
+// SetVisitorEmail sets the "visitor_email" field.
+func (m *OauthTokenMutation) SetVisitorEmail(s string) {
+	m.visitor_email = &s
+}
+
+// VisitorEmail returns the value of the "visitor_email" field in the mutation.
+func (m *OauthTokenMutation) VisitorEmail() (r string, exists bool) {
+	v := m.visitor_email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldVisitorEmail returns the old "visitor_email" field's value of the OauthToken entity.
+// If the OauthToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthTokenMutation) OldVisitorEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldVisitorEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldVisitorEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldVisitorEmail: %w", err)
+	}
+	return oldValue.VisitorEmail, nil
+}
+
+// ClearVisitorEmail clears the value of the "visitor_email" field.
+func (m *OauthTokenMutation) ClearVisitorEmail() {
+	m.visitor_email = nil
+	m.clearedFields[oauthtoken.FieldVisitorEmail] = struct{}{}
+}
+
+// VisitorEmailCleared returns if the "visitor_email" field was cleared in this mutation.
+func (m *OauthTokenMutation) VisitorEmailCleared() bool {
+	_, ok := m.clearedFields[oauthtoken.FieldVisitorEmail]
+	return ok
+}
+
+// ResetVisitorEmail resets all changes to the "visitor_email" field.
+func (m *OauthTokenMutation) ResetVisitorEmail() {
+	m.visitor_email = nil
+	delete(m.clearedFields, oauthtoken.FieldVisitorEmail)
+}
+
+// SetCodeHash sets the "code_hash" field.
+func (m *OauthTokenMutation) SetCodeHash(b []byte) {
+	m.code_hash = &b
+}
+
+// CodeHash returns the value of the "code_hash" field in the mutation.
+func (m *OauthTokenMutation) CodeHash() (r []byte, exists bool) {
+	v := m.code_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeHash returns the old "code_hash" field's value of the OauthToken entity.
+// If the OauthToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthTokenMutation) OldCodeHash(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeHash: %w", err)
+	}
+	return oldValue.CodeHash, nil
+}
+
+// ClearCodeHash clears the value of the "code_hash" field.
+func (m *OauthTokenMutation) ClearCodeHash() {
+	m.code_hash = nil
+	m.clearedFields[oauthtoken.FieldCodeHash] = struct{}{}
+}
+
+// CodeHashCleared returns if the "code_hash" field was cleared in this mutation.
+func (m *OauthTokenMutation) CodeHashCleared() bool {
+	_, ok := m.clearedFields[oauthtoken.FieldCodeHash]
+	return ok
+}
+
+// ResetCodeHash resets all changes to the "code_hash" field.
+func (m *OauthTokenMutation) ResetCodeHash() {
+	m.code_hash = nil
+	delete(m.clearedFields, oauthtoken.FieldCodeHash)
+}
+
+// SetCodeExpiresAt sets the "code_expires_at" field.
+func (m *OauthTokenMutation) SetCodeExpiresAt(t time.Time) {
+	m.code_expires_at = &t
+}
+
+// CodeExpiresAt returns the value of the "code_expires_at" field in the mutation.
+func (m *OauthTokenMutation) CodeExpiresAt() (r time.Time, exists bool) {
+	v := m.code_expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeExpiresAt returns the old "code_expires_at" field's value of the OauthToken entity.
+// If the OauthToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthTokenMutation) OldCodeExpiresAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeExpiresAt: %w", err)
+	}
+	return oldValue.CodeExpiresAt, nil
+}
+
+// ClearCodeExpiresAt clears the value of the "code_expires_at" field.
+func (m *OauthTokenMutation) ClearCodeExpiresAt() {
+	m.code_expires_at = nil
+	m.clearedFields[oauthtoken.FieldCodeExpiresAt] = struct{}{}
+}
+
+// CodeExpiresAtCleared returns if the "code_expires_at" field was cleared in this mutation.
+func (m *OauthTokenMutation) CodeExpiresAtCleared() bool {
+	_, ok := m.clearedFields[oauthtoken.FieldCodeExpiresAt]
+	return ok
+}
+
+// ResetCodeExpiresAt resets all changes to the "code_expires_at" field.
+func (m *OauthTokenMutation) ResetCodeExpiresAt() {
+	m.code_expires_at = nil
+	delete(m.clearedFields, oauthtoken.FieldCodeExpiresAt)
+}
+
+// SetCodeAttempts sets the "code_attempts" field.
+func (m *OauthTokenMutation) SetCodeAttempts(i int) {
+	m.code_attempts = &i
+	m.addcode_attempts = nil
+}
+
+// CodeAttempts returns the value of the "code_attempts" field in the mutation.
+func (m *OauthTokenMutation) CodeAttempts() (r int, exists bool) {
+	v := m.code_attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCodeAttempts returns the old "code_attempts" field's value of the OauthToken entity.
+// If the OauthToken object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthTokenMutation) OldCodeAttempts(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCodeAttempts is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCodeAttempts requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCodeAttempts: %w", err)
+	}
+	return oldValue.CodeAttempts, nil
+}
+
+// AddCodeAttempts adds i to the "code_attempts" field.
+func (m *OauthTokenMutation) AddCodeAttempts(i int) {
+	if m.addcode_attempts != nil {
+		*m.addcode_attempts += i
+	} else {
+		m.addcode_attempts = &i
+	}
+}
+
+// AddedCodeAttempts returns the value that was added to the "code_attempts" field in this mutation.
+func (m *OauthTokenMutation) AddedCodeAttempts() (r int, exists bool) {
+	v := m.addcode_attempts
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCodeAttempts resets all changes to the "code_attempts" field.
+func (m *OauthTokenMutation) ResetCodeAttempts() {
+	m.code_attempts = nil
+	m.addcode_attempts = nil
+}
+
 // SetParentTokenID sets the "parent_token_id" field.
 func (m *OauthTokenMutation) SetParentTokenID(s string) {
 	m.parent_token_id = &s
@@ -170745,6 +171006,33 @@ func (m *OauthTokenMutation) ResetOauthGrant() {
 	m.clearedoauth_grant = false
 }
 
+// ClearOauthVisitor clears the "oauth_visitor" edge to the OauthVisitor entity.
+func (m *OauthTokenMutation) ClearOauthVisitor() {
+	m.clearedoauth_visitor = true
+	m.clearedFields[oauthtoken.FieldOauthVisitorID] = struct{}{}
+}
+
+// OauthVisitorCleared reports if the "oauth_visitor" edge to the OauthVisitor entity was cleared.
+func (m *OauthTokenMutation) OauthVisitorCleared() bool {
+	return m.OauthVisitorIDCleared() || m.clearedoauth_visitor
+}
+
+// OauthVisitorIDs returns the "oauth_visitor" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// OauthVisitorID instead. It exists only for internal usage by the builders.
+func (m *OauthTokenMutation) OauthVisitorIDs() (ids []string) {
+	if id := m.oauth_visitor; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetOauthVisitor resets all changes to the "oauth_visitor" edge.
+func (m *OauthTokenMutation) ResetOauthVisitor() {
+	m.oauth_visitor = nil
+	m.clearedoauth_visitor = false
+}
+
 // Where appends a list predicates to the OauthTokenMutation builder.
 func (m *OauthTokenMutation) Where(ps ...predicate.OauthToken) {
 	m.predicates = append(m.predicates, ps...)
@@ -170779,7 +171067,7 @@ func (m *OauthTokenMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *OauthTokenMutation) Fields() []string {
-	fields := make([]string, 0, 19)
+	fields := make([]string, 0, 24)
 	if m.created_at != nil {
 		fields = append(fields, oauthtoken.FieldCreatedAt)
 	}
@@ -170834,6 +171122,21 @@ func (m *OauthTokenMutation) Fields() []string {
 	if m.oauth_grant != nil {
 		fields = append(fields, oauthtoken.FieldOauthGrantID)
 	}
+	if m.oauth_visitor != nil {
+		fields = append(fields, oauthtoken.FieldOauthVisitorID)
+	}
+	if m.visitor_email != nil {
+		fields = append(fields, oauthtoken.FieldVisitorEmail)
+	}
+	if m.code_hash != nil {
+		fields = append(fields, oauthtoken.FieldCodeHash)
+	}
+	if m.code_expires_at != nil {
+		fields = append(fields, oauthtoken.FieldCodeExpiresAt)
+	}
+	if m.code_attempts != nil {
+		fields = append(fields, oauthtoken.FieldCodeAttempts)
+	}
 	if m.parent_token_id != nil {
 		fields = append(fields, oauthtoken.FieldParentTokenID)
 	}
@@ -170881,6 +171184,16 @@ func (m *OauthTokenMutation) Field(name string) (ent.Value, bool) {
 		return m.UserID()
 	case oauthtoken.FieldOauthGrantID:
 		return m.OauthGrantID()
+	case oauthtoken.FieldOauthVisitorID:
+		return m.OauthVisitorID()
+	case oauthtoken.FieldVisitorEmail:
+		return m.VisitorEmail()
+	case oauthtoken.FieldCodeHash:
+		return m.CodeHash()
+	case oauthtoken.FieldCodeExpiresAt:
+		return m.CodeExpiresAt()
+	case oauthtoken.FieldCodeAttempts:
+		return m.CodeAttempts()
 	case oauthtoken.FieldParentTokenID:
 		return m.ParentTokenID()
 	}
@@ -170928,6 +171241,16 @@ func (m *OauthTokenMutation) OldField(ctx context.Context, name string) (ent.Val
 		return m.OldUserID(ctx)
 	case oauthtoken.FieldOauthGrantID:
 		return m.OldOauthGrantID(ctx)
+	case oauthtoken.FieldOauthVisitorID:
+		return m.OldOauthVisitorID(ctx)
+	case oauthtoken.FieldVisitorEmail:
+		return m.OldVisitorEmail(ctx)
+	case oauthtoken.FieldCodeHash:
+		return m.OldCodeHash(ctx)
+	case oauthtoken.FieldCodeExpiresAt:
+		return m.OldCodeExpiresAt(ctx)
+	case oauthtoken.FieldCodeAttempts:
+		return m.OldCodeAttempts(ctx)
 	case oauthtoken.FieldParentTokenID:
 		return m.OldParentTokenID(ctx)
 	}
@@ -171065,6 +171388,41 @@ func (m *OauthTokenMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOauthGrantID(v)
 		return nil
+	case oauthtoken.FieldOauthVisitorID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOauthVisitorID(v)
+		return nil
+	case oauthtoken.FieldVisitorEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetVisitorEmail(v)
+		return nil
+	case oauthtoken.FieldCodeHash:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeHash(v)
+		return nil
+	case oauthtoken.FieldCodeExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeExpiresAt(v)
+		return nil
+	case oauthtoken.FieldCodeAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCodeAttempts(v)
+		return nil
 	case oauthtoken.FieldParentTokenID:
 		v, ok := value.(string)
 		if !ok {
@@ -171079,13 +171437,21 @@ func (m *OauthTokenMutation) SetField(name string, value ent.Value) error {
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
 func (m *OauthTokenMutation) AddedFields() []string {
-	return nil
+	var fields []string
+	if m.addcode_attempts != nil {
+		fields = append(fields, oauthtoken.FieldCodeAttempts)
+	}
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
 func (m *OauthTokenMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case oauthtoken.FieldCodeAttempts:
+		return m.AddedCodeAttempts()
+	}
 	return nil, false
 }
 
@@ -171094,6 +171460,13 @@ func (m *OauthTokenMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *OauthTokenMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case oauthtoken.FieldCodeAttempts:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCodeAttempts(v)
+		return nil
 	}
 	return fmt.Errorf("unknown OauthToken numeric field %s", name)
 }
@@ -171140,6 +171513,18 @@ func (m *OauthTokenMutation) ClearedFields() []string {
 	}
 	if m.FieldCleared(oauthtoken.FieldOauthGrantID) {
 		fields = append(fields, oauthtoken.FieldOauthGrantID)
+	}
+	if m.FieldCleared(oauthtoken.FieldOauthVisitorID) {
+		fields = append(fields, oauthtoken.FieldOauthVisitorID)
+	}
+	if m.FieldCleared(oauthtoken.FieldVisitorEmail) {
+		fields = append(fields, oauthtoken.FieldVisitorEmail)
+	}
+	if m.FieldCleared(oauthtoken.FieldCodeHash) {
+		fields = append(fields, oauthtoken.FieldCodeHash)
+	}
+	if m.FieldCleared(oauthtoken.FieldCodeExpiresAt) {
+		fields = append(fields, oauthtoken.FieldCodeExpiresAt)
 	}
 	if m.FieldCleared(oauthtoken.FieldParentTokenID) {
 		fields = append(fields, oauthtoken.FieldParentTokenID)
@@ -171196,6 +171581,18 @@ func (m *OauthTokenMutation) ClearField(name string) error {
 		return nil
 	case oauthtoken.FieldOauthGrantID:
 		m.ClearOauthGrantID()
+		return nil
+	case oauthtoken.FieldOauthVisitorID:
+		m.ClearOauthVisitorID()
+		return nil
+	case oauthtoken.FieldVisitorEmail:
+		m.ClearVisitorEmail()
+		return nil
+	case oauthtoken.FieldCodeHash:
+		m.ClearCodeHash()
+		return nil
+	case oauthtoken.FieldCodeExpiresAt:
+		m.ClearCodeExpiresAt()
 		return nil
 	case oauthtoken.FieldParentTokenID:
 		m.ClearParentTokenID()
@@ -171262,6 +171659,21 @@ func (m *OauthTokenMutation) ResetField(name string) error {
 	case oauthtoken.FieldOauthGrantID:
 		m.ResetOauthGrantID()
 		return nil
+	case oauthtoken.FieldOauthVisitorID:
+		m.ResetOauthVisitorID()
+		return nil
+	case oauthtoken.FieldVisitorEmail:
+		m.ResetVisitorEmail()
+		return nil
+	case oauthtoken.FieldCodeHash:
+		m.ResetCodeHash()
+		return nil
+	case oauthtoken.FieldCodeExpiresAt:
+		m.ResetCodeExpiresAt()
+		return nil
+	case oauthtoken.FieldCodeAttempts:
+		m.ResetCodeAttempts()
+		return nil
 	case oauthtoken.FieldParentTokenID:
 		m.ResetParentTokenID()
 		return nil
@@ -171271,9 +171683,12 @@ func (m *OauthTokenMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *OauthTokenMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.oauth_grant != nil {
 		edges = append(edges, oauthtoken.EdgeOauthGrant)
+	}
+	if m.oauth_visitor != nil {
+		edges = append(edges, oauthtoken.EdgeOauthVisitor)
 	}
 	return edges
 }
@@ -171286,13 +171701,17 @@ func (m *OauthTokenMutation) AddedIDs(name string) []ent.Value {
 		if id := m.oauth_grant; id != nil {
 			return []ent.Value{*id}
 		}
+	case oauthtoken.EdgeOauthVisitor:
+		if id := m.oauth_visitor; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *OauthTokenMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	return edges
 }
 
@@ -171304,9 +171723,12 @@ func (m *OauthTokenMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *OauthTokenMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+	edges := make([]string, 0, 2)
 	if m.clearedoauth_grant {
 		edges = append(edges, oauthtoken.EdgeOauthGrant)
+	}
+	if m.clearedoauth_visitor {
+		edges = append(edges, oauthtoken.EdgeOauthVisitor)
 	}
 	return edges
 }
@@ -171317,6 +171739,8 @@ func (m *OauthTokenMutation) EdgeCleared(name string) bool {
 	switch name {
 	case oauthtoken.EdgeOauthGrant:
 		return m.clearedoauth_grant
+	case oauthtoken.EdgeOauthVisitor:
+		return m.clearedoauth_visitor
 	}
 	return false
 }
@@ -171327,6 +171751,9 @@ func (m *OauthTokenMutation) ClearEdge(name string) error {
 	switch name {
 	case oauthtoken.EdgeOauthGrant:
 		m.ClearOauthGrant()
+		return nil
+	case oauthtoken.EdgeOauthVisitor:
+		m.ClearOauthVisitor()
 		return nil
 	}
 	return fmt.Errorf("unknown OauthToken unique edge %s", name)
@@ -171339,8 +171766,985 @@ func (m *OauthTokenMutation) ResetEdge(name string) error {
 	case oauthtoken.EdgeOauthGrant:
 		m.ResetOauthGrant()
 		return nil
+	case oauthtoken.EdgeOauthVisitor:
+		m.ResetOauthVisitor()
+		return nil
 	}
 	return fmt.Errorf("unknown OauthToken edge %s", name)
+}
+
+// OauthVisitorMutation represents an operation that mutates the OauthVisitor nodes in the graph.
+type OauthVisitorMutation struct {
+	config
+	op                      Op
+	typ                     string
+	id                      *string
+	created_at              *time.Time
+	updated_at              *time.Time
+	created_by              *string
+	updated_by              *string
+	updated_by_impersonator *string
+	email                   *string
+	client_id               *string
+	client_name             *string
+	revoked_at              *time.Time
+	clearedFields           map[string]struct{}
+	oauth_tokens            map[string]struct{}
+	removedoauth_tokens     map[string]struct{}
+	clearedoauth_tokens     bool
+	done                    bool
+	oldValue                func(context.Context) (*OauthVisitor, error)
+	predicates              []predicate.OauthVisitor
+}
+
+var _ ent.Mutation = (*OauthVisitorMutation)(nil)
+
+// oauthvisitorOption allows management of the mutation configuration using functional options.
+type oauthvisitorOption func(*OauthVisitorMutation)
+
+// newOauthVisitorMutation creates new mutation for the OauthVisitor entity.
+func newOauthVisitorMutation(c config, op Op, opts ...oauthvisitorOption) *OauthVisitorMutation {
+	m := &OauthVisitorMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeOauthVisitor,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withOauthVisitorID sets the ID field of the mutation.
+func withOauthVisitorID(id string) oauthvisitorOption {
+	return func(m *OauthVisitorMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *OauthVisitor
+		)
+		m.oldValue = func(ctx context.Context) (*OauthVisitor, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().OauthVisitor.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withOauthVisitor sets the old OauthVisitor of the mutation.
+func withOauthVisitor(node *OauthVisitor) oauthvisitorOption {
+	return func(m *OauthVisitorMutation) {
+		m.oldValue = func(context.Context) (*OauthVisitor, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m OauthVisitorMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m OauthVisitorMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("generated: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of OauthVisitor entities.
+func (m *OauthVisitorMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *OauthVisitorMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *OauthVisitorMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().OauthVisitor.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *OauthVisitorMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *OauthVisitorMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ClearCreatedAt clears the value of the "created_at" field.
+func (m *OauthVisitorMutation) ClearCreatedAt() {
+	m.created_at = nil
+	m.clearedFields[oauthvisitor.FieldCreatedAt] = struct{}{}
+}
+
+// CreatedAtCleared returns if the "created_at" field was cleared in this mutation.
+func (m *OauthVisitorMutation) CreatedAtCleared() bool {
+	_, ok := m.clearedFields[oauthvisitor.FieldCreatedAt]
+	return ok
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *OauthVisitorMutation) ResetCreatedAt() {
+	m.created_at = nil
+	delete(m.clearedFields, oauthvisitor.FieldCreatedAt)
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *OauthVisitorMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *OauthVisitorMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ClearUpdatedAt clears the value of the "updated_at" field.
+func (m *OauthVisitorMutation) ClearUpdatedAt() {
+	m.updated_at = nil
+	m.clearedFields[oauthvisitor.FieldUpdatedAt] = struct{}{}
+}
+
+// UpdatedAtCleared returns if the "updated_at" field was cleared in this mutation.
+func (m *OauthVisitorMutation) UpdatedAtCleared() bool {
+	_, ok := m.clearedFields[oauthvisitor.FieldUpdatedAt]
+	return ok
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *OauthVisitorMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+	delete(m.clearedFields, oauthvisitor.FieldUpdatedAt)
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *OauthVisitorMutation) SetCreatedBy(s string) {
+	m.created_by = &s
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *OauthVisitorMutation) CreatedBy() (r string, exists bool) {
+	v := m.created_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldCreatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ClearCreatedBy clears the value of the "created_by" field.
+func (m *OauthVisitorMutation) ClearCreatedBy() {
+	m.created_by = nil
+	m.clearedFields[oauthvisitor.FieldCreatedBy] = struct{}{}
+}
+
+// CreatedByCleared returns if the "created_by" field was cleared in this mutation.
+func (m *OauthVisitorMutation) CreatedByCleared() bool {
+	_, ok := m.clearedFields[oauthvisitor.FieldCreatedBy]
+	return ok
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *OauthVisitorMutation) ResetCreatedBy() {
+	m.created_by = nil
+	delete(m.clearedFields, oauthvisitor.FieldCreatedBy)
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *OauthVisitorMutation) SetUpdatedBy(s string) {
+	m.updated_by = &s
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *OauthVisitorMutation) UpdatedBy() (r string, exists bool) {
+	v := m.updated_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldUpdatedBy(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ClearUpdatedBy clears the value of the "updated_by" field.
+func (m *OauthVisitorMutation) ClearUpdatedBy() {
+	m.updated_by = nil
+	m.clearedFields[oauthvisitor.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdatedByCleared returns if the "updated_by" field was cleared in this mutation.
+func (m *OauthVisitorMutation) UpdatedByCleared() bool {
+	_, ok := m.clearedFields[oauthvisitor.FieldUpdatedBy]
+	return ok
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *OauthVisitorMutation) ResetUpdatedBy() {
+	m.updated_by = nil
+	delete(m.clearedFields, oauthvisitor.FieldUpdatedBy)
+}
+
+// SetUpdatedByImpersonator sets the "updated_by_impersonator" field.
+func (m *OauthVisitorMutation) SetUpdatedByImpersonator(s string) {
+	m.updated_by_impersonator = &s
+}
+
+// UpdatedByImpersonator returns the value of the "updated_by_impersonator" field in the mutation.
+func (m *OauthVisitorMutation) UpdatedByImpersonator() (r string, exists bool) {
+	v := m.updated_by_impersonator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedByImpersonator returns the old "updated_by_impersonator" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldUpdatedByImpersonator(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedByImpersonator is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedByImpersonator requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedByImpersonator: %w", err)
+	}
+	return oldValue.UpdatedByImpersonator, nil
+}
+
+// ClearUpdatedByImpersonator clears the value of the "updated_by_impersonator" field.
+func (m *OauthVisitorMutation) ClearUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	m.clearedFields[oauthvisitor.FieldUpdatedByImpersonator] = struct{}{}
+}
+
+// UpdatedByImpersonatorCleared returns if the "updated_by_impersonator" field was cleared in this mutation.
+func (m *OauthVisitorMutation) UpdatedByImpersonatorCleared() bool {
+	_, ok := m.clearedFields[oauthvisitor.FieldUpdatedByImpersonator]
+	return ok
+}
+
+// ResetUpdatedByImpersonator resets all changes to the "updated_by_impersonator" field.
+func (m *OauthVisitorMutation) ResetUpdatedByImpersonator() {
+	m.updated_by_impersonator = nil
+	delete(m.clearedFields, oauthvisitor.FieldUpdatedByImpersonator)
+}
+
+// SetEmail sets the "email" field.
+func (m *OauthVisitorMutation) SetEmail(s string) {
+	m.email = &s
+}
+
+// Email returns the value of the "email" field in the mutation.
+func (m *OauthVisitorMutation) Email() (r string, exists bool) {
+	v := m.email
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEmail returns the old "email" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldEmail(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEmail is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEmail requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEmail: %w", err)
+	}
+	return oldValue.Email, nil
+}
+
+// ResetEmail resets all changes to the "email" field.
+func (m *OauthVisitorMutation) ResetEmail() {
+	m.email = nil
+}
+
+// SetClientID sets the "client_id" field.
+func (m *OauthVisitorMutation) SetClientID(s string) {
+	m.client_id = &s
+}
+
+// ClientID returns the value of the "client_id" field in the mutation.
+func (m *OauthVisitorMutation) ClientID() (r string, exists bool) {
+	v := m.client_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientID returns the old "client_id" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldClientID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientID: %w", err)
+	}
+	return oldValue.ClientID, nil
+}
+
+// ResetClientID resets all changes to the "client_id" field.
+func (m *OauthVisitorMutation) ResetClientID() {
+	m.client_id = nil
+}
+
+// SetClientName sets the "client_name" field.
+func (m *OauthVisitorMutation) SetClientName(s string) {
+	m.client_name = &s
+}
+
+// ClientName returns the value of the "client_name" field in the mutation.
+func (m *OauthVisitorMutation) ClientName() (r string, exists bool) {
+	v := m.client_name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldClientName returns the old "client_name" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldClientName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldClientName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldClientName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldClientName: %w", err)
+	}
+	return oldValue.ClientName, nil
+}
+
+// ResetClientName resets all changes to the "client_name" field.
+func (m *OauthVisitorMutation) ResetClientName() {
+	m.client_name = nil
+}
+
+// SetRevokedAt sets the "revoked_at" field.
+func (m *OauthVisitorMutation) SetRevokedAt(t time.Time) {
+	m.revoked_at = &t
+}
+
+// RevokedAt returns the value of the "revoked_at" field in the mutation.
+func (m *OauthVisitorMutation) RevokedAt() (r time.Time, exists bool) {
+	v := m.revoked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedAt returns the old "revoked_at" field's value of the OauthVisitor entity.
+// If the OauthVisitor object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *OauthVisitorMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedAt: %w", err)
+	}
+	return oldValue.RevokedAt, nil
+}
+
+// ClearRevokedAt clears the value of the "revoked_at" field.
+func (m *OauthVisitorMutation) ClearRevokedAt() {
+	m.revoked_at = nil
+	m.clearedFields[oauthvisitor.FieldRevokedAt] = struct{}{}
+}
+
+// RevokedAtCleared returns if the "revoked_at" field was cleared in this mutation.
+func (m *OauthVisitorMutation) RevokedAtCleared() bool {
+	_, ok := m.clearedFields[oauthvisitor.FieldRevokedAt]
+	return ok
+}
+
+// ResetRevokedAt resets all changes to the "revoked_at" field.
+func (m *OauthVisitorMutation) ResetRevokedAt() {
+	m.revoked_at = nil
+	delete(m.clearedFields, oauthvisitor.FieldRevokedAt)
+}
+
+// AddOauthTokenIDs adds the "oauth_tokens" edge to the OauthToken entity by ids.
+func (m *OauthVisitorMutation) AddOauthTokenIDs(ids ...string) {
+	if m.oauth_tokens == nil {
+		m.oauth_tokens = make(map[string]struct{})
+	}
+	for i := range ids {
+		m.oauth_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// ClearOauthTokens clears the "oauth_tokens" edge to the OauthToken entity.
+func (m *OauthVisitorMutation) ClearOauthTokens() {
+	m.clearedoauth_tokens = true
+}
+
+// OauthTokensCleared reports if the "oauth_tokens" edge to the OauthToken entity was cleared.
+func (m *OauthVisitorMutation) OauthTokensCleared() bool {
+	return m.clearedoauth_tokens
+}
+
+// RemoveOauthTokenIDs removes the "oauth_tokens" edge to the OauthToken entity by IDs.
+func (m *OauthVisitorMutation) RemoveOauthTokenIDs(ids ...string) {
+	if m.removedoauth_tokens == nil {
+		m.removedoauth_tokens = make(map[string]struct{})
+	}
+	for i := range ids {
+		delete(m.oauth_tokens, ids[i])
+		m.removedoauth_tokens[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOauthTokens returns the removed IDs of the "oauth_tokens" edge to the OauthToken entity.
+func (m *OauthVisitorMutation) RemovedOauthTokensIDs() (ids []string) {
+	for id := range m.removedoauth_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// OauthTokensIDs returns the "oauth_tokens" edge IDs in the mutation.
+func (m *OauthVisitorMutation) OauthTokensIDs() (ids []string) {
+	for id := range m.oauth_tokens {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetOauthTokens resets all changes to the "oauth_tokens" edge.
+func (m *OauthVisitorMutation) ResetOauthTokens() {
+	m.oauth_tokens = nil
+	m.clearedoauth_tokens = false
+	m.removedoauth_tokens = nil
+}
+
+// Where appends a list predicates to the OauthVisitorMutation builder.
+func (m *OauthVisitorMutation) Where(ps ...predicate.OauthVisitor) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the OauthVisitorMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *OauthVisitorMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.OauthVisitor, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *OauthVisitorMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *OauthVisitorMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (OauthVisitor).
+func (m *OauthVisitorMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *OauthVisitorMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.created_at != nil {
+		fields = append(fields, oauthvisitor.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, oauthvisitor.FieldUpdatedAt)
+	}
+	if m.created_by != nil {
+		fields = append(fields, oauthvisitor.FieldCreatedBy)
+	}
+	if m.updated_by != nil {
+		fields = append(fields, oauthvisitor.FieldUpdatedBy)
+	}
+	if m.updated_by_impersonator != nil {
+		fields = append(fields, oauthvisitor.FieldUpdatedByImpersonator)
+	}
+	if m.email != nil {
+		fields = append(fields, oauthvisitor.FieldEmail)
+	}
+	if m.client_id != nil {
+		fields = append(fields, oauthvisitor.FieldClientID)
+	}
+	if m.client_name != nil {
+		fields = append(fields, oauthvisitor.FieldClientName)
+	}
+	if m.revoked_at != nil {
+		fields = append(fields, oauthvisitor.FieldRevokedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *OauthVisitorMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case oauthvisitor.FieldCreatedAt:
+		return m.CreatedAt()
+	case oauthvisitor.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case oauthvisitor.FieldCreatedBy:
+		return m.CreatedBy()
+	case oauthvisitor.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case oauthvisitor.FieldUpdatedByImpersonator:
+		return m.UpdatedByImpersonator()
+	case oauthvisitor.FieldEmail:
+		return m.Email()
+	case oauthvisitor.FieldClientID:
+		return m.ClientID()
+	case oauthvisitor.FieldClientName:
+		return m.ClientName()
+	case oauthvisitor.FieldRevokedAt:
+		return m.RevokedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *OauthVisitorMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case oauthvisitor.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case oauthvisitor.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case oauthvisitor.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case oauthvisitor.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case oauthvisitor.FieldUpdatedByImpersonator:
+		return m.OldUpdatedByImpersonator(ctx)
+	case oauthvisitor.FieldEmail:
+		return m.OldEmail(ctx)
+	case oauthvisitor.FieldClientID:
+		return m.OldClientID(ctx)
+	case oauthvisitor.FieldClientName:
+		return m.OldClientName(ctx)
+	case oauthvisitor.FieldRevokedAt:
+		return m.OldRevokedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown OauthVisitor field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OauthVisitorMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case oauthvisitor.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case oauthvisitor.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case oauthvisitor.FieldCreatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case oauthvisitor.FieldUpdatedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case oauthvisitor.FieldUpdatedByImpersonator:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedByImpersonator(v)
+		return nil
+	case oauthvisitor.FieldEmail:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEmail(v)
+		return nil
+	case oauthvisitor.FieldClientID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientID(v)
+		return nil
+	case oauthvisitor.FieldClientName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetClientName(v)
+		return nil
+	case oauthvisitor.FieldRevokedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown OauthVisitor field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *OauthVisitorMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *OauthVisitorMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *OauthVisitorMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown OauthVisitor numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *OauthVisitorMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(oauthvisitor.FieldCreatedAt) {
+		fields = append(fields, oauthvisitor.FieldCreatedAt)
+	}
+	if m.FieldCleared(oauthvisitor.FieldUpdatedAt) {
+		fields = append(fields, oauthvisitor.FieldUpdatedAt)
+	}
+	if m.FieldCleared(oauthvisitor.FieldCreatedBy) {
+		fields = append(fields, oauthvisitor.FieldCreatedBy)
+	}
+	if m.FieldCleared(oauthvisitor.FieldUpdatedBy) {
+		fields = append(fields, oauthvisitor.FieldUpdatedBy)
+	}
+	if m.FieldCleared(oauthvisitor.FieldUpdatedByImpersonator) {
+		fields = append(fields, oauthvisitor.FieldUpdatedByImpersonator)
+	}
+	if m.FieldCleared(oauthvisitor.FieldRevokedAt) {
+		fields = append(fields, oauthvisitor.FieldRevokedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *OauthVisitorMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *OauthVisitorMutation) ClearField(name string) error {
+	switch name {
+	case oauthvisitor.FieldCreatedAt:
+		m.ClearCreatedAt()
+		return nil
+	case oauthvisitor.FieldUpdatedAt:
+		m.ClearUpdatedAt()
+		return nil
+	case oauthvisitor.FieldCreatedBy:
+		m.ClearCreatedBy()
+		return nil
+	case oauthvisitor.FieldUpdatedBy:
+		m.ClearUpdatedBy()
+		return nil
+	case oauthvisitor.FieldUpdatedByImpersonator:
+		m.ClearUpdatedByImpersonator()
+		return nil
+	case oauthvisitor.FieldRevokedAt:
+		m.ClearRevokedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown OauthVisitor nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *OauthVisitorMutation) ResetField(name string) error {
+	switch name {
+	case oauthvisitor.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case oauthvisitor.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case oauthvisitor.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case oauthvisitor.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case oauthvisitor.FieldUpdatedByImpersonator:
+		m.ResetUpdatedByImpersonator()
+		return nil
+	case oauthvisitor.FieldEmail:
+		m.ResetEmail()
+		return nil
+	case oauthvisitor.FieldClientID:
+		m.ResetClientID()
+		return nil
+	case oauthvisitor.FieldClientName:
+		m.ResetClientName()
+		return nil
+	case oauthvisitor.FieldRevokedAt:
+		m.ResetRevokedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown OauthVisitor field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *OauthVisitorMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.oauth_tokens != nil {
+		edges = append(edges, oauthvisitor.EdgeOauthTokens)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *OauthVisitorMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case oauthvisitor.EdgeOauthTokens:
+		ids := make([]ent.Value, 0, len(m.oauth_tokens))
+		for id := range m.oauth_tokens {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *OauthVisitorMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.removedoauth_tokens != nil {
+		edges = append(edges, oauthvisitor.EdgeOauthTokens)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *OauthVisitorMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case oauthvisitor.EdgeOauthTokens:
+		ids := make([]ent.Value, 0, len(m.removedoauth_tokens))
+		for id := range m.removedoauth_tokens {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *OauthVisitorMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedoauth_tokens {
+		edges = append(edges, oauthvisitor.EdgeOauthTokens)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *OauthVisitorMutation) EdgeCleared(name string) bool {
+	switch name {
+	case oauthvisitor.EdgeOauthTokens:
+		return m.clearedoauth_tokens
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *OauthVisitorMutation) ClearEdge(name string) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown OauthVisitor unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *OauthVisitorMutation) ResetEdge(name string) error {
+	switch name {
+	case oauthvisitor.EdgeOauthTokens:
+		m.ResetOauthTokens()
+		return nil
+	}
+	return fmt.Errorf("unknown OauthVisitor edge %s", name)
 }
 
 // OnboardingMutation represents an operation that mutates the Onboarding nodes in the graph.
@@ -296578,6 +297982,7 @@ type TrustCenterSettingMutation struct {
 	enable_auto_approval                      *bool
 	auto_approval_rules                       *models.TrustCenterNDARequestSetting
 	disable_default_domain                    *bool
+	ai_connector_enabled                      *bool
 	clearedFields                             map[string]struct{}
 	blocked_groups                            map[string]struct{}
 	removedblocked_groups                     map[string]struct{}
@@ -298713,6 +300118,55 @@ func (m *TrustCenterSettingMutation) ResetDisableDefaultDomain() {
 	delete(m.clearedFields, trustcentersetting.FieldDisableDefaultDomain)
 }
 
+// SetAiConnectorEnabled sets the "ai_connector_enabled" field.
+func (m *TrustCenterSettingMutation) SetAiConnectorEnabled(b bool) {
+	m.ai_connector_enabled = &b
+}
+
+// AiConnectorEnabled returns the value of the "ai_connector_enabled" field in the mutation.
+func (m *TrustCenterSettingMutation) AiConnectorEnabled() (r bool, exists bool) {
+	v := m.ai_connector_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAiConnectorEnabled returns the old "ai_connector_enabled" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldAiConnectorEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAiConnectorEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAiConnectorEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAiConnectorEnabled: %w", err)
+	}
+	return oldValue.AiConnectorEnabled, nil
+}
+
+// ClearAiConnectorEnabled clears the value of the "ai_connector_enabled" field.
+func (m *TrustCenterSettingMutation) ClearAiConnectorEnabled() {
+	m.ai_connector_enabled = nil
+	m.clearedFields[trustcentersetting.FieldAiConnectorEnabled] = struct{}{}
+}
+
+// AiConnectorEnabledCleared returns if the "ai_connector_enabled" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) AiConnectorEnabledCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldAiConnectorEnabled]
+	return ok
+}
+
+// ResetAiConnectorEnabled resets all changes to the "ai_connector_enabled" field.
+func (m *TrustCenterSettingMutation) ResetAiConnectorEnabled() {
+	m.ai_connector_enabled = nil
+	delete(m.clearedFields, trustcentersetting.FieldAiConnectorEnabled)
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by ids.
 func (m *TrustCenterSettingMutation) AddBlockedGroupIDs(ids ...string) {
 	if m.blocked_groups == nil {
@@ -299029,7 +300483,7 @@ func (m *TrustCenterSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingMutation) Fields() []string {
-	fields := make([]string, 0, 41)
+	fields := make([]string, 0, 42)
 	if m.created_at != nil {
 		fields = append(fields, trustcentersetting.FieldCreatedAt)
 	}
@@ -299153,6 +300607,9 @@ func (m *TrustCenterSettingMutation) Fields() []string {
 	if m.disable_default_domain != nil {
 		fields = append(fields, trustcentersetting.FieldDisableDefaultDomain)
 	}
+	if m.ai_connector_enabled != nil {
+		fields = append(fields, trustcentersetting.FieldAiConnectorEnabled)
+	}
 	return fields
 }
 
@@ -299243,6 +300700,8 @@ func (m *TrustCenterSettingMutation) Field(name string) (ent.Value, bool) {
 		return m.AutoApprovalRules()
 	case trustcentersetting.FieldDisableDefaultDomain:
 		return m.DisableDefaultDomain()
+	case trustcentersetting.FieldAiConnectorEnabled:
+		return m.AiConnectorEnabled()
 	}
 	return nil, false
 }
@@ -299334,6 +300793,8 @@ func (m *TrustCenterSettingMutation) OldField(ctx context.Context, name string) 
 		return m.OldAutoApprovalRules(ctx)
 	case trustcentersetting.FieldDisableDefaultDomain:
 		return m.OldDisableDefaultDomain(ctx)
+	case trustcentersetting.FieldAiConnectorEnabled:
+		return m.OldAiConnectorEnabled(ctx)
 	}
 	return nil, fmt.Errorf("unknown TrustCenterSetting field %s", name)
 }
@@ -299630,6 +301091,13 @@ func (m *TrustCenterSettingMutation) SetField(name string, value ent.Value) erro
 		}
 		m.SetDisableDefaultDomain(v)
 		return nil
+	case trustcentersetting.FieldAiConnectorEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAiConnectorEnabled(v)
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterSetting field %s", name)
 }
@@ -299783,6 +301251,9 @@ func (m *TrustCenterSettingMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersetting.FieldDisableDefaultDomain) {
 		fields = append(fields, trustcentersetting.FieldDisableDefaultDomain)
 	}
+	if m.FieldCleared(trustcentersetting.FieldAiConnectorEnabled) {
+		fields = append(fields, trustcentersetting.FieldAiConnectorEnabled)
+	}
 	return fields
 }
 
@@ -299920,6 +301391,9 @@ func (m *TrustCenterSettingMutation) ClearField(name string) error {
 	case trustcentersetting.FieldDisableDefaultDomain:
 		m.ClearDisableDefaultDomain()
 		return nil
+	case trustcentersetting.FieldAiConnectorEnabled:
+		m.ClearAiConnectorEnabled()
+		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterSetting nullable field %s", name)
 }
@@ -300050,6 +301524,9 @@ func (m *TrustCenterSettingMutation) ResetField(name string) error {
 		return nil
 	case trustcentersetting.FieldDisableDefaultDomain:
 		m.ResetDisableDefaultDomain()
+		return nil
+	case trustcentersetting.FieldAiConnectorEnabled:
+		m.ResetAiConnectorEnabled()
 		return nil
 	}
 	return fmt.Errorf("unknown TrustCenterSetting field %s", name)

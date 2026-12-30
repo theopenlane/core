@@ -200,6 +200,11 @@ func TestFixture(name, toEmail string, defaultBranding bool) json.RawMessage {
 			OrgName:       "Acme Corp",
 			DeletionDate:  time.Now().UTC().AddDate(0, 0, 7), //nolint:mnd
 		},
+		"VisitorSignInCodeEmail": VisitorSignInCodeEmail{
+			RecipientInfo:    r,
+			Code:             "123456",
+			ExpiresInMinutes: 10, //nolint:mnd
+		},
 		"ShareLinkCodeEmail": ShareLinkCodeEmail{
 			RecipientInfo:    r,
 			OrgName:          "Acme Corp",

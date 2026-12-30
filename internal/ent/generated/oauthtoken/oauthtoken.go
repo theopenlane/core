@@ -54,10 +54,22 @@ const (
 	FieldUserID = "user_id"
 	// FieldOauthGrantID holds the string denoting the oauth_grant_id field in the database.
 	FieldOauthGrantID = "oauth_grant_id"
+	// FieldOauthVisitorID holds the string denoting the oauth_visitor_id field in the database.
+	FieldOauthVisitorID = "oauth_visitor_id"
+	// FieldVisitorEmail holds the string denoting the visitor_email field in the database.
+	FieldVisitorEmail = "visitor_email"
+	// FieldCodeHash holds the string denoting the code_hash field in the database.
+	FieldCodeHash = "code_hash"
+	// FieldCodeExpiresAt holds the string denoting the code_expires_at field in the database.
+	FieldCodeExpiresAt = "code_expires_at"
+	// FieldCodeAttempts holds the string denoting the code_attempts field in the database.
+	FieldCodeAttempts = "code_attempts"
 	// FieldParentTokenID holds the string denoting the parent_token_id field in the database.
 	FieldParentTokenID = "parent_token_id"
 	// EdgeOauthGrant holds the string denoting the oauth_grant edge name in mutations.
 	EdgeOauthGrant = "oauth_grant"
+	// EdgeOauthVisitor holds the string denoting the oauth_visitor edge name in mutations.
+	EdgeOauthVisitor = "oauth_visitor"
 	// Table holds the table name of the oauthtoken in the database.
 	Table = "oauth_tokens"
 	// OauthGrantTable is the table that holds the oauth_grant relation/edge.
@@ -67,6 +79,13 @@ const (
 	OauthGrantInverseTable = "oauth_grants"
 	// OauthGrantColumn is the table column denoting the oauth_grant relation/edge.
 	OauthGrantColumn = "oauth_grant_id"
+	// OauthVisitorTable is the table that holds the oauth_visitor relation/edge.
+	OauthVisitorTable = "oauth_tokens"
+	// OauthVisitorInverseTable is the table name for the OauthVisitor entity.
+	// It exists in this package in order to avoid circular dependency with the "oauthvisitor" package.
+	OauthVisitorInverseTable = "oauth_visitors"
+	// OauthVisitorColumn is the table column denoting the oauth_visitor relation/edge.
+	OauthVisitorColumn = "oauth_visitor_id"
 )
 
 // Columns holds all SQL columns for oauthtoken fields.
@@ -90,6 +109,11 @@ var Columns = []string{
 	FieldScopes,
 	FieldUserID,
 	FieldOauthGrantID,
+	FieldOauthVisitorID,
+	FieldVisitorEmail,
+	FieldCodeHash,
+	FieldCodeExpiresAt,
+	FieldCodeAttempts,
 	FieldParentTokenID,
 }
 
@@ -121,6 +145,8 @@ var (
 	KeyVersionValidator func(string) error
 	// ClientIDValidator is a validator for the "client_id" field. It is called by the builders before save.
 	ClientIDValidator func(string) error
+	// DefaultCodeAttempts holds the default value on creation for the "code_attempts" field.
+	DefaultCodeAttempts int
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -230,6 +256,26 @@ func ByOauthGrantID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOauthGrantID, opts...).ToFunc()
 }
 
+// ByOauthVisitorID orders the results by the oauth_visitor_id field.
+func ByOauthVisitorID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOauthVisitorID, opts...).ToFunc()
+}
+
+// ByVisitorEmail orders the results by the visitor_email field.
+func ByVisitorEmail(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldVisitorEmail, opts...).ToFunc()
+}
+
+// ByCodeExpiresAt orders the results by the code_expires_at field.
+func ByCodeExpiresAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCodeExpiresAt, opts...).ToFunc()
+}
+
+// ByCodeAttempts orders the results by the code_attempts field.
+func ByCodeAttempts(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCodeAttempts, opts...).ToFunc()
+}
+
 // ByParentTokenID orders the results by the parent_token_id field.
 func ByParentTokenID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldParentTokenID, opts...).ToFunc()
@@ -241,11 +287,25 @@ func ByOauthGrantField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newOauthGrantStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByOauthVisitorField orders the results by oauth_visitor field.
+func ByOauthVisitorField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOauthVisitorStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newOauthGrantStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(OauthGrantInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, OauthGrantTable, OauthGrantColumn),
+	)
+}
+func newOauthVisitorStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OauthVisitorInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, OauthVisitorTable, OauthVisitorColumn),
 	)
 }
 

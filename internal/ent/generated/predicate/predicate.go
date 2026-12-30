@@ -168,6 +168,9 @@ type OauthGrant func(*sql.Selector)
 // OauthToken is the predicate function for oauthtoken builders.
 type OauthToken func(*sql.Selector)
 
+// OauthVisitor is the predicate function for oauthvisitor builders.
+type OauthVisitor func(*sql.Selector)
+
 // Onboarding is the predicate function for onboarding builders.
 type Onboarding func(*sql.Selector)
 

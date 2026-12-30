@@ -301,6 +301,10 @@
     "excludeFromGeneration": true
   },
   {
+    "name": "OauthVisitor",
+    "excludeFromGeneration": true
+  },
+  {
     "name": "Onboarding",
     "excludeFromGeneration": true
   },
