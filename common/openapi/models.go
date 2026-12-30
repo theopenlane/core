@@ -2437,9 +2437,9 @@ func (r *AccessGrantTokenReply) ExampleResponse() any {
 }
 
 // ExampleAccessGrantTokenReply is an example access grant API token for OpenAPI documentation
-var ExampleAccessGrantTokenReply = AccessGrantTokenReply{
+var ExampleAccessGrantTokenReply = AccessGrantTokenReply{ //nolint:gosec
 	Reply:       rout.Reply{Success: true},
-	AccessToken: "tola_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0", //nolint:gosec
+	AccessToken: "tola_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0",
 	TokenType:   "Bearer",
 	ExpiresAt:   exampleTime(365 * 24 * time.Hour), //nolint:mnd
 }
