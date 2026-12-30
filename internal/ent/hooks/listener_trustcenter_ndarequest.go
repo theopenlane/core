@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	emailverifier "github.com/AfterShip/email-verifier"
+	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/iam/auth"
@@ -18,9 +19,13 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
+	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
 	"github.com/theopenlane/core/v2/pkg/gala"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
 	"github.com/theopenlane/logx"
@@ -98,6 +103,25 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 		return nil
 	}
 
+	if req.Status == enums.TrustCenterNDARequestStatusRequested {
+		req, err = processApproval(inv.Context, inv.Client, req)
+		if err != nil {
+			return err
+		}
+	}
+
+	// a request with no agreement to sign is sent the access link directly, the signing link is only for an agreement
+	if req.SignedAt == nil && lo.Contains(signableNDARequestStatuses, req.Status) {
+		settled, err := grantAccessRequestWithoutAgreement(inv.Context, inv.Client, req)
+		if err != nil {
+			return err
+		}
+
+		if settled {
+			return nil
+		}
+	}
+
 	if !slices.Contains(ndaNotifyingStatuses, req.Status) {
 		return nil
 	}
@@ -173,6 +197,11 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 			return nil
 		}
 
+		released, err := accessGrantDocumentsReleased(inv.Context, inv.Client, *req.AccessGrantID)
+		if err != nil || !released {
+			return err
+		}
+
 		err = sendSystemEmail(inv.Context, emaildef.TCAuthOp.Name(), emaildef.TrustCenterAuthEmail{
 			Email:         req.Email,
 			AccessGrantID: *req.AccessGrantID,
@@ -204,6 +233,161 @@ func allowNDANotification(ctx context.Context, req *generated.TrustCenterNDARequ
 // ndaNotificationKey scopes the notification window to one request and status
 func ndaNotificationKey(req *generated.TrustCenterNDARequest) string {
 	return fmt.Sprintf("trustcenter:nda:%s:%s", req.ID, req.Status)
+}
+
+func processApproval(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) (*generated.TrustCenterNDARequest, error) {
+	setting, err := client.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.TrustCenterID(request.TrustCenterID),
+		).Only(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	// a federal agency requester is granted access without an approval decision
+	if _, federal := federaldomains.Lookup(ssoutils.EmailDomain(request.Email)); federal && setting.AccessApprovalRules.ApproveFederalDomains {
+		return request, nil
+	}
+
+	ownerID, err := trustCenterOwnerID(ctx, client, request.TrustCenterID)
+	if err != nil {
+		return nil, err
+	}
+
+	readCtx := utils.WithOrgInternalReadCaller(ctx, ownerID)
+
+	// a document a user must approve is never released by a rule
+	restricted, err := client.TrustCenterDoc.Query().
+		Where(
+			trustcenterdoc.HasTrustCenterNdaRequestsWith(trustcenterndarequest.ID(request.ID)),
+			trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodManual),
+		).
+		Exist(readCtx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for manual approval")
+
+		return nil, err
+	}
+
+	// a revoked person's new request is approved manually
+	if !restricted {
+		restricted, err = client.AccessGrant.Query().
+			Where(
+				accessgrant.TrustCenterID(request.TrustCenterID),
+				accessgrant.EmailEQ(strings.ToLower(request.Email)),
+				accessgrant.StatusEQ(enums.AccessGrantStatusRevoked),
+			).
+			Exist(readCtx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
+
+			return nil, err
+		}
+	}
+
+	if !setting.NdaApprovalRequired && !restricted {
+		return request, nil
+	}
+
+	rules := setting.AutoApprovalRules
+
+	ok := false
+
+	status := enums.TrustCenterNDARequestStatusNeedsApproval
+
+	if setting.EnableAutoApproval && !restricted {
+		ok, err = evaluateRules(ctx, client, request, rules)
+		if err != nil {
+			return nil, err
+		}
+
+		if ok {
+			status = enums.TrustCenterNDARequestStatusApproved
+		} else if !rules.ManualApprovalOnFailure {
+			status = enums.TrustCenterNDARequestStatusDeclined
+		}
+	}
+
+	// saving this will retrigger the listener, so be sure to skip it
+	oc, _ := gala.OperationContextFromContext(ctx)
+	source, _ := gala.DecodeAttributes[ndaApprovalSource](oc)
+	source.SkipNDAApprovalNotification = true
+
+	if err := gala.SetAttributes(&oc, source); err != nil {
+		return nil, err
+	}
+
+	ctx = gala.WithOperationContext(ctx, oc)
+
+	return client.TrustCenterNDARequest.UpdateOneID(request.ID).
+		Where(
+			trustcenterndarequest.StatusEQ(request.Status),
+			trustcenterndarequest.EmailEQ(request.Email),
+		).
+		SetStatus(status).
+		SetAutoApproved(ok).
+		ClearApprovedByUserID().
+		Save(ctx)
+}
+
+// grantAccessRequestWithoutAgreement applies a request that has no agreement to sign, which is a federal agency requester on a
+// trust center approving federal domains or an approved request for documents that require no agreement
+func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) (bool, error) {
+	readCtx := auth.WithInternalReadContext(ctx)
+
+	setting, err := client.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.TrustCenterID(request.TrustCenterID),
+		).
+		Only(readCtx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load trust center setting for access request without agreement")
+
+		return false, err
+	}
+
+	_, federal := federaldomains.Lookup(ssoutils.EmailDomain(request.Email))
+
+	if !federal || !setting.AccessApprovalRules.ApproveFederalDomains {
+		if request.Status != enums.TrustCenterNDARequestStatusApproved {
+			return false, nil
+		}
+
+		docIDs, err := request.QueryTrustCenterDocs().IDs(readCtx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load documents of access request")
+
+			return false, err
+		}
+
+		agreementRequired, err := client.TrustCenterDoc.Query().
+			Where(
+				trustcenterdoc.TrustCenterID(request.TrustCenterID),
+				trustcenterdoc.VisibilityEQ(enums.TrustCenterDocumentVisibilityProtected),
+				trustcenterdoc.AgreementRequired(true),
+				requestedDocuments(request.AccessLevel, docIDs),
+			).
+			Exist(readCtx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for a required agreement")
+
+			return false, err
+		}
+
+		if agreementRequired {
+			return false, nil
+		}
+	}
+
+	// the email is verified when the requester opens the access link sent to it
+	state, err := applyAccessRequest(ctx, client, authmanager.AnonTrustCenterJWTPrefix+request.ID, request.TrustCenterID, request.Email, false)
+	if err != nil {
+		return false, err
+	}
+
+	return !state.SignatureRequired && (state.AccessGranted || state.AwaitingApproval), nil
 }
 
 // withoutNDAApprovalNotification marks mutations as notified elsewhere

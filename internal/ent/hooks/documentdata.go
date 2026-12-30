@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"entgo.io/ent"
+	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/common/enums"
@@ -19,6 +20,12 @@ import (
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/pkg/objects"
 )
+
+// signableNDARequestStatuses are the statuses a request can be signed in
+var signableNDARequestStatuses = []enums.TrustCenterNDARequestStatus{
+	enums.TrustCenterNDARequestStatusRequested,
+	enums.TrustCenterNDARequestStatusApproved,
+}
 
 // HookDocumentDataTrustCenterNDA runs on document data create mutations to ensure trust center NDA document submissions are valid
 func HookDocumentDataTrustCenterNDA() ent.Hook {
@@ -84,23 +91,8 @@ func HookDocumentDataTrustCenterNDA() ent.Hook {
 				return nil, err
 			case request.Status == enums.TrustCenterNDARequestStatusSigned:
 				return nil, errUserHasAlreadySignedNDA
-			}
-
-			if request.Status == enums.TrustCenterNDARequestStatusRequested {
-				if _, err := ConfirmAccessRequest(ctx, m.Client(), caller.SubjectID, verifiedTCID, caller.SubjectEmail); err != nil {
-					return nil, err
-				}
-
-				request, err = m.Client().TrustCenterNDARequest.Get(ctx, request.ID)
-				if err != nil {
-					logx.FromContext(ctx).Error().Err(err).Msg("failed to load confirmed nda request")
-
-					return nil, err
-				}
-			}
-
 			// an old signing link cannot complete a request that is not approved
-			if request.Status != enums.TrustCenterNDARequestStatusApproved {
+			case !lo.Contains(signableNDARequestStatuses, request.Status):
 				return nil, ErrNDARequestNotApproved
 			}
 
@@ -133,7 +125,7 @@ func HookDocumentDataTrustCenterNDA() ent.Hook {
 
 			if err := m.Client().TrustCenterNDARequest.Update().Where(
 				trustcenterndarequest.ID(request.ID),
-				trustcenterndarequest.StatusEQ(enums.TrustCenterNDARequestStatusApproved),
+				trustcenterndarequest.StatusIn(signableNDARequestStatuses...),
 			).SetStatus(enums.TrustCenterNDARequestStatusSigned).SetDocumentDataID(createdDocData.ID).Exec(ctx); err != nil {
 				if !generated.IsNotFound(err) {
 					logx.FromContext(ctx).Error().Err(err).Msg("failed to mark nda request signed status")

@@ -39,6 +39,11 @@ type AccessRequestState struct {
 
 // ConfirmAccessRequest confirms the email of an access request link and applies its documents
 func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subjectID, trustCenterID, email string) (*AccessRequestState, error) {
+	return applyAccessRequest(ctx, client, subjectID, trustCenterID, email, true)
+}
+
+// applyAccessRequest applies the documents of an access request to the requester's grant, emailVerified reports the requester opened a link sent to the email
+func applyAccessRequest(ctx context.Context, client *generated.Client, subjectID, trustCenterID, email string, emailVerified bool) (*AccessRequestState, error) {
 	linked, ok := accessRequestOfSubject(subjectID)
 	if !ok {
 		return nil, ErrAccessRequestLinkRequired
@@ -87,7 +92,7 @@ func ConfirmAccessRequest(ctx context.Context, client *generated.Client, subject
 
 	writeCtx := auth.WithOrgInternalCaller(ctx, ownerID)
 
-	grant, err := confirmedAccessGrant(writeCtx, client, request, ownerID)
+	grant, err := confirmedAccessGrant(writeCtx, client, request, ownerID, emailVerified)
 	if err != nil {
 		return nil, err
 	}
@@ -184,7 +189,7 @@ func accessRequestOfSubject(subjectID string) (predicate.TrustCenterNDARequest, 
 }
 
 // confirmedAccessGrant returns the requester's grant, created pending when missing
-func confirmedAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, ownerID string) (*generated.AccessGrant, error) {
+func confirmedAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, ownerID string, emailVerified bool) (*generated.AccessGrant, error) {
 	email, err := accessGrantEmail(ctx, request.Email)
 	if err != nil {
 		return nil, err
@@ -203,9 +208,9 @@ func confirmedAccessGrant(ctx context.Context, client *generated.Client, request
 			SetName(strings.TrimSpace(request.FirstName + " " + request.LastName)).
 			SetNillableCompanyName(request.CompanyName).
 			SetScope(enums.AccessGrantScopeSelected).
-			SetEmailVerifiedAt(time.Now()).
+			SetNillableEmailVerifiedAt(lo.Ternary(emailVerified, lo.ToPtr(time.Now()), nil)).
 			Save(ctx)
-	case err == nil && grant.EmailVerifiedAt == nil:
+	case err == nil && emailVerified && grant.EmailVerifiedAt == nil:
 		grant, err = client.AccessGrant.UpdateOne(grant).SetEmailVerifiedAt(time.Now()).Save(ctx)
 	}
 
@@ -370,6 +375,11 @@ func notifyConfirmedAccessRequest(ctx context.Context, client *generated.Client,
 		return
 	}
 
+	released, err := accessGrantDocumentsReleased(ctx, client, grant.ID)
+	if err != nil || !released {
+		return
+	}
+
 	if err := SendAccessGrantLink(ctx, grant); err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")
 	}
@@ -418,6 +428,11 @@ func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		return nil, err
 	}
 
+	releasedBefore, err := accessGrantDocumentsReleased(ctx, client, grant.ID)
+	if err != nil {
+		return nil, err
+	}
+
 	if err := grant.Update().Exec(contextx.With(ctx, change)); err != nil {
 		return nil, err
 	}
@@ -432,7 +447,13 @@ func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		return nil, err
 	}
 
-	if grant.Status == enums.AccessGrantStatusActive && after > before {
+	released, err := accessGrantDocumentsReleased(ctx, client, grant.ID)
+	if err != nil {
+		return nil, err
+	}
+
+	// the link is sent once, when the last waiting document is decided or a settled grant gains a document
+	if grant.Status == enums.AccessGrantStatusActive && released && after > 0 && (after > before || !releasedBefore) {
 		if err := SendAccessGrantLink(ctx, grant); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")
 		}

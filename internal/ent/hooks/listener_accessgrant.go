@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/pkg/gala"
@@ -78,7 +79,30 @@ func handleAccessGrantActivated(inv entityops.Invocation, payload entityops.Muta
 		return err
 	}
 
+	released, err := accessGrantDocumentsReleased(inv.Context, inv.Client, grant.ID)
+	if err != nil || !released {
+		return err
+	}
+
 	return SendAccessGrantLink(inv.Context, &grant)
+}
+
+// accessGrantDocumentsReleased reports whether no document of the grant still waits for an approval or a signature,
+// the grantee is sent one access link once every requested document is decided
+func accessGrantDocumentsReleased(ctx context.Context, client *generated.Client, grantID string) (bool, error) {
+	waiting, err := client.AccessGrantDocument.Query().
+		Where(
+			accessgrantdocument.AccessGrantID(grantID),
+			accessgrantdocument.StatusEQ(enums.AccessGrantStatusPending),
+		).
+		Exist(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check access grant for documents waiting to be released")
+
+		return false, err
+	}
+
+	return !waiting, nil
 }
 
 // SendAccessGrantLink emails the grantee a link carrying a credential for the grant, at most once per cooldown
