@@ -22,6 +22,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/internal/httpserve/serveropts"
 )
@@ -37,13 +38,9 @@ func TestSwitchHandlerSSORestricted(t *testing.T) {
 	owner := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true})
 	member := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true})
 
-	memberCtx := ent.NewContext(auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(member.ID, owner.OrganizationID)), suite.db)
+	suite.addOrganizationMember(owner.OrganizationID, member.ID)
 
-	suite.db.OrgMembership.Create().SetInput(ent.CreateOrgMembershipInput{
-		OrganizationID: owner.OrganizationID,
-		UserID:         member.ID,
-		Role:           &enums.RoleMember,
-	}).ExecX(memberCtx)
+	memberCtx := ent.NewContext(auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(member.ID, owner.OrganizationID)), suite.db)
 
 	suite.db.UserSetting.UpdateOneID(member.UserInfo.Edges.Setting.ID).SetDefaultOrgID(member.OrganizationID).ExecX(memberCtx)
 
@@ -193,7 +190,28 @@ func TestSSORestrictedAccountMutations(t *testing.T) {
 		err := suite.db.User.UpdateOneID(testUser.ID).SetPassword("0p3nl@n3rocks!-sso").Exec(ssoCtx)
 		assert.ErrorIs(t, err, auth.ErrSSOSessionRestricted)
 
+		err = suite.db.User.UpdateOneID(testUser.ID).ClearPassword().Exec(ssoCtx)
+		assert.ErrorIs(t, err, auth.ErrSSOSessionRestricted)
+
 		err = suite.db.User.UpdateOneID(testUser.ID).SetPassword("0p3nl@n3rocks!-user").Exec(userCtx)
+		assert.NilError(t, err)
+	})
+
+	t.Run("personal access token cannot change credentials", func(t *testing.T) {
+		tokenCtx := ent.NewContext(auth.WithCaller(context.Background(), &auth.Caller{
+			SubjectID:          testUser.ID,
+			OrganizationID:     testUser.OrganizationID,
+			OrganizationIDs:    []string{testUser.OrganizationID},
+			AuthenticationType: auth.PATAuthentication,
+		}), suite.db)
+
+		err := suite.db.User.UpdateOneID(testUser.ID).SetPassword("0p3nl@n3rocks!-token").Exec(tokenCtx)
+		assert.ErrorIs(t, err, hooks.ErrCredentialChangeRequiresSession)
+
+		err = suite.db.User.UpdateOneID(testUser.ID).SetEmail(strings.ToLower(ulids.New().String()) + "@theopenlane.io").Exec(tokenCtx)
+		assert.ErrorIs(t, err, hooks.ErrCredentialChangeRequiresSession)
+
+		err = suite.db.User.UpdateOneID(testUser.ID).SetLastName("Renamed").Exec(tokenCtx)
 		assert.NilError(t, err)
 	})
 

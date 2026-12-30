@@ -87,9 +87,13 @@ func HookUser() ent.Hook {
 				}
 			}
 
-			if _, passwordChanged := m.Password(); passwordChanged || isEmailChanged {
+			if _, passwordChanged := m.Password(); passwordChanged || m.PasswordCleared() || isEmailChanged {
 				if _, restricted := auth.SSOOrganizationIDFromContext(ctx); restricted {
 					return nil, auth.ErrSSOSessionRestricted
+				}
+
+				if caller, ok := auth.CallerFromContext(ctx); ok && caller.AuthenticationType == auth.PATAuthentication {
+					return nil, ErrCredentialChangeRequiresSession
 				}
 			}
 

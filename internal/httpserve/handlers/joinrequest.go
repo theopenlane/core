@@ -48,6 +48,8 @@ func (h *Handler) JoinRequestHandler(ctx echo.Context) error {
 
 	user, err := h.getUserDetailsByID(reqCtx, caller.SubjectID)
 	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("error retrieving user details")
+
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
@@ -100,6 +102,8 @@ func (h *Handler) JoinableOrganizationsHandler(ctx echo.Context) error {
 
 	user, err := h.getUserDetailsByID(reqCtx, caller.SubjectID)
 	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("error retrieving user details")
+
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 

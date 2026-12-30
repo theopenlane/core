@@ -61,6 +61,13 @@ func (suite *HandlerTestSuite) addOrganizationMember(orgID, userID string) {
 func (suite *HandlerTestSuite) switchThroughSSO(t *testing.T, sessionCtx context.Context, orgID string, oidc *mockOIDCServer) *httptest.ResponseRecorder {
 	t.Helper()
 
+	return suite.ssoSwitchCallback(t, sessionCtx, orgID, oidc, true)
+}
+
+// ssoSwitchCallback switches into the organization and completes the callback, from the same browser or from a client that only knows what the identity provider was sent
+func (suite *HandlerTestSuite) ssoSwitchCallback(t *testing.T, sessionCtx context.Context, orgID string, oidc *mockOIDCServer, sameBrowser bool) *httptest.ResponseRecorder {
+	t.Helper()
+
 	body, err := json.Marshal(models.SwitchOrganizationRequest{TargetOrganizationID: orgID})
 	assert.NilError(t, err)
 
@@ -78,13 +85,23 @@ func (suite *HandlerTestSuite) switchThroughSSO(t *testing.T, sessionCtx context
 
 	var state, nonce *http.Cookie
 
+	cookieHeader := "organization_id=" + orgID
+
 	for _, c := range rec.Result().Cookies() {
 		switch c.Name {
 		case "state":
 			state = c
 		case "nonce":
 			nonce = c
+		case "sso_confirmed":
+			if !sameBrowser {
+				continue
+			}
+		default:
+			continue
 		}
+
+		cookieHeader += "; " + c.Name + "=" + c.Value
 	}
 
 	assert.Assert(t, state != nil)
@@ -93,7 +110,7 @@ func (suite *HandlerTestSuite) switchThroughSSO(t *testing.T, sessionCtx context
 	oidc.nonce = nonce.Value
 
 	cbReq := httptest.NewRequest(http.MethodGet, "/v1/sso/callback?code=code123&state="+url.QueryEscape(state.Value)+"&organization_id="+orgID, nil)
-	cbReq.Header.Set("Cookie", "state="+state.Value+"; nonce="+nonce.Value+"; organization_id="+orgID)
+	cbReq.Header.Set("Cookie", cookieHeader)
 
 	cbRec := httptest.NewRecorder()
 	suite.e.ServeHTTP(cbRec, cbReq)
@@ -208,5 +225,28 @@ func TestSSOAttackerProviderCannotTakeOverUser(t *testing.T) {
 		assert.NilError(t, json.NewDecoder(rec.Body).Decode(&switched))
 		assert.Check(t, switched.NeedsLogin)
 		assert.Check(t, is.Equal("", switched.AccessToken))
+	})
+
+	t.Run("provider completing the victim's own switch from another client only gets a restricted session", func(t *testing.T) {
+		cbRec := suite.ssoSwitchCallback(t, victim.UserCtx, org.ID, oidc, false)
+		assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code), cbRec.Body.String())
+
+		var out models.LoginResponse
+		assert.NilError(t, json.NewDecoder(cbRec.Body).Decode(&out))
+
+		claims := accessTokenClaims(t, out.AccessToken)
+		assert.Check(t, is.Equal(victim.ID, claims["user_id"]))
+		assert.Check(t, is.Equal(org.ID, claims["sso_org"]))
+	})
+
+	t.Run("victim completing their own switch in the same browser stays unrestricted", func(t *testing.T) {
+		cbRec := suite.switchThroughSSO(t, victim.UserCtx, org.ID, oidc)
+		assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code), cbRec.Body.String())
+
+		var out models.LoginResponse
+		assert.NilError(t, json.NewDecoder(cbRec.Body).Decode(&out))
+
+		_, restricted := accessTokenClaims(t, out.AccessToken)["sso_org"]
+		assert.Check(t, !restricted)
 	})
 }

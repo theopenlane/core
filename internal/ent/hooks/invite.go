@@ -298,6 +298,13 @@ func HookInviteAccepted() ent.Hook {
 				}
 
 				exemptionGrantedBy = approverID
+				role = enums.RoleMember
+				ssoExempt = false
+				ownershipTransfer = false
+
+				m.SetRole(role)
+				m.SetSSOExempt(ssoExempt)
+				m.SetOwnershipTransfer(ownershipTransfer)
 
 				m.SetApprovedBy(approverID)
 				m.SetApprovedAt(models.DateTime(time.Now()))
@@ -481,11 +488,7 @@ func validateJoinRequest(ctx context.Context, m *generated.InviteMutation) error
 		return err
 	}
 
-	domain := ssoutils.EmailDomain(requester.Email)
-
-	domainAllowed := domain != "" && lo.ContainsBy(org.Edges.Setting.AllowedEmailDomains, func(allowed string) bool {
-		return strings.EqualFold(strings.TrimSpace(allowed), domain)
-	})
+	domainAllowed := ssoutils.DomainMatches(ssoutils.EmailDomain(requester.Email), org.Edges.Setting.AllowedEmailDomains)
 
 	switch {
 	case !requester.Edges.Setting.EmailConfirmed:
@@ -586,6 +589,14 @@ func notifyJoinRequest(ctx context.Context, client *generated.Client, created en
 		return err
 	}
 
+	emails = lo.Uniq(lo.Filter(emails, func(email string, _ int) bool {
+		return email != ""
+	}))
+
+	if len(emails) == 0 {
+		return nil
+	}
+
 	orgName, err := organizationDisplayNameByID(internalCtx, client, request.OwnerID)
 	if err != nil {
 		return err
@@ -598,6 +609,7 @@ func notifyJoinRequest(ctx context.Context, client *generated.Client, created en
 		RequesterEmail: request.Recipient,
 	})
 }
+
 func checkUserAlreadyMember(ctx context.Context, m *generated.InviteMutation, email, orgID string) error {
 	if email == "" {
 		return nil

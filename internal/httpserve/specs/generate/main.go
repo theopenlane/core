@@ -32,9 +32,6 @@ const (
 	inventoryHost = "api.theopenlane.io"
 )
 
-// ErrUnexpectedTypeName is returned when an analyzed type name has no package qualifier
-var ErrUnexpectedTypeName = fmt.Errorf("unexpected type name")
-
 func main() {
 	if err := run(); err != nil {
 		log.Fatal().Err(err).Msg("failed to generate OpenAPI specifications")

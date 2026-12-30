@@ -338,8 +338,18 @@ func TestJoinRequest(t *testing.T) {
 
 		approverCtx := ent.NewContext(owner.UserCtx, suite.db)
 
-		err := suite.db.Invite.UpdateOneID(invites[0].ID).SetStatus(enums.InvitationAccepted).Exec(approverCtx)
+		err := suite.db.Invite.UpdateOneID(invites[0].ID).SetRole(enums.RoleSuperAdmin).SetSSOExempt(true).Exec(approverCtx)
 		assert.NilError(t, err)
+
+		err = suite.db.Invite.UpdateOneID(invites[0].ID).SetStatus(enums.InvitationAccepted).Exec(approverCtx)
+		assert.NilError(t, err)
+
+		membership, err := suite.db.OrgMembership.Query().
+			Where(orgmembership.UserID(requester.ID), orgmembership.OrganizationID(owner.OrganizationID)).
+			Only(ownerCtx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.RoleMember, membership.Role))
+		assert.Check(t, !membership.SSOExempt)
 
 		assert.Check(t, isMember(t, requester.ID))
 		assert.Check(t, is.Len(pending(t, requester.UserInfo.Email), 0))

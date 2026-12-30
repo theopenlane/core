@@ -16,7 +16,6 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
-	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
@@ -221,32 +220,9 @@ func TestSwitchThroughSSOKeepsUnrestrictedSession(t *testing.T) {
 	)
 	defer oidc.Close()
 
-	setupCtx := ent.NewContext(auth.WithInternalOperationContext(suite.testUser1.UserCtx), suite.db)
+	org := suite.ssoEnforcedOrganization(t, oidc)
 
-	discovery := oidc.server.URL + "/.well-known/openid-configuration"
-	setting := suite.db.OrganizationSetting.Create().SetInput(ent.CreateOrganizationSettingInput{
-		IdentityProviderLoginEnforced: new(true),
-		IdentityProvider:              new(enums.SSOProviderOkta),
-		OidcDiscoveryEndpoint:         &discovery,
-		IdentityProviderClientID:      new("client"),
-		IdentityProviderClientSecret:  new("secret"),
-	}).SaveX(setupCtx)
-
-	org := suite.db.Organization.Create().SetInput(ent.CreateOrganizationInput{
-		Name:      ulids.New().String(),
-		SettingID: &setting.ID,
-	}).SaveX(setupCtx)
-
-	suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderAuthTested(true).ExecX(setupCtx)
-	suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderLoginEnforced(true).ExecX(setupCtx)
-
-	memberCtx := ent.NewContext(auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(member.ID, org.ID)), suite.db)
-
-	suite.db.OrgMembership.Create().SetInput(ent.CreateOrgMembershipInput{
-		OrganizationID: org.ID,
-		UserID:         member.ID,
-		Role:           &enums.RoleMember,
-	}).ExecX(memberCtx)
+	suite.addOrganizationMember(org.ID, member.ID)
 
 	testCases := []struct {
 		name       string
@@ -266,42 +242,7 @@ func TestSwitchThroughSSOKeepsUnrestrictedSession(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			body, err := json.Marshal(models.SwitchOrganizationRequest{TargetOrganizationID: org.ID})
-			assert.NilError(t, err)
-
-			req := httptest.NewRequest(http.MethodPost, "/switch", strings.NewReader(string(body)))
-			req.Header.Set(httpsling.HeaderContentType, httpsling.ContentTypeJSONUTF8)
-
-			rec := httptest.NewRecorder()
-			suite.e.ServeHTTP(rec, req.WithContext(tc.ctx))
-
-			assert.Assert(t, is.Equal(http.StatusOK, rec.Code))
-
-			var switched models.SwitchOrganizationResponse
-			assert.NilError(t, json.NewDecoder(rec.Body).Decode(&switched))
-			assert.Assert(t, switched.NeedsSSO)
-
-			var state, nonce *http.Cookie
-
-			for _, c := range rec.Result().Cookies() {
-				switch c.Name {
-				case "state":
-					state = c
-				case "nonce":
-					nonce = c
-				}
-			}
-
-			assert.Assert(t, state != nil)
-			assert.Assert(t, nonce != nil)
-
-			oidc.nonce = nonce.Value
-
-			cbReq := httptest.NewRequest(http.MethodGet, "/v1/sso/callback?code=code123&state="+url.QueryEscape(state.Value)+"&organization_id="+org.ID, nil)
-			cbReq.Header.Set("Cookie", "state="+state.Value+"; nonce="+nonce.Value+"; organization_id="+org.ID)
-
-			cbRec := httptest.NewRecorder()
-			suite.e.ServeHTTP(cbRec, cbReq)
+			cbRec := suite.switchThroughSSO(t, tc.ctx, org.ID, oidc)
 
 			assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code))
 
@@ -341,19 +282,7 @@ func TestSSOCallbackRejectsSupportEmail(t *testing.T) {
 
 	ctx := ent.NewContext(auth.WithInternalOperationContext(suite.testUser1.UserCtx), suite.db)
 
-	discovery := oidc.server.URL + "/.well-known/openid-configuration"
-	setting := suite.db.OrganizationSetting.Create().SetInput(ent.CreateOrganizationSettingInput{
-		IdentityProviderLoginEnforced: new(true),
-		IdentityProvider:              new(enums.SSOProviderOkta),
-		OidcDiscoveryEndpoint:         &discovery,
-		IdentityProviderClientID:      new("client"),
-		IdentityProviderClientSecret:  new("secret"),
-	}).SaveX(ctx)
-
-	org := suite.db.Organization.Create().SetInput(ent.CreateOrganizationInput{
-		Name:      ulids.New().String(),
-		SettingID: &setting.ID,
-	}).SaveX(ctx)
+	org := suite.ssoEnforcedOrganization(t, oidc)
 
 	req := httptest.NewRequest(http.MethodGet, "/v1/sso/login?organization_id="+org.ID, nil)
 	rec := httptest.NewRecorder()

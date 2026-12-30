@@ -38,6 +38,8 @@ var (
 	ErrInviteNotPending = errors.New("invitation has already been accepted or declined")
 	// ErrJoinRequestNotAllowed is returned when a request to join does not meet the organization's requirements
 	ErrJoinRequestNotAllowed = errors.New("request to join organization is not allowed")
+	// ErrCredentialChangeRequiresSession is returned when a personal access token is used to change a password or email
+	ErrCredentialChangeRequiresSession = errors.New("password and email can only be changed from a signed in session")
 	// ErrUserAlreadySubscriber is returned when an user attempts to subscribe to an organization but is already a subscriber
 	ErrUserAlreadySubscriber = errors.New("subscriber already exists")
 	// ErrEmailRequired is returned when an email is required but not provided

@@ -39,6 +39,8 @@ const (
 	stateLength                     = 16
 	// ssoConfirmedKeyPrefix keys the user who started an sso flow from their own unrestricted session, by flow state
 	ssoConfirmedKeyPrefix = "sso:confirmed:"
+	// ssoConfirmedCookieName holds the secret that ties the sso flow to the browser that started it
+	ssoConfirmedCookieName = "sso_confirmed"
 	// ssoConfirmedTTL is how long an sso flow started from a switch may take to complete
 	ssoConfirmedTTL = 10 * time.Minute
 )
@@ -286,8 +288,7 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		}
 	}
 
-	// set the context for the authenticated user
-	ssoOrgID, err := h.ssoSessionOrganization(reqCtx, in.State, entUser.ID, in.OrganizationID)
+	ssoOrgID, err := h.ssoSessionOrganization(ctx, in.State, entUser.ID, in.OrganizationID)
 	if err != nil {
 		metrics.RecordLogin(false)
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve the sso session restriction")
@@ -295,6 +296,7 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
+	// set the context for the authenticated user
 	userCtx := auth.WithCallerSSOOrganization(setAuthenticatedContext(ctxWithToken, entUser), ssoOrgID)
 
 	// just-in-time provision the user into the organization when SSO is enforced and the org opts in,
@@ -685,9 +687,21 @@ func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, st
 	return rpCfg.OAuthConfig().AuthCodeURL(state, oauth2.SetAuthURLParam("nonce", nonce)), state, nil
 }
 
+// ssoConfirmedKey keys the user who started an sso flow by its state and the secret held by their browser
+func ssoConfirmedKey(state, confirmation string) string {
+	return ssoConfirmedKeyPrefix + state + ":" + confirmation
+}
+
 // ssoSessionOrganization returns the organization the callback session is restricted to, empty when the user started the flow from their own unrestricted session
-func (h *Handler) ssoSessionOrganization(ctx context.Context, state, userID, orgID string) (string, error) {
-	confirmedUserID, err := h.SessionConfig.RedisStore.TakeSession(ctx, ssoConfirmedKeyPrefix+state)
+func (h *Handler) ssoSessionOrganization(ctx echo.Context, state, userID, orgID string) (string, error) {
+	confirmation, err := sessions.GetCookie(ctx.Request(), ssoConfirmedCookieName)
+	if err != nil {
+		return orgID, nil
+	}
+
+	h.clearAuthFlowCookies(ctx.Response().Writer, ssoConfirmedCookieName)
+
+	confirmedUserID, err := h.SessionConfig.RedisStore.TakeSession(ctx.Request().Context(), ssoConfirmedKey(state, confirmation.Value))
 	if err != nil && !errors.Is(err, redis.Nil) {
 		return "", err
 	}
