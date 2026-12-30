@@ -22,6 +22,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/intercept"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/orgmembershiphistory"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
@@ -34,6 +35,10 @@ const (
 // TraverseOrgMembers is middleware to change the Org Members query
 func TraverseOrgMembers() ent.Interceptor {
 	return intercept.TraverseOrgMembership(func(ctx context.Context, q *generated.OrgMembershipQuery) error {
+		if auth.IsAnonymousFromContext(ctx) {
+			return privacy.Denyf("anonymous users cannot access organization members")
+		}
+
 		ctxQuery := ent.QueryFromContext(ctx)
 
 		if isRequestIncludingHistory(ctx) {

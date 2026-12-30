@@ -10,6 +10,7 @@ import (
 
 	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
@@ -31,6 +32,7 @@ func TestQueryOrgMembers(t *testing.T) {
 
 	localTestOrg := suite.SeedFreshOrgUsers(t)
 	org1Member := localTestOrg.Member
+	anonymousContext := th.CreateAnonymousTrustCenterContext(ulids.New().String(), localTestOrg.Owner.OrganizationID)
 
 	pm := (&th.ProgramMemberBuilder{Client: suite.Client}).MustNew(localTestOrg.Owner.UserCtx, t)
 
@@ -151,6 +153,13 @@ func TestQueryOrgMembers(t *testing.T) {
 			expectErr:   false, // no org members returned
 		},
 		{
+			name:      "no access, anonymous user",
+			queryID:   localTestOrg.Owner.OrganizationID,
+			client:    suite.Client.API,
+			ctx:       anonymousContext,
+			expectErr: true,
+		},
+		{
 			name:        "invalid-id",
 			queryID:     "tacos-for-dinner",
 			client:      suite.Client.API,
@@ -182,7 +191,7 @@ func TestQueryOrgMembers(t *testing.T) {
 
 			if tc.expectErr {
 				assert.Assert(t, err != nil)
-				assert.Assert(t, is.Nil(resp))
+				assert.Check(t, is.Len(resp.OrgMemberships.Edges, 0))
 				return
 			}
 
