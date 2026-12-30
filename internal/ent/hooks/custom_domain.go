@@ -6,6 +6,7 @@ import (
 
 	"entgo.io/ent"
 
+	"github.com/theopenlane/entx"
 	"github.com/theopenlane/iam/auth"
 
 	"github.com/theopenlane/core/common/enums"
@@ -111,7 +112,7 @@ func HookDeleteCustomDomain() ent.Hook {
 
 func deleteCustomDomain(ctx context.Context, m *generated.CustomDomainMutation, id string) error {
 	cd, err := m.Client().CustomDomain.Query().Where(customdomain.ID(id)).
-		Select(customdomain.FieldDNSVerificationID, customdomain.FieldMappableDomainID).
+		Select(customdomain.FieldDNSVerificationID, customdomain.FieldMappableDomainID, customdomain.FieldDomainType).
 		Only(ctx)
 	if err != nil {
 		return err
@@ -142,6 +143,25 @@ func deleteCustomDomain(ctx context.Context, m *generated.CustomDomainMutation, 
 	}
 
 	if cd.DNSVerificationID == "" {
+		return nil
+	}
+
+	// older preview hostnames carry no preview type, and the trust center is already deleted when its preview is removed
+	preview := cd.DomainType == enums.CustomDomainTypePreview
+	if !preview {
+		preview, err = m.Client().TrustCenter.Query().Where(trustcenter.PreviewDomainID(id)).Exist(entx.SkipSoftDelete(ctx))
+		if err != nil {
+			return err
+		}
+	}
+
+	// preview hostnames have nothing in cloudflare to remove, only the verification record left by the old setup
+	if preview {
+		err = m.Client().DNSVerification.DeleteOneID(cd.DNSVerificationID).Exec(auth.WithInternalOperationContext(ctx))
+		if err != nil && !generated.IsNotFound(err) {
+			return err
+		}
+
 		return nil
 	}
 

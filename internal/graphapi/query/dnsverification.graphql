@@ -1,9 +1,6 @@
 mutation CreateDNSVerification ($input: CreateDNSVerificationInput!) {
 	createDNSVerification(input: $input) {
 		dnsVerification {
-			acmeChallengePath
-			acmeChallengeStatus
-			acmeChallengeStatusReason
 			cloudflareHostnameID
 			createdAt
 			createdBy
@@ -11,7 +8,6 @@ mutation CreateDNSVerification ($input: CreateDNSVerificationInput!) {
 			dnsTxtValue
 			dnsVerificationStatus
 			dnsVerificationStatusReason
-			expectedAcmeChallengeValue
 			id
 			ownerID
 			tags
@@ -37,9 +33,6 @@ query GetAllDNSVerifications {
 		}
 		edges {
 			node {
-				acmeChallengePath
-				acmeChallengeStatus
-				acmeChallengeStatusReason
 				cloudflareHostnameID
 				createdAt
 				createdBy
@@ -47,7 +40,6 @@ query GetAllDNSVerifications {
 				dnsTxtValue
 				dnsVerificationStatus
 				dnsVerificationStatusReason
-				expectedAcmeChallengeValue
 				id
 				ownerID
 				tags
@@ -59,9 +51,6 @@ query GetAllDNSVerifications {
 }
 query GetDNSVerificationByID ($dnsVerificationId: ID!) {
 	dnsVerification(id: $dnsVerificationId) {
-		acmeChallengePath
-		acmeChallengeStatus
-		acmeChallengeStatusReason
 		cloudflareHostnameID
 		createdAt
 		createdBy
@@ -69,7 +58,6 @@ query GetDNSVerificationByID ($dnsVerificationId: ID!) {
 		dnsTxtValue
 		dnsVerificationStatus
 		dnsVerificationStatusReason
-		expectedAcmeChallengeValue
 		id
 		ownerID
 		tags
@@ -89,9 +77,6 @@ query GetDNSVerifications ($first: Int, $last: Int, $where: DNSVerificationWhere
 		}
 		edges {
 			node {
-				acmeChallengePath
-				acmeChallengeStatus
-				acmeChallengeStatusReason
 				cloudflareHostnameID
 				createdAt
 				createdBy
@@ -99,7 +84,6 @@ query GetDNSVerifications ($first: Int, $last: Int, $where: DNSVerificationWhere
 				dnsTxtValue
 				dnsVerificationStatus
 				dnsVerificationStatusReason
-				expectedAcmeChallengeValue
 				id
 				ownerID
 				tags
@@ -112,9 +96,6 @@ query GetDNSVerifications ($first: Int, $last: Int, $where: DNSVerificationWhere
 mutation UpdateDNSVerification ($updateDNSVerificationId: ID!, $input: UpdateDNSVerificationInput!) {
 	updateDNSVerification(id: $updateDNSVerificationId, input: $input) {
 		dnsVerification {
-			acmeChallengePath
-			acmeChallengeStatus
-			acmeChallengeStatusReason
 			cloudflareHostnameID
 			createdAt
 			createdBy
@@ -122,7 +103,6 @@ mutation UpdateDNSVerification ($updateDNSVerificationId: ID!, $input: UpdateDNS
 			dnsTxtValue
 			dnsVerificationStatus
 			dnsVerificationStatusReason
-			expectedAcmeChallengeValue
 			id
 			ownerID
 			tags

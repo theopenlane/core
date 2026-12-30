@@ -6001,9 +6001,6 @@ type CreateDNSVerificationInput struct {
 	DNSTxtValue                 string                       `json:"dns_txt_value,omitempty"`
 	DNSVerificationStatus       *enums.DNSVerificationStatus `json:"dns_verification_status,omitempty"`
 	DNSVerificationStatusReason *string                      `json:"dns_verification_status_reason,omitempty"`
-	AcmeChallengePath           *string                      `json:"acme_challenge_path,omitempty"`
-	ExpectedAcmeChallengeValue  *string                      `json:"expected_acme_challenge_value,omitempty"`
-	AcmeChallengeStatus         *enums.SSLVerificationStatus `json:"acme_challenge_status,omitempty"`
 	OwnerID                     *string                      `json:"owner_id,omitempty"`
 	CustomDomainIDs             []string                     `json:"custom_domain_ids,omitempty"`
 }
@@ -6021,15 +6018,6 @@ func (i *CreateDNSVerificationInput) Mutate(m *DNSVerificationMutation) {
 	}
 	if v := i.DNSVerificationStatusReason; v != nil {
 		m.SetDNSVerificationStatusReason(*v)
-	}
-	if v := i.AcmeChallengePath; v != nil {
-		m.SetAcmeChallengePath(*v)
-	}
-	if v := i.ExpectedAcmeChallengeValue; v != nil {
-		m.SetExpectedAcmeChallengeValue(*v)
-	}
-	if v := i.AcmeChallengeStatus; v != nil {
-		m.SetAcmeChallengeStatus(*v)
 	}
 	if v := i.OwnerID; v != nil {
 		m.SetOwnerID(*v)
@@ -6055,13 +6043,6 @@ type UpdateDNSVerificationInput struct {
 	DNSVerificationStatus            *enums.DNSVerificationStatus `json:"dns_verification_status,omitempty"`
 	ClearDNSVerificationStatusReason bool
 	DNSVerificationStatusReason      *string `json:"dns_verification_status_reason,omitempty"`
-	ClearAcmeChallengePath           bool
-	AcmeChallengePath                *string `json:"acme_challenge_path,omitempty"`
-	ClearExpectedAcmeChallengeValue  bool
-	ExpectedAcmeChallengeValue       *string                      `json:"expected_acme_challenge_value,omitempty"`
-	AcmeChallengeStatus              *enums.SSLVerificationStatus `json:"acme_challenge_status,omitempty"`
-	ClearAcmeChallengeStatusReason   bool
-	AcmeChallengeStatusReason        *string `json:"acme_challenge_status_reason,omitempty"`
 	ClearCustomDomains               bool
 	AddCustomDomainIDs               []string `json:"add_custom_domain_ids,omitempty"`
 	RemoveCustomDomainIDs            []string `json:"remove_custom_domain_ids,omitempty"`
@@ -6092,27 +6073,6 @@ func (i *UpdateDNSVerificationInput) Mutate(m *DNSVerificationMutation) {
 	}
 	if v := i.DNSVerificationStatusReason; v != nil {
 		m.SetDNSVerificationStatusReason(*v)
-	}
-	if i.ClearAcmeChallengePath {
-		m.ClearAcmeChallengePath()
-	}
-	if v := i.AcmeChallengePath; v != nil {
-		m.SetAcmeChallengePath(*v)
-	}
-	if i.ClearExpectedAcmeChallengeValue {
-		m.ClearExpectedAcmeChallengeValue()
-	}
-	if v := i.ExpectedAcmeChallengeValue; v != nil {
-		m.SetExpectedAcmeChallengeValue(*v)
-	}
-	if v := i.AcmeChallengeStatus; v != nil {
-		m.SetAcmeChallengeStatus(*v)
-	}
-	if i.ClearAcmeChallengeStatusReason {
-		m.ClearAcmeChallengeStatusReason()
-	}
-	if v := i.AcmeChallengeStatusReason; v != nil {
-		m.SetAcmeChallengeStatusReason(*v)
 	}
 	if i.ClearCustomDomains {
 		m.ClearCustomDomains()

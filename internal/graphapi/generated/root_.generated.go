@@ -1629,9 +1629,6 @@ type ComplexityRoot struct {
 	}
 
 	DNSVerification struct {
-		AcmeChallengePath           func(childComplexity int) int
-		AcmeChallengeStatus         func(childComplexity int) int
-		AcmeChallengeStatusReason   func(childComplexity int) int
 		CloudflareHostnameID        func(childComplexity int) int
 		CreatedAt                   func(childComplexity int) int
 		CreatedBy                   func(childComplexity int) int
@@ -1640,7 +1637,6 @@ type ComplexityRoot struct {
 		DNSTxtValue                 func(childComplexity int) int
 		DNSVerificationStatus       func(childComplexity int) int
 		DNSVerificationStatusReason func(childComplexity int) int
-		ExpectedAcmeChallengeValue  func(childComplexity int) int
 		ID                          func(childComplexity int) int
 		Owner                       func(childComplexity int) int
 		OwnerID                     func(childComplexity int) int
@@ -16076,24 +16072,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.CustomTypeEnumUpdatePayload.CustomTypeEnum(childComplexity), true
 
-	case "DNSVerification.acmeChallengePath":
-		if e.ComplexityRoot.DNSVerification.AcmeChallengePath == nil {
-			break
-		}
-
-		return e.ComplexityRoot.DNSVerification.AcmeChallengePath(childComplexity), true
-	case "DNSVerification.acmeChallengeStatus":
-		if e.ComplexityRoot.DNSVerification.AcmeChallengeStatus == nil {
-			break
-		}
-
-		return e.ComplexityRoot.DNSVerification.AcmeChallengeStatus(childComplexity), true
-	case "DNSVerification.acmeChallengeStatusReason":
-		if e.ComplexityRoot.DNSVerification.AcmeChallengeStatusReason == nil {
-			break
-		}
-
-		return e.ComplexityRoot.DNSVerification.AcmeChallengeStatusReason(childComplexity), true
 	case "DNSVerification.cloudflareHostnameID":
 		if e.ComplexityRoot.DNSVerification.CloudflareHostnameID == nil {
 			break
@@ -16147,12 +16125,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.DNSVerification.DNSVerificationStatusReason(childComplexity), true
-	case "DNSVerification.expectedAcmeChallengeValue":
-		if e.ComplexityRoot.DNSVerification.ExpectedAcmeChallengeValue == nil {
-			break
-		}
-
-		return e.ComplexityRoot.DNSVerification.ExpectedAcmeChallengeValue(childComplexity), true
 	case "DNSVerification.id":
 		if e.ComplexityRoot.DNSVerification.ID == nil {
 			break
@@ -74797,18 +74769,6 @@ input CreateDNSVerificationInput {
   Reason of the dns verification status, for giving the user diagnostic info
   """
   dnsVerificationStatusReason: String
-  """
-  Path under /.well-known/acme-challenge/ to serve the ACME challenge
-  """
-  acmeChallengePath: String
-  """
-  the expected value of the acme challenge record
-  """
-  expectedAcmeChallengeValue: String
-  """
-  Status of the ACME challenge validation
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus
   ownerID: ID
   customDomainIDs: [ID!]
 }
@@ -81030,22 +80990,6 @@ type DNSVerification implements Node @modules(names: ["trust_center_module","ass
   Reason of the dns verification status, for giving the user diagnostic info
   """
   dnsVerificationStatusReason: String
-  """
-  Path under /.well-known/acme-challenge/ to serve the ACME challenge
-  """
-  acmeChallengePath: String
-  """
-  the expected value of the acme challenge record
-  """
-  expectedAcmeChallengeValue: String
-  """
-  Status of the ACME challenge validation
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus!
-  """
-  Reason of the ACME status, for giving the user diagnostic info
-  """
-  acmeChallengeStatusReason: String
   owner: Organization
   customDomains(
     """
@@ -81144,32 +81088,6 @@ Properties by which DNSVerification connections can be ordered.
 enum DNSVerificationOrderField {
   created_at
   updated_at
-}
-"""
-DNSVerificationSSLVerificationStatus is enum for the field acme_challenge_status
-"""
-enum DNSVerificationSSLVerificationStatus @goModel(model: "github.com/theopenlane/core/common/enums.SSLVerificationStatus") {
-  INITIALIZING
-  PENDING_VALIDATION
-  DELETED
-  PENDING_ISSUANCE
-  PENDING_DEPLOYMENT
-  PENDING_DELETION
-  PENDING_EXPIRATION
-  EXPIRED
-  ACTIVE
-  INITIALIZING_TIMED_OUT
-  VALIDATION_TIMED_OUT
-  ISSUANCE_TIMED_OUT
-  DEPLOYMENT_TIMED_OUT
-  DELETION_TIMED_OUT
-  PENDING_CLEANUP
-  STAGING_DEPLOYMENT
-  STAGING_ACTIVE
-  DEACTIVATING
-  INACTIVE
-  BACKUP_ISSUED
-  HOLDING_DEPLOYMENT
 }
 """
 DNSVerificationWhereInput is used for filtering DNSVerification objects.
@@ -81321,55 +81239,6 @@ input DNSVerificationWhereInput {
   dnsVerificationStatusReasonNotNil: Boolean
   dnsVerificationStatusReasonEqualFold: String
   dnsVerificationStatusReasonContainsFold: String
-  """
-  acme_challenge_path field predicates
-  """
-  acmeChallengePath: String
-  acmeChallengePathNEQ: String
-  acmeChallengePathIn: [String!]
-  acmeChallengePathNotIn: [String!]
-  acmeChallengePathContains: String
-  acmeChallengePathHasPrefix: String
-  acmeChallengePathHasSuffix: String
-  acmeChallengePathIsNil: Boolean
-  acmeChallengePathNotNil: Boolean
-  acmeChallengePathEqualFold: String
-  acmeChallengePathContainsFold: String
-  """
-  expected_acme_challenge_value field predicates
-  """
-  expectedAcmeChallengeValue: String
-  expectedAcmeChallengeValueNEQ: String
-  expectedAcmeChallengeValueIn: [String!]
-  expectedAcmeChallengeValueNotIn: [String!]
-  expectedAcmeChallengeValueContains: String
-  expectedAcmeChallengeValueHasPrefix: String
-  expectedAcmeChallengeValueHasSuffix: String
-  expectedAcmeChallengeValueIsNil: Boolean
-  expectedAcmeChallengeValueNotNil: Boolean
-  expectedAcmeChallengeValueEqualFold: String
-  expectedAcmeChallengeValueContainsFold: String
-  """
-  acme_challenge_status field predicates
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus
-  acmeChallengeStatusNEQ: DNSVerificationSSLVerificationStatus
-  acmeChallengeStatusIn: [DNSVerificationSSLVerificationStatus!]
-  acmeChallengeStatusNotIn: [DNSVerificationSSLVerificationStatus!]
-  """
-  acme_challenge_status_reason field predicates
-  """
-  acmeChallengeStatusReason: String
-  acmeChallengeStatusReasonNEQ: String
-  acmeChallengeStatusReasonIn: [String!]
-  acmeChallengeStatusReasonNotIn: [String!]
-  acmeChallengeStatusReasonContains: String
-  acmeChallengeStatusReasonHasPrefix: String
-  acmeChallengeStatusReasonHasSuffix: String
-  acmeChallengeStatusReasonIsNil: Boolean
-  acmeChallengeStatusReasonNotNil: Boolean
-  acmeChallengeStatusReasonEqualFold: String
-  acmeChallengeStatusReasonContainsFold: String
   """
   owner edge predicates
   """
@@ -136971,25 +136840,6 @@ input UpdateDNSVerificationInput {
   """
   dnsVerificationStatusReason: String
   clearDNSVerificationStatusReason: Boolean
-  """
-  Path under /.well-known/acme-challenge/ to serve the ACME challenge
-  """
-  acmeChallengePath: String
-  clearAcmeChallengePath: Boolean
-  """
-  the expected value of the acme challenge record
-  """
-  expectedAcmeChallengeValue: String
-  clearExpectedAcmeChallengeValue: Boolean
-  """
-  Status of the ACME challenge validation
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus
-  """
-  Reason of the ACME status, for giving the user diagnostic info
-  """
-  acmeChallengeStatusReason: String
-  clearAcmeChallengeStatusReason: Boolean
   addCustomDomainIDs: [ID!]
   removeCustomDomainIDs: [ID!]
   clearCustomDomains: Boolean
@@ -167971,14 +167821,6 @@ func (ec *executionContext) childFields_DNSVerification(ctx context.Context, fie
 		return ec.fieldContext_DNSVerification_dnsVerificationStatus(ctx, field)
 	case "dnsVerificationStatusReason":
 		return ec.fieldContext_DNSVerification_dnsVerificationStatusReason(ctx, field)
-	case "acmeChallengePath":
-		return ec.fieldContext_DNSVerification_acmeChallengePath(ctx, field)
-	case "expectedAcmeChallengeValue":
-		return ec.fieldContext_DNSVerification_expectedAcmeChallengeValue(ctx, field)
-	case "acmeChallengeStatus":
-		return ec.fieldContext_DNSVerification_acmeChallengeStatus(ctx, field)
-	case "acmeChallengeStatusReason":
-		return ec.fieldContext_DNSVerification_acmeChallengeStatusReason(ctx, field)
 	case "owner":
 		return ec.fieldContext_DNSVerification_owner(ctx, field)
 	case "customDomains":

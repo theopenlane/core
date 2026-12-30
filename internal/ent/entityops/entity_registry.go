@@ -9141,9 +9141,6 @@ func init() {
 		{Name: "updated_by_impersonator", Label: "UpdatedByImpersonator", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 	}
 	SchemaDNSVerification.Fields = []FieldDescriptor{
-		{Name: "acme_challenge_path", Label: "AcmeChallengePath", Type: "string", MatchKey: true, Clearable: true},
-		{Name: "acme_challenge_status", Label: "AcmeChallengeStatus", Type: "enums.SSLVerificationStatus"},
-		{Name: "acme_challenge_status_reason", Label: "AcmeChallengeStatusReason", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "cloudflare_hostname_id", Label: "CloudflareHostnameID", Type: "string", MatchKey: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
@@ -9153,7 +9150,6 @@ func init() {
 		{Name: "dns_txt_value", Label: "DNSTxtValue", Type: "string", MatchKey: true},
 		{Name: "dns_verification_status", Label: "DNSVerificationStatus", Type: "enums.DNSVerificationStatus"},
 		{Name: "dns_verification_status_reason", Label: "DNSVerificationStatusReason", Type: "string", MatchKey: true, Clearable: true},
-		{Name: "expected_acme_challenge_value", Label: "ExpectedAcmeChallengeValue", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "tags", Label: "Tags", Type: "[]string", Clearable: true},
 		{Name: "updated_at", Label: "UpdatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},

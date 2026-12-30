@@ -8338,15 +8338,9 @@ type CreateDNSVerificationInput struct {
 	// Status of the domain verification
 	DNSVerificationStatus *enums.DNSVerificationStatus `json:"dnsVerificationStatus,omitempty"`
 	// Reason of the dns verification status, for giving the user diagnostic info
-	DNSVerificationStatusReason *string `json:"dnsVerificationStatusReason,omitempty"`
-	// Path under /.well-known/acme-challenge/ to serve the ACME challenge
-	AcmeChallengePath *string `json:"acmeChallengePath,omitempty"`
-	// the expected value of the acme challenge record
-	ExpectedAcmeChallengeValue *string `json:"expectedAcmeChallengeValue,omitempty"`
-	// Status of the ACME challenge validation
-	AcmeChallengeStatus *enums.SSLVerificationStatus `json:"acmeChallengeStatus,omitempty"`
-	OwnerID             *string                      `json:"ownerID,omitempty"`
-	CustomDomainIDs     []string                     `json:"customDomainIDs,omitempty"`
+	DNSVerificationStatusReason *string  `json:"dnsVerificationStatusReason,omitempty"`
+	OwnerID                     *string  `json:"ownerID,omitempty"`
+	CustomDomainIDs             []string `json:"customDomainIDs,omitempty"`
 }
 
 // CreateDirectoryAccountInput is used for create DirectoryAccount object.
@@ -12295,17 +12289,9 @@ type DNSVerification struct {
 	// Status of the domain verification
 	DNSVerificationStatus enums.DNSVerificationStatus `json:"dnsVerificationStatus"`
 	// Reason of the dns verification status, for giving the user diagnostic info
-	DNSVerificationStatusReason *string `json:"dnsVerificationStatusReason,omitempty"`
-	// Path under /.well-known/acme-challenge/ to serve the ACME challenge
-	AcmeChallengePath *string `json:"acmeChallengePath,omitempty"`
-	// the expected value of the acme challenge record
-	ExpectedAcmeChallengeValue *string `json:"expectedAcmeChallengeValue,omitempty"`
-	// Status of the ACME challenge validation
-	AcmeChallengeStatus enums.SSLVerificationStatus `json:"acmeChallengeStatus"`
-	// Reason of the ACME status, for giving the user diagnostic info
-	AcmeChallengeStatusReason *string                 `json:"acmeChallengeStatusReason,omitempty"`
-	Owner                     *Organization           `json:"owner,omitempty"`
-	CustomDomains             *CustomDomainConnection `json:"customDomains"`
+	DNSVerificationStatusReason *string                 `json:"dnsVerificationStatusReason,omitempty"`
+	Owner                       *Organization           `json:"owner,omitempty"`
+	CustomDomains               *CustomDomainConnection `json:"customDomains"`
 }
 
 func (DNSVerification) IsNode() {}
@@ -12478,47 +12464,6 @@ type DNSVerificationWhereInput struct {
 	DNSVerificationStatusReasonNotNil       *bool    `json:"dnsVerificationStatusReasonNotNil,omitempty"`
 	DNSVerificationStatusReasonEqualFold    *string  `json:"dnsVerificationStatusReasonEqualFold,omitempty"`
 	DNSVerificationStatusReasonContainsFold *string  `json:"dnsVerificationStatusReasonContainsFold,omitempty"`
-	// acme_challenge_path field predicates
-	AcmeChallengePath             *string  `json:"acmeChallengePath,omitempty"`
-	AcmeChallengePathNeq          *string  `json:"acmeChallengePathNEQ,omitempty"`
-	AcmeChallengePathIn           []string `json:"acmeChallengePathIn,omitempty"`
-	AcmeChallengePathNotIn        []string `json:"acmeChallengePathNotIn,omitempty"`
-	AcmeChallengePathContains     *string  `json:"acmeChallengePathContains,omitempty"`
-	AcmeChallengePathHasPrefix    *string  `json:"acmeChallengePathHasPrefix,omitempty"`
-	AcmeChallengePathHasSuffix    *string  `json:"acmeChallengePathHasSuffix,omitempty"`
-	AcmeChallengePathIsNil        *bool    `json:"acmeChallengePathIsNil,omitempty"`
-	AcmeChallengePathNotNil       *bool    `json:"acmeChallengePathNotNil,omitempty"`
-	AcmeChallengePathEqualFold    *string  `json:"acmeChallengePathEqualFold,omitempty"`
-	AcmeChallengePathContainsFold *string  `json:"acmeChallengePathContainsFold,omitempty"`
-	// expected_acme_challenge_value field predicates
-	ExpectedAcmeChallengeValue             *string  `json:"expectedAcmeChallengeValue,omitempty"`
-	ExpectedAcmeChallengeValueNeq          *string  `json:"expectedAcmeChallengeValueNEQ,omitempty"`
-	ExpectedAcmeChallengeValueIn           []string `json:"expectedAcmeChallengeValueIn,omitempty"`
-	ExpectedAcmeChallengeValueNotIn        []string `json:"expectedAcmeChallengeValueNotIn,omitempty"`
-	ExpectedAcmeChallengeValueContains     *string  `json:"expectedAcmeChallengeValueContains,omitempty"`
-	ExpectedAcmeChallengeValueHasPrefix    *string  `json:"expectedAcmeChallengeValueHasPrefix,omitempty"`
-	ExpectedAcmeChallengeValueHasSuffix    *string  `json:"expectedAcmeChallengeValueHasSuffix,omitempty"`
-	ExpectedAcmeChallengeValueIsNil        *bool    `json:"expectedAcmeChallengeValueIsNil,omitempty"`
-	ExpectedAcmeChallengeValueNotNil       *bool    `json:"expectedAcmeChallengeValueNotNil,omitempty"`
-	ExpectedAcmeChallengeValueEqualFold    *string  `json:"expectedAcmeChallengeValueEqualFold,omitempty"`
-	ExpectedAcmeChallengeValueContainsFold *string  `json:"expectedAcmeChallengeValueContainsFold,omitempty"`
-	// acme_challenge_status field predicates
-	AcmeChallengeStatus      *enums.SSLVerificationStatus  `json:"acmeChallengeStatus,omitempty"`
-	AcmeChallengeStatusNeq   *enums.SSLVerificationStatus  `json:"acmeChallengeStatusNEQ,omitempty"`
-	AcmeChallengeStatusIn    []enums.SSLVerificationStatus `json:"acmeChallengeStatusIn,omitempty"`
-	AcmeChallengeStatusNotIn []enums.SSLVerificationStatus `json:"acmeChallengeStatusNotIn,omitempty"`
-	// acme_challenge_status_reason field predicates
-	AcmeChallengeStatusReason             *string  `json:"acmeChallengeStatusReason,omitempty"`
-	AcmeChallengeStatusReasonNeq          *string  `json:"acmeChallengeStatusReasonNEQ,omitempty"`
-	AcmeChallengeStatusReasonIn           []string `json:"acmeChallengeStatusReasonIn,omitempty"`
-	AcmeChallengeStatusReasonNotIn        []string `json:"acmeChallengeStatusReasonNotIn,omitempty"`
-	AcmeChallengeStatusReasonContains     *string  `json:"acmeChallengeStatusReasonContains,omitempty"`
-	AcmeChallengeStatusReasonHasPrefix    *string  `json:"acmeChallengeStatusReasonHasPrefix,omitempty"`
-	AcmeChallengeStatusReasonHasSuffix    *string  `json:"acmeChallengeStatusReasonHasSuffix,omitempty"`
-	AcmeChallengeStatusReasonIsNil        *bool    `json:"acmeChallengeStatusReasonIsNil,omitempty"`
-	AcmeChallengeStatusReasonNotNil       *bool    `json:"acmeChallengeStatusReasonNotNil,omitempty"`
-	AcmeChallengeStatusReasonEqualFold    *string  `json:"acmeChallengeStatusReasonEqualFold,omitempty"`
-	AcmeChallengeStatusReasonContainsFold *string  `json:"acmeChallengeStatusReasonContainsFold,omitempty"`
 	// owner edge predicates
 	HasOwner     *bool                     `json:"hasOwner,omitempty"`
 	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`
@@ -42464,22 +42409,11 @@ type UpdateDNSVerificationInput struct {
 	// Status of the domain verification
 	DNSVerificationStatus *enums.DNSVerificationStatus `json:"dnsVerificationStatus,omitempty"`
 	// Reason of the dns verification status, for giving the user diagnostic info
-	DNSVerificationStatusReason      *string `json:"dnsVerificationStatusReason,omitempty"`
-	ClearDNSVerificationStatusReason *bool   `json:"clearDNSVerificationStatusReason,omitempty"`
-	// Path under /.well-known/acme-challenge/ to serve the ACME challenge
-	AcmeChallengePath      *string `json:"acmeChallengePath,omitempty"`
-	ClearAcmeChallengePath *bool   `json:"clearAcmeChallengePath,omitempty"`
-	// the expected value of the acme challenge record
-	ExpectedAcmeChallengeValue      *string `json:"expectedAcmeChallengeValue,omitempty"`
-	ClearExpectedAcmeChallengeValue *bool   `json:"clearExpectedAcmeChallengeValue,omitempty"`
-	// Status of the ACME challenge validation
-	AcmeChallengeStatus *enums.SSLVerificationStatus `json:"acmeChallengeStatus,omitempty"`
-	// Reason of the ACME status, for giving the user diagnostic info
-	AcmeChallengeStatusReason      *string  `json:"acmeChallengeStatusReason,omitempty"`
-	ClearAcmeChallengeStatusReason *bool    `json:"clearAcmeChallengeStatusReason,omitempty"`
-	AddCustomDomainIDs             []string `json:"addCustomDomainIDs,omitempty"`
-	RemoveCustomDomainIDs          []string `json:"removeCustomDomainIDs,omitempty"`
-	ClearCustomDomains             *bool    `json:"clearCustomDomains,omitempty"`
+	DNSVerificationStatusReason      *string  `json:"dnsVerificationStatusReason,omitempty"`
+	ClearDNSVerificationStatusReason *bool    `json:"clearDNSVerificationStatusReason,omitempty"`
+	AddCustomDomainIDs               []string `json:"addCustomDomainIDs,omitempty"`
+	RemoveCustomDomainIDs            []string `json:"removeCustomDomainIDs,omitempty"`
+	ClearCustomDomains               *bool    `json:"clearCustomDomains,omitempty"`
 }
 
 // UpdateDirectoryAccountInput is used for update DirectoryAccount object.

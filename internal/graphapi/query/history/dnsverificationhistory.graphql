@@ -9,9 +9,6 @@ query GetAllDNSVerificationHistories {
 		}
 		edges {
 			node {
-				acmeChallengePath
-				acmeChallengeStatus
-				acmeChallengeStatusReason
 				cloudflareHostnameID
 				createdAt
 				createdBy
@@ -19,7 +16,6 @@ query GetAllDNSVerificationHistories {
 				dnsTxtValue
 				dnsVerificationStatus
 				dnsVerificationStatusReason
-				expectedAcmeChallengeValue
 				historyTime
 				id
 				operation
@@ -43,9 +39,6 @@ query GetDNSVerificationHistories ($first: Int, $last: Int, $where: DNSVerificat
 		}
 		edges {
 			node {
-				acmeChallengePath
-				acmeChallengeStatus
-				acmeChallengeStatusReason
 				cloudflareHostnameID
 				createdAt
 				createdBy
@@ -53,7 +46,6 @@ query GetDNSVerificationHistories ($first: Int, $last: Int, $where: DNSVerificat
 				dnsTxtValue
 				dnsVerificationStatus
 				dnsVerificationStatusReason
-				expectedAcmeChallengeValue
 				historyTime
 				id
 				operation

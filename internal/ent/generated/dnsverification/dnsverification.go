@@ -46,14 +46,6 @@ const (
 	FieldDNSVerificationStatus = "dns_verification_status"
 	// FieldDNSVerificationStatusReason holds the string denoting the dns_verification_status_reason field in the database.
 	FieldDNSVerificationStatusReason = "dns_verification_status_reason"
-	// FieldAcmeChallengePath holds the string denoting the acme_challenge_path field in the database.
-	FieldAcmeChallengePath = "acme_challenge_path"
-	// FieldExpectedAcmeChallengeValue holds the string denoting the expected_acme_challenge_value field in the database.
-	FieldExpectedAcmeChallengeValue = "expected_acme_challenge_value"
-	// FieldAcmeChallengeStatus holds the string denoting the acme_challenge_status field in the database.
-	FieldAcmeChallengeStatus = "acme_challenge_status"
-	// FieldAcmeChallengeStatusReason holds the string denoting the acme_challenge_status_reason field in the database.
-	FieldAcmeChallengeStatusReason = "acme_challenge_status_reason"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
 	EdgeOwner = "owner"
 	// EdgeCustomDomains holds the string denoting the custom_domains edge name in mutations.
@@ -93,10 +85,6 @@ var Columns = []string{
 	FieldDNSTxtValue,
 	FieldDNSVerificationStatus,
 	FieldDNSVerificationStatusReason,
-	FieldAcmeChallengePath,
-	FieldExpectedAcmeChallengeValue,
-	FieldAcmeChallengeStatus,
-	FieldAcmeChallengeStatusReason,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -134,12 +122,6 @@ var (
 	DNSTxtValueValidator func(string) error
 	// DNSVerificationStatusReasonValidator is a validator for the "dns_verification_status_reason" field. It is called by the builders before save.
 	DNSVerificationStatusReasonValidator func(string) error
-	// AcmeChallengePathValidator is a validator for the "acme_challenge_path" field. It is called by the builders before save.
-	AcmeChallengePathValidator func(string) error
-	// ExpectedAcmeChallengeValueValidator is a validator for the "expected_acme_challenge_value" field. It is called by the builders before save.
-	ExpectedAcmeChallengeValueValidator func(string) error
-	// AcmeChallengeStatusReasonValidator is a validator for the "acme_challenge_status_reason" field. It is called by the builders before save.
-	AcmeChallengeStatusReasonValidator func(string) error
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -153,18 +135,6 @@ func DNSVerificationStatusValidator(dvs enums.DNSVerificationStatus) error {
 		return nil
 	default:
 		return fmt.Errorf("dnsverification: invalid enum value for dns_verification_status field: %q", dvs)
-	}
-}
-
-const DefaultAcmeChallengeStatus enums.SSLVerificationStatus = "INITIALIZING"
-
-// AcmeChallengeStatusValidator is a validator for the "acme_challenge_status" field enum values. It is called by the builders before save.
-func AcmeChallengeStatusValidator(acs enums.SSLVerificationStatus) error {
-	switch acs.String() {
-	case "INITIALIZING", "PENDING_VALIDATION", "DELETED", "PENDING_ISSUANCE", "PENDING_DEPLOYMENT", "PENDING_DELETION", "PENDING_EXPIRATION", "EXPIRED", "ACTIVE", "INITIALIZING_TIMED_OUT", "VALIDATION_TIMED_OUT", "ISSUANCE_TIMED_OUT", "DEPLOYMENT_TIMED_OUT", "DELETION_TIMED_OUT", "PENDING_CLEANUP", "STAGING_DEPLOYMENT", "STAGING_ACTIVE", "DEACTIVATING", "INACTIVE", "BACKUP_ISSUED", "HOLDING_DEPLOYMENT":
-		return nil
-	default:
-		return fmt.Errorf("dnsverification: invalid enum value for acme_challenge_status field: %q", acs)
 	}
 }
 
@@ -241,26 +211,6 @@ func ByDNSVerificationStatusReason(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldDNSVerificationStatusReason, opts...).ToFunc()
 }
 
-// ByAcmeChallengePath orders the results by the acme_challenge_path field.
-func ByAcmeChallengePath(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAcmeChallengePath, opts...).ToFunc()
-}
-
-// ByExpectedAcmeChallengeValue orders the results by the expected_acme_challenge_value field.
-func ByExpectedAcmeChallengeValue(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldExpectedAcmeChallengeValue, opts...).ToFunc()
-}
-
-// ByAcmeChallengeStatus orders the results by the acme_challenge_status field.
-func ByAcmeChallengeStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAcmeChallengeStatus, opts...).ToFunc()
-}
-
-// ByAcmeChallengeStatusReason orders the results by the acme_challenge_status_reason field.
-func ByAcmeChallengeStatusReason(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldAcmeChallengeStatusReason, opts...).ToFunc()
-}
-
 // ByOwnerField orders the results by owner field.
 func ByOwnerField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -301,11 +251,4 @@ var (
 	_ graphql.Marshaler = (*enums.DNSVerificationStatus)(nil)
 	// enums.DNSVerificationStatus must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.DNSVerificationStatus)(nil)
-)
-
-var (
-	// enums.SSLVerificationStatus must implement graphql.Marshaler.
-	_ graphql.Marshaler = (*enums.SSLVerificationStatus)(nil)
-	// enums.SSLVerificationStatus must implement graphql.Unmarshaler.
-	_ graphql.Unmarshaler = (*enums.SSLVerificationStatus)(nil)
 )

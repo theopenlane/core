@@ -18,9 +18,9 @@ require (
 	github.com/rs/zerolog v1.35.1
 	github.com/samber/lo v1.53.0
 	github.com/spf13/cobra v1.10.2
-	github.com/theopenlane/core/common v1.2.7
+	github.com/theopenlane/core/common v1.2.8
 	github.com/theopenlane/core/v2 v2.25.1
-	github.com/theopenlane/go-client v0.17.5
+	github.com/theopenlane/go-client v0.18.5
 	github.com/theopenlane/httpsling v0.3.0
 	github.com/theopenlane/iam v0.44.1
 	github.com/theopenlane/utils v0.7.6
@@ -66,6 +66,7 @@ require (
 	github.com/hhrutter/tiff v1.0.8 // indirect
 	github.com/hokaccha/go-prettyjson v0.0.0-20211117102719-0474bc63780f // indirect
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/jackc/pgx/v5 v5.14.1 // indirect
 	github.com/jwx-go/jwkfetch/v4 v4.0.4 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.2 // indirect
 	github.com/knadh/koanf/maps v0.1.3 // indirect

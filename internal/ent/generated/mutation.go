@@ -59393,10 +59393,6 @@ type DNSVerificationMutation struct {
 	dns_txt_value                  *string
 	dns_verification_status        *enums.DNSVerificationStatus
 	dns_verification_status_reason *string
-	acme_challenge_path            *string
-	expected_acme_challenge_value  *string
-	acme_challenge_status          *enums.SSLVerificationStatus
-	acme_challenge_status_reason   *string
 	clearedFields                  map[string]struct{}
 	owner                          *string
 	clearedowner                   bool
@@ -60162,189 +60158,6 @@ func (m *DNSVerificationMutation) ResetDNSVerificationStatusReason() {
 	delete(m.clearedFields, dnsverification.FieldDNSVerificationStatusReason)
 }
 
-// SetAcmeChallengePath sets the "acme_challenge_path" field.
-func (m *DNSVerificationMutation) SetAcmeChallengePath(s string) {
-	m.acme_challenge_path = &s
-}
-
-// AcmeChallengePath returns the value of the "acme_challenge_path" field in the mutation.
-func (m *DNSVerificationMutation) AcmeChallengePath() (r string, exists bool) {
-	v := m.acme_challenge_path
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAcmeChallengePath returns the old "acme_challenge_path" field's value of the DNSVerification entity.
-// If the DNSVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DNSVerificationMutation) OldAcmeChallengePath(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAcmeChallengePath is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAcmeChallengePath requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAcmeChallengePath: %w", err)
-	}
-	return oldValue.AcmeChallengePath, nil
-}
-
-// ClearAcmeChallengePath clears the value of the "acme_challenge_path" field.
-func (m *DNSVerificationMutation) ClearAcmeChallengePath() {
-	m.acme_challenge_path = nil
-	m.clearedFields[dnsverification.FieldAcmeChallengePath] = struct{}{}
-}
-
-// AcmeChallengePathCleared returns if the "acme_challenge_path" field was cleared in this mutation.
-func (m *DNSVerificationMutation) AcmeChallengePathCleared() bool {
-	_, ok := m.clearedFields[dnsverification.FieldAcmeChallengePath]
-	return ok
-}
-
-// ResetAcmeChallengePath resets all changes to the "acme_challenge_path" field.
-func (m *DNSVerificationMutation) ResetAcmeChallengePath() {
-	m.acme_challenge_path = nil
-	delete(m.clearedFields, dnsverification.FieldAcmeChallengePath)
-}
-
-// SetExpectedAcmeChallengeValue sets the "expected_acme_challenge_value" field.
-func (m *DNSVerificationMutation) SetExpectedAcmeChallengeValue(s string) {
-	m.expected_acme_challenge_value = &s
-}
-
-// ExpectedAcmeChallengeValue returns the value of the "expected_acme_challenge_value" field in the mutation.
-func (m *DNSVerificationMutation) ExpectedAcmeChallengeValue() (r string, exists bool) {
-	v := m.expected_acme_challenge_value
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldExpectedAcmeChallengeValue returns the old "expected_acme_challenge_value" field's value of the DNSVerification entity.
-// If the DNSVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DNSVerificationMutation) OldExpectedAcmeChallengeValue(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldExpectedAcmeChallengeValue is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldExpectedAcmeChallengeValue requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldExpectedAcmeChallengeValue: %w", err)
-	}
-	return oldValue.ExpectedAcmeChallengeValue, nil
-}
-
-// ClearExpectedAcmeChallengeValue clears the value of the "expected_acme_challenge_value" field.
-func (m *DNSVerificationMutation) ClearExpectedAcmeChallengeValue() {
-	m.expected_acme_challenge_value = nil
-	m.clearedFields[dnsverification.FieldExpectedAcmeChallengeValue] = struct{}{}
-}
-
-// ExpectedAcmeChallengeValueCleared returns if the "expected_acme_challenge_value" field was cleared in this mutation.
-func (m *DNSVerificationMutation) ExpectedAcmeChallengeValueCleared() bool {
-	_, ok := m.clearedFields[dnsverification.FieldExpectedAcmeChallengeValue]
-	return ok
-}
-
-// ResetExpectedAcmeChallengeValue resets all changes to the "expected_acme_challenge_value" field.
-func (m *DNSVerificationMutation) ResetExpectedAcmeChallengeValue() {
-	m.expected_acme_challenge_value = nil
-	delete(m.clearedFields, dnsverification.FieldExpectedAcmeChallengeValue)
-}
-
-// SetAcmeChallengeStatus sets the "acme_challenge_status" field.
-func (m *DNSVerificationMutation) SetAcmeChallengeStatus(evs enums.SSLVerificationStatus) {
-	m.acme_challenge_status = &evs
-}
-
-// AcmeChallengeStatus returns the value of the "acme_challenge_status" field in the mutation.
-func (m *DNSVerificationMutation) AcmeChallengeStatus() (r enums.SSLVerificationStatus, exists bool) {
-	v := m.acme_challenge_status
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAcmeChallengeStatus returns the old "acme_challenge_status" field's value of the DNSVerification entity.
-// If the DNSVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DNSVerificationMutation) OldAcmeChallengeStatus(ctx context.Context) (v enums.SSLVerificationStatus, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAcmeChallengeStatus is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAcmeChallengeStatus requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAcmeChallengeStatus: %w", err)
-	}
-	return oldValue.AcmeChallengeStatus, nil
-}
-
-// ResetAcmeChallengeStatus resets all changes to the "acme_challenge_status" field.
-func (m *DNSVerificationMutation) ResetAcmeChallengeStatus() {
-	m.acme_challenge_status = nil
-}
-
-// SetAcmeChallengeStatusReason sets the "acme_challenge_status_reason" field.
-func (m *DNSVerificationMutation) SetAcmeChallengeStatusReason(s string) {
-	m.acme_challenge_status_reason = &s
-}
-
-// AcmeChallengeStatusReason returns the value of the "acme_challenge_status_reason" field in the mutation.
-func (m *DNSVerificationMutation) AcmeChallengeStatusReason() (r string, exists bool) {
-	v := m.acme_challenge_status_reason
-	if v == nil {
-		return
-	}
-	return *v, true
-}
-
-// OldAcmeChallengeStatusReason returns the old "acme_challenge_status_reason" field's value of the DNSVerification entity.
-// If the DNSVerification object wasn't provided to the builder, the object is fetched from the database.
-// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DNSVerificationMutation) OldAcmeChallengeStatusReason(ctx context.Context) (v string, err error) {
-	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldAcmeChallengeStatusReason is only allowed on UpdateOne operations")
-	}
-	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldAcmeChallengeStatusReason requires an ID field in the mutation")
-	}
-	oldValue, err := m.oldValue(ctx)
-	if err != nil {
-		return v, fmt.Errorf("querying old value for OldAcmeChallengeStatusReason: %w", err)
-	}
-	return oldValue.AcmeChallengeStatusReason, nil
-}
-
-// ClearAcmeChallengeStatusReason clears the value of the "acme_challenge_status_reason" field.
-func (m *DNSVerificationMutation) ClearAcmeChallengeStatusReason() {
-	m.acme_challenge_status_reason = nil
-	m.clearedFields[dnsverification.FieldAcmeChallengeStatusReason] = struct{}{}
-}
-
-// AcmeChallengeStatusReasonCleared returns if the "acme_challenge_status_reason" field was cleared in this mutation.
-func (m *DNSVerificationMutation) AcmeChallengeStatusReasonCleared() bool {
-	_, ok := m.clearedFields[dnsverification.FieldAcmeChallengeStatusReason]
-	return ok
-}
-
-// ResetAcmeChallengeStatusReason resets all changes to the "acme_challenge_status_reason" field.
-func (m *DNSVerificationMutation) ResetAcmeChallengeStatusReason() {
-	m.acme_challenge_status_reason = nil
-	delete(m.clearedFields, dnsverification.FieldAcmeChallengeStatusReason)
-}
-
 // ClearOwner clears the "owner" edge to the Organization entity.
 func (m *DNSVerificationMutation) ClearOwner() {
 	m.clearedowner = true
@@ -60460,7 +60273,7 @@ func (m *DNSVerificationMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *DNSVerificationMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 14)
 	if m.created_at != nil {
 		fields = append(fields, dnsverification.FieldCreatedAt)
 	}
@@ -60503,18 +60316,6 @@ func (m *DNSVerificationMutation) Fields() []string {
 	if m.dns_verification_status_reason != nil {
 		fields = append(fields, dnsverification.FieldDNSVerificationStatusReason)
 	}
-	if m.acme_challenge_path != nil {
-		fields = append(fields, dnsverification.FieldAcmeChallengePath)
-	}
-	if m.expected_acme_challenge_value != nil {
-		fields = append(fields, dnsverification.FieldExpectedAcmeChallengeValue)
-	}
-	if m.acme_challenge_status != nil {
-		fields = append(fields, dnsverification.FieldAcmeChallengeStatus)
-	}
-	if m.acme_challenge_status_reason != nil {
-		fields = append(fields, dnsverification.FieldAcmeChallengeStatusReason)
-	}
 	return fields
 }
 
@@ -60551,14 +60352,6 @@ func (m *DNSVerificationMutation) Field(name string) (ent.Value, bool) {
 		return m.DNSVerificationStatus()
 	case dnsverification.FieldDNSVerificationStatusReason:
 		return m.DNSVerificationStatusReason()
-	case dnsverification.FieldAcmeChallengePath:
-		return m.AcmeChallengePath()
-	case dnsverification.FieldExpectedAcmeChallengeValue:
-		return m.ExpectedAcmeChallengeValue()
-	case dnsverification.FieldAcmeChallengeStatus:
-		return m.AcmeChallengeStatus()
-	case dnsverification.FieldAcmeChallengeStatusReason:
-		return m.AcmeChallengeStatusReason()
 	}
 	return nil, false
 }
@@ -60596,14 +60389,6 @@ func (m *DNSVerificationMutation) OldField(ctx context.Context, name string) (en
 		return m.OldDNSVerificationStatus(ctx)
 	case dnsverification.FieldDNSVerificationStatusReason:
 		return m.OldDNSVerificationStatusReason(ctx)
-	case dnsverification.FieldAcmeChallengePath:
-		return m.OldAcmeChallengePath(ctx)
-	case dnsverification.FieldExpectedAcmeChallengeValue:
-		return m.OldExpectedAcmeChallengeValue(ctx)
-	case dnsverification.FieldAcmeChallengeStatus:
-		return m.OldAcmeChallengeStatus(ctx)
-	case dnsverification.FieldAcmeChallengeStatusReason:
-		return m.OldAcmeChallengeStatusReason(ctx)
 	}
 	return nil, fmt.Errorf("unknown DNSVerification field %s", name)
 }
@@ -60711,34 +60496,6 @@ func (m *DNSVerificationMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetDNSVerificationStatusReason(v)
 		return nil
-	case dnsverification.FieldAcmeChallengePath:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAcmeChallengePath(v)
-		return nil
-	case dnsverification.FieldExpectedAcmeChallengeValue:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetExpectedAcmeChallengeValue(v)
-		return nil
-	case dnsverification.FieldAcmeChallengeStatus:
-		v, ok := value.(enums.SSLVerificationStatus)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAcmeChallengeStatus(v)
-		return nil
-	case dnsverification.FieldAcmeChallengeStatusReason:
-		v, ok := value.(string)
-		if !ok {
-			return fmt.Errorf("unexpected type %T for field %s", value, name)
-		}
-		m.SetAcmeChallengeStatusReason(v)
-		return nil
 	}
 	return fmt.Errorf("unknown DNSVerification field %s", name)
 }
@@ -60799,15 +60556,6 @@ func (m *DNSVerificationMutation) ClearedFields() []string {
 	if m.FieldCleared(dnsverification.FieldDNSVerificationStatusReason) {
 		fields = append(fields, dnsverification.FieldDNSVerificationStatusReason)
 	}
-	if m.FieldCleared(dnsverification.FieldAcmeChallengePath) {
-		fields = append(fields, dnsverification.FieldAcmeChallengePath)
-	}
-	if m.FieldCleared(dnsverification.FieldExpectedAcmeChallengeValue) {
-		fields = append(fields, dnsverification.FieldExpectedAcmeChallengeValue)
-	}
-	if m.FieldCleared(dnsverification.FieldAcmeChallengeStatusReason) {
-		fields = append(fields, dnsverification.FieldAcmeChallengeStatusReason)
-	}
 	return fields
 }
 
@@ -60851,15 +60599,6 @@ func (m *DNSVerificationMutation) ClearField(name string) error {
 		return nil
 	case dnsverification.FieldDNSVerificationStatusReason:
 		m.ClearDNSVerificationStatusReason()
-		return nil
-	case dnsverification.FieldAcmeChallengePath:
-		m.ClearAcmeChallengePath()
-		return nil
-	case dnsverification.FieldExpectedAcmeChallengeValue:
-		m.ClearExpectedAcmeChallengeValue()
-		return nil
-	case dnsverification.FieldAcmeChallengeStatusReason:
-		m.ClearAcmeChallengeStatusReason()
 		return nil
 	}
 	return fmt.Errorf("unknown DNSVerification nullable field %s", name)
@@ -60910,18 +60649,6 @@ func (m *DNSVerificationMutation) ResetField(name string) error {
 		return nil
 	case dnsverification.FieldDNSVerificationStatusReason:
 		m.ResetDNSVerificationStatusReason()
-		return nil
-	case dnsverification.FieldAcmeChallengePath:
-		m.ResetAcmeChallengePath()
-		return nil
-	case dnsverification.FieldExpectedAcmeChallengeValue:
-		m.ResetExpectedAcmeChallengeValue()
-		return nil
-	case dnsverification.FieldAcmeChallengeStatus:
-		m.ResetAcmeChallengeStatus()
-		return nil
-	case dnsverification.FieldAcmeChallengeStatusReason:
-		m.ResetAcmeChallengeStatusReason()
 		return nil
 	}
 	return fmt.Errorf("unknown DNSVerification field %s", name)

@@ -175,12 +175,10 @@ func TestMutationCreateDNSVerification(t *testing.T) {
 		{
 			name: "happy path",
 			request: testclient.CreateDNSVerificationInput{
-				CloudflareHostnameID:       "test-cloudflare-id",
-				DNSTxtRecord:               "_openlane-challenge.example.com",
-				DNSTxtValue:                "test-dns-value",
-				AcmeChallengePath:          new("acmepaththing"),
-				ExpectedAcmeChallengeValue: new("test-ssl-value"),
-				OwnerID:                    new(th.SharedTestUser1.OrganizationID),
+				CloudflareHostnameID: "test-cloudflare-id",
+				DNSTxtRecord:         "_openlane-challenge.example.com",
+				DNSTxtValue:          "test-dns-value",
+				OwnerID:              new(th.SharedTestUser1.OrganizationID),
 			},
 			client: suite.Client.API,
 			ctx:    th.SharedSystemAdminUser.UserCtx,
@@ -188,12 +186,10 @@ func TestMutationCreateDNSVerification(t *testing.T) {
 		{
 			name: "not authorized",
 			request: testclient.CreateDNSVerificationInput{
-				CloudflareHostnameID:       "test-cloudflare-id-unauthorized",
-				DNSTxtRecord:               "_openlane-challenge.unauthorized.example.com",
-				DNSTxtValue:                "test-dns-value-unauthorized",
-				AcmeChallengePath:          new("acmepaththing"),
-				ExpectedAcmeChallengeValue: new("test-ssl-value"),
-				OwnerID:                    new(th.SharedTestUser1.OrganizationID),
+				CloudflareHostnameID: "test-cloudflare-id-unauthorized",
+				DNSTxtRecord:         "_openlane-challenge.unauthorized.example.com",
+				DNSTxtValue:          "test-dns-value-unauthorized",
+				OwnerID:              new(th.SharedTestUser1.OrganizationID),
 			},
 			client:      suite.Client.API,
 			ctx:         th.SharedTestUser1.UserCtx,
@@ -202,11 +198,9 @@ func TestMutationCreateDNSVerification(t *testing.T) {
 		{
 			name: "missing cloudflare hostname ID",
 			request: testclient.CreateDNSVerificationInput{
-				DNSTxtRecord:               "_openlane-challenge.missing.example.com",
-				DNSTxtValue:                "test-dns-value-missing",
-				AcmeChallengePath:          new("acmepaththing"),
-				ExpectedAcmeChallengeValue: new("test-ssl-value"),
-				OwnerID:                    new(th.SharedTestUser1.OrganizationID),
+				DNSTxtRecord: "_openlane-challenge.missing.example.com",
+				DNSTxtValue:  "test-dns-value-missing",
+				OwnerID:      new(th.SharedTestUser1.OrganizationID),
 			},
 			client:      suite.Client.API,
 			ctx:         th.SharedSystemAdminUser.UserCtx,
@@ -309,9 +303,7 @@ func TestUpdateDNSVerification(t *testing.T) {
 			client:  suite.Client.API,
 			ctx:     th.SharedSystemAdminUser.UserCtx,
 			updateInput: testclient.UpdateDNSVerificationInput{
-				AcmeChallengeStatus:         new(enums.SSLVerificationStatusActive),
 				DNSVerificationStatus:       new(enums.DNSVerificationStatusActive),
-				AcmeChallengeStatusReason:   new("all good!"),
 				DNSVerificationStatusReason: new("all good for the domain!"),
 			},
 		},

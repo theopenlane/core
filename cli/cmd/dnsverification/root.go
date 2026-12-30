@@ -103,9 +103,9 @@ func jsonOutput(out any) error {
 // tableOutput prints the output in a table format
 func tableOutput(out []graphclient.DNSVerification) {
 	// create a table writer
-	writer := tables.NewTableWriter(command.OutOrStdout(), "ID", "Cloudflare ID", "DNS Status", "SSL Status", "Created At")
+	writer := tables.NewTableWriter(command.OutOrStdout(), "ID", "Cloudflare ID", "DNS Status", "Created At")
 	for _, i := range out {
-		writer.AddRow(i.ID, i.CloudflareHostnameID, i.DNSVerificationStatus, i.AcmeChallengeStatus, i.CreatedAt)
+		writer.AddRow(i.ID, i.CloudflareHostnameID, i.DNSVerificationStatus, i.CreatedAt)
 	}
 
 	writer.Render()
