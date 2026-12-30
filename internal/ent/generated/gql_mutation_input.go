@@ -258,8 +258,6 @@ type UpdateAccessEventInput struct {
 	ClearIntegrationRuns    bool
 	AddIntegrationRunIDs    []string `json:"add_integration_run_ids,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"remove_integration_run_ids,omitempty"`
-	ClearOwner              bool
-	OwnerID                 *string `json:"owner_id,omitempty"`
 }
 
 // Mutate applies the UpdateAccessEventInput on the AccessEventMutation builder.
@@ -272,12 +270,6 @@ func (i *UpdateAccessEventInput) Mutate(m *AccessEventMutation) {
 	}
 	if v := i.RemoveIntegrationRunIDs; len(v) > 0 {
 		m.RemoveIntegrationRunIDs(v...)
-	}
-	if i.ClearOwner {
-		m.ClearOwner()
-	}
-	if v := i.OwnerID; v != nil {
-		m.SetOwnerID(*v)
 	}
 }
 
@@ -29426,6 +29418,7 @@ type CreateTrustCenterSettingInput struct {
 	CompanyName                           *string                              `json:"company_name,omitempty"`
 	CompanyDescription                    *string                              `json:"company_description,omitempty"`
 	Overview                              *string                              `json:"overview,omitempty"`
+	OverviewRichTextEnabled               *bool                                `json:"overview_rich_text_enabled,omitempty"`
 	LogoRemoteURL                         *string                              `json:"logo_remote_url,omitempty"`
 	FaviconRemoteURL                      *string                              `json:"favicon_remote_url,omitempty"`
 	ThemeMode                             *enums.TrustCenterThemeMode          `json:"theme_mode,omitempty"`
@@ -29487,6 +29480,9 @@ func (i *CreateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.Overview; v != nil {
 		m.SetOverview(*v)
+	}
+	if v := i.OverviewRichTextEnabled; v != nil {
+		m.SetOverviewRichTextEnabled(*v)
 	}
 	if v := i.LogoRemoteURL; v != nil {
 		m.SetLogoRemoteURL(*v)
@@ -29635,6 +29631,8 @@ type UpdateTrustCenterSettingInput struct {
 	CompanyDescription                         *string `json:"company_description,omitempty"`
 	ClearOverview                              bool
 	Overview                                   *string `json:"overview,omitempty"`
+	ClearOverviewRichTextEnabled               bool
+	OverviewRichTextEnabled                    *bool `json:"overview_rich_text_enabled,omitempty"`
 	ClearLogoRemoteURL                         bool
 	LogoRemoteURL                              *string `json:"logo_remote_url,omitempty"`
 	ClearFaviconRemoteURL                      bool
@@ -29750,6 +29748,12 @@ func (i *UpdateTrustCenterSettingInput) Mutate(m *TrustCenterSettingMutation) {
 	}
 	if v := i.Overview; v != nil {
 		m.SetOverview(*v)
+	}
+	if i.ClearOverviewRichTextEnabled {
+		m.ClearOverviewRichTextEnabled()
+	}
+	if v := i.OverviewRichTextEnabled; v != nil {
+		m.SetOverviewRichTextEnabled(*v)
 	}
 	if i.ClearLogoRemoteURL {
 		m.ClearLogoRemoteURL()

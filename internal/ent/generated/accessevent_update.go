@@ -13,7 +13,6 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/integrationrun"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -203,26 +202,6 @@ func (_u *AccessEventUpdate) ClearSourceKey() *AccessEventUpdate {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *AccessEventUpdate) SetOwnerID(v string) *AccessEventUpdate {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *AccessEventUpdate) SetNillableOwnerID(v *string) *AccessEventUpdate {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *AccessEventUpdate) ClearOwnerID() *AccessEventUpdate {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
 func (_u *AccessEventUpdate) AddIntegrationRunIDs(ids ...string) *AccessEventUpdate {
 	_u.mutation.AddIntegrationRunIDs(ids...)
@@ -236,11 +215,6 @@ func (_u *AccessEventUpdate) AddIntegrationRuns(v ...*IntegrationRun) *AccessEve
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *AccessEventUpdate) SetOwner(v *Organization) *AccessEventUpdate {
-	return _u.SetOwnerID(v.ID)
 }
 
 // Mutation returns the AccessEventMutation object of the builder.
@@ -267,12 +241,6 @@ func (_u *AccessEventUpdate) RemoveIntegrationRuns(v ...*IntegrationRun) *Access
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *AccessEventUpdate) ClearOwner() *AccessEventUpdate {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -317,16 +285,6 @@ func (_u *AccessEventUpdate) defaults() error {
 	return nil
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *AccessEventUpdate) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := accessevent.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "AccessEvent.owner_id": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *AccessEventUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *AccessEventUpdate {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -334,9 +292,6 @@ func (_u *AccessEventUpdate) Modify(modifiers ...func(u *sql.UpdateBuilder)) *Ac
 }
 
 func (_u *AccessEventUpdate) sqlSave(ctx context.Context) (_node int, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(accessevent.Table, accessevent.Columns, sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
@@ -479,35 +434,6 @@ func (_u *AccessEventUpdate) sqlSave(ctx context.Context) (_node int, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessevent.OwnerTable,
-			Columns: []string{accessevent.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessevent.OwnerTable,
-			Columns: []string{accessevent.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {
@@ -709,26 +635,6 @@ func (_u *AccessEventUpdateOne) ClearSourceKey() *AccessEventUpdateOne {
 	return _u
 }
 
-// SetOwnerID sets the "owner_id" field.
-func (_u *AccessEventUpdateOne) SetOwnerID(v string) *AccessEventUpdateOne {
-	_u.mutation.SetOwnerID(v)
-	return _u
-}
-
-// SetNillableOwnerID sets the "owner_id" field if the given value is not nil.
-func (_u *AccessEventUpdateOne) SetNillableOwnerID(v *string) *AccessEventUpdateOne {
-	if v != nil {
-		_u.SetOwnerID(*v)
-	}
-	return _u
-}
-
-// ClearOwnerID clears the value of the "owner_id" field.
-func (_u *AccessEventUpdateOne) ClearOwnerID() *AccessEventUpdateOne {
-	_u.mutation.ClearOwnerID()
-	return _u
-}
-
 // AddIntegrationRunIDs adds the "integration_runs" edge to the IntegrationRun entity by IDs.
 func (_u *AccessEventUpdateOne) AddIntegrationRunIDs(ids ...string) *AccessEventUpdateOne {
 	_u.mutation.AddIntegrationRunIDs(ids...)
@@ -742,11 +648,6 @@ func (_u *AccessEventUpdateOne) AddIntegrationRuns(v ...*IntegrationRun) *Access
 		ids[i] = v[i].ID
 	}
 	return _u.AddIntegrationRunIDs(ids...)
-}
-
-// SetOwner sets the "owner" edge to the Organization entity.
-func (_u *AccessEventUpdateOne) SetOwner(v *Organization) *AccessEventUpdateOne {
-	return _u.SetOwnerID(v.ID)
 }
 
 // Mutation returns the AccessEventMutation object of the builder.
@@ -773,12 +674,6 @@ func (_u *AccessEventUpdateOne) RemoveIntegrationRuns(v ...*IntegrationRun) *Acc
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveIntegrationRunIDs(ids...)
-}
-
-// ClearOwner clears the "owner" edge to the Organization entity.
-func (_u *AccessEventUpdateOne) ClearOwner() *AccessEventUpdateOne {
-	_u.mutation.ClearOwner()
-	return _u
 }
 
 // Where appends a list predicates to the AccessEventUpdate builder.
@@ -836,16 +731,6 @@ func (_u *AccessEventUpdateOne) defaults() error {
 	return nil
 }
 
-// check runs all checks and user-defined validators on the builder.
-func (_u *AccessEventUpdateOne) check() error {
-	if v, ok := _u.mutation.OwnerID(); ok {
-		if err := accessevent.OwnerIDValidator(v); err != nil {
-			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "AccessEvent.owner_id": %w`, err)}
-		}
-	}
-	return nil
-}
-
 // Modify adds a statement modifier for attaching custom logic to the UPDATE statement.
 func (_u *AccessEventUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) *AccessEventUpdateOne {
 	_u.modifiers = append(_u.modifiers, modifiers...)
@@ -853,9 +738,6 @@ func (_u *AccessEventUpdateOne) Modify(modifiers ...func(u *sql.UpdateBuilder)) 
 }
 
 func (_u *AccessEventUpdateOne) sqlSave(ctx context.Context) (_node *AccessEvent, err error) {
-	if err := _u.check(); err != nil {
-		return _node, err
-	}
 	_spec := sqlgraph.NewUpdateSpec(accessevent.Table, accessevent.Columns, sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString))
 	id, ok := _u.mutation.ID()
 	if !ok {
@@ -1015,35 +897,6 @@ func (_u *AccessEventUpdateOne) sqlSave(ctx context.Context) (_node *AccessEvent
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(integrationrun.FieldID, field.TypeString),
-			},
-		}
-		for _, k := range nodes {
-			edge.Target.Nodes = append(edge.Target.Nodes, k)
-		}
-		_spec.Edges.Add = append(_spec.Edges.Add, edge)
-	}
-	if _u.mutation.OwnerCleared() {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessevent.OwnerTable,
-			Columns: []string{accessevent.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
-			},
-		}
-		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
-	}
-	if nodes := _u.mutation.OwnerIDs(); len(nodes) > 0 {
-		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.M2O,
-			Inverse: true,
-			Table:   accessevent.OwnerTable,
-			Columns: []string{accessevent.OwnerColumn},
-			Bidi:    false,
-			Target: &sqlgraph.EdgeTarget{
-				IDSpec: sqlgraph.NewFieldSpec(organization.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

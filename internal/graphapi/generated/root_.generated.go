@@ -7940,6 +7940,7 @@ type ComplexityRoot struct {
 		NoindexDefaultDomain                  func(childComplexity int) int
 		NotifySubscribersOnSubprocessorChange func(childComplexity int) int
 		Overview                              func(childComplexity int) int
+		OverviewRichTextEnabled               func(childComplexity int) int
 		PrimaryColor                          func(childComplexity int) int
 		ProductURL                            func(childComplexity int) int
 		ProgrammaticAccessURL                 func(childComplexity int) int
@@ -51989,6 +51990,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSetting.Overview(childComplexity), true
+	case "TrustCenterSetting.overviewRichTextEnabled":
+		if e.ComplexityRoot.TrustCenterSetting.OverviewRichTextEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSetting.OverviewRichTextEnabled(childComplexity), true
 	case "TrustCenterSetting.primaryColor":
 		if e.ComplexityRoot.TrustCenterSetting.PrimaryColor == nil {
 			break
@@ -62723,27 +62730,22 @@ type AccessEvent implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for IntegrationRuns returned from the connection.
     """
     orderBy: IntegrationRunOrder
-
     """
     Filtering options for IntegrationRuns returned from the connection.
     """
@@ -63341,27 +63343,22 @@ type AccessGrant implements Node @modules(names: ["any_module"]) {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessEvents returned from the connection.
     """
     orderBy: [AccessEventOrder!]
-
     """
     Filtering options for AccessEvents returned from the connection.
     """
@@ -81590,6 +81587,10 @@ input CreateTrustCenterSettingInput {
   """
   overview: String
   """
+  whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+  """
+  overviewRichTextEnabled: Boolean
+  """
   URL of the logo
   """
   logoRemoteURL: String
@@ -88587,27 +88588,22 @@ type Entity implements Node @modules(names: ["entity_management_module","complia
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Enrichments returned from the connection.
     """
     orderBy: [EnrichmentOrder!]
-
     """
     Filtering options for Enrichments returned from the connection.
     """
@@ -108912,27 +108908,22 @@ type Organization implements Node @agentExcluded {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Groups returned from the connection.
     """
     orderBy: [GroupOrder!]
-
     """
     Filtering options for Groups returned from the connection.
     """
@@ -117735,27 +117726,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessEvents returned from the connection.
     """
     orderBy: [AccessEventOrder!]
-
     """
     Filtering options for AccessEvents returned from the connection.
     """
@@ -118364,27 +118350,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for Enrichments returned from the connection.
     """
     orderBy: [EnrichmentOrder!]
-
     """
     Filtering options for Enrichments returned from the connection.
     """
@@ -134591,27 +134572,22 @@ type TrustCenter implements Node @modules(names: ["trust_center_module"]) @agent
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for AccessEvents returned from the connection.
     """
     orderBy: [AccessEventOrder!]
-
     """
     Filtering options for AccessEvents returned from the connection.
     """
@@ -136592,6 +136568,10 @@ type TrustCenterSetting implements Node @modules(names: ["trust_center_module"])
   """
   overview: String
   """
+  whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+  """
+  overviewRichTextEnabled: Boolean
+  """
   URL of the logo
   """
   logoRemoteURL: String
@@ -137116,6 +137096,13 @@ input TrustCenterSettingWhereInput {
   overviewNotNil: Boolean
   overviewEqualFold: String
   overviewContainsFold: String
+  """
+  overview_rich_text_enabled field predicates
+  """
+  overviewRichTextEnabled: Boolean
+  overviewRichTextEnabledNEQ: Boolean
+  overviewRichTextEnabledIsNil: Boolean
+  overviewRichTextEnabledNotNil: Boolean
   """
   logo_remote_url field predicates
   """
@@ -138663,8 +138650,6 @@ input UpdateAccessEventInput {
   addIntegrationRunIDs: [ID!]
   removeIntegrationRunIDs: [ID!]
   clearIntegrationRuns: Boolean
-  ownerID: ID
-  clearOwner: Boolean
 }
 """
 UpdateAccessGrantInput is used for update AccessGrant object.
@@ -146698,6 +146683,11 @@ input UpdateTrustCenterSettingInput {
   """
   overview: String
   clearOverview: Boolean
+  """
+  whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+  """
+  overviewRichTextEnabled: Boolean
+  clearOverviewRichTextEnabled: Boolean
   """
   URL of the logo
   """
@@ -182383,6 +182373,8 @@ func (ec *executionContext) childFields_TrustCenterSetting(ctx context.Context, 
 		return ec.fieldContext_TrustCenterSetting_companyDescription(ctx, field)
 	case "overview":
 		return ec.fieldContext_TrustCenterSetting_overview(ctx, field)
+	case "overviewRichTextEnabled":
+		return ec.fieldContext_TrustCenterSetting_overviewRichTextEnabled(ctx, field)
 	case "logoRemoteURL":
 		return ec.fieldContext_TrustCenterSetting_logoRemoteURL(ctx, field)
 	case "logoLocalFileID":

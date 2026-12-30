@@ -27531,6 +27531,10 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetOverview(overview)
 	}
 
+	if overviewRichTextEnabled, exists := m.OverviewRichTextEnabled(); exists {
+		create = create.SetOverviewRichTextEnabled(overviewRichTextEnabled)
+	}
+
 	if logoRemoteURL, exists := m.LogoRemoteURL(); exists {
 		create = create.SetNillableLogoRemoteURL(&logoRemoteURL)
 	}
@@ -27807,6 +27811,12 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetOverview(overview)
 		} else {
 			create = create.SetOverview(trustcentersetting.Overview)
+		}
+
+		if overviewRichTextEnabled, exists := m.OverviewRichTextEnabled(); exists {
+			create = create.SetOverviewRichTextEnabled(overviewRichTextEnabled)
+		} else {
+			create = create.SetOverviewRichTextEnabled(trustcentersetting.OverviewRichTextEnabled)
 		}
 
 		if logoRemoteURL, exists := m.LogoRemoteURL(); exists {
@@ -28117,6 +28127,7 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetCompanyName(trustcentersetting.CompanyName).
 			SetCompanyDescription(trustcentersetting.CompanyDescription).
 			SetOverview(trustcentersetting.Overview).
+			SetOverviewRichTextEnabled(trustcentersetting.OverviewRichTextEnabled).
 			SetNillableLogoRemoteURL(trustcentersetting.LogoRemoteURL).
 			SetNillableLogoLocalFileID(trustcentersetting.LogoLocalFileID).
 			SetNillableFaviconRemoteURL(trustcentersetting.FaviconRemoteURL).

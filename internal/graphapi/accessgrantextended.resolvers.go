@@ -27,24 +27,6 @@ func (r *mutationResolver) RevokeAccessGrant(ctx context.Context, id string) (*m
 	return r.setAccessGrantStatus(ctx, id, enums.AccessGrantStatusRevoked)
 }
 
-// TrustCenterDocIDs is the resolver for the trustCenterDocIDs field.
-func (r *createAccessGrantInputResolver) TrustCenterDocIDs(ctx context.Context, obj *generated.CreateAccessGrantInput, data []string) error {
-	// this is handled by the createAccessGrant resolver once the grant exists
-	return nil
-}
-
-// AddTrustCenterDocIDs is the resolver for the addTrustCenterDocIDs field.
-func (r *updateAccessGrantInputResolver) AddTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error {
-	// this is handled by the updateAccessGrant resolver once the update is authorized
-	return nil
-}
-
-// RemoveTrustCenterDocIDs is the resolver for the removeTrustCenterDocIDs field.
-func (r *updateAccessGrantInputResolver) RemoveTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error {
-	// this is handled by the updateAccessGrant resolver once the update is authorized
-	return nil
-}
-
 // ApproveAccessGrantDocuments is the resolver for the approveAccessGrantDocuments field.
 func (r *mutationResolver) ApproveAccessGrantDocuments(ctx context.Context, id string, trustCenterDocIDs []string) (*model.AccessGrantUpdatePayload, error) {
 	return r.updateAccessGrantDocuments(ctx, id, hooks.AccessGrantDocumentChange{Approve: trustCenterDocIDs})
@@ -73,4 +55,22 @@ func (r *mutationResolver) ConfirmAccessRequest(ctx context.Context) (*model.Acc
 		AwaitingApproval:  state.AwaitingApproval,
 		AccessGranted:     state.AccessGranted,
 	}, nil
+}
+
+// TrustCenterDocIDs is the resolver for the trustCenterDocIDs field.
+func (r *createAccessGrantInputResolver) TrustCenterDocIDs(ctx context.Context, obj *generated.CreateAccessGrantInput, data []string) error {
+	// this is handled by the createAccessGrant resolver once the grant exists
+	return nil
+}
+
+// AddTrustCenterDocIDs is the resolver for the addTrustCenterDocIDs field.
+func (r *updateAccessGrantInputResolver) AddTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error {
+	// this is handled by the updateAccessGrant resolver once the update is authorized
+	return nil
+}
+
+// RemoveTrustCenterDocIDs is the resolver for the removeTrustCenterDocIDs field.
+func (r *updateAccessGrantInputResolver) RemoveTrustCenterDocIDs(ctx context.Context, obj *generated.UpdateAccessGrantInput, data []string) error {
+	// this is handled by the updateAccessGrant resolver once the update is authorized
+	return nil
 }

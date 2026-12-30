@@ -2719,44 +2719,48 @@ func init() {
 	trustcentersettinghistoryDescUpdatedAt := trustcentersettinghistoryFields[4].Descriptor()
 	// trustcentersettinghistory.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	trustcentersettinghistory.DefaultUpdatedAt = trustcentersettinghistoryDescUpdatedAt.Default.(func() time.Time)
+	// trustcentersettinghistoryDescOverviewRichTextEnabled is the schema descriptor for overview_rich_text_enabled field.
+	trustcentersettinghistoryDescOverviewRichTextEnabled := trustcentersettinghistoryFields[16].Descriptor()
+	// trustcentersettinghistory.DefaultOverviewRichTextEnabled holds the default value on creation for the overview_rich_text_enabled field.
+	trustcentersettinghistory.DefaultOverviewRichTextEnabled = trustcentersettinghistoryDescOverviewRichTextEnabled.Default.(bool)
 	// trustcentersettinghistoryDescRemoveBranding is the schema descriptor for remove_branding field.
-	trustcentersettinghistoryDescRemoveBranding := trustcentersettinghistoryFields[30].Descriptor()
+	trustcentersettinghistoryDescRemoveBranding := trustcentersettinghistoryFields[31].Descriptor()
 	// trustcentersettinghistory.DefaultRemoveBranding holds the default value on creation for the remove_branding field.
 	trustcentersettinghistory.DefaultRemoveBranding = trustcentersettinghistoryDescRemoveBranding.Default.(bool)
 	// trustcentersettinghistoryDescNdaApprovalRequired is the schema descriptor for nda_approval_required field.
-	trustcentersettinghistoryDescNdaApprovalRequired := trustcentersettinghistoryFields[33].Descriptor()
+	trustcentersettinghistoryDescNdaApprovalRequired := trustcentersettinghistoryFields[34].Descriptor()
 	// trustcentersettinghistory.DefaultNdaApprovalRequired holds the default value on creation for the nda_approval_required field.
 	trustcentersettinghistory.DefaultNdaApprovalRequired = trustcentersettinghistoryDescNdaApprovalRequired.Default.(bool)
 	// trustcentersettinghistoryDescAllowSubscribers is the schema descriptor for allow_subscribers field.
-	trustcentersettinghistoryDescAllowSubscribers := trustcentersettinghistoryFields[34].Descriptor()
+	trustcentersettinghistoryDescAllowSubscribers := trustcentersettinghistoryFields[35].Descriptor()
 	// trustcentersettinghistory.DefaultAllowSubscribers holds the default value on creation for the allow_subscribers field.
 	trustcentersettinghistory.DefaultAllowSubscribers = trustcentersettinghistoryDescAllowSubscribers.Default.(bool)
 	// trustcentersettinghistoryDescNotifySubscribersOnSubprocessorChange is the schema descriptor for notify_subscribers_on_subprocessor_change field.
-	trustcentersettinghistoryDescNotifySubscribersOnSubprocessorChange := trustcentersettinghistoryFields[35].Descriptor()
+	trustcentersettinghistoryDescNotifySubscribersOnSubprocessorChange := trustcentersettinghistoryFields[36].Descriptor()
 	// trustcentersettinghistory.DefaultNotifySubscribersOnSubprocessorChange holds the default value on creation for the notify_subscribers_on_subprocessor_change field.
 	trustcentersettinghistory.DefaultNotifySubscribersOnSubprocessorChange = trustcentersettinghistoryDescNotifySubscribersOnSubprocessorChange.Default.(bool)
 	// trustcentersettinghistoryDescAccessApprovalRules is the schema descriptor for access_approval_rules field.
-	trustcentersettinghistoryDescAccessApprovalRules := trustcentersettinghistoryFields[39].Descriptor()
+	trustcentersettinghistoryDescAccessApprovalRules := trustcentersettinghistoryFields[40].Descriptor()
 	// trustcentersettinghistory.DefaultAccessApprovalRules holds the default value on creation for the access_approval_rules field.
 	trustcentersettinghistory.DefaultAccessApprovalRules = trustcentersettinghistoryDescAccessApprovalRules.Default.(models.TrustCenterNDARequestSetting)
 	// trustcentersettinghistoryDescNoindexDefaultDomain is the schema descriptor for noindex_default_domain field.
-	trustcentersettinghistoryDescNoindexDefaultDomain := trustcentersettinghistoryFields[41].Descriptor()
+	trustcentersettinghistoryDescNoindexDefaultDomain := trustcentersettinghistoryFields[42].Descriptor()
 	// trustcentersettinghistory.DefaultNoindexDefaultDomain holds the default value on creation for the noindex_default_domain field.
 	trustcentersettinghistory.DefaultNoindexDefaultDomain = trustcentersettinghistoryDescNoindexDefaultDomain.Default.(bool)
 	// trustcentersettinghistoryDescAutoApprovalRules is the schema descriptor for auto_approval_rules field.
-	trustcentersettinghistoryDescAutoApprovalRules := trustcentersettinghistoryFields[43].Descriptor()
+	trustcentersettinghistoryDescAutoApprovalRules := trustcentersettinghistoryFields[44].Descriptor()
 	// trustcentersettinghistory.DefaultAutoApprovalRules holds the default value on creation for the auto_approval_rules field.
 	trustcentersettinghistory.DefaultAutoApprovalRules = trustcentersettinghistoryDescAutoApprovalRules.Default.(models.TrustCenterNDARequestSetting)
 	// trustcentersettinghistoryDescAPIAccessEnabled is the schema descriptor for api_access_enabled field.
-	trustcentersettinghistoryDescAPIAccessEnabled := trustcentersettinghistoryFields[56].Descriptor()
+	trustcentersettinghistoryDescAPIAccessEnabled := trustcentersettinghistoryFields[57].Descriptor()
 	// trustcentersettinghistory.DefaultAPIAccessEnabled holds the default value on creation for the api_access_enabled field.
 	trustcentersettinghistory.DefaultAPIAccessEnabled = trustcentersettinghistoryDescAPIAccessEnabled.Default.(bool)
 	// trustcentersettinghistoryDescFedrampChecksEnabled is the schema descriptor for fedramp_checks_enabled field.
-	trustcentersettinghistoryDescFedrampChecksEnabled := trustcentersettinghistoryFields[57].Descriptor()
+	trustcentersettinghistoryDescFedrampChecksEnabled := trustcentersettinghistoryFields[58].Descriptor()
 	// trustcentersettinghistory.DefaultFedrampChecksEnabled holds the default value on creation for the fedramp_checks_enabled field.
 	trustcentersettinghistory.DefaultFedrampChecksEnabled = trustcentersettinghistoryDescFedrampChecksEnabled.Default.(bool)
 	// trustcentersettinghistoryDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[58].Descriptor()
+	trustcentersettinghistoryDescDisableDefaultDomain := trustcentersettinghistoryFields[59].Descriptor()
 	// trustcentersettinghistory.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersettinghistory.DefaultDisableDefaultDomain = trustcentersettinghistoryDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettinghistoryDescID is the schema descriptor for id field.

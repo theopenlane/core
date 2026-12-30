@@ -191,6 +191,20 @@ func (_c *TrustCenterSettingCreate) SetNillableOverview(v *string) *TrustCenterS
 	return _c
 }
 
+// SetOverviewRichTextEnabled sets the "overview_rich_text_enabled" field.
+func (_c *TrustCenterSettingCreate) SetOverviewRichTextEnabled(v bool) *TrustCenterSettingCreate {
+	_c.mutation.SetOverviewRichTextEnabled(v)
+	return _c
+}
+
+// SetNillableOverviewRichTextEnabled sets the "overview_rich_text_enabled" field if the given value is not nil.
+func (_c *TrustCenterSettingCreate) SetNillableOverviewRichTextEnabled(v *bool) *TrustCenterSettingCreate {
+	if v != nil {
+		_c.SetOverviewRichTextEnabled(*v)
+	}
+	return _c
+}
+
 // SetLogoRemoteURL sets the "logo_remote_url" field.
 func (_c *TrustCenterSettingCreate) SetLogoRemoteURL(v string) *TrustCenterSettingCreate {
 	_c.mutation.SetLogoRemoteURL(v)
@@ -939,6 +953,10 @@ func (_c *TrustCenterSettingCreate) defaults() error {
 		v := trustcentersetting.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.OverviewRichTextEnabled(); !ok {
+		v := trustcentersetting.DefaultOverviewRichTextEnabled
+		_c.mutation.SetOverviewRichTextEnabled(v)
+	}
 	if _, ok := _c.mutation.ThemeMode(); !ok {
 		v := trustcentersetting.DefaultThemeMode
 		_c.mutation.SetThemeMode(v)
@@ -1211,6 +1229,10 @@ func (_c *TrustCenterSettingCreate) createSpec() (*TrustCenterSetting, *sqlgraph
 	if value, ok := _c.mutation.Overview(); ok {
 		_spec.SetField(trustcentersetting.FieldOverview, field.TypeString, value)
 		_node.Overview = value
+	}
+	if value, ok := _c.mutation.OverviewRichTextEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldOverviewRichTextEnabled, field.TypeBool, value)
+		_node.OverviewRichTextEnabled = value
 	}
 	if value, ok := _c.mutation.LogoRemoteURL(); ok {
 		_spec.SetField(trustcentersetting.FieldLogoRemoteURL, field.TypeString, value)

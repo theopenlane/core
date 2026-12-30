@@ -109,6 +109,9 @@ func (_u *TrustCenterSettingHistoryUpdate) sqlSave(ctx context.Context) (_node i
 	if _u.mutation.OverviewCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldOverview, field.TypeString)
 	}
+	if _u.mutation.OverviewRichTextEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldOverviewRichTextEnabled, field.TypeBool)
+	}
 	if _u.mutation.LogoRemoteURLCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldLogoRemoteURL, field.TypeString)
 	}
@@ -367,6 +370,9 @@ func (_u *TrustCenterSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if _u.mutation.OverviewCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldOverview, field.TypeString)
+	}
+	if _u.mutation.OverviewRichTextEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldOverviewRichTextEnabled, field.TypeBool)
 	}
 	if _u.mutation.LogoRemoteURLCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldLogoRemoteURL, field.TypeString)

@@ -3026,6 +3026,7 @@ type ComplexityRoot struct {
 		NotifySubscribersOnSubprocessorChange func(childComplexity int) int
 		Operation                             func(childComplexity int) int
 		Overview                              func(childComplexity int) int
+		OverviewRichTextEnabled               func(childComplexity int) int
 		PrimaryColor                          func(childComplexity int) int
 		ProductURL                            func(childComplexity int) int
 		ProgrammaticAccessURL                 func(childComplexity int) int
@@ -18616,6 +18617,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.TrustCenterSettingHistory.Overview(childComplexity), true
+	case "TrustCenterSettingHistory.overviewRichTextEnabled":
+		if e.ComplexityRoot.TrustCenterSettingHistory.OverviewRichTextEnabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.TrustCenterSettingHistory.OverviewRichTextEnabled(childComplexity), true
 	case "TrustCenterSettingHistory.primaryColor":
 		if e.ComplexityRoot.TrustCenterSettingHistory.PrimaryColor == nil {
 			break
@@ -35512,27 +35519,22 @@ type Query {
     Returns the elements in the list that come after the specified cursor.
     """
     after: Cursor
-
     """
     Returns the first _n_ elements from the list.
     """
     first: Int
-
     """
     Returns the elements in the list that come before the specified cursor.
     """
     before: Cursor
-
     """
     Returns the last _n_ elements from the list.
     """
     last: Int
-
     """
     Ordering options for EnrichmentHistories returned from the connection.
     """
     orderBy: EnrichmentHistoryOrder
-
     """
     Filtering options for EnrichmentHistories returned from the connection.
     """
@@ -42250,6 +42252,10 @@ type TrustCenterSettingHistory implements Node {
   overview of the trust center
   """
   overview: String
+  """
+  whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+  """
+  overviewRichTextEnabled: Boolean
   """
   URL of the logo
   """
@@ -51340,6 +51346,8 @@ func (ec *executionContext) childFields_TrustCenterSettingHistory(ctx context.Co
 		return ec.fieldContext_TrustCenterSettingHistory_companyDescription(ctx, field)
 	case "overview":
 		return ec.fieldContext_TrustCenterSettingHistory_overview(ctx, field)
+	case "overviewRichTextEnabled":
+		return ec.fieldContext_TrustCenterSettingHistory_overviewRichTextEnabled(ctx, field)
 	case "logoRemoteURL":
 		return ec.fieldContext_TrustCenterSettingHistory_logoRemoteURL(ctx, field)
 	case "logoLocalFileID":

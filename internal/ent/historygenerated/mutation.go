@@ -165694,6 +165694,7 @@ type TrustCenterSettingHistoryMutation struct {
 	company_name                              *string
 	company_description                       *string
 	overview                                  *string
+	overview_rich_text_enabled                *bool
 	logo_remote_url                           *string
 	logo_local_file_id                        *string
 	favicon_remote_url                        *string
@@ -166556,6 +166557,55 @@ func (m *TrustCenterSettingHistoryMutation) OverviewCleared() bool {
 func (m *TrustCenterSettingHistoryMutation) ResetOverview() {
 	m.overview = nil
 	delete(m.clearedFields, trustcentersettinghistory.FieldOverview)
+}
+
+// SetOverviewRichTextEnabled sets the "overview_rich_text_enabled" field.
+func (m *TrustCenterSettingHistoryMutation) SetOverviewRichTextEnabled(b bool) {
+	m.overview_rich_text_enabled = &b
+}
+
+// OverviewRichTextEnabled returns the value of the "overview_rich_text_enabled" field in the mutation.
+func (m *TrustCenterSettingHistoryMutation) OverviewRichTextEnabled() (r bool, exists bool) {
+	v := m.overview_rich_text_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOverviewRichTextEnabled returns the old "overview_rich_text_enabled" field's value of the TrustCenterSettingHistory entity.
+// If the TrustCenterSettingHistory object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingHistoryMutation) OldOverviewRichTextEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOverviewRichTextEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOverviewRichTextEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOverviewRichTextEnabled: %w", err)
+	}
+	return oldValue.OverviewRichTextEnabled, nil
+}
+
+// ClearOverviewRichTextEnabled clears the value of the "overview_rich_text_enabled" field.
+func (m *TrustCenterSettingHistoryMutation) ClearOverviewRichTextEnabled() {
+	m.overview_rich_text_enabled = nil
+	m.clearedFields[trustcentersettinghistory.FieldOverviewRichTextEnabled] = struct{}{}
+}
+
+// OverviewRichTextEnabledCleared returns if the "overview_rich_text_enabled" field was cleared in this mutation.
+func (m *TrustCenterSettingHistoryMutation) OverviewRichTextEnabledCleared() bool {
+	_, ok := m.clearedFields[trustcentersettinghistory.FieldOverviewRichTextEnabled]
+	return ok
+}
+
+// ResetOverviewRichTextEnabled resets all changes to the "overview_rich_text_enabled" field.
+func (m *TrustCenterSettingHistoryMutation) ResetOverviewRichTextEnabled() {
+	m.overview_rich_text_enabled = nil
+	delete(m.clearedFields, trustcentersettinghistory.FieldOverviewRichTextEnabled)
 }
 
 // SetLogoRemoteURL sets the "logo_remote_url" field.
@@ -168731,7 +168781,7 @@ func (m *TrustCenterSettingHistoryMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingHistoryMutation) Fields() []string {
-	fields := make([]string, 0, 58)
+	fields := make([]string, 0, 59)
 	if m.history_time != nil {
 		fields = append(fields, trustcentersettinghistory.FieldHistoryTime)
 	}
@@ -168776,6 +168826,9 @@ func (m *TrustCenterSettingHistoryMutation) Fields() []string {
 	}
 	if m.overview != nil {
 		fields = append(fields, trustcentersettinghistory.FieldOverview)
+	}
+	if m.overview_rich_text_enabled != nil {
+		fields = append(fields, trustcentersettinghistory.FieldOverviewRichTextEnabled)
 	}
 	if m.logo_remote_url != nil {
 		fields = append(fields, trustcentersettinghistory.FieldLogoRemoteURL)
@@ -168944,6 +168997,8 @@ func (m *TrustCenterSettingHistoryMutation) Field(name string) (ent.Value, bool)
 		return m.CompanyDescription()
 	case trustcentersettinghistory.FieldOverview:
 		return m.Overview()
+	case trustcentersettinghistory.FieldOverviewRichTextEnabled:
+		return m.OverviewRichTextEnabled()
 	case trustcentersettinghistory.FieldLogoRemoteURL:
 		return m.LogoRemoteURL()
 	case trustcentersettinghistory.FieldLogoLocalFileID:
@@ -169069,6 +169124,8 @@ func (m *TrustCenterSettingHistoryMutation) OldField(ctx context.Context, name s
 		return m.OldCompanyDescription(ctx)
 	case trustcentersettinghistory.FieldOverview:
 		return m.OldOverview(ctx)
+	case trustcentersettinghistory.FieldOverviewRichTextEnabled:
+		return m.OldOverviewRichTextEnabled(ctx)
 	case trustcentersettinghistory.FieldLogoRemoteURL:
 		return m.OldLogoRemoteURL(ctx)
 	case trustcentersettinghistory.FieldLogoLocalFileID:
@@ -169268,6 +169325,13 @@ func (m *TrustCenterSettingHistoryMutation) SetField(name string, value ent.Valu
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOverview(v)
+		return nil
+	case trustcentersettinghistory.FieldOverviewRichTextEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOverviewRichTextEnabled(v)
 		return nil
 	case trustcentersettinghistory.FieldLogoRemoteURL:
 		v, ok := value.(string)
@@ -169639,6 +169703,9 @@ func (m *TrustCenterSettingHistoryMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersettinghistory.FieldOverview) {
 		fields = append(fields, trustcentersettinghistory.FieldOverview)
 	}
+	if m.FieldCleared(trustcentersettinghistory.FieldOverviewRichTextEnabled) {
+		fields = append(fields, trustcentersettinghistory.FieldOverviewRichTextEnabled)
+	}
 	if m.FieldCleared(trustcentersettinghistory.FieldLogoRemoteURL) {
 		fields = append(fields, trustcentersettinghistory.FieldLogoRemoteURL)
 	}
@@ -169821,6 +169888,9 @@ func (m *TrustCenterSettingHistoryMutation) ClearField(name string) error {
 	case trustcentersettinghistory.FieldOverview:
 		m.ClearOverview()
 		return nil
+	case trustcentersettinghistory.FieldOverviewRichTextEnabled:
+		m.ClearOverviewRichTextEnabled()
+		return nil
 	case trustcentersettinghistory.FieldLogoRemoteURL:
 		m.ClearLogoRemoteURL()
 		return nil
@@ -170002,6 +170072,9 @@ func (m *TrustCenterSettingHistoryMutation) ResetField(name string) error {
 		return nil
 	case trustcentersettinghistory.FieldOverview:
 		m.ResetOverview()
+		return nil
+	case trustcentersettinghistory.FieldOverviewRichTextEnabled:
+		m.ResetOverviewRichTextEnabled()
 		return nil
 	case trustcentersettinghistory.FieldLogoRemoteURL:
 		m.ResetLogoRemoteURL()

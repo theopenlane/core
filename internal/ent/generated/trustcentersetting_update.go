@@ -206,6 +206,26 @@ func (_u *TrustCenterSettingUpdate) ClearOverview() *TrustCenterSettingUpdate {
 	return _u
 }
 
+// SetOverviewRichTextEnabled sets the "overview_rich_text_enabled" field.
+func (_u *TrustCenterSettingUpdate) SetOverviewRichTextEnabled(v bool) *TrustCenterSettingUpdate {
+	_u.mutation.SetOverviewRichTextEnabled(v)
+	return _u
+}
+
+// SetNillableOverviewRichTextEnabled sets the "overview_rich_text_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdate) SetNillableOverviewRichTextEnabled(v *bool) *TrustCenterSettingUpdate {
+	if v != nil {
+		_u.SetOverviewRichTextEnabled(*v)
+	}
+	return _u
+}
+
+// ClearOverviewRichTextEnabled clears the value of the "overview_rich_text_enabled" field.
+func (_u *TrustCenterSettingUpdate) ClearOverviewRichTextEnabled() *TrustCenterSettingUpdate {
+	_u.mutation.ClearOverviewRichTextEnabled()
+	return _u
+}
+
 // SetLogoRemoteURL sets the "logo_remote_url" field.
 func (_u *TrustCenterSettingUpdate) SetLogoRemoteURL(v string) *TrustCenterSettingUpdate {
 	_u.mutation.SetLogoRemoteURL(v)
@@ -1464,6 +1484,12 @@ func (_u *TrustCenterSettingUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.OverviewCleared() {
 		_spec.ClearField(trustcentersetting.FieldOverview, field.TypeString)
 	}
+	if value, ok := _u.mutation.OverviewRichTextEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldOverviewRichTextEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.OverviewRichTextEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldOverviewRichTextEnabled, field.TypeBool)
+	}
 	if value, ok := _u.mutation.LogoRemoteURL(); ok {
 		_spec.SetField(trustcentersetting.FieldLogoRemoteURL, field.TypeString, value)
 	}
@@ -2125,6 +2151,26 @@ func (_u *TrustCenterSettingUpdateOne) SetNillableOverview(v *string) *TrustCent
 // ClearOverview clears the value of the "overview" field.
 func (_u *TrustCenterSettingUpdateOne) ClearOverview() *TrustCenterSettingUpdateOne {
 	_u.mutation.ClearOverview()
+	return _u
+}
+
+// SetOverviewRichTextEnabled sets the "overview_rich_text_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) SetOverviewRichTextEnabled(v bool) *TrustCenterSettingUpdateOne {
+	_u.mutation.SetOverviewRichTextEnabled(v)
+	return _u
+}
+
+// SetNillableOverviewRichTextEnabled sets the "overview_rich_text_enabled" field if the given value is not nil.
+func (_u *TrustCenterSettingUpdateOne) SetNillableOverviewRichTextEnabled(v *bool) *TrustCenterSettingUpdateOne {
+	if v != nil {
+		_u.SetOverviewRichTextEnabled(*v)
+	}
+	return _u
+}
+
+// ClearOverviewRichTextEnabled clears the value of the "overview_rich_text_enabled" field.
+func (_u *TrustCenterSettingUpdateOne) ClearOverviewRichTextEnabled() *TrustCenterSettingUpdateOne {
+	_u.mutation.ClearOverviewRichTextEnabled()
 	return _u
 }
 
@@ -3415,6 +3461,12 @@ func (_u *TrustCenterSettingUpdateOne) sqlSave(ctx context.Context) (_node *Trus
 	}
 	if _u.mutation.OverviewCleared() {
 		_spec.ClearField(trustcentersetting.FieldOverview, field.TypeString)
+	}
+	if value, ok := _u.mutation.OverviewRichTextEnabled(); ok {
+		_spec.SetField(trustcentersetting.FieldOverviewRichTextEnabled, field.TypeBool, value)
+	}
+	if _u.mutation.OverviewRichTextEnabledCleared() {
+		_spec.ClearField(trustcentersetting.FieldOverviewRichTextEnabled, field.TypeBool)
 	}
 	if value, ok := _u.mutation.LogoRemoteURL(); ok {
 		_spec.SetField(trustcentersetting.FieldLogoRemoteURL, field.TypeString, value)

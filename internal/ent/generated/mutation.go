@@ -303894,6 +303894,7 @@ type TrustCenterSettingMutation struct {
 	company_name                              *string
 	company_description                       *string
 	overview                                  *string
+	overview_rich_text_enabled                *bool
 	logo_remote_url                           *string
 	favicon_remote_url                        *string
 	theme_mode                                *enums.TrustCenterThemeMode
@@ -304646,6 +304647,55 @@ func (m *TrustCenterSettingMutation) OverviewCleared() bool {
 func (m *TrustCenterSettingMutation) ResetOverview() {
 	m.overview = nil
 	delete(m.clearedFields, trustcentersetting.FieldOverview)
+}
+
+// SetOverviewRichTextEnabled sets the "overview_rich_text_enabled" field.
+func (m *TrustCenterSettingMutation) SetOverviewRichTextEnabled(b bool) {
+	m.overview_rich_text_enabled = &b
+}
+
+// OverviewRichTextEnabled returns the value of the "overview_rich_text_enabled" field in the mutation.
+func (m *TrustCenterSettingMutation) OverviewRichTextEnabled() (r bool, exists bool) {
+	v := m.overview_rich_text_enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOverviewRichTextEnabled returns the old "overview_rich_text_enabled" field's value of the TrustCenterSetting entity.
+// If the TrustCenterSetting object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TrustCenterSettingMutation) OldOverviewRichTextEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOverviewRichTextEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOverviewRichTextEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOverviewRichTextEnabled: %w", err)
+	}
+	return oldValue.OverviewRichTextEnabled, nil
+}
+
+// ClearOverviewRichTextEnabled clears the value of the "overview_rich_text_enabled" field.
+func (m *TrustCenterSettingMutation) ClearOverviewRichTextEnabled() {
+	m.overview_rich_text_enabled = nil
+	m.clearedFields[trustcentersetting.FieldOverviewRichTextEnabled] = struct{}{}
+}
+
+// OverviewRichTextEnabledCleared returns if the "overview_rich_text_enabled" field was cleared in this mutation.
+func (m *TrustCenterSettingMutation) OverviewRichTextEnabledCleared() bool {
+	_, ok := m.clearedFields[trustcentersetting.FieldOverviewRichTextEnabled]
+	return ok
+}
+
+// ResetOverviewRichTextEnabled resets all changes to the "overview_rich_text_enabled" field.
+func (m *TrustCenterSettingMutation) ResetOverviewRichTextEnabled() {
+	m.overview_rich_text_enabled = nil
+	delete(m.clearedFields, trustcentersetting.FieldOverviewRichTextEnabled)
 }
 
 // SetLogoRemoteURL sets the "logo_remote_url" field.
@@ -307103,7 +307153,7 @@ func (m *TrustCenterSettingMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TrustCenterSettingMutation) Fields() []string {
-	fields := make([]string, 0, 55)
+	fields := make([]string, 0, 56)
 	if m.created_at != nil {
 		fields = append(fields, trustcentersetting.FieldCreatedAt)
 	}
@@ -307139,6 +307189,9 @@ func (m *TrustCenterSettingMutation) Fields() []string {
 	}
 	if m.overview != nil {
 		fields = append(fields, trustcentersetting.FieldOverview)
+	}
+	if m.overview_rich_text_enabled != nil {
+		fields = append(fields, trustcentersetting.FieldOverviewRichTextEnabled)
 	}
 	if m.logo_remote_url != nil {
 		fields = append(fields, trustcentersetting.FieldLogoRemoteURL)
@@ -307301,6 +307354,8 @@ func (m *TrustCenterSettingMutation) Field(name string) (ent.Value, bool) {
 		return m.CompanyDescription()
 	case trustcentersetting.FieldOverview:
 		return m.Overview()
+	case trustcentersetting.FieldOverviewRichTextEnabled:
+		return m.OverviewRichTextEnabled()
 	case trustcentersetting.FieldLogoRemoteURL:
 		return m.LogoRemoteURL()
 	case trustcentersetting.FieldLogoLocalFileID:
@@ -307420,6 +307475,8 @@ func (m *TrustCenterSettingMutation) OldField(ctx context.Context, name string) 
 		return m.OldCompanyDescription(ctx)
 	case trustcentersetting.FieldOverview:
 		return m.OldOverview(ctx)
+	case trustcentersetting.FieldOverviewRichTextEnabled:
+		return m.OldOverviewRichTextEnabled(ctx)
 	case trustcentersetting.FieldLogoRemoteURL:
 		return m.OldLogoRemoteURL(ctx)
 	case trustcentersetting.FieldLogoLocalFileID:
@@ -307598,6 +307655,13 @@ func (m *TrustCenterSettingMutation) SetField(name string, value ent.Value) erro
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetOverview(v)
+		return nil
+	case trustcentersetting.FieldOverviewRichTextEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOverviewRichTextEnabled(v)
 		return nil
 	case trustcentersetting.FieldLogoRemoteURL:
 		v, ok := value.(string)
@@ -307966,6 +308030,9 @@ func (m *TrustCenterSettingMutation) ClearedFields() []string {
 	if m.FieldCleared(trustcentersetting.FieldOverview) {
 		fields = append(fields, trustcentersetting.FieldOverview)
 	}
+	if m.FieldCleared(trustcentersetting.FieldOverviewRichTextEnabled) {
+		fields = append(fields, trustcentersetting.FieldOverviewRichTextEnabled)
+	}
 	if m.FieldCleared(trustcentersetting.FieldLogoRemoteURL) {
 		fields = append(fields, trustcentersetting.FieldLogoRemoteURL)
 	}
@@ -308145,6 +308212,9 @@ func (m *TrustCenterSettingMutation) ClearField(name string) error {
 	case trustcentersetting.FieldOverview:
 		m.ClearOverview()
 		return nil
+	case trustcentersetting.FieldOverviewRichTextEnabled:
+		m.ClearOverviewRichTextEnabled()
+		return nil
 	case trustcentersetting.FieldLogoRemoteURL:
 		m.ClearLogoRemoteURL()
 		return nil
@@ -308317,6 +308387,9 @@ func (m *TrustCenterSettingMutation) ResetField(name string) error {
 		return nil
 	case trustcentersetting.FieldOverview:
 		m.ResetOverview()
+		return nil
+	case trustcentersetting.FieldOverviewRichTextEnabled:
+		m.ResetOverviewRichTextEnabled()
 		return nil
 	case trustcentersetting.FieldLogoRemoteURL:
 		m.ResetLogoRemoteURL()

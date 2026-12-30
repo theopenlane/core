@@ -155997,6 +155997,7 @@ type GetTrustCenterSettingByID_TrustCenterSetting struct {
 	NoindexDefaultDomain                  *bool                                                       `json:"noindexDefaultDomain,omitempty" graphql:"noindexDefaultDomain"`
 	NotifySubscribersOnSubprocessorChange *bool                                                       `json:"notifySubscribersOnSubprocessorChange,omitempty" graphql:"notifySubscribersOnSubprocessorChange"`
 	Overview                              *string                                                     `json:"overview,omitempty" graphql:"overview"`
+	OverviewRichTextEnabled               *bool                                                       `json:"overviewRichTextEnabled,omitempty" graphql:"overviewRichTextEnabled"`
 	PrimaryColor                          *string                                                     `json:"primaryColor,omitempty" graphql:"primaryColor"`
 	ProductURL                            *string                                                     `json:"productURL,omitempty" graphql:"productURL"`
 	ProgrammaticAccessURL                 *string                                                     `json:"programmaticAccessURL,omitempty" graphql:"programmaticAccessURL"`
@@ -156245,6 +156246,12 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetOverview() *string {
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.Overview
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetOverviewRichTextEnabled() *bool {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.OverviewRichTextEnabled
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetPrimaryColor() *string {
 	if t == nil {
@@ -231639,6 +231646,7 @@ const GetTrustCenterSettingByIDDocument = `query GetTrustCenterSettingByID ($tru
 		noindexDefaultDomain
 		notifySubscribersOnSubprocessorChange
 		overview
+		overviewRichTextEnabled
 		primaryColor
 		productURL
 		programmaticAccessURL

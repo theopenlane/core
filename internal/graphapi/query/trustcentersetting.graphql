@@ -134,6 +134,7 @@ query GetTrustCenterSettingByID ($trustCenterSettingId: ID!) {
 		noindexDefaultDomain
 		notifySubscribersOnSubprocessorChange
 		overview
+		overviewRichTextEnabled
 		primaryColor
 		productURL
 		programmaticAccessURL

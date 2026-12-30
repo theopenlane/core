@@ -138,6 +138,11 @@ func Overview(v string) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldOverview, v))
 }
 
+// OverviewRichTextEnabled applies equality check predicate on the "overview_rich_text_enabled" field. It's identical to OverviewRichTextEnabledEQ.
+func OverviewRichTextEnabled(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldOverviewRichTextEnabled, v))
+}
+
 // LogoRemoteURL applies equality check predicate on the "logo_remote_url" field. It's identical to LogoRemoteURLEQ.
 func LogoRemoteURL(v string) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldLogoRemoteURL, v))
@@ -1246,6 +1251,26 @@ func OverviewEqualFold(v string) predicate.TrustCenterSettingHistory {
 // OverviewContainsFold applies the ContainsFold predicate on the "overview" field.
 func OverviewContainsFold(v string) predicate.TrustCenterSettingHistory {
 	return predicate.TrustCenterSettingHistory(sql.FieldContainsFold(FieldOverview, v))
+}
+
+// OverviewRichTextEnabledEQ applies the EQ predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledEQ(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldEQ(FieldOverviewRichTextEnabled, v))
+}
+
+// OverviewRichTextEnabledNEQ applies the NEQ predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledNEQ(v bool) predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNEQ(FieldOverviewRichTextEnabled, v))
+}
+
+// OverviewRichTextEnabledIsNil applies the IsNil predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledIsNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldIsNull(FieldOverviewRichTextEnabled))
+}
+
+// OverviewRichTextEnabledNotNil applies the NotNil predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledNotNil() predicate.TrustCenterSettingHistory {
+	return predicate.TrustCenterSettingHistory(sql.FieldNotNull(FieldOverviewRichTextEnabled))
 }
 
 // LogoRemoteURLEQ applies the EQ predicate on the "logo_remote_url" field.

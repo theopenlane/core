@@ -3142,6 +3142,7 @@ var (
 		{Name: "company_name", Type: field.TypeString, Nullable: true, Size: 160},
 		{Name: "company_description", Type: field.TypeString, Nullable: true, Size: 1024},
 		{Name: "overview", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "overview_rich_text_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "logo_remote_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "logo_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "favicon_remote_url", Type: field.TypeString, Nullable: true, Size: 2048},

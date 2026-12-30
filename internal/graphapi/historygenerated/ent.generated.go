@@ -64280,6 +64280,29 @@ func (ec *executionContext) fieldContext_TrustCenterSettingHistory_overview(_ co
 	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "String")
 }
 
+func (ec *executionContext) _TrustCenterSettingHistory_overviewRichTextEnabled(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_TrustCenterSettingHistory_overviewRichTextEnabled(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.OverviewRichTextEnabled, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalOBoolean2bool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_TrustCenterSettingHistory_overviewRichTextEnabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("TrustCenterSettingHistory", field, false, false, "Boolean")
+}
+
 func (ec *executionContext) _TrustCenterSettingHistory_logoRemoteURL(ctx context.Context, field graphql.CollectedField, obj *historygenerated.TrustCenterSettingHistory) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -141159,6 +141182,11 @@ func (ec *executionContext) _TrustCenterSettingHistory(ctx context.Context, sel 
 			}
 		case "overview":
 			out.Values[i] = ec._TrustCenterSettingHistory_overview(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "overviewRichTextEnabled":
+			out.Values[i] = ec._TrustCenterSettingHistory_overviewRichTextEnabled(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				out.Invalids++
 			}

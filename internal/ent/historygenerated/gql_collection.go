@@ -15063,6 +15063,11 @@ func (_q *TrustCenterSettingHistoryQuery) collectField(ctx context.Context, oneN
 				selectedFields = append(selectedFields, trustcentersettinghistory.FieldOverview)
 				fieldSeen[trustcentersettinghistory.FieldOverview] = struct{}{}
 			}
+		case "overviewRichTextEnabled":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldOverviewRichTextEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldOverviewRichTextEnabled)
+				fieldSeen[trustcentersettinghistory.FieldOverviewRichTextEnabled] = struct{}{}
+			}
 		case "logoRemoteURL":
 			if _, ok := fieldSeen[trustcentersettinghistory.FieldLogoRemoteURL]; !ok {
 				selectedFields = append(selectedFields, trustcentersettinghistory.FieldLogoRemoteURL)

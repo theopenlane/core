@@ -51,6 +51,8 @@ const (
 	FieldCompanyDescription = "company_description"
 	// FieldOverview holds the string denoting the overview field in the database.
 	FieldOverview = "overview"
+	// FieldOverviewRichTextEnabled holds the string denoting the overview_rich_text_enabled field in the database.
+	FieldOverviewRichTextEnabled = "overview_rich_text_enabled"
 	// FieldLogoRemoteURL holds the string denoting the logo_remote_url field in the database.
 	FieldLogoRemoteURL = "logo_remote_url"
 	// FieldLogoLocalFileID holds the string denoting the logo_local_file_id field in the database.
@@ -159,6 +161,7 @@ var Columns = []string{
 	FieldCompanyName,
 	FieldCompanyDescription,
 	FieldOverview,
+	FieldOverviewRichTextEnabled,
 	FieldLogoRemoteURL,
 	FieldLogoLocalFileID,
 	FieldFaviconRemoteURL,
@@ -229,6 +232,8 @@ var (
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
+	// DefaultOverviewRichTextEnabled holds the default value on creation for the "overview_rich_text_enabled" field.
+	DefaultOverviewRichTextEnabled bool
 	// DefaultRemoveBranding holds the default value on creation for the "remove_branding" field.
 	DefaultRemoveBranding bool
 	// DefaultNdaApprovalRequired holds the default value on creation for the "nda_approval_required" field.
@@ -428,6 +433,11 @@ func ByCompanyDescription(opts ...sql.OrderTermOption) OrderOption {
 // ByOverview orders the results by the overview field.
 func ByOverview(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOverview, opts...).ToFunc()
+}
+
+// ByOverviewRichTextEnabled orders the results by the overview_rich_text_enabled field.
+func ByOverviewRichTextEnabled(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOverviewRichTextEnabled, opts...).ToFunc()
 }
 
 // ByLogoRemoteURL orders the results by the logo_remote_url field.

@@ -11795,6 +11795,8 @@ type CreateTrustCenterSettingInput struct {
 	CompanyDescription *string `json:"companyDescription,omitempty"`
 	// overview of the trust center
 	Overview *string `json:"overview,omitempty"`
+	// whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+	OverviewRichTextEnabled *bool `json:"overviewRichTextEnabled,omitempty"`
 	// URL of the logo
 	LogoRemoteURL *string `json:"logoRemoteURL,omitempty"`
 	// URL of the favicon
@@ -40923,6 +40925,8 @@ type TrustCenterSetting struct {
 	CompanyDescription *string `json:"companyDescription,omitempty"`
 	// overview of the trust center
 	Overview *string `json:"overview,omitempty"`
+	// whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+	OverviewRichTextEnabled *bool `json:"overviewRichTextEnabled,omitempty"`
 	// URL of the logo
 	LogoRemoteURL *string `json:"logoRemoteURL,omitempty"`
 	// The local logo file id, takes precedence over the logo remote URL
@@ -41195,6 +41199,11 @@ type TrustCenterSettingWhereInput struct {
 	OverviewNotNil       *bool    `json:"overviewNotNil,omitempty"`
 	OverviewEqualFold    *string  `json:"overviewEqualFold,omitempty"`
 	OverviewContainsFold *string  `json:"overviewContainsFold,omitempty"`
+	// overview_rich_text_enabled field predicates
+	OverviewRichTextEnabled       *bool `json:"overviewRichTextEnabled,omitempty"`
+	OverviewRichTextEnabledNeq    *bool `json:"overviewRichTextEnabledNEQ,omitempty"`
+	OverviewRichTextEnabledIsNil  *bool `json:"overviewRichTextEnabledIsNil,omitempty"`
+	OverviewRichTextEnabledNotNil *bool `json:"overviewRichTextEnabledNotNil,omitempty"`
 	// logo_remote_url field predicates
 	LogoRemoteURL             *string  `json:"logoRemoteURL,omitempty"`
 	LogoRemoteURLNeq          *string  `json:"logoRemoteURLNEQ,omitempty"`
@@ -42352,8 +42361,6 @@ type UpdateAccessEventInput struct {
 	AddIntegrationRunIDs    []string `json:"addIntegrationRunIDs,omitempty"`
 	RemoveIntegrationRunIDs []string `json:"removeIntegrationRunIDs,omitempty"`
 	ClearIntegrationRuns    *bool    `json:"clearIntegrationRuns,omitempty"`
-	OwnerID                 *string  `json:"ownerID,omitempty"`
-	ClearOwner              *bool    `json:"clearOwner,omitempty"`
 }
 
 // UpdateAccessGrantInput is used for update AccessGrant object.
@@ -48391,6 +48398,9 @@ type UpdateTrustCenterSettingInput struct {
 	// overview of the trust center
 	Overview      *string `json:"overview,omitempty"`
 	ClearOverview *bool   `json:"clearOverview,omitempty"`
+	// whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+	OverviewRichTextEnabled      *bool `json:"overviewRichTextEnabled,omitempty"`
+	ClearOverviewRichTextEnabled *bool `json:"clearOverviewRichTextEnabled,omitempty"`
 	// URL of the logo
 	LogoRemoteURL      *string `json:"logoRemoteURL,omitempty"`
 	ClearLogoRemoteURL *bool   `json:"clearLogoRemoteURL,omitempty"`

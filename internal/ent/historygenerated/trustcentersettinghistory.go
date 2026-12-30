@@ -53,6 +53,8 @@ type TrustCenterSettingHistory struct {
 	CompanyDescription string `json:"company_description,omitempty"`
 	// overview of the trust center
 	Overview string `json:"overview,omitempty"`
+	// whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+	OverviewRichTextEnabled bool `json:"overview_rich_text_enabled,omitempty"`
 	// URL of the logo
 	LogoRemoteURL *string `json:"logo_remote_url,omitempty"`
 	// The local logo file id, takes precedence over the logo remote URL
@@ -151,7 +153,7 @@ func (*TrustCenterSettingHistory) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case trustcentersettinghistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case trustcentersettinghistory.FieldRemoveBranding, trustcentersettinghistory.FieldNdaApprovalRequired, trustcentersettinghistory.FieldAllowSubscribers, trustcentersettinghistory.FieldNotifySubscribersOnSubprocessorChange, trustcentersettinghistory.FieldNoindexDefaultDomain, trustcentersettinghistory.FieldEnableAutoApproval, trustcentersettinghistory.FieldAPIAccessEnabled, trustcentersettinghistory.FieldFedrampChecksEnabled, trustcentersettinghistory.FieldDisableDefaultDomain:
+		case trustcentersettinghistory.FieldOverviewRichTextEnabled, trustcentersettinghistory.FieldRemoveBranding, trustcentersettinghistory.FieldNdaApprovalRequired, trustcentersettinghistory.FieldAllowSubscribers, trustcentersettinghistory.FieldNotifySubscribersOnSubprocessorChange, trustcentersettinghistory.FieldNoindexDefaultDomain, trustcentersettinghistory.FieldEnableAutoApproval, trustcentersettinghistory.FieldAPIAccessEnabled, trustcentersettinghistory.FieldFedrampChecksEnabled, trustcentersettinghistory.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
 		case trustcentersettinghistory.FieldID, trustcentersettinghistory.FieldRef, trustcentersettinghistory.FieldCreatedBy, trustcentersettinghistory.FieldUpdatedBy, trustcentersettinghistory.FieldUpdatedByImpersonator, trustcentersettinghistory.FieldDeletedBy, trustcentersettinghistory.FieldTrustCenterID, trustcentersettinghistory.FieldTitle, trustcentersettinghistory.FieldCompanyName, trustcentersettinghistory.FieldCompanyDescription, trustcentersettinghistory.FieldOverview, trustcentersettinghistory.FieldLogoRemoteURL, trustcentersettinghistory.FieldLogoLocalFileID, trustcentersettinghistory.FieldFaviconRemoteURL, trustcentersettinghistory.FieldFaviconLocalFileID, trustcentersettinghistory.FieldHeroImageLocalFileID, trustcentersettinghistory.FieldThemeMode, trustcentersettinghistory.FieldPrimaryColor, trustcentersettinghistory.FieldFont, trustcentersettinghistory.FieldForegroundColor, trustcentersettinghistory.FieldBackgroundColor, trustcentersettinghistory.FieldAccentColor, trustcentersettinghistory.FieldSecondaryBackgroundColor, trustcentersettinghistory.FieldSecondaryForegroundColor, trustcentersettinghistory.FieldEnvironment, trustcentersettinghistory.FieldCompanyDomain, trustcentersettinghistory.FieldSecurityContact, trustcentersettinghistory.FieldNdaApproverGroupID, trustcentersettinghistory.FieldAccessApproverGroupID, trustcentersettinghistory.FieldStatusPageURL, trustcentersettinghistory.FieldProductURL, trustcentersettinghistory.FieldSecureConfigurationURL, trustcentersettinghistory.FieldProgrammaticAccessURL, trustcentersettinghistory.FieldServiceModel, trustcentersettinghistory.FieldDeploymentModel, trustcentersettinghistory.FieldBusinessCategory, trustcentersettinghistory.FieldCertificationType, trustcentersettinghistory.FieldCertificationPath, trustcentersettinghistory.FieldCertificationClass:
 			values[i] = new(sql.NullString)
@@ -268,6 +270,12 @@ func (_m *TrustCenterSettingHistory) assignValues(columns []string, values []any
 				return fmt.Errorf("unexpected type %T for field overview", values[i])
 			} else if value.Valid {
 				_m.Overview = value.String
+			}
+		case trustcentersettinghistory.FieldOverviewRichTextEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field overview_rich_text_enabled", values[i])
+			} else if value.Valid {
+				_m.OverviewRichTextEnabled = value.Bool
 			}
 		case trustcentersettinghistory.FieldLogoRemoteURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -639,6 +647,9 @@ func (_m *TrustCenterSettingHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("overview=")
 	builder.WriteString(_m.Overview)
+	builder.WriteString(", ")
+	builder.WriteString("overview_rich_text_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.OverviewRichTextEnabled))
 	builder.WriteString(", ")
 	if v := _m.LogoRemoteURL; v != nil {
 		builder.WriteString("logo_remote_url=")

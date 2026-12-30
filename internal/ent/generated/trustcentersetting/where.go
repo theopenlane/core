@@ -126,6 +126,11 @@ func Overview(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldOverview, v))
 }
 
+// OverviewRichTextEnabled applies equality check predicate on the "overview_rich_text_enabled" field. It's identical to OverviewRichTextEnabledEQ.
+func OverviewRichTextEnabled(v bool) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEQ(FieldOverviewRichTextEnabled, v))
+}
+
 // LogoRemoteURL applies equality check predicate on the "logo_remote_url" field. It's identical to LogoRemoteURLEQ.
 func LogoRemoteURL(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldEQ(FieldLogoRemoteURL, v))
@@ -1099,6 +1104,26 @@ func OverviewEqualFold(v string) predicate.TrustCenterSetting {
 // OverviewContainsFold applies the ContainsFold predicate on the "overview" field.
 func OverviewContainsFold(v string) predicate.TrustCenterSetting {
 	return predicate.TrustCenterSetting(sql.FieldContainsFold(FieldOverview, v))
+}
+
+// OverviewRichTextEnabledEQ applies the EQ predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledEQ(v bool) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldEQ(FieldOverviewRichTextEnabled, v))
+}
+
+// OverviewRichTextEnabledNEQ applies the NEQ predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledNEQ(v bool) predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNEQ(FieldOverviewRichTextEnabled, v))
+}
+
+// OverviewRichTextEnabledIsNil applies the IsNil predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledIsNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldIsNull(FieldOverviewRichTextEnabled))
+}
+
+// OverviewRichTextEnabledNotNil applies the NotNil predicate on the "overview_rich_text_enabled" field.
+func OverviewRichTextEnabledNotNil() predicate.TrustCenterSetting {
+	return predicate.TrustCenterSetting(sql.FieldNotNull(FieldOverviewRichTextEnabled))
 }
 
 // LogoRemoteURLEQ applies the EQ predicate on the "logo_remote_url" field.

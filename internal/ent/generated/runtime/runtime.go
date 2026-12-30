@@ -8852,8 +8852,12 @@ func init() {
 	trustcentersettingDescCompanyDescription := trustcentersettingFields[3].Descriptor()
 	// trustcentersetting.CompanyDescriptionValidator is a validator for the "company_description" field. It is called by the builders before save.
 	trustcentersetting.CompanyDescriptionValidator = trustcentersettingDescCompanyDescription.Validators[0].(func(string) error)
+	// trustcentersettingDescOverviewRichTextEnabled is the schema descriptor for overview_rich_text_enabled field.
+	trustcentersettingDescOverviewRichTextEnabled := trustcentersettingFields[5].Descriptor()
+	// trustcentersetting.DefaultOverviewRichTextEnabled holds the default value on creation for the overview_rich_text_enabled field.
+	trustcentersetting.DefaultOverviewRichTextEnabled = trustcentersettingDescOverviewRichTextEnabled.Default.(bool)
 	// trustcentersettingDescLogoRemoteURL is the schema descriptor for logo_remote_url field.
-	trustcentersettingDescLogoRemoteURL := trustcentersettingFields[5].Descriptor()
+	trustcentersettingDescLogoRemoteURL := trustcentersettingFields[6].Descriptor()
 	// trustcentersetting.LogoRemoteURLValidator is a validator for the "logo_remote_url" field. It is called by the builders before save.
 	trustcentersetting.LogoRemoteURLValidator = func() func(string) error {
 		validators := trustcentersettingDescLogoRemoteURL.Validators
@@ -8871,7 +8875,7 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescFaviconRemoteURL is the schema descriptor for favicon_remote_url field.
-	trustcentersettingDescFaviconRemoteURL := trustcentersettingFields[7].Descriptor()
+	trustcentersettingDescFaviconRemoteURL := trustcentersettingFields[8].Descriptor()
 	// trustcentersetting.FaviconRemoteURLValidator is a validator for the "favicon_remote_url" field. It is called by the builders before save.
 	trustcentersetting.FaviconRemoteURLValidator = func() func(string) error {
 		validators := trustcentersettingDescFaviconRemoteURL.Validators
@@ -8889,35 +8893,35 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescPrimaryColor is the schema descriptor for primary_color field.
-	trustcentersettingDescPrimaryColor := trustcentersettingFields[11].Descriptor()
+	trustcentersettingDescPrimaryColor := trustcentersettingFields[12].Descriptor()
 	// trustcentersetting.PrimaryColorValidator is a validator for the "primary_color" field. It is called by the builders before save.
 	trustcentersetting.PrimaryColorValidator = trustcentersettingDescPrimaryColor.Validators[0].(func(string) error)
 	// trustcentersettingDescForegroundColor is the schema descriptor for foreground_color field.
-	trustcentersettingDescForegroundColor := trustcentersettingFields[13].Descriptor()
+	trustcentersettingDescForegroundColor := trustcentersettingFields[14].Descriptor()
 	// trustcentersetting.ForegroundColorValidator is a validator for the "foreground_color" field. It is called by the builders before save.
 	trustcentersetting.ForegroundColorValidator = trustcentersettingDescForegroundColor.Validators[0].(func(string) error)
 	// trustcentersettingDescBackgroundColor is the schema descriptor for background_color field.
-	trustcentersettingDescBackgroundColor := trustcentersettingFields[14].Descriptor()
+	trustcentersettingDescBackgroundColor := trustcentersettingFields[15].Descriptor()
 	// trustcentersetting.BackgroundColorValidator is a validator for the "background_color" field. It is called by the builders before save.
 	trustcentersetting.BackgroundColorValidator = trustcentersettingDescBackgroundColor.Validators[0].(func(string) error)
 	// trustcentersettingDescAccentColor is the schema descriptor for accent_color field.
-	trustcentersettingDescAccentColor := trustcentersettingFields[15].Descriptor()
+	trustcentersettingDescAccentColor := trustcentersettingFields[16].Descriptor()
 	// trustcentersetting.AccentColorValidator is a validator for the "accent_color" field. It is called by the builders before save.
 	trustcentersetting.AccentColorValidator = trustcentersettingDescAccentColor.Validators[0].(func(string) error)
 	// trustcentersettingDescSecondaryBackgroundColor is the schema descriptor for secondary_background_color field.
-	trustcentersettingDescSecondaryBackgroundColor := trustcentersettingFields[16].Descriptor()
+	trustcentersettingDescSecondaryBackgroundColor := trustcentersettingFields[17].Descriptor()
 	// trustcentersetting.SecondaryBackgroundColorValidator is a validator for the "secondary_background_color" field. It is called by the builders before save.
 	trustcentersetting.SecondaryBackgroundColorValidator = trustcentersettingDescSecondaryBackgroundColor.Validators[0].(func(string) error)
 	// trustcentersettingDescSecondaryForegroundColor is the schema descriptor for secondary_foreground_color field.
-	trustcentersettingDescSecondaryForegroundColor := trustcentersettingFields[17].Descriptor()
+	trustcentersettingDescSecondaryForegroundColor := trustcentersettingFields[18].Descriptor()
 	// trustcentersetting.SecondaryForegroundColorValidator is a validator for the "secondary_foreground_color" field. It is called by the builders before save.
 	trustcentersetting.SecondaryForegroundColorValidator = trustcentersettingDescSecondaryForegroundColor.Validators[0].(func(string) error)
 	// trustcentersettingDescRemoveBranding is the schema descriptor for remove_branding field.
-	trustcentersettingDescRemoveBranding := trustcentersettingFields[19].Descriptor()
+	trustcentersettingDescRemoveBranding := trustcentersettingFields[20].Descriptor()
 	// trustcentersetting.DefaultRemoveBranding holds the default value on creation for the remove_branding field.
 	trustcentersetting.DefaultRemoveBranding = trustcentersettingDescRemoveBranding.Default.(bool)
 	// trustcentersettingDescCompanyDomain is the schema descriptor for company_domain field.
-	trustcentersettingDescCompanyDomain := trustcentersettingFields[20].Descriptor()
+	trustcentersettingDescCompanyDomain := trustcentersettingFields[21].Descriptor()
 	// trustcentersetting.CompanyDomainValidator is a validator for the "company_domain" field. It is called by the builders before save.
 	trustcentersetting.CompanyDomainValidator = func() func(string) error {
 		validators := trustcentersettingDescCompanyDomain.Validators
@@ -8935,27 +8939,27 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescSecurityContact is the schema descriptor for security_contact field.
-	trustcentersettingDescSecurityContact := trustcentersettingFields[21].Descriptor()
+	trustcentersettingDescSecurityContact := trustcentersettingFields[22].Descriptor()
 	// trustcentersetting.SecurityContactValidator is a validator for the "security_contact" field. It is called by the builders before save.
 	trustcentersetting.SecurityContactValidator = trustcentersettingDescSecurityContact.Validators[0].(func(string) error)
 	// trustcentersettingDescNdaApprovalRequired is the schema descriptor for nda_approval_required field.
-	trustcentersettingDescNdaApprovalRequired := trustcentersettingFields[22].Descriptor()
+	trustcentersettingDescNdaApprovalRequired := trustcentersettingFields[23].Descriptor()
 	// trustcentersetting.DefaultNdaApprovalRequired holds the default value on creation for the nda_approval_required field.
 	trustcentersetting.DefaultNdaApprovalRequired = trustcentersettingDescNdaApprovalRequired.Default.(bool)
 	// trustcentersettingDescAllowSubscribers is the schema descriptor for allow_subscribers field.
-	trustcentersettingDescAllowSubscribers := trustcentersettingFields[23].Descriptor()
+	trustcentersettingDescAllowSubscribers := trustcentersettingFields[24].Descriptor()
 	// trustcentersetting.DefaultAllowSubscribers holds the default value on creation for the allow_subscribers field.
 	trustcentersetting.DefaultAllowSubscribers = trustcentersettingDescAllowSubscribers.Default.(bool)
 	// trustcentersettingDescNotifySubscribersOnSubprocessorChange is the schema descriptor for notify_subscribers_on_subprocessor_change field.
-	trustcentersettingDescNotifySubscribersOnSubprocessorChange := trustcentersettingFields[24].Descriptor()
+	trustcentersettingDescNotifySubscribersOnSubprocessorChange := trustcentersettingFields[25].Descriptor()
 	// trustcentersetting.DefaultNotifySubscribersOnSubprocessorChange holds the default value on creation for the notify_subscribers_on_subprocessor_change field.
 	trustcentersetting.DefaultNotifySubscribersOnSubprocessorChange = trustcentersettingDescNotifySubscribersOnSubprocessorChange.Default.(bool)
 	// trustcentersettingDescAccessApprovalRules is the schema descriptor for access_approval_rules field.
-	trustcentersettingDescAccessApprovalRules := trustcentersettingFields[28].Descriptor()
+	trustcentersettingDescAccessApprovalRules := trustcentersettingFields[29].Descriptor()
 	// trustcentersetting.DefaultAccessApprovalRules holds the default value on creation for the access_approval_rules field.
 	trustcentersetting.DefaultAccessApprovalRules = trustcentersettingDescAccessApprovalRules.Default.(models.TrustCenterNDARequestSetting)
 	// trustcentersettingDescStatusPageURL is the schema descriptor for status_page_url field.
-	trustcentersettingDescStatusPageURL := trustcentersettingFields[29].Descriptor()
+	trustcentersettingDescStatusPageURL := trustcentersettingFields[30].Descriptor()
 	// trustcentersetting.StatusPageURLValidator is a validator for the "status_page_url" field. It is called by the builders before save.
 	trustcentersetting.StatusPageURLValidator = func() func(string) error {
 		validators := trustcentersettingDescStatusPageURL.Validators
@@ -8973,15 +8977,15 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescNoindexDefaultDomain is the schema descriptor for noindex_default_domain field.
-	trustcentersettingDescNoindexDefaultDomain := trustcentersettingFields[30].Descriptor()
+	trustcentersettingDescNoindexDefaultDomain := trustcentersettingFields[31].Descriptor()
 	// trustcentersetting.DefaultNoindexDefaultDomain holds the default value on creation for the noindex_default_domain field.
 	trustcentersetting.DefaultNoindexDefaultDomain = trustcentersettingDescNoindexDefaultDomain.Default.(bool)
 	// trustcentersettingDescAutoApprovalRules is the schema descriptor for auto_approval_rules field.
-	trustcentersettingDescAutoApprovalRules := trustcentersettingFields[32].Descriptor()
+	trustcentersettingDescAutoApprovalRules := trustcentersettingFields[33].Descriptor()
 	// trustcentersetting.DefaultAutoApprovalRules holds the default value on creation for the auto_approval_rules field.
 	trustcentersetting.DefaultAutoApprovalRules = trustcentersettingDescAutoApprovalRules.Default.(models.TrustCenterNDARequestSetting)
 	// trustcentersettingDescProductURL is the schema descriptor for product_url field.
-	trustcentersettingDescProductURL := trustcentersettingFields[33].Descriptor()
+	trustcentersettingDescProductURL := trustcentersettingFields[34].Descriptor()
 	// trustcentersetting.ProductURLValidator is a validator for the "product_url" field. It is called by the builders before save.
 	trustcentersetting.ProductURLValidator = func() func(string) error {
 		validators := trustcentersettingDescProductURL.Validators
@@ -8999,7 +9003,7 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescSecureConfigurationURL is the schema descriptor for secure_configuration_url field.
-	trustcentersettingDescSecureConfigurationURL := trustcentersettingFields[34].Descriptor()
+	trustcentersettingDescSecureConfigurationURL := trustcentersettingFields[35].Descriptor()
 	// trustcentersetting.SecureConfigurationURLValidator is a validator for the "secure_configuration_url" field. It is called by the builders before save.
 	trustcentersetting.SecureConfigurationURLValidator = func() func(string) error {
 		validators := trustcentersettingDescSecureConfigurationURL.Validators
@@ -9017,7 +9021,7 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescProgrammaticAccessURL is the schema descriptor for programmatic_access_url field.
-	trustcentersettingDescProgrammaticAccessURL := trustcentersettingFields[35].Descriptor()
+	trustcentersettingDescProgrammaticAccessURL := trustcentersettingFields[36].Descriptor()
 	// trustcentersetting.ProgrammaticAccessURLValidator is a validator for the "programmatic_access_url" field. It is called by the builders before save.
 	trustcentersetting.ProgrammaticAccessURLValidator = func() func(string) error {
 		validators := trustcentersettingDescProgrammaticAccessURL.Validators
@@ -9035,15 +9039,15 @@ func init() {
 		}
 	}()
 	// trustcentersettingDescAPIAccessEnabled is the schema descriptor for api_access_enabled field.
-	trustcentersettingDescAPIAccessEnabled := trustcentersettingFields[45].Descriptor()
+	trustcentersettingDescAPIAccessEnabled := trustcentersettingFields[46].Descriptor()
 	// trustcentersetting.DefaultAPIAccessEnabled holds the default value on creation for the api_access_enabled field.
 	trustcentersetting.DefaultAPIAccessEnabled = trustcentersettingDescAPIAccessEnabled.Default.(bool)
 	// trustcentersettingDescFedrampChecksEnabled is the schema descriptor for fedramp_checks_enabled field.
-	trustcentersettingDescFedrampChecksEnabled := trustcentersettingFields[46].Descriptor()
+	trustcentersettingDescFedrampChecksEnabled := trustcentersettingFields[47].Descriptor()
 	// trustcentersetting.DefaultFedrampChecksEnabled holds the default value on creation for the fedramp_checks_enabled field.
 	trustcentersetting.DefaultFedrampChecksEnabled = trustcentersettingDescFedrampChecksEnabled.Default.(bool)
 	// trustcentersettingDescDisableDefaultDomain is the schema descriptor for disable_default_domain field.
-	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[47].Descriptor()
+	trustcentersettingDescDisableDefaultDomain := trustcentersettingFields[48].Descriptor()
 	// trustcentersetting.DefaultDisableDefaultDomain holds the default value on creation for the disable_default_domain field.
 	trustcentersetting.DefaultDisableDefaultDomain = trustcentersettingDescDisableDefaultDomain.Default.(bool)
 	// trustcentersettingDescID is the schema descriptor for id field.

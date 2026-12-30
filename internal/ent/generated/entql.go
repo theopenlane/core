@@ -3948,6 +3948,7 @@ var schemaGraph = func() *sqlgraph.Schema {
 			trustcentersetting.FieldCompanyName:                           {Type: field.TypeString, Column: trustcentersetting.FieldCompanyName},
 			trustcentersetting.FieldCompanyDescription:                    {Type: field.TypeString, Column: trustcentersetting.FieldCompanyDescription},
 			trustcentersetting.FieldOverview:                              {Type: field.TypeString, Column: trustcentersetting.FieldOverview},
+			trustcentersetting.FieldOverviewRichTextEnabled:               {Type: field.TypeBool, Column: trustcentersetting.FieldOverviewRichTextEnabled},
 			trustcentersetting.FieldLogoRemoteURL:                         {Type: field.TypeString, Column: trustcentersetting.FieldLogoRemoteURL},
 			trustcentersetting.FieldLogoLocalFileID:                       {Type: field.TypeString, Column: trustcentersetting.FieldLogoLocalFileID},
 			trustcentersetting.FieldFaviconRemoteURL:                      {Type: field.TypeString, Column: trustcentersetting.FieldFaviconRemoteURL},
@@ -55774,6 +55775,11 @@ func (f *TrustCenterSettingFilter) WhereCompanyDescription(p entql.StringP) {
 // WhereOverview applies the entql string predicate on the overview field.
 func (f *TrustCenterSettingFilter) WhereOverview(p entql.StringP) {
 	f.Where(p.Field(trustcentersetting.FieldOverview))
+}
+
+// WhereOverviewRichTextEnabled applies the entql bool predicate on the overview_rich_text_enabled field.
+func (f *TrustCenterSettingFilter) WhereOverviewRichTextEnabled(p entql.BoolP) {
+	f.Where(p.Field(trustcentersetting.FieldOverviewRichTextEnabled))
 }
 
 // WhereLogoRemoteURL applies the entql string predicate on the logo_remote_url field.

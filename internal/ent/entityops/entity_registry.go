@@ -4278,6 +4278,7 @@ var (
 			Lower:  "enrichment",
 			Plural: "enrichments",
 		},
+		SelfAccess:     true,
 		ProjectionType: reflect.TypeFor[EnrichmentProjection](),
 		OwnerField:     enrichment.FieldOwnerID,
 		Query: func(ctx context.Context, client *generated.Client, orgID string) ([]json.RawMessage, error) {
@@ -11536,6 +11537,7 @@ func init() {
 		{Name: "noindex_default_domain", Label: "NoindexDefaultDomain", Type: "bool", Clearable: true},
 		{Name: "notify_subscribers_on_subprocessor_change", Label: "NotifySubscribersOnSubprocessorChange", Type: "bool", Clearable: true},
 		{Name: "overview", Label: "Overview", Type: "string", MatchKey: true, Clearable: true},
+		{Name: "overview_rich_text_enabled", Label: "OverviewRichTextEnabled", Type: "bool", Clearable: true},
 		{Name: "primary_color", Label: "PrimaryColor", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "product_url", Label: "ProductURL", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "programmatic_access_url", Label: "ProgrammaticAccessURL", Type: "string", MatchKey: true, Clearable: true},

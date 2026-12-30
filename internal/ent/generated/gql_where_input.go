@@ -115603,6 +115603,12 @@ type TrustCenterSettingWhereInput struct {
 	OverviewEqualFold    *string  `json:"overviewEqualFold,omitempty"`
 	OverviewContainsFold *string  `json:"overviewContainsFold,omitempty"`
 
+	// "overview_rich_text_enabled" field predicates.
+	OverviewRichTextEnabled       *bool `json:"overviewRichTextEnabled,omitempty"`
+	OverviewRichTextEnabledNEQ    *bool `json:"overviewRichTextEnabledNEQ,omitempty"`
+	OverviewRichTextEnabledIsNil  bool  `json:"overviewRichTextEnabledIsNil,omitempty"`
+	OverviewRichTextEnabledNotNil bool  `json:"overviewRichTextEnabledNotNil,omitempty"`
+
 	// "logo_remote_url" field predicates.
 	LogoRemoteURL             *string  `json:"logoRemoteURL,omitempty"`
 	LogoRemoteURLNEQ          *string  `json:"logoRemoteURLNEQ,omitempty"`
@@ -116413,6 +116419,18 @@ func (i *TrustCenterSettingWhereInput) P() (predicate.TrustCenterSetting, error)
 	}
 	if i.OverviewContainsFold != nil {
 		predicates = append(predicates, trustcentersetting.OverviewContainsFold(*i.OverviewContainsFold))
+	}
+	if i.OverviewRichTextEnabled != nil {
+		predicates = append(predicates, trustcentersetting.OverviewRichTextEnabledEQ(*i.OverviewRichTextEnabled))
+	}
+	if i.OverviewRichTextEnabledNEQ != nil {
+		predicates = append(predicates, trustcentersetting.OverviewRichTextEnabledNEQ(*i.OverviewRichTextEnabledNEQ))
+	}
+	if i.OverviewRichTextEnabledIsNil {
+		predicates = append(predicates, trustcentersetting.OverviewRichTextEnabledIsNil())
+	}
+	if i.OverviewRichTextEnabledNotNil {
+		predicates = append(predicates, trustcentersetting.OverviewRichTextEnabledNotNil())
 	}
 	if i.LogoRemoteURL != nil {
 		predicates = append(predicates, trustcentersetting.LogoRemoteURLEQ(*i.LogoRemoteURL))

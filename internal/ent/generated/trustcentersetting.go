@@ -46,6 +46,8 @@ type TrustCenterSetting struct {
 	CompanyDescription string `json:"company_description,omitempty"`
 	// overview of the trust center
 	Overview string `json:"overview,omitempty"`
+	// whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported
+	OverviewRichTextEnabled bool `json:"overview_rich_text_enabled,omitempty"`
 	// URL of the logo
 	LogoRemoteURL *string `json:"logo_remote_url,omitempty"`
 	// The local logo file id, takes precedence over the logo remote URL
@@ -244,7 +246,7 @@ func (*TrustCenterSetting) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case trustcentersetting.FieldAccessApprovalRules, trustcentersetting.FieldAutoApprovalRules, trustcentersetting.FieldContacts, trustcentersetting.FieldServiceOverview, trustcentersetting.FieldServices:
 			values[i] = new([]byte)
-		case trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldAPIAccessEnabled, trustcentersetting.FieldFedrampChecksEnabled, trustcentersetting.FieldDisableDefaultDomain:
+		case trustcentersetting.FieldOverviewRichTextEnabled, trustcentersetting.FieldRemoveBranding, trustcentersetting.FieldNdaApprovalRequired, trustcentersetting.FieldAllowSubscribers, trustcentersetting.FieldNotifySubscribersOnSubprocessorChange, trustcentersetting.FieldNoindexDefaultDomain, trustcentersetting.FieldEnableAutoApproval, trustcentersetting.FieldAPIAccessEnabled, trustcentersetting.FieldFedrampChecksEnabled, trustcentersetting.FieldDisableDefaultDomain:
 			values[i] = new(sql.NullBool)
 		case trustcentersetting.FieldID, trustcentersetting.FieldCreatedBy, trustcentersetting.FieldUpdatedBy, trustcentersetting.FieldUpdatedByImpersonator, trustcentersetting.FieldDeletedBy, trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldTitle, trustcentersetting.FieldCompanyName, trustcentersetting.FieldCompanyDescription, trustcentersetting.FieldOverview, trustcentersetting.FieldLogoRemoteURL, trustcentersetting.FieldLogoLocalFileID, trustcentersetting.FieldFaviconRemoteURL, trustcentersetting.FieldFaviconLocalFileID, trustcentersetting.FieldHeroImageLocalFileID, trustcentersetting.FieldThemeMode, trustcentersetting.FieldPrimaryColor, trustcentersetting.FieldFont, trustcentersetting.FieldForegroundColor, trustcentersetting.FieldBackgroundColor, trustcentersetting.FieldAccentColor, trustcentersetting.FieldSecondaryBackgroundColor, trustcentersetting.FieldSecondaryForegroundColor, trustcentersetting.FieldEnvironment, trustcentersetting.FieldCompanyDomain, trustcentersetting.FieldSecurityContact, trustcentersetting.FieldNdaApproverGroupID, trustcentersetting.FieldAccessApproverGroupID, trustcentersetting.FieldStatusPageURL, trustcentersetting.FieldProductURL, trustcentersetting.FieldSecureConfigurationURL, trustcentersetting.FieldProgrammaticAccessURL, trustcentersetting.FieldServiceModel, trustcentersetting.FieldDeploymentModel, trustcentersetting.FieldBusinessCategory, trustcentersetting.FieldCertificationType, trustcentersetting.FieldCertificationPath, trustcentersetting.FieldCertificationClass:
 			values[i] = new(sql.NullString)
@@ -343,6 +345,12 @@ func (_m *TrustCenterSetting) assignValues(columns []string, values []any) error
 				return fmt.Errorf("unexpected type %T for field overview", values[i])
 			} else if value.Valid {
 				_m.Overview = value.String
+			}
+		case trustcentersetting.FieldOverviewRichTextEnabled:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field overview_rich_text_enabled", values[i])
+			} else if value.Valid {
+				_m.OverviewRichTextEnabled = value.Bool
 			}
 		case trustcentersetting.FieldLogoRemoteURL:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -740,6 +748,9 @@ func (_m *TrustCenterSetting) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("overview=")
 	builder.WriteString(_m.Overview)
+	builder.WriteString(", ")
+	builder.WriteString("overview_rich_text_enabled=")
+	builder.WriteString(fmt.Sprintf("%v", _m.OverviewRichTextEnabled))
 	builder.WriteString(", ")
 	if v := _m.LogoRemoteURL; v != nil {
 		builder.WriteString("logo_remote_url=")
