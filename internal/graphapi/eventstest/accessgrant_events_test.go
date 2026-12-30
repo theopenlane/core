@@ -14,6 +14,7 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
@@ -298,6 +299,68 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 
 	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, true, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))
 	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, false, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodAutomatic))
+
+	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+// TestAccessGrantLinkAPIToken covers which grant holders are sent the API token link with their access link
+func TestAccessGrantLinkAPIToken(t *testing.T) {
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+	trustCenter := tcOrg.TrustCenter
+	dbCtx := th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB)
+
+	const apiTokenPath = "/access/api-token"
+
+	// linkEmail approves a grant for the email and returns the access link email it is sent on request
+	linkEmail := func(t *testing.T, email string) string {
+		t.Helper()
+
+		created, err := suite.Client.API.CreateAccessGrant(tcOrg.Owner.UserCtx, testclient.CreateAccessGrantInput{
+			Email:         email,
+			TrustCenterID: &trustCenter.ID,
+		})
+		assert.NilError(t, err)
+
+		_, err = suite.Client.API.ApproveAccessGrant(tcOrg.Owner.UserCtx, created.CreateAccessGrant.AccessGrant.ID)
+		assert.NilError(t, err)
+
+		waitForEvents()
+
+		anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
+
+		assert.NilError(t, suite.Client.DB.Job.TruncateRiverTables(anonCtx))
+		resetAccessGrantLinkCooldowns(t)
+		mockEmailSender().Reset()
+
+		_, err = suite.Client.API.RequestNewTrustCenterToken(anonCtx, email)
+		assert.NilError(t, err)
+
+		waitForEvents()
+
+		messages := mockEmailSender().Messages()
+		assert.Assert(t, is.Len(messages, 1))
+
+		return messages[0].HTML
+	}
+
+	federalEmail := func() string { return strings.ToLower(gofakeit.LetterN(12)) + "@cisa.gov" }
+
+	t.Run("a federal agency grant is not offered a token while api access is off", func(t *testing.T) {
+		assert.Check(t, !strings.Contains(linkEmail(t, federalEmail()), apiTokenPath))
+	})
+
+	assert.NilError(t, suite.Client.DB.TrustCenterSetting.Update().
+		Where(trustcentersetting.TrustCenterID(trustCenter.ID)).
+		SetAPIAccessEnabled(true).
+		Exec(dbCtx))
+
+	t.Run("a federal agency grant is sent the api token link", func(t *testing.T) {
+		assert.Check(t, strings.Contains(linkEmail(t, federalEmail()), apiTokenPath+"?token="))
+	})
+
+	t.Run("any other grant is sent the access link alone", func(t *testing.T) {
+		assert.Check(t, !strings.Contains(linkEmail(t, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain), apiTokenPath))
+	})
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }

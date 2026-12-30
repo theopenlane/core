@@ -102,6 +102,26 @@ func TestAccessGrantTokenAuthentication(t *testing.T) {
 	assert.Check(t, approved.ApproveAccessGrant.AccessGrant.GrantedAt != nil)
 	assert.Check(t, approved.ApproveAccessGrant.AccessGrant.GrantedByUserID != nil)
 
+	t.Run("the first use of the link verifies the grant email", func(t *testing.T) {
+		grant, err := suite.Client.DB.AccessGrant.Get(dbCtx, grantID)
+		assert.NilError(t, err)
+		assert.Assert(t, grant.EmailVerifiedAt == nil)
+
+		assert.NilError(t, authenticate(t, grantSubject, trustCenter.OwnerID, trustCenter.ID))
+
+		grant, err = suite.Client.DB.AccessGrant.Get(dbCtx, grantID)
+		assert.NilError(t, err)
+		assert.Assert(t, grant.EmailVerifiedAt != nil)
+
+		verifiedAt := *grant.EmailVerifiedAt
+
+		assert.NilError(t, authenticate(t, grantSubject, trustCenter.OwnerID, trustCenter.ID))
+
+		grant, err = suite.Client.DB.AccessGrant.Get(dbCtx, grantID)
+		assert.NilError(t, err)
+		assert.Check(t, grant.EmailVerifiedAt.Equal(verifiedAt))
+	})
+
 	t.Run("an active grant is accepted and its claims become the caller", func(t *testing.T) {
 		ctx, err := authenticateWith(t, &conf, grantSubject, trustCenter.OwnerID, trustCenter.ID)
 		assert.NilError(t, err)

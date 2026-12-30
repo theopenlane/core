@@ -154,3 +154,38 @@ func TestTrustCenterServiceOverviewLastUpdated(t *testing.T) {
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
 }
+
+// TestTrustCenterPostVisibility covers who is shown a post that is not public
+func TestTrustCenterPostVisibility(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+	trustCenter := tcOrg.TrustCenter
+	ownerCtx := tcOrg.Owner.UserCtx
+
+	publicText, restrictedText := gofakeit.Sentence(), gofakeit.Sentence()
+
+	_, err := suite.Client.API.UpdateTrustCenter(ownerCtx, trustCenter.ID, testclient.UpdateTrustCenterInput{AddPost: &testclient.CreateNoteInput{Text: publicText}})
+	assert.NilError(t, err)
+
+	_, err = suite.Client.API.UpdateTrustCenter(ownerCtx, trustCenter.ID, testclient.UpdateTrustCenterInput{AddPost: &testclient.CreateNoteInput{Text: restrictedText, IsPublic: new(false)}})
+	assert.NilError(t, err)
+
+	t.Run("a member of the organization sees both posts", func(t *testing.T) {
+		count, err := suite.Client.DB.Note.Query().Where(note.TrustCenterID(trustCenter.ID)).Count(ownerCtx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(2, count))
+	})
+
+	t.Run("a visitor sees only the public post", func(t *testing.T) {
+		resp, err := suite.Client.API.GetTrustCenterFrontendQuery(th.CreateAnonymousTrustCenterContext(trustCenter.ID, trustCenter.OwnerID))
+		assert.NilError(t, err)
+		assert.Assert(t, is.Len(resp.TrustCenters.Edges, 1))
+
+		posts := resp.TrustCenters.Edges[0].Node.Posts.Edges
+		assert.Assert(t, is.Len(posts, 1))
+		assert.Check(t, is.Equal(publicText, posts[0].Node.Text))
+	})
+
+	th.CleanupOrganizationDataWithContext(ownerCtx, t)
+}

@@ -1,11 +1,14 @@
 package hooks_test
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 	"time"
 
+	"entgo.io/contrib/entgql"
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/samber/lo"
 	"github.com/theopenlane/iam/auth"
 	iamoauth "github.com/theopenlane/iam/oauthserver"
 	"github.com/theopenlane/utils/ulids"
@@ -16,6 +19,8 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/integrations/definitions/cloudflare"
+	"github.com/theopenlane/core/v2/pkg/gala"
 )
 
 // TestRecordAccessEvent covers who a queued access event is recorded for, by the credential it was served under
@@ -179,4 +184,172 @@ func TestRecordAccessEvent(t *testing.T) {
 		assert.ErrorIs(t, err, hooks.ErrAccessEventInvalid)
 		assert.Check(t, is.Len(recorded(t, eventID), 0))
 	})
+}
+
+// TestAccessEventQueueListener covers a message pulled from the access events queue being stored as an access event
+func TestAccessEventQueueListener(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	t.Run("no listener is registered without a queue", func(t *testing.T) {
+		assert.Check(t, is.Len(hooks.AccessEventListenersFor(""), 0))
+	})
+
+	queueID := ulids.New().String()
+
+	_, err := gala.Register(s.galaRuntime, hooks.AccessEventListenersFor(queueID)...)
+	assert.NilError(t, err)
+
+	// emit hands the listener a message the way the queue listen cycle does
+	emit := func(t *testing.T, messageID string, body map[string]any) {
+		t.Helper()
+
+		encoded, err := json.Marshal(body)
+		assert.NilError(t, err)
+
+		_, err = s.galaRuntime.EmitWithHeaders(context.Background(), cloudflare.QueueTopic(queueID).Name, cloudflare.QueueMessage{
+			QueueID: queueID,
+			ID:      messageID,
+			Body:    encoded,
+		}, gala.Headers{UniqueOnce: true})
+		assert.NilError(t, err)
+
+		s.waitForEvents()
+	}
+
+	stored := func(t *testing.T, eventID string) []*generated.AccessEvent {
+		t.Helper()
+
+		events, err := s.client.AccessEvent.Query().
+			Where(accessevent.EventID(eventID)).
+			All(auth.WithInternalReadCrossOrgContext(f.ctx))
+		assert.NilError(t, err)
+
+		return events
+	}
+
+	event := func() map[string]any {
+		return map[string]any{
+			"v":               1,
+			"event_id":        ulids.New().String(),
+			"occurred_at":     time.Now().UTC().Format(time.RFC3339Nano),
+			"action":          enums.AccessEventActionDownload.String(),
+			"trust_center_id": f.trustCenterID,
+			"resource_type":   "document",
+			"resource_id":     f.autoDocID,
+			"resource_path":   "/api/documents/" + f.autoDocID,
+			"host":            "trust.example.com",
+			"ip_address":      "203.0.113.7",
+			"user_agent":      "curl/8",
+		}
+	}
+
+	t.Run("a queued message is stored as an access event of the trust center", func(t *testing.T) {
+		body := event()
+
+		emit(t, ulids.New().String(), body)
+
+		events := stored(t, body["event_id"].(string))
+		assert.Assert(t, is.Len(events, 1))
+		assert.Check(t, is.Equal(f.orgID, events[0].OwnerID))
+		assert.Check(t, is.Equal(f.trustCenterID, events[0].TrustCenterID))
+		assert.Check(t, is.Equal(enums.AccessEventActionDownload, events[0].Action))
+		assert.Check(t, is.Equal(f.autoDocID, events[0].ResourceID))
+		assert.Check(t, is.Equal("203.0.113.7", events[0].IPAddress))
+	})
+
+	t.Run("a message the queue delivers again is stored once", func(t *testing.T) {
+		body := event()
+
+		emit(t, ulids.New().String(), body)
+		emit(t, ulids.New().String(), body)
+
+		assert.Check(t, is.Len(stored(t, body["event_id"].(string)), 1))
+	})
+
+	t.Run("a message this build cannot read is not stored", func(t *testing.T) {
+		body := event()
+		body["v"] = 2
+
+		emit(t, ulids.New().String(), body)
+
+		assert.Check(t, is.Len(stored(t, body["event_id"].(string)), 0))
+	})
+}
+
+// TestAccessEventSortPagination covers paging access events sorted by a field anonymous events leave empty
+func TestAccessEventSortPagination(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	readCtx := auth.WithInternalReadCrossOrgContext(f.ctx)
+
+	grant, err := s.client.AccessGrant.Create().
+		SetOwnerID(f.orgID).
+		SetTrustCenterID(f.trustCenterID).
+		SetEmail(gofakeit.Email()).
+		SetName(gofakeit.Name()).
+		Save(f.ctx)
+	assert.NilError(t, err)
+
+	const (
+		anonymous = 3
+		granted   = 2
+		pageSize  = 2
+	)
+
+	for i := range anonymous + granted {
+		event := map[string]any{
+			"v":               1,
+			"event_id":        ulids.New().String(),
+			"occurred_at":     time.Now().UTC().Format(time.RFC3339Nano),
+			"action":          enums.AccessEventActionList.String(),
+			"trust_center_id": f.trustCenterID,
+		}
+
+		if i >= anonymous {
+			event["grant_id"] = grant.ID
+			event["resource_type"] = "document"
+		}
+
+		body, err := json.Marshal(event)
+		assert.NilError(t, err)
+		assert.NilError(t, hooks.RecordAccessEvent(f.ctx, s.client, body))
+	}
+
+	fields := []*generated.AccessEventOrderField{
+		generated.AccessEventOrderFieldSubjectEmail,
+		generated.AccessEventOrderFieldResourceType,
+	}
+
+	for _, field := range fields {
+		for _, direction := range []entgql.OrderDirection{entgql.OrderDirectionAsc, entgql.OrderDirectionDesc} {
+			t.Run(field.String()+" "+direction.String(), func(t *testing.T) {
+				var (
+					after *entgql.Cursor[string]
+					seen  []string
+				)
+
+				for range anonymous + granted {
+					page, err := s.client.AccessEvent.Query().
+						Where(accessevent.TrustCenterID(f.trustCenterID)).
+						Paginate(readCtx, after, new(pageSize), nil, nil, generated.WithAccessEventOrder([]*generated.AccessEventOrder{{Field: field, Direction: direction}}))
+					assert.NilError(t, err)
+
+					for _, edge := range page.Edges {
+						seen = append(seen, edge.Node.ID)
+					}
+
+					if !page.PageInfo.HasNextPage {
+						break
+					}
+
+					after = page.PageInfo.EndCursor
+				}
+
+				assert.Check(t, is.Len(seen, anonymous+granted))
+				assert.Check(t, is.Len(lo.Uniq(seen), anonymous+granted))
+			})
+		}
+	}
 }

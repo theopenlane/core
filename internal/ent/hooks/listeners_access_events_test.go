@@ -8,6 +8,7 @@ import (
 	"gotest.tools/v3/assert"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/pkg/gala"
 )
 
 // RecordAccessEvent records the queued access event encoded in body, for the tests outside the package
@@ -19,6 +20,17 @@ func RecordAccessEvent(ctx context.Context, client *generated.Client, body []byt
 	}
 
 	return recordAccessEvent(ctx, client, event)
+}
+
+// AccessEventListenersFor returns the access event listeners configured with the queue, for the tests outside the package
+func AccessEventListenersFor(queueID string) []gala.Registration {
+	previous := trustCenterConfig
+
+	defer func() { trustCenterConfig = previous }()
+
+	trustCenterConfig.AccessEventsQueueID = queueID
+
+	return AccessEventListeners()
 }
 
 // TestAccessEventMessageValidate covers accepted access events

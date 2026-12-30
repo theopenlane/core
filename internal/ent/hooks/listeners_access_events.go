@@ -119,6 +119,7 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 
 	ownerCtx := auth.WithOrgInternalCaller(ctx, tc.OwnerID)
 
+	// fields a list is sorted by are stored empty, a null breaks cursor pagination
 	input := generated.CreateAccessEventInput{
 		OwnerID:       &tc.OwnerID,
 		EventID:       &event.EventID,
@@ -126,7 +127,8 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 		Action:        event.Action,
 		TrustCenterID: &event.TrustCenterID,
 		TokenID:       lo.EmptyableToPtr(event.TokenID),
-		ResourceType:  lo.EmptyableToPtr(event.ResourceType),
+		ResourceType:  &event.ResourceType,
+		SubjectEmail:  lo.ToPtr(""),
 		ResourceID:    lo.EmptyableToPtr(event.ResourceID),
 		ResourcePath:  lo.EmptyableToPtr(event.ResourcePath),
 		FileID:        lo.EmptyableToPtr(event.FileID),

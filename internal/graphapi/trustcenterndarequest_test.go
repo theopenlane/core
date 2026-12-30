@@ -21,6 +21,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcenterndarequesthistory"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/graphapi/testclient"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
@@ -680,6 +681,51 @@ func TestMutationBulkTrustcenterNDARequest(t *testing.T) {
 		assert.Check(t, is.Equal(id, requests[0].ID))
 		assert.Assert(t, requests[0].Status != nil)
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusSigned, *requests[0].Status))
+	})
+
+	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
+}
+
+// TestAccessRequestAgreementTemplate covers when a request needs the trust center to hold an agreement to sign
+func TestAccessRequestAgreementTemplate(t *testing.T) {
+	t.Parallel()
+
+	tcOrg := th.CreateFreshOrgWithTrustCenter(t)
+	trustCenter := tcOrg.TrustCenter
+	dbCtx := th.SetInternalContext(tcOrg.Owner.UserCtx, suite.Client.DB)
+
+	newDoc := func(agreementRequired bool) string {
+		doc := (&th.TrustCenterDocBuilder{Client: suite.Client, TrustCenterID: trustCenter.ID, Visibility: enums.TrustCenterDocumentVisibilityProtected}).MustNew(tcOrg.Owner.UserCtx, t)
+
+		assert.NilError(t, suite.Client.DB.TrustCenterDoc.UpdateOneID(doc.ID).SetAgreementRequired(agreementRequired).Exec(dbCtx))
+
+		return doc.ID
+	}
+
+	request := func(docID string) error {
+		email := gofakeit.Email()
+		anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
+
+		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			FirstName:         gofakeit.FirstName(),
+			LastName:          gofakeit.LastName(),
+			Email:             email,
+			TrustCenterID:     &trustCenter.ID,
+			AccessLevel:       new(enums.TrustCenterNDARequestAccessLevelLimited),
+			TrustCenterDocIDs: []string{docID},
+		})
+
+		return err
+	}
+
+	noAgreementDoc, agreementDoc := newDoc(false), newDoc(true)
+
+	t.Run("a document that needs no agreement is requested without a template", func(t *testing.T) {
+		assert.NilError(t, request(noAgreementDoc))
+	})
+
+	t.Run("a document that needs an agreement is not", func(t *testing.T) {
+		assert.ErrorContains(t, request(agreementDoc), hooks.ErrNDATemplateRequired.Error())
 	})
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)
