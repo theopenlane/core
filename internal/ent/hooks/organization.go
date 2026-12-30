@@ -233,6 +233,13 @@ func HookOrganizationDelete() ent.Hook {
 			// if the deleted org was the current org, update the session cookie
 			am := authmanager.New(m.Client())
 
+			newOrgID, err = sessionOrgAfterDelete(ctx, m.Client(), newOrgID)
+			if err != nil {
+				logx.FromContext(ctx).Error().Err(err).Msg("failed to get the organization to sign the user into on organization delete")
+
+				return v, nil
+			}
+
 			ctx, err = updateUserAuthSession(ctx, am, newOrgID)
 			if err != nil {
 				logx.FromContext(ctx).Error().Err(err).Msg("failed to update user auth session on organization delete")
