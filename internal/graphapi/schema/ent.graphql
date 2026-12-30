@@ -13914,18 +13914,6 @@ input CreateDNSVerificationInput {
   Reason of the dns verification status, for giving the user diagnostic info
   """
   dnsVerificationStatusReason: String
-  """
-  Path under /.well-known/acme-challenge/ to serve the ACME challenge
-  """
-  acmeChallengePath: String
-  """
-  the expected value of the acme challenge record
-  """
-  expectedAcmeChallengeValue: String
-  """
-  Status of the ACME challenge validation
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus
   ownerID: ID
   customDomainIDs: [ID!]
 }
@@ -20147,22 +20135,6 @@ type DNSVerification implements Node @modules(names: ["trust_center_module","ass
   Reason of the dns verification status, for giving the user diagnostic info
   """
   dnsVerificationStatusReason: String
-  """
-  Path under /.well-known/acme-challenge/ to serve the ACME challenge
-  """
-  acmeChallengePath: String
-  """
-  the expected value of the acme challenge record
-  """
-  expectedAcmeChallengeValue: String
-  """
-  Status of the ACME challenge validation
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus!
-  """
-  Reason of the ACME status, for giving the user diagnostic info
-  """
-  acmeChallengeStatusReason: String
   owner: Organization
   customDomains(
     """
@@ -20261,32 +20233,6 @@ Properties by which DNSVerification connections can be ordered.
 enum DNSVerificationOrderField {
   created_at
   updated_at
-}
-"""
-DNSVerificationSSLVerificationStatus is enum for the field acme_challenge_status
-"""
-enum DNSVerificationSSLVerificationStatus @goModel(model: "github.com/theopenlane/core/common/enums.SSLVerificationStatus") {
-  INITIALIZING
-  PENDING_VALIDATION
-  DELETED
-  PENDING_ISSUANCE
-  PENDING_DEPLOYMENT
-  PENDING_DELETION
-  PENDING_EXPIRATION
-  EXPIRED
-  ACTIVE
-  INITIALIZING_TIMED_OUT
-  VALIDATION_TIMED_OUT
-  ISSUANCE_TIMED_OUT
-  DEPLOYMENT_TIMED_OUT
-  DELETION_TIMED_OUT
-  PENDING_CLEANUP
-  STAGING_DEPLOYMENT
-  STAGING_ACTIVE
-  DEACTIVATING
-  INACTIVE
-  BACKUP_ISSUED
-  HOLDING_DEPLOYMENT
 }
 """
 DNSVerificationWhereInput is used for filtering DNSVerification objects.
@@ -20438,55 +20384,6 @@ input DNSVerificationWhereInput {
   dnsVerificationStatusReasonNotNil: Boolean
   dnsVerificationStatusReasonEqualFold: String
   dnsVerificationStatusReasonContainsFold: String
-  """
-  acme_challenge_path field predicates
-  """
-  acmeChallengePath: String
-  acmeChallengePathNEQ: String
-  acmeChallengePathIn: [String!]
-  acmeChallengePathNotIn: [String!]
-  acmeChallengePathContains: String
-  acmeChallengePathHasPrefix: String
-  acmeChallengePathHasSuffix: String
-  acmeChallengePathIsNil: Boolean
-  acmeChallengePathNotNil: Boolean
-  acmeChallengePathEqualFold: String
-  acmeChallengePathContainsFold: String
-  """
-  expected_acme_challenge_value field predicates
-  """
-  expectedAcmeChallengeValue: String
-  expectedAcmeChallengeValueNEQ: String
-  expectedAcmeChallengeValueIn: [String!]
-  expectedAcmeChallengeValueNotIn: [String!]
-  expectedAcmeChallengeValueContains: String
-  expectedAcmeChallengeValueHasPrefix: String
-  expectedAcmeChallengeValueHasSuffix: String
-  expectedAcmeChallengeValueIsNil: Boolean
-  expectedAcmeChallengeValueNotNil: Boolean
-  expectedAcmeChallengeValueEqualFold: String
-  expectedAcmeChallengeValueContainsFold: String
-  """
-  acme_challenge_status field predicates
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus
-  acmeChallengeStatusNEQ: DNSVerificationSSLVerificationStatus
-  acmeChallengeStatusIn: [DNSVerificationSSLVerificationStatus!]
-  acmeChallengeStatusNotIn: [DNSVerificationSSLVerificationStatus!]
-  """
-  acme_challenge_status_reason field predicates
-  """
-  acmeChallengeStatusReason: String
-  acmeChallengeStatusReasonNEQ: String
-  acmeChallengeStatusReasonIn: [String!]
-  acmeChallengeStatusReasonNotIn: [String!]
-  acmeChallengeStatusReasonContains: String
-  acmeChallengeStatusReasonHasPrefix: String
-  acmeChallengeStatusReasonHasSuffix: String
-  acmeChallengeStatusReasonIsNil: Boolean
-  acmeChallengeStatusReasonNotNil: Boolean
-  acmeChallengeStatusReasonEqualFold: String
-  acmeChallengeStatusReasonContainsFold: String
   """
   owner edge predicates
   """
@@ -76088,25 +75985,6 @@ input UpdateDNSVerificationInput {
   """
   dnsVerificationStatusReason: String
   clearDNSVerificationStatusReason: Boolean
-  """
-  Path under /.well-known/acme-challenge/ to serve the ACME challenge
-  """
-  acmeChallengePath: String
-  clearAcmeChallengePath: Boolean
-  """
-  the expected value of the acme challenge record
-  """
-  expectedAcmeChallengeValue: String
-  clearExpectedAcmeChallengeValue: Boolean
-  """
-  Status of the ACME challenge validation
-  """
-  acmeChallengeStatus: DNSVerificationSSLVerificationStatus
-  """
-  Reason of the ACME status, for giving the user diagnostic info
-  """
-  acmeChallengeStatusReason: String
-  clearAcmeChallengeStatusReason: Boolean
   addCustomDomainIDs: [ID!]
   removeCustomDomainIDs: [ID!]
   clearCustomDomains: Boolean

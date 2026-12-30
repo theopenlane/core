@@ -18433,26 +18433,6 @@ func (_q *DNSVerificationQuery) collectField(ctx context.Context, oneNode bool, 
 				selectedFields = append(selectedFields, dnsverification.FieldDNSVerificationStatusReason)
 				fieldSeen[dnsverification.FieldDNSVerificationStatusReason] = struct{}{}
 			}
-		case "acmeChallengePath":
-			if _, ok := fieldSeen[dnsverification.FieldAcmeChallengePath]; !ok {
-				selectedFields = append(selectedFields, dnsverification.FieldAcmeChallengePath)
-				fieldSeen[dnsverification.FieldAcmeChallengePath] = struct{}{}
-			}
-		case "expectedAcmeChallengeValue":
-			if _, ok := fieldSeen[dnsverification.FieldExpectedAcmeChallengeValue]; !ok {
-				selectedFields = append(selectedFields, dnsverification.FieldExpectedAcmeChallengeValue)
-				fieldSeen[dnsverification.FieldExpectedAcmeChallengeValue] = struct{}{}
-			}
-		case "acmeChallengeStatus":
-			if _, ok := fieldSeen[dnsverification.FieldAcmeChallengeStatus]; !ok {
-				selectedFields = append(selectedFields, dnsverification.FieldAcmeChallengeStatus)
-				fieldSeen[dnsverification.FieldAcmeChallengeStatus] = struct{}{}
-			}
-		case "acmeChallengeStatusReason":
-			if _, ok := fieldSeen[dnsverification.FieldAcmeChallengeStatusReason]; !ok {
-				selectedFields = append(selectedFields, dnsverification.FieldAcmeChallengeStatusReason)
-				fieldSeen[dnsverification.FieldAcmeChallengeStatusReason] = struct{}{}
-			}
 		case "id":
 		case "__typename":
 		default:

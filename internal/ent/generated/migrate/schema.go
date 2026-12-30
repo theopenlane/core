@@ -2021,10 +2021,6 @@ var (
 		{Name: "dns_txt_value", Type: field.TypeString, Size: 255},
 		{Name: "dns_verification_status", Type: field.TypeEnum, Enums: []string{"ACTIVE", "PENDING", "ACTIVE_REDEPLOYING", "MOVED", "PENDING_DELETION", "DELETED", "PENDING_BLOCKED", "PENDING_MIGRATION", "PENDING_PROVISIONED", "TEST_PENDING", "TEST_ACTIVE", "TEST_ACTIVE_APEX", "TEST_BLOCKED", "TEST_FAILED", "PROVISIONED", "BLOCKED"}, Default: "PENDING"},
 		{Name: "dns_verification_status_reason", Type: field.TypeString, Nullable: true, Size: 255},
-		{Name: "acme_challenge_path", Type: field.TypeString, Nullable: true, Size: 255},
-		{Name: "expected_acme_challenge_value", Type: field.TypeString, Nullable: true, Size: 255},
-		{Name: "acme_challenge_status", Type: field.TypeEnum, Enums: []string{"INITIALIZING", "PENDING_VALIDATION", "DELETED", "PENDING_ISSUANCE", "PENDING_DEPLOYMENT", "PENDING_DELETION", "PENDING_EXPIRATION", "EXPIRED", "ACTIVE", "INITIALIZING_TIMED_OUT", "VALIDATION_TIMED_OUT", "ISSUANCE_TIMED_OUT", "DEPLOYMENT_TIMED_OUT", "DELETION_TIMED_OUT", "PENDING_CLEANUP", "STAGING_DEPLOYMENT", "STAGING_ACTIVE", "DEACTIVATING", "INACTIVE", "BACKUP_ISSUED", "HOLDING_DEPLOYMENT"}, Default: "INITIALIZING"},
-		{Name: "acme_challenge_status_reason", Type: field.TypeString, Nullable: true, Size: 255},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
 	}
 	// DNSVerificationsTable holds the schema information for the "dns_verifications" table.
@@ -2035,7 +2031,7 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "dns_verifications_organizations_dns_verifications",
-				Columns:    []*schema.Column{DNSVerificationsColumns[18]},
+				Columns:    []*schema.Column{DNSVerificationsColumns[14]},
 				RefColumns: []*schema.Column{OrganizationsColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -2044,7 +2040,7 @@ var (
 			{
 				Name:    "dns_verification_owner_id_idx",
 				Unique:  false,
-				Columns: []*schema.Column{DNSVerificationsColumns[18]},
+				Columns: []*schema.Column{DNSVerificationsColumns[14]},
 			},
 			{
 				Name:    "dnsverification_cloudflare_hostname_id",

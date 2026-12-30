@@ -99,10 +99,6 @@ query GetAllCustomDomains {
 					dnsTxtValue
 					dnsVerificationStatus
 					dnsVerificationStatusReason
-					acmeChallengePath
-					expectedAcmeChallengeValue
-					acmeChallengeStatus
-					acmeChallengeStatusReason
 					cloudflareHostnameID
 				}
 				domainType
@@ -146,10 +142,6 @@ query GetCustomDomainByID ($customDomainId: ID!) {
 			dnsTxtValue
 			dnsVerificationStatus
 			dnsVerificationStatusReason
-			acmeChallengePath
-			expectedAcmeChallengeValue
-			acmeChallengeStatus
-			acmeChallengeStatusReason
 			cloudflareHostnameID
 		}
 		mappableDomain {
@@ -232,10 +224,6 @@ mutation ValidateCustomDomain ($validateCustomDomainId: ID!) {
 				dnsTxtValue
 				dnsVerificationStatus
 				dnsVerificationStatusReason
-				acmeChallengePath
-				expectedAcmeChallengeValue
-				acmeChallengeStatus
-				acmeChallengeStatusReason
 			}
 			domainType
 		}

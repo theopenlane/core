@@ -204,80 +204,6 @@ func (_u *DNSVerificationUpdate) ClearDNSVerificationStatusReason() *DNSVerifica
 	return _u
 }
 
-// SetAcmeChallengePath sets the "acme_challenge_path" field.
-func (_u *DNSVerificationUpdate) SetAcmeChallengePath(v string) *DNSVerificationUpdate {
-	_u.mutation.SetAcmeChallengePath(v)
-	return _u
-}
-
-// SetNillableAcmeChallengePath sets the "acme_challenge_path" field if the given value is not nil.
-func (_u *DNSVerificationUpdate) SetNillableAcmeChallengePath(v *string) *DNSVerificationUpdate {
-	if v != nil {
-		_u.SetAcmeChallengePath(*v)
-	}
-	return _u
-}
-
-// ClearAcmeChallengePath clears the value of the "acme_challenge_path" field.
-func (_u *DNSVerificationUpdate) ClearAcmeChallengePath() *DNSVerificationUpdate {
-	_u.mutation.ClearAcmeChallengePath()
-	return _u
-}
-
-// SetExpectedAcmeChallengeValue sets the "expected_acme_challenge_value" field.
-func (_u *DNSVerificationUpdate) SetExpectedAcmeChallengeValue(v string) *DNSVerificationUpdate {
-	_u.mutation.SetExpectedAcmeChallengeValue(v)
-	return _u
-}
-
-// SetNillableExpectedAcmeChallengeValue sets the "expected_acme_challenge_value" field if the given value is not nil.
-func (_u *DNSVerificationUpdate) SetNillableExpectedAcmeChallengeValue(v *string) *DNSVerificationUpdate {
-	if v != nil {
-		_u.SetExpectedAcmeChallengeValue(*v)
-	}
-	return _u
-}
-
-// ClearExpectedAcmeChallengeValue clears the value of the "expected_acme_challenge_value" field.
-func (_u *DNSVerificationUpdate) ClearExpectedAcmeChallengeValue() *DNSVerificationUpdate {
-	_u.mutation.ClearExpectedAcmeChallengeValue()
-	return _u
-}
-
-// SetAcmeChallengeStatus sets the "acme_challenge_status" field.
-func (_u *DNSVerificationUpdate) SetAcmeChallengeStatus(v enums.SSLVerificationStatus) *DNSVerificationUpdate {
-	_u.mutation.SetAcmeChallengeStatus(v)
-	return _u
-}
-
-// SetNillableAcmeChallengeStatus sets the "acme_challenge_status" field if the given value is not nil.
-func (_u *DNSVerificationUpdate) SetNillableAcmeChallengeStatus(v *enums.SSLVerificationStatus) *DNSVerificationUpdate {
-	if v != nil {
-		_u.SetAcmeChallengeStatus(*v)
-	}
-	return _u
-}
-
-// SetAcmeChallengeStatusReason sets the "acme_challenge_status_reason" field.
-func (_u *DNSVerificationUpdate) SetAcmeChallengeStatusReason(v string) *DNSVerificationUpdate {
-	_u.mutation.SetAcmeChallengeStatusReason(v)
-	return _u
-}
-
-// SetNillableAcmeChallengeStatusReason sets the "acme_challenge_status_reason" field if the given value is not nil.
-func (_u *DNSVerificationUpdate) SetNillableAcmeChallengeStatusReason(v *string) *DNSVerificationUpdate {
-	if v != nil {
-		_u.SetAcmeChallengeStatusReason(*v)
-	}
-	return _u
-}
-
-// ClearAcmeChallengeStatusReason clears the value of the "acme_challenge_status_reason" field.
-func (_u *DNSVerificationUpdate) ClearAcmeChallengeStatusReason() *DNSVerificationUpdate {
-	_u.mutation.ClearAcmeChallengeStatusReason()
-	return _u
-}
-
 // AddCustomDomainIDs adds the "custom_domains" edge to the CustomDomain entity by IDs.
 func (_u *DNSVerificationUpdate) AddCustomDomainIDs(ids ...string) *DNSVerificationUpdate {
 	_u.mutation.AddCustomDomainIDs(ids...)
@@ -383,26 +309,6 @@ func (_u *DNSVerificationUpdate) check() error {
 			return &ValidationError{Name: "dns_verification_status_reason", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.dns_verification_status_reason": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.AcmeChallengePath(); ok {
-		if err := dnsverification.AcmeChallengePathValidator(v); err != nil {
-			return &ValidationError{Name: "acme_challenge_path", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.acme_challenge_path": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ExpectedAcmeChallengeValue(); ok {
-		if err := dnsverification.ExpectedAcmeChallengeValueValidator(v); err != nil {
-			return &ValidationError{Name: "expected_acme_challenge_value", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.expected_acme_challenge_value": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.AcmeChallengeStatus(); ok {
-		if err := dnsverification.AcmeChallengeStatusValidator(v); err != nil {
-			return &ValidationError{Name: "acme_challenge_status", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.acme_challenge_status": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.AcmeChallengeStatusReason(); ok {
-		if err := dnsverification.AcmeChallengeStatusReasonValidator(v); err != nil {
-			return &ValidationError{Name: "acme_challenge_status_reason", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.acme_challenge_status_reason": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -485,27 +391,6 @@ func (_u *DNSVerificationUpdate) sqlSave(ctx context.Context) (_node int, err er
 	}
 	if _u.mutation.DNSVerificationStatusReasonCleared() {
 		_spec.ClearField(dnsverification.FieldDNSVerificationStatusReason, field.TypeString)
-	}
-	if value, ok := _u.mutation.AcmeChallengePath(); ok {
-		_spec.SetField(dnsverification.FieldAcmeChallengePath, field.TypeString, value)
-	}
-	if _u.mutation.AcmeChallengePathCleared() {
-		_spec.ClearField(dnsverification.FieldAcmeChallengePath, field.TypeString)
-	}
-	if value, ok := _u.mutation.ExpectedAcmeChallengeValue(); ok {
-		_spec.SetField(dnsverification.FieldExpectedAcmeChallengeValue, field.TypeString, value)
-	}
-	if _u.mutation.ExpectedAcmeChallengeValueCleared() {
-		_spec.ClearField(dnsverification.FieldExpectedAcmeChallengeValue, field.TypeString)
-	}
-	if value, ok := _u.mutation.AcmeChallengeStatus(); ok {
-		_spec.SetField(dnsverification.FieldAcmeChallengeStatus, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.AcmeChallengeStatusReason(); ok {
-		_spec.SetField(dnsverification.FieldAcmeChallengeStatusReason, field.TypeString, value)
-	}
-	if _u.mutation.AcmeChallengeStatusReasonCleared() {
-		_spec.ClearField(dnsverification.FieldAcmeChallengeStatusReason, field.TypeString)
 	}
 	if _u.mutation.CustomDomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -746,80 +631,6 @@ func (_u *DNSVerificationUpdateOne) ClearDNSVerificationStatusReason() *DNSVerif
 	return _u
 }
 
-// SetAcmeChallengePath sets the "acme_challenge_path" field.
-func (_u *DNSVerificationUpdateOne) SetAcmeChallengePath(v string) *DNSVerificationUpdateOne {
-	_u.mutation.SetAcmeChallengePath(v)
-	return _u
-}
-
-// SetNillableAcmeChallengePath sets the "acme_challenge_path" field if the given value is not nil.
-func (_u *DNSVerificationUpdateOne) SetNillableAcmeChallengePath(v *string) *DNSVerificationUpdateOne {
-	if v != nil {
-		_u.SetAcmeChallengePath(*v)
-	}
-	return _u
-}
-
-// ClearAcmeChallengePath clears the value of the "acme_challenge_path" field.
-func (_u *DNSVerificationUpdateOne) ClearAcmeChallengePath() *DNSVerificationUpdateOne {
-	_u.mutation.ClearAcmeChallengePath()
-	return _u
-}
-
-// SetExpectedAcmeChallengeValue sets the "expected_acme_challenge_value" field.
-func (_u *DNSVerificationUpdateOne) SetExpectedAcmeChallengeValue(v string) *DNSVerificationUpdateOne {
-	_u.mutation.SetExpectedAcmeChallengeValue(v)
-	return _u
-}
-
-// SetNillableExpectedAcmeChallengeValue sets the "expected_acme_challenge_value" field if the given value is not nil.
-func (_u *DNSVerificationUpdateOne) SetNillableExpectedAcmeChallengeValue(v *string) *DNSVerificationUpdateOne {
-	if v != nil {
-		_u.SetExpectedAcmeChallengeValue(*v)
-	}
-	return _u
-}
-
-// ClearExpectedAcmeChallengeValue clears the value of the "expected_acme_challenge_value" field.
-func (_u *DNSVerificationUpdateOne) ClearExpectedAcmeChallengeValue() *DNSVerificationUpdateOne {
-	_u.mutation.ClearExpectedAcmeChallengeValue()
-	return _u
-}
-
-// SetAcmeChallengeStatus sets the "acme_challenge_status" field.
-func (_u *DNSVerificationUpdateOne) SetAcmeChallengeStatus(v enums.SSLVerificationStatus) *DNSVerificationUpdateOne {
-	_u.mutation.SetAcmeChallengeStatus(v)
-	return _u
-}
-
-// SetNillableAcmeChallengeStatus sets the "acme_challenge_status" field if the given value is not nil.
-func (_u *DNSVerificationUpdateOne) SetNillableAcmeChallengeStatus(v *enums.SSLVerificationStatus) *DNSVerificationUpdateOne {
-	if v != nil {
-		_u.SetAcmeChallengeStatus(*v)
-	}
-	return _u
-}
-
-// SetAcmeChallengeStatusReason sets the "acme_challenge_status_reason" field.
-func (_u *DNSVerificationUpdateOne) SetAcmeChallengeStatusReason(v string) *DNSVerificationUpdateOne {
-	_u.mutation.SetAcmeChallengeStatusReason(v)
-	return _u
-}
-
-// SetNillableAcmeChallengeStatusReason sets the "acme_challenge_status_reason" field if the given value is not nil.
-func (_u *DNSVerificationUpdateOne) SetNillableAcmeChallengeStatusReason(v *string) *DNSVerificationUpdateOne {
-	if v != nil {
-		_u.SetAcmeChallengeStatusReason(*v)
-	}
-	return _u
-}
-
-// ClearAcmeChallengeStatusReason clears the value of the "acme_challenge_status_reason" field.
-func (_u *DNSVerificationUpdateOne) ClearAcmeChallengeStatusReason() *DNSVerificationUpdateOne {
-	_u.mutation.ClearAcmeChallengeStatusReason()
-	return _u
-}
-
 // AddCustomDomainIDs adds the "custom_domains" edge to the CustomDomain entity by IDs.
 func (_u *DNSVerificationUpdateOne) AddCustomDomainIDs(ids ...string) *DNSVerificationUpdateOne {
 	_u.mutation.AddCustomDomainIDs(ids...)
@@ -938,26 +749,6 @@ func (_u *DNSVerificationUpdateOne) check() error {
 			return &ValidationError{Name: "dns_verification_status_reason", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.dns_verification_status_reason": %w`, err)}
 		}
 	}
-	if v, ok := _u.mutation.AcmeChallengePath(); ok {
-		if err := dnsverification.AcmeChallengePathValidator(v); err != nil {
-			return &ValidationError{Name: "acme_challenge_path", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.acme_challenge_path": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.ExpectedAcmeChallengeValue(); ok {
-		if err := dnsverification.ExpectedAcmeChallengeValueValidator(v); err != nil {
-			return &ValidationError{Name: "expected_acme_challenge_value", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.expected_acme_challenge_value": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.AcmeChallengeStatus(); ok {
-		if err := dnsverification.AcmeChallengeStatusValidator(v); err != nil {
-			return &ValidationError{Name: "acme_challenge_status", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.acme_challenge_status": %w`, err)}
-		}
-	}
-	if v, ok := _u.mutation.AcmeChallengeStatusReason(); ok {
-		if err := dnsverification.AcmeChallengeStatusReasonValidator(v); err != nil {
-			return &ValidationError{Name: "acme_challenge_status_reason", err: fmt.Errorf(`generated: validator failed for field "DNSVerification.acme_challenge_status_reason": %w`, err)}
-		}
-	}
 	return nil
 }
 
@@ -1057,27 +848,6 @@ func (_u *DNSVerificationUpdateOne) sqlSave(ctx context.Context) (_node *DNSVeri
 	}
 	if _u.mutation.DNSVerificationStatusReasonCleared() {
 		_spec.ClearField(dnsverification.FieldDNSVerificationStatusReason, field.TypeString)
-	}
-	if value, ok := _u.mutation.AcmeChallengePath(); ok {
-		_spec.SetField(dnsverification.FieldAcmeChallengePath, field.TypeString, value)
-	}
-	if _u.mutation.AcmeChallengePathCleared() {
-		_spec.ClearField(dnsverification.FieldAcmeChallengePath, field.TypeString)
-	}
-	if value, ok := _u.mutation.ExpectedAcmeChallengeValue(); ok {
-		_spec.SetField(dnsverification.FieldExpectedAcmeChallengeValue, field.TypeString, value)
-	}
-	if _u.mutation.ExpectedAcmeChallengeValueCleared() {
-		_spec.ClearField(dnsverification.FieldExpectedAcmeChallengeValue, field.TypeString)
-	}
-	if value, ok := _u.mutation.AcmeChallengeStatus(); ok {
-		_spec.SetField(dnsverification.FieldAcmeChallengeStatus, field.TypeEnum, value)
-	}
-	if value, ok := _u.mutation.AcmeChallengeStatusReason(); ok {
-		_spec.SetField(dnsverification.FieldAcmeChallengeStatusReason, field.TypeString, value)
-	}
-	if _u.mutation.AcmeChallengeStatusReasonCleared() {
-		_spec.ClearField(dnsverification.FieldAcmeChallengeStatusReason, field.TypeString)
 	}
 	if _u.mutation.CustomDomainsCleared() {
 		edge := &sqlgraph.EdgeSpec{

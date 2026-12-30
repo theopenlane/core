@@ -901,10 +901,6 @@ var schemaGraph = func() *sqlgraph.Schema {
 			dnsverification.FieldDNSTxtValue:                 {Type: field.TypeString, Column: dnsverification.FieldDNSTxtValue},
 			dnsverification.FieldDNSVerificationStatus:       {Type: field.TypeEnum, Column: dnsverification.FieldDNSVerificationStatus},
 			dnsverification.FieldDNSVerificationStatusReason: {Type: field.TypeString, Column: dnsverification.FieldDNSVerificationStatusReason},
-			dnsverification.FieldAcmeChallengePath:           {Type: field.TypeString, Column: dnsverification.FieldAcmeChallengePath},
-			dnsverification.FieldExpectedAcmeChallengeValue:  {Type: field.TypeString, Column: dnsverification.FieldExpectedAcmeChallengeValue},
-			dnsverification.FieldAcmeChallengeStatus:         {Type: field.TypeEnum, Column: dnsverification.FieldAcmeChallengeStatus},
-			dnsverification.FieldAcmeChallengeStatusReason:   {Type: field.TypeString, Column: dnsverification.FieldAcmeChallengeStatusReason},
 		},
 	}
 	graph.Nodes[18] = &sqlgraph.Node{
@@ -27831,26 +27827,6 @@ func (f *DNSVerificationFilter) WhereDNSVerificationStatus(p entql.StringP) {
 // WhereDNSVerificationStatusReason applies the entql string predicate on the dns_verification_status_reason field.
 func (f *DNSVerificationFilter) WhereDNSVerificationStatusReason(p entql.StringP) {
 	f.Where(p.Field(dnsverification.FieldDNSVerificationStatusReason))
-}
-
-// WhereAcmeChallengePath applies the entql string predicate on the acme_challenge_path field.
-func (f *DNSVerificationFilter) WhereAcmeChallengePath(p entql.StringP) {
-	f.Where(p.Field(dnsverification.FieldAcmeChallengePath))
-}
-
-// WhereExpectedAcmeChallengeValue applies the entql string predicate on the expected_acme_challenge_value field.
-func (f *DNSVerificationFilter) WhereExpectedAcmeChallengeValue(p entql.StringP) {
-	f.Where(p.Field(dnsverification.FieldExpectedAcmeChallengeValue))
-}
-
-// WhereAcmeChallengeStatus applies the entql string predicate on the acme_challenge_status field.
-func (f *DNSVerificationFilter) WhereAcmeChallengeStatus(p entql.StringP) {
-	f.Where(p.Field(dnsverification.FieldAcmeChallengeStatus))
-}
-
-// WhereAcmeChallengeStatusReason applies the entql string predicate on the acme_challenge_status_reason field.
-func (f *DNSVerificationFilter) WhereAcmeChallengeStatusReason(p entql.StringP) {
-	f.Where(p.Field(dnsverification.FieldAcmeChallengeStatusReason))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.

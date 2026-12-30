@@ -78521,98 +78521,6 @@ func (ec *executionContext) fieldContext_DNSVerification_dnsVerificationStatusRe
 	return graphql.NewScalarFieldContext("DNSVerification", field, false, false, "String")
 }
 
-func (ec *executionContext) _DNSVerification_acmeChallengePath(ctx context.Context, field graphql.CollectedField, obj *generated.DNSVerification) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_DNSVerification_acmeChallengePath(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AcmeChallengePath, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_DNSVerification_acmeChallengePath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DNSVerification", field, false, false, "String")
-}
-
-func (ec *executionContext) _DNSVerification_expectedAcmeChallengeValue(ctx context.Context, field graphql.CollectedField, obj *generated.DNSVerification) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_DNSVerification_expectedAcmeChallengeValue(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.ExpectedAcmeChallengeValue, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_DNSVerification_expectedAcmeChallengeValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DNSVerification", field, false, false, "String")
-}
-
-func (ec *executionContext) _DNSVerification_acmeChallengeStatus(ctx context.Context, field graphql.CollectedField, obj *generated.DNSVerification) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_DNSVerification_acmeChallengeStatus(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AcmeChallengeStatus, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v enums.SSLVerificationStatus) graphql.Marshaler {
-			return ec.marshalNDNSVerificationSSLVerificationStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_DNSVerification_acmeChallengeStatus(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DNSVerification", field, false, false, "DNSVerificationSSLVerificationStatus")
-}
-
-func (ec *executionContext) _DNSVerification_acmeChallengeStatusReason(ctx context.Context, field graphql.CollectedField, obj *generated.DNSVerification) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_DNSVerification_acmeChallengeStatusReason(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.AcmeChallengeStatusReason, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
-			return ec.marshalOString2string(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_DNSVerification_acmeChallengeStatusReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DNSVerification", field, false, false, "String")
-}
-
 func (ec *executionContext) _DNSVerification_owner(ctx context.Context, field graphql.CollectedField, obj *generated.DNSVerification) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -230267,7 +230175,7 @@ func (ec *executionContext) unmarshalInputCreateDNSVerificationInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "cloudflareHostnameID", "dnsTxtRecord", "dnsTxtValue", "dnsVerificationStatus", "dnsVerificationStatusReason", "acmeChallengePath", "expectedAcmeChallengeValue", "acmeChallengeStatus", "ownerID", "customDomainIDs"}
+	fieldsInOrder := [...]string{"tags", "cloudflareHostnameID", "dnsTxtRecord", "dnsTxtValue", "dnsVerificationStatus", "dnsVerificationStatusReason", "ownerID", "customDomainIDs"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -230316,27 +230224,6 @@ func (ec *executionContext) unmarshalInputCreateDNSVerificationInput(ctx context
 				return it, err
 			}
 			it.DNSVerificationStatusReason = data
-		case "acmeChallengePath":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePath"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePath = data
-		case "expectedAcmeChallengeValue":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValue"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValue = data
-		case "acmeChallengeStatus":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatus"))
-			data, err := ec.unmarshalODNSVerificationSSLVerificationStatus2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatus = data
 		case "ownerID":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("ownerID"))
 			data, err := ec.unmarshalOID2ᚖstring(ctx, v)
@@ -250004,7 +249891,7 @@ func (ec *executionContext) unmarshalInputDNSVerificationWhereInput(ctx context.
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"not", "and", "or", "id", "idNEQ", "idIn", "idNotIn", "idEqualFold", "idContainsFold", "createdAt", "createdAtGT", "createdAtGTE", "createdAtLT", "createdAtLTE", "createdAtIsNil", "createdAtNotNil", "updatedAt", "updatedAtGT", "updatedAtGTE", "updatedAtLT", "updatedAtLTE", "updatedAtIsNil", "updatedAtNotNil", "createdBy", "createdByNEQ", "createdByIn", "createdByNotIn", "createdByContains", "createdByHasPrefix", "createdByHasSuffix", "createdByIsNil", "createdByNotNil", "createdByEqualFold", "createdByContainsFold", "updatedBy", "updatedByNEQ", "updatedByIn", "updatedByNotIn", "updatedByContains", "updatedByHasPrefix", "updatedByHasSuffix", "updatedByIsNil", "updatedByNotNil", "updatedByEqualFold", "updatedByContainsFold", "updatedByImpersonator", "updatedByImpersonatorNEQ", "updatedByImpersonatorIn", "updatedByImpersonatorNotIn", "updatedByImpersonatorContains", "updatedByImpersonatorHasPrefix", "updatedByImpersonatorHasSuffix", "updatedByImpersonatorIsNil", "updatedByImpersonatorNotNil", "updatedByImpersonatorEqualFold", "updatedByImpersonatorContainsFold", "ownerID", "ownerIDNEQ", "ownerIDIn", "ownerIDNotIn", "ownerIDContains", "ownerIDHasPrefix", "ownerIDHasSuffix", "ownerIDIsNil", "ownerIDNotNil", "ownerIDEqualFold", "ownerIDContainsFold", "cloudflareHostnameID", "cloudflareHostnameIDNEQ", "cloudflareHostnameIDIn", "cloudflareHostnameIDNotIn", "cloudflareHostnameIDContains", "cloudflareHostnameIDHasPrefix", "cloudflareHostnameIDHasSuffix", "cloudflareHostnameIDEqualFold", "cloudflareHostnameIDContainsFold", "dnsTxtRecord", "dnsTxtRecordNEQ", "dnsTxtRecordIn", "dnsTxtRecordNotIn", "dnsTxtRecordContains", "dnsTxtRecordHasPrefix", "dnsTxtRecordHasSuffix", "dnsTxtRecordEqualFold", "dnsTxtRecordContainsFold", "dnsTxtValue", "dnsTxtValueNEQ", "dnsTxtValueIn", "dnsTxtValueNotIn", "dnsTxtValueContains", "dnsTxtValueHasPrefix", "dnsTxtValueHasSuffix", "dnsTxtValueEqualFold", "dnsTxtValueContainsFold", "dnsVerificationStatus", "dnsVerificationStatusNEQ", "dnsVerificationStatusIn", "dnsVerificationStatusNotIn", "dnsVerificationStatusReason", "dnsVerificationStatusReasonNEQ", "dnsVerificationStatusReasonIn", "dnsVerificationStatusReasonNotIn", "dnsVerificationStatusReasonContains", "dnsVerificationStatusReasonHasPrefix", "dnsVerificationStatusReasonHasSuffix", "dnsVerificationStatusReasonIsNil", "dnsVerificationStatusReasonNotNil", "dnsVerificationStatusReasonEqualFold", "dnsVerificationStatusReasonContainsFold", "acmeChallengePath", "acmeChallengePathNEQ", "acmeChallengePathIn", "acmeChallengePathNotIn", "acmeChallengePathContains", "acmeChallengePathHasPrefix", "acmeChallengePathHasSuffix", "acmeChallengePathIsNil", "acmeChallengePathNotNil", "acmeChallengePathEqualFold", "acmeChallengePathContainsFold", "expectedAcmeChallengeValue", "expectedAcmeChallengeValueNEQ", "expectedAcmeChallengeValueIn", "expectedAcmeChallengeValueNotIn", "expectedAcmeChallengeValueContains", "expectedAcmeChallengeValueHasPrefix", "expectedAcmeChallengeValueHasSuffix", "expectedAcmeChallengeValueIsNil", "expectedAcmeChallengeValueNotNil", "expectedAcmeChallengeValueEqualFold", "expectedAcmeChallengeValueContainsFold", "acmeChallengeStatus", "acmeChallengeStatusNEQ", "acmeChallengeStatusIn", "acmeChallengeStatusNotIn", "acmeChallengeStatusReason", "acmeChallengeStatusReasonNEQ", "acmeChallengeStatusReasonIn", "acmeChallengeStatusReasonNotIn", "acmeChallengeStatusReasonContains", "acmeChallengeStatusReasonHasPrefix", "acmeChallengeStatusReasonHasSuffix", "acmeChallengeStatusReasonIsNil", "acmeChallengeStatusReasonNotNil", "acmeChallengeStatusReasonEqualFold", "acmeChallengeStatusReasonContainsFold", "hasOwner", "hasOwnerWith", "hasCustomDomains", "hasCustomDomainsWith", "tagsHas"}
+	fieldsInOrder := [...]string{"not", "and", "or", "id", "idNEQ", "idIn", "idNotIn", "idEqualFold", "idContainsFold", "createdAt", "createdAtGT", "createdAtGTE", "createdAtLT", "createdAtLTE", "createdAtIsNil", "createdAtNotNil", "updatedAt", "updatedAtGT", "updatedAtGTE", "updatedAtLT", "updatedAtLTE", "updatedAtIsNil", "updatedAtNotNil", "createdBy", "createdByNEQ", "createdByIn", "createdByNotIn", "createdByContains", "createdByHasPrefix", "createdByHasSuffix", "createdByIsNil", "createdByNotNil", "createdByEqualFold", "createdByContainsFold", "updatedBy", "updatedByNEQ", "updatedByIn", "updatedByNotIn", "updatedByContains", "updatedByHasPrefix", "updatedByHasSuffix", "updatedByIsNil", "updatedByNotNil", "updatedByEqualFold", "updatedByContainsFold", "updatedByImpersonator", "updatedByImpersonatorNEQ", "updatedByImpersonatorIn", "updatedByImpersonatorNotIn", "updatedByImpersonatorContains", "updatedByImpersonatorHasPrefix", "updatedByImpersonatorHasSuffix", "updatedByImpersonatorIsNil", "updatedByImpersonatorNotNil", "updatedByImpersonatorEqualFold", "updatedByImpersonatorContainsFold", "ownerID", "ownerIDNEQ", "ownerIDIn", "ownerIDNotIn", "ownerIDContains", "ownerIDHasPrefix", "ownerIDHasSuffix", "ownerIDIsNil", "ownerIDNotNil", "ownerIDEqualFold", "ownerIDContainsFold", "cloudflareHostnameID", "cloudflareHostnameIDNEQ", "cloudflareHostnameIDIn", "cloudflareHostnameIDNotIn", "cloudflareHostnameIDContains", "cloudflareHostnameIDHasPrefix", "cloudflareHostnameIDHasSuffix", "cloudflareHostnameIDEqualFold", "cloudflareHostnameIDContainsFold", "dnsTxtRecord", "dnsTxtRecordNEQ", "dnsTxtRecordIn", "dnsTxtRecordNotIn", "dnsTxtRecordContains", "dnsTxtRecordHasPrefix", "dnsTxtRecordHasSuffix", "dnsTxtRecordEqualFold", "dnsTxtRecordContainsFold", "dnsTxtValue", "dnsTxtValueNEQ", "dnsTxtValueIn", "dnsTxtValueNotIn", "dnsTxtValueContains", "dnsTxtValueHasPrefix", "dnsTxtValueHasSuffix", "dnsTxtValueEqualFold", "dnsTxtValueContainsFold", "dnsVerificationStatus", "dnsVerificationStatusNEQ", "dnsVerificationStatusIn", "dnsVerificationStatusNotIn", "dnsVerificationStatusReason", "dnsVerificationStatusReasonNEQ", "dnsVerificationStatusReasonIn", "dnsVerificationStatusReasonNotIn", "dnsVerificationStatusReasonContains", "dnsVerificationStatusReasonHasPrefix", "dnsVerificationStatusReasonHasSuffix", "dnsVerificationStatusReasonIsNil", "dnsVerificationStatusReasonNotNil", "dnsVerificationStatusReasonEqualFold", "dnsVerificationStatusReasonContainsFold", "hasOwner", "hasOwnerWith", "hasCustomDomains", "hasCustomDomainsWith", "tagsHas"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -250774,265 +250661,6 @@ func (ec *executionContext) unmarshalInputDNSVerificationWhereInput(ctx context.
 				return it, err
 			}
 			it.DNSVerificationStatusReasonContainsFold = data
-		case "acmeChallengePath":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePath"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePath = data
-		case "acmeChallengePathNEQ":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathNEQ"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathNEQ = data
-		case "acmeChallengePathIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathIn"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathIn = data
-		case "acmeChallengePathNotIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathNotIn"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathNotIn = data
-		case "acmeChallengePathContains":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathContains"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathContains = data
-		case "acmeChallengePathHasPrefix":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathHasPrefix"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathHasPrefix = data
-		case "acmeChallengePathHasSuffix":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathHasSuffix"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathHasSuffix = data
-		case "acmeChallengePathIsNil":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathIsNil"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathIsNil = data
-		case "acmeChallengePathNotNil":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathNotNil"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathNotNil = data
-		case "acmeChallengePathEqualFold":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathEqualFold"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathEqualFold = data
-		case "acmeChallengePathContainsFold":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePathContainsFold"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePathContainsFold = data
-		case "expectedAcmeChallengeValue":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValue"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValue = data
-		case "expectedAcmeChallengeValueNEQ":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueNEQ"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueNEQ = data
-		case "expectedAcmeChallengeValueIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueIn"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueIn = data
-		case "expectedAcmeChallengeValueNotIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueNotIn"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueNotIn = data
-		case "expectedAcmeChallengeValueContains":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueContains"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueContains = data
-		case "expectedAcmeChallengeValueHasPrefix":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueHasPrefix"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueHasPrefix = data
-		case "expectedAcmeChallengeValueHasSuffix":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueHasSuffix"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueHasSuffix = data
-		case "expectedAcmeChallengeValueIsNil":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueIsNil"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueIsNil = data
-		case "expectedAcmeChallengeValueNotNil":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueNotNil"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueNotNil = data
-		case "expectedAcmeChallengeValueEqualFold":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueEqualFold"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueEqualFold = data
-		case "expectedAcmeChallengeValueContainsFold":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValueContainsFold"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValueContainsFold = data
-		case "acmeChallengeStatus":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatus"))
-			data, err := ec.unmarshalODNSVerificationSSLVerificationStatus2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatus = data
-		case "acmeChallengeStatusNEQ":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusNEQ"))
-			data, err := ec.unmarshalODNSVerificationSSLVerificationStatus2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusNEQ = data
-		case "acmeChallengeStatusIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusIn"))
-			data, err := ec.unmarshalODNSVerificationSSLVerificationStatus2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatusᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusIn = data
-		case "acmeChallengeStatusNotIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusNotIn"))
-			data, err := ec.unmarshalODNSVerificationSSLVerificationStatus2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatusᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusNotIn = data
-		case "acmeChallengeStatusReason":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReason"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReason = data
-		case "acmeChallengeStatusReasonNEQ":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonNEQ"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonNEQ = data
-		case "acmeChallengeStatusReasonIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonIn"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonIn = data
-		case "acmeChallengeStatusReasonNotIn":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonNotIn"))
-			data, err := ec.unmarshalOString2ᚕstringᚄ(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonNotIn = data
-		case "acmeChallengeStatusReasonContains":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonContains"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonContains = data
-		case "acmeChallengeStatusReasonHasPrefix":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonHasPrefix"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonHasPrefix = data
-		case "acmeChallengeStatusReasonHasSuffix":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonHasSuffix"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonHasSuffix = data
-		case "acmeChallengeStatusReasonIsNil":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonIsNil"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonIsNil = data
-		case "acmeChallengeStatusReasonNotNil":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonNotNil"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonNotNil = data
-		case "acmeChallengeStatusReasonEqualFold":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonEqualFold"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonEqualFold = data
-		case "acmeChallengeStatusReasonContainsFold":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReasonContainsFold"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReasonContainsFold = data
 		case "hasOwner":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("hasOwner"))
 			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
@@ -381748,7 +381376,7 @@ func (ec *executionContext) unmarshalInputUpdateDNSVerificationInput(ctx context
 		asMap[k] = v
 	}
 
-	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "dnsTxtRecord", "dnsTxtValue", "dnsVerificationStatus", "dnsVerificationStatusReason", "clearDNSVerificationStatusReason", "acmeChallengePath", "clearAcmeChallengePath", "expectedAcmeChallengeValue", "clearExpectedAcmeChallengeValue", "acmeChallengeStatus", "acmeChallengeStatusReason", "clearAcmeChallengeStatusReason", "addCustomDomainIDs", "removeCustomDomainIDs", "clearCustomDomains"}
+	fieldsInOrder := [...]string{"tags", "appendTags", "clearTags", "dnsTxtRecord", "dnsTxtValue", "dnsVerificationStatus", "dnsVerificationStatusReason", "clearDNSVerificationStatusReason", "addCustomDomainIDs", "removeCustomDomainIDs", "clearCustomDomains"}
 	for _, k := range fieldsInOrder {
 		v, ok := asMap[k]
 		if !ok {
@@ -381811,55 +381439,6 @@ func (ec *executionContext) unmarshalInputUpdateDNSVerificationInput(ctx context
 				return it, err
 			}
 			it.ClearDNSVerificationStatusReason = data
-		case "acmeChallengePath":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengePath"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengePath = data
-		case "clearAcmeChallengePath":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearAcmeChallengePath"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearAcmeChallengePath = data
-		case "expectedAcmeChallengeValue":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("expectedAcmeChallengeValue"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ExpectedAcmeChallengeValue = data
-		case "clearExpectedAcmeChallengeValue":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearExpectedAcmeChallengeValue"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearExpectedAcmeChallengeValue = data
-		case "acmeChallengeStatus":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatus"))
-			data, err := ec.unmarshalODNSVerificationSSLVerificationStatus2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatus = data
-		case "acmeChallengeStatusReason":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("acmeChallengeStatusReason"))
-			data, err := ec.unmarshalOString2ᚖstring(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.AcmeChallengeStatusReason = data
-		case "clearAcmeChallengeStatusReason":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("clearAcmeChallengeStatusReason"))
-			data, err := ec.unmarshalOBoolean2bool(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ClearAcmeChallengeStatusReason = data
 		case "addCustomDomainIDs":
 			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("addCustomDomainIDs"))
 			data, err := ec.unmarshalOID2ᚕstringᚄ(ctx, v)
@@ -442375,26 +441954,6 @@ func (ec *executionContext) _DNSVerification(ctx context.Context, sel ast.Select
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "acmeChallengePath":
-			out.Values[i] = ec._DNSVerification_acmeChallengePath(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		case "expectedAcmeChallengeValue":
-			out.Values[i] = ec._DNSVerification_expectedAcmeChallengeValue(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		case "acmeChallengeStatus":
-			out.Values[i] = ec._DNSVerification_acmeChallengeStatus(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
-		case "acmeChallengeStatusReason":
-			out.Values[i] = ec._DNSVerification_acmeChallengeStatusReason(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				atomic.AddUint32(&out.Invalids, 1)
-			}
 		case "owner":
 			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
 				true, false,
@@ -471731,16 +471290,6 @@ func (ec *executionContext) marshalNDNSVerificationOrderField2ᚖgithubᚗcomᚋ
 	return v
 }
 
-func (ec *executionContext) unmarshalNDNSVerificationSSLVerificationStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx context.Context, v any) (enums.SSLVerificationStatus, error) {
-	var res enums.SSLVerificationStatus
-	err := res.UnmarshalGQL(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalNDNSVerificationSSLVerificationStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx context.Context, sel ast.SelectionSet, v enums.SSLVerificationStatus) graphql.Marshaler {
-	return v
-}
-
 func (ec *executionContext) unmarshalNDNSVerificationWhereInput2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋgeneratedᚐDNSVerificationWhereInput(ctx context.Context, v any) (*generated.DNSVerificationWhereInput, error) {
 	res, err := ec.unmarshalInputDNSVerificationWhereInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
@@ -480750,58 +480299,6 @@ func (ec *executionContext) unmarshalODNSVerificationOrder2ᚕᚖgithubᚗcomᚋ
 		}
 	}
 	return res, nil
-}
-
-func (ec *executionContext) unmarshalODNSVerificationSSLVerificationStatus2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatusᚄ(ctx context.Context, v any) ([]enums.SSLVerificationStatus, error) {
-	if v == nil {
-		return nil, nil
-	}
-	vSlice := graphql.CoerceList(v)
-	var err error
-	res := make([]enums.SSLVerificationStatus, len(vSlice))
-	for i := range vSlice {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNDNSVerificationSSLVerificationStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, vSlice[i])
-		if err != nil {
-			return nil, err
-		}
-	}
-	return res, nil
-}
-
-func (ec *executionContext) marshalODNSVerificationSSLVerificationStatus2ᚕgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatusᚄ(ctx context.Context, sel ast.SelectionSet, v []enums.SSLVerificationStatus) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
-		fc := graphql.GetFieldContext(ctx)
-		fc.Result = &v[i]
-		return ec.marshalNDNSVerificationSSLVerificationStatus2githubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx, sel, v[i])
-	})
-
-	for _, e := range ret {
-		if e == graphql.Null {
-			return graphql.Null
-		}
-	}
-
-	return ret
-}
-
-func (ec *executionContext) unmarshalODNSVerificationSSLVerificationStatus2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx context.Context, v any) (*enums.SSLVerificationStatus, error) {
-	if v == nil {
-		return nil, nil
-	}
-	var res = new(enums.SSLVerificationStatus)
-	err := res.UnmarshalGQL(v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalODNSVerificationSSLVerificationStatus2ᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋcommonᚋenumsᚐSSLVerificationStatus(ctx context.Context, sel ast.SelectionSet, v *enums.SSLVerificationStatus) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return v
 }
 
 func (ec *executionContext) unmarshalODNSVerificationWhereInput2ᚕᚖgithubᚗcomᚋtheopenlaneᚋcoreᚋv2ᚋinternalᚋentᚋgeneratedᚐDNSVerificationWhereInputᚄ(ctx context.Context, v any) ([]*generated.DNSVerificationWhereInput, error) {

@@ -1876,18 +1876,6 @@ func init() {
 	dnsverificationDescDNSVerificationStatusReason := dnsverificationFields[4].Descriptor()
 	// dnsverification.DNSVerificationStatusReasonValidator is a validator for the "dns_verification_status_reason" field. It is called by the builders before save.
 	dnsverification.DNSVerificationStatusReasonValidator = dnsverificationDescDNSVerificationStatusReason.Validators[0].(func(string) error)
-	// dnsverificationDescAcmeChallengePath is the schema descriptor for acme_challenge_path field.
-	dnsverificationDescAcmeChallengePath := dnsverificationFields[5].Descriptor()
-	// dnsverification.AcmeChallengePathValidator is a validator for the "acme_challenge_path" field. It is called by the builders before save.
-	dnsverification.AcmeChallengePathValidator = dnsverificationDescAcmeChallengePath.Validators[0].(func(string) error)
-	// dnsverificationDescExpectedAcmeChallengeValue is the schema descriptor for expected_acme_challenge_value field.
-	dnsverificationDescExpectedAcmeChallengeValue := dnsverificationFields[6].Descriptor()
-	// dnsverification.ExpectedAcmeChallengeValueValidator is a validator for the "expected_acme_challenge_value" field. It is called by the builders before save.
-	dnsverification.ExpectedAcmeChallengeValueValidator = dnsverificationDescExpectedAcmeChallengeValue.Validators[0].(func(string) error)
-	// dnsverificationDescAcmeChallengeStatusReason is the schema descriptor for acme_challenge_status_reason field.
-	dnsverificationDescAcmeChallengeStatusReason := dnsverificationFields[8].Descriptor()
-	// dnsverification.AcmeChallengeStatusReasonValidator is a validator for the "acme_challenge_status_reason" field. It is called by the builders before save.
-	dnsverification.AcmeChallengeStatusReasonValidator = dnsverificationDescAcmeChallengeStatusReason.Validators[0].(func(string) error)
 	// dnsverificationDescID is the schema descriptor for id field.
 	dnsverificationDescID := dnsverificationMixinFields4[0].Descriptor()
 	// dnsverification.DefaultID holds the default value on creation for the id field.

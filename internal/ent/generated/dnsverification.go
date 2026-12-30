@@ -48,14 +48,6 @@ type DNSVerification struct {
 	DNSVerificationStatus enums.DNSVerificationStatus `json:"dns_verification_status,omitempty"`
 	// Reason of the dns verification status, for giving the user diagnostic info
 	DNSVerificationStatusReason string `json:"dns_verification_status_reason,omitempty"`
-	// Path under /.well-known/acme-challenge/ to serve the ACME challenge
-	AcmeChallengePath string `json:"acme_challenge_path,omitempty"`
-	// the expected value of the acme challenge record
-	ExpectedAcmeChallengeValue string `json:"expected_acme_challenge_value,omitempty"`
-	// Status of the ACME challenge validation
-	AcmeChallengeStatus enums.SSLVerificationStatus `json:"acme_challenge_status,omitempty"`
-	// Reason of the ACME status, for giving the user diagnostic info
-	AcmeChallengeStatusReason string `json:"acme_challenge_status_reason,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the DNSVerificationQuery when eager-loading is set.
 	Edges        DNSVerificationEdges `json:"edges"`
@@ -104,7 +96,7 @@ func (*DNSVerification) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case dnsverification.FieldTags:
 			values[i] = new([]byte)
-		case dnsverification.FieldID, dnsverification.FieldCreatedBy, dnsverification.FieldUpdatedBy, dnsverification.FieldUpdatedByImpersonator, dnsverification.FieldDeletedBy, dnsverification.FieldOwnerID, dnsverification.FieldCloudflareHostnameID, dnsverification.FieldDNSTxtRecord, dnsverification.FieldDNSTxtValue, dnsverification.FieldDNSVerificationStatus, dnsverification.FieldDNSVerificationStatusReason, dnsverification.FieldAcmeChallengePath, dnsverification.FieldExpectedAcmeChallengeValue, dnsverification.FieldAcmeChallengeStatus, dnsverification.FieldAcmeChallengeStatusReason:
+		case dnsverification.FieldID, dnsverification.FieldCreatedBy, dnsverification.FieldUpdatedBy, dnsverification.FieldUpdatedByImpersonator, dnsverification.FieldDeletedBy, dnsverification.FieldOwnerID, dnsverification.FieldCloudflareHostnameID, dnsverification.FieldDNSTxtRecord, dnsverification.FieldDNSTxtValue, dnsverification.FieldDNSVerificationStatus, dnsverification.FieldDNSVerificationStatusReason:
 			values[i] = new(sql.NullString)
 		case dnsverification.FieldCreatedAt, dnsverification.FieldUpdatedAt, dnsverification.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -216,30 +208,6 @@ func (_m *DNSVerification) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.DNSVerificationStatusReason = value.String
 			}
-		case dnsverification.FieldAcmeChallengePath:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field acme_challenge_path", values[i])
-			} else if value.Valid {
-				_m.AcmeChallengePath = value.String
-			}
-		case dnsverification.FieldExpectedAcmeChallengeValue:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field expected_acme_challenge_value", values[i])
-			} else if value.Valid {
-				_m.ExpectedAcmeChallengeValue = value.String
-			}
-		case dnsverification.FieldAcmeChallengeStatus:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field acme_challenge_status", values[i])
-			} else if value.Valid {
-				_m.AcmeChallengeStatus = enums.SSLVerificationStatus(value.String)
-			}
-		case dnsverification.FieldAcmeChallengeStatusReason:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field acme_challenge_status_reason", values[i])
-			} else if value.Valid {
-				_m.AcmeChallengeStatusReason = value.String
-			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -329,18 +297,6 @@ func (_m *DNSVerification) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("dns_verification_status_reason=")
 	builder.WriteString(_m.DNSVerificationStatusReason)
-	builder.WriteString(", ")
-	builder.WriteString("acme_challenge_path=")
-	builder.WriteString(_m.AcmeChallengePath)
-	builder.WriteString(", ")
-	builder.WriteString("expected_acme_challenge_value=")
-	builder.WriteString(_m.ExpectedAcmeChallengeValue)
-	builder.WriteString(", ")
-	builder.WriteString("acme_challenge_status=")
-	builder.WriteString(fmt.Sprintf("%v", _m.AcmeChallengeStatus))
-	builder.WriteString(", ")
-	builder.WriteString("acme_challenge_status_reason=")
-	builder.WriteString(_m.AcmeChallengeStatusReason)
 	builder.WriteByte(')')
 	return builder.String()
 }
