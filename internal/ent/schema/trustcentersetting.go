@@ -69,6 +69,10 @@ func (TrustCenterSetting) Fields() []ent.Field {
 		field.Text("overview").
 			Comment("overview of the trust center").
 			Optional(),
+		field.Bool("overview_rich_text_enabled").
+			Comment("whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported").
+			Default(false).
+			Optional(),
 		field.String("logo_remote_url").
 			Comment("URL of the logo").
 			MaxLen(urlMaxLen).
