@@ -14,6 +14,7 @@ import (
 	"github.com/rs/zerolog"
 	echo "github.com/theopenlane/echox"
 
+	"github.com/theopenlane/utils/contextx"
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/iam/auth"
@@ -24,6 +25,8 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	api "github.com/theopenlane/core/common/openapi"
+
+	"github.com/theopenlane/logx"
 
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
@@ -40,7 +43,6 @@ import (
 	"github.com/theopenlane/core/v2/pkg/metrics"
 	"github.com/theopenlane/core/v2/pkg/permissioncache"
 	sso "github.com/theopenlane/core/v2/pkg/ssoutils"
-	"github.com/theopenlane/logx"
 )
 
 // These are stored here, instead of iam because they are specific
@@ -243,28 +245,52 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 	return updateLastUsedFunc(c.Request().Context(), conf.DBClient, caller, id)
 }
 
+var websocketUserAccessKey = contextx.NewKey[func() bool]()
+
 // AuthenticateTransport authenticates a websocket transport init payload and returns the authenticated caller
-func AuthenticateTransport(ctx context.Context, initPayload transport.InitPayload, authOptions *Options) (*auth.Caller, error) {
+func AuthenticateTransport(ctx context.Context, initPayload transport.InitPayload, authOptions *Options) (context.Context, error) {
 	bearerToken, err := auth.GetBearerTokenFromWebsocketRequest(initPayload)
 	if err != nil {
 		logx.FromContext(ctx).Info().Str("error", err.Error()).Msg("failed to get bearer token from websocket init payload")
 
-		return nil, ErrUnableToAuthenticateTransport
+		return ctx, ErrUnableToAuthenticateTransport
 	}
 
 	validator, err := authOptions.Validator()
 	if err != nil {
-		return nil, err
+		return ctx, err
 	}
 
 	claims, err := validator.VerifyWithContext(ctx, bearerToken)
 	if err != nil {
 		logx.FromContext(ctx).Info().Str("error", err.Error()).Msg("failed to verify token in websocket init payload")
 
-		return nil, ErrUnableToAuthenticateTransport
+		return ctx, ErrUnableToAuthenticateTransport
 	}
 
-	return createCallerFromClaims(ctx, authOptions, claims, auth.JWTAuthentication)
+	caller, err := createCallerFromClaims(ctx, authOptions, claims, auth.JWTAuthentication)
+	if err != nil {
+		return ctx, ErrUnableToAuthenticateTransport
+	}
+
+	ctx, cancelFn := context.WithDeadline(auth.WithCaller(ctx, caller), claims.ExpiresAt.Time)
+
+	return websocketUserAccessKey.Set(ctx, func() bool {
+		if _, err := validator.VerifyWithContext(ctx, bearerToken); err != nil {
+			cancelFn()
+			return false
+		}
+
+		if claims.UserID != authOptions.supportSubjectID {
+			role := getOrgRoleFunc(ctx, authOptions.DBClient, claims.UserID, claims.OrgID)
+			if role == nil || *role != caller.OrganizationRole {
+				cancelFn()
+				return false
+			}
+		}
+
+		return ctx.Err() == nil
+	}), nil
 }
 
 // getTokenType returns the authentication type based on the bearer token
@@ -384,9 +410,11 @@ func createCallerFromClaims(ctx context.Context, opts *Options, claims *tokens.C
 	}
 
 	role := getOrgRoleFunc(ctx, opts.DBClient, user.ID, claims.OrgID)
-	if role != nil {
-		caller.OrganizationRole = *role
+	if role == nil || !role.IsValid() {
+		return nil, rout.ErrInvalidCredentials
 	}
+
+	caller.OrganizationRole = *role
 
 	return caller, nil
 }

@@ -65,6 +65,35 @@ func (h *Handler) RefreshHandler(ctx echo.Context) error {
 		return h.NotFound(ctx, ErrProcessingRequest)
 	}
 
+	status, err := h.fetchSSOStatus(auth.WithInternalReadContext(reqCtx), claims.OrgID, user.ID)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return h.Unauthorized(ctx, ErrAuthenticationRequired)
+		}
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if status.Enforced {
+		authURL, _, err := h.generateSSOAuthURL(ctx, claims.OrgID)
+		if err != nil {
+			return h.BadRequest(ctx, err)
+		}
+
+		return h.Success(ctx, &models.RefreshResponse{
+			Success:     true,
+			NeedsSSO:    true,
+			RedirectURI: authURL,
+		})
+	}
+
+	if status.OrgTFAEnforced && !user.Edges.Setting.IsTfaEnabled {
+		return h.Success(ctx, &models.RefreshResponse{
+			Success:          true,
+			TFASetupRequired: true,
+		})
+	}
+
 	// get modules on refresh
 	modules, err := rule.GetFeaturesForSpecificOrganization(reqCtx, claims.OrgID)
 	if err != nil {

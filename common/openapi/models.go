@@ -303,6 +303,8 @@ type RefreshResponse struct {
 	Message string `json:"message,omitempty"`
 	// AuthData is the authdata value
 	AuthData
+	AuthSecurityRequirements
+	RedirectURI string `json:"redirect_uri,omitempty"`
 }
 
 // ExampleResponse returns an example RefreshResponse for OpenAPI documentation

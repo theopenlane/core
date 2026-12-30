@@ -1,6 +1,7 @@
 package handlers_test
 
 import (
+	"context"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -8,22 +9,22 @@ import (
 	"testing"
 	"time"
 
-	"github.com/brianvoe/gofakeit/v7"
-
-	"github.com/theopenlane/utils/ulids"
-
+	"github.com/99designs/gqlgen/graphql"
+	"github.com/99designs/gqlgen/graphql/handler/transport"
+	"github.com/theopenlane/echox/middleware/echocontext"
 	"github.com/theopenlane/httpsling"
 	"github.com/theopenlane/iam/tokens"
-
-	"github.com/theopenlane/echox/middleware/echocontext"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	apimodels "github.com/theopenlane/core/common/openapi"
-	"github.com/theopenlane/core/v2/internal/testutils"
-	"github.com/theopenlane/iam/auth"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
+
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
+	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
+	"github.com/theopenlane/core/v2/internal/testutils"
+	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 )
 
 func TestRefreshHandler(t *testing.T) {
@@ -43,33 +44,8 @@ func TestRefreshHandler(t *testing.T) {
 
 	suite.h.TokenManager = tm
 
-	ec := echocontext.NewTestEchoContext().Request().Context()
-
-	// set privacy allow in order to allow the creation of the users without
-	// authentication in the tests
-	ec = auth.WithInternalOperationContext(ec)
-
-	// create user in the database
-	validUser := gofakeit.Email()
-	validPassword := gofakeit.Password(true, true, true, true, false, 20)
-
-	userID := ulids.New().String()
-
-	userSetting := suite.db.UserSetting.Create().
-		SetEmailConfirmed(true).
-		SaveX(ec)
-
-	user := suite.db.User.Create().
-		SetFirstName(gofakeit.FirstName()).
-		SetLastName(gofakeit.LastName()).
-		SetEmail(validUser).
-		SetPassword(validPassword).
-		SetSetting(userSetting).
-		SetID(userID).
-		SetLastLoginProvider(enums.AuthProviderCredentials).
-		SetLastSeen(time.Now()).
-		SetSub(userID). // this is required to parse the refresh token
-		SaveX(ec)
+	owner := suite.testUser1
+	user := suite.orgMemberBuilder(t, owner.UserCtx, owner, enums.RoleMember)
 
 	claims := &tokens.Claims{
 		Subject: user.ID,
@@ -171,4 +147,112 @@ func TestRefreshHandler(t *testing.T) {
 			}
 		})
 	}
+
+	ctx := owner.UserCtx
+
+	setting := suite.db.OrganizationSetting.Query().
+		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
+		OnlyX(ctx)
+
+	checkRefresh := func(t *testing.T, status int) apimodels.RefreshResponse {
+		t.Helper()
+
+		body, err := json.Marshal(apimodels.RefreshRequest{RefreshToken: refresh})
+		assert.NilError(t, err)
+
+		req := httptest.NewRequest(http.MethodPost, "/refresh", strings.NewReader(string(body)))
+		req.Header.Set(httpsling.HeaderContentType, httpsling.ContentTypeJSONUTF8)
+
+		rec := httptest.NewRecorder()
+		suite.e.ServeHTTP(rec, req)
+
+		assert.Assert(t, is.Equal(status, rec.Code))
+
+		var out apimodels.RefreshResponse
+		assert.NilError(t, json.NewDecoder(rec.Body).Decode(&out))
+		assert.Check(t, is.Equal(status == http.StatusOK, out.Success))
+		assert.Check(t, is.Equal("", out.AccessToken))
+		assert.Check(t, is.Equal("", out.RefreshToken))
+		assert.Check(t, is.Equal("", out.Session))
+
+		return out
+	}
+
+	t.Run("new two-factor requirement", func(t *testing.T) {
+		suite.db.OrganizationSetting.UpdateOne(setting).SetMultifactorAuthEnforced(true).ExecX(ctx)
+		defer suite.db.OrganizationSetting.UpdateOne(setting).SetMultifactorAuthEnforced(false).ExecX(ctx)
+
+		out := checkRefresh(t, http.StatusOK)
+		assert.Check(t, out.TFASetupRequired)
+		assert.Check(t, !out.NeedsSSO)
+	})
+
+	t.Run("new SSO requirement", func(t *testing.T) {
+		oidc := newMockOIDCServer(t)
+		defer oidc.Close()
+
+		suite.db.OrganizationSetting.UpdateOneID(setting.ID).
+			SetIdentityProvider(enums.SSOProviderOkta).
+			SetIdentityProviderClientID("client").
+			SetIdentityProviderClientSecret("secret").
+			SetOidcDiscoveryEndpoint(oidc.server.URL + "/.well-known/openid-configuration").
+			ExecX(ctx)
+
+		suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderAuthTested(true).ExecX(ctx)
+		suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderLoginEnforced(true).ExecX(ctx)
+		defer suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderLoginEnforced(false).ExecX(ctx)
+
+		out := checkRefresh(t, http.StatusOK)
+		assert.Check(t, out.NeedsSSO)
+		assert.Check(t, !out.TFASetupRequired)
+		assert.Check(t, is.Contains(out.RedirectURI, oidc.server.URL+"/auth"))
+	})
+
+	t.Run("removed member", func(t *testing.T) {
+		membership := suite.db.OrgMembership.Query().
+			Where(
+				orgmembership.UserID(user.ID),
+				orgmembership.OrganizationID(owner.OrganizationID),
+			).
+			OnlyX(ctx)
+
+		opts := authmw.NewAuthOptions(authmw.WithDBClient(suite.db), authmw.WithValidator(tm))
+
+		authenticate := func(token string) error {
+			c := echocontext.NewTestEchoContext()
+			c.Request().Header.Set("Authorization", "Bearer "+token)
+
+			return authmw.AuthenticateRequest(c, &opts, tm)
+		}
+
+		personalAccess, _, err := tm.CreateTokenPair(&tokens.Claims{
+			Subject: user.ID,
+			UserID:  user.ID,
+			OrgID:   user.PersonalOrgID,
+		})
+		assert.NilError(t, err)
+
+		assert.NilError(t, authenticate(access))
+
+		payload := transport.InitPayload{"Authorization": "Bearer " + access}
+		socket, err := authmw.AuthenticateTransport(t.Context(), payload, &opts)
+		assert.NilError(t, err)
+
+		suite.db.OrgMembership.DeleteOne(membership).ExecX(ctx)
+
+		checkRefresh(t, http.StatusUnauthorized)
+
+		assert.Check(t, authenticate(access) != nil)
+
+		authmw.CheckUserAccess(socket, func(context.Context) graphql.ResponseHandler {
+			t.Fatal("removed member reached a resolver")
+			return nil
+		})
+		assert.ErrorIs(t, socket.Err(), context.Canceled)
+
+		_, err = authmw.AuthenticateTransport(t.Context(), payload, &opts)
+		assert.ErrorIs(t, err, authmw.ErrUnableToAuthenticateTransport)
+
+		assert.NilError(t, authenticate(personalAccess))
+	})
 }

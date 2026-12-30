@@ -10,7 +10,6 @@ import (
 	"github.com/99designs/gqlgen/graphql/handler/transport"
 	"github.com/coder/websocket"
 	"github.com/theopenlane/httpsling"
-	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/contextx"
 
 	"github.com/theopenlane/core/v2/pkg/metrics"
@@ -50,7 +49,7 @@ func (r *Resolver) webSocketInit(
 	ctx context.Context,
 	initPayload transport.InitPayload,
 ) (context.Context, *transport.InitPayload, error) {
-	caller, err := authmw.AuthenticateTransport(
+	ctx, err := authmw.AuthenticateTransport(
 		ctx,
 		initPayload,
 		r.authOptions,
@@ -61,9 +60,6 @@ func (r *Resolver) webSocketInit(
 		return ctx, nil, err
 	}
 
-	logx.FromContext(ctx).Debug().Str("user_id", caller.SubjectID).Msg("websocket connection authenticated")
-
-	ctx = auth.WithCaller(ctx, caller)
 	ctx = websocketConnectionTrackerContextKey.Set(ctx, time.Now())
 
 	metrics.RecordSubscriptionOpened()
