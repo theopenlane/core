@@ -909,7 +909,7 @@ func TestConfirmAccessRequest(t *testing.T) {
 		assert.Check(t, s.isGrantee(grant.ID, openDocID))
 	})
 
-	t.Run("a declined document loses access and waits for a user when it is asked for again", func(t *testing.T) {
+	t.Run("a declined document loses access and stays declined when the link is opened again", func(t *testing.T) {
 		s := s.withT(t)
 
 		grant, err := s.client.AccessGrant.Get(f.ctx, grantID(t))
@@ -922,7 +922,7 @@ func TestConfirmAccessRequest(t *testing.T) {
 
 		state, err := confirm(link, email)
 		assert.NilError(t, err)
-		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AwaitingApproval: true, AccessGranted: true}, *state))
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
 		assert.Check(t, !s.isGrantee(grant.ID, openDocID))
 
 		_, err = hooks.UpdateAccessGrantDocuments(f.ctx, s.client, grant, hooks.AccessGrantDocumentChange{Approve: []string{openDocID}})
@@ -990,7 +990,7 @@ func TestConfirmAccessRequestAgreement(t *testing.T) {
 		assert.Check(t, s.isGrantee(grantID, f.manualDocID))
 	})
 
-	t.Run("a revoked person waits for a user for every document", func(t *testing.T) {
+	t.Run("a revoked person is given nothing when the link is opened again", func(t *testing.T) {
 		s := s.withT(t)
 
 		assert.NilError(t, s.client.AccessGrant.UpdateOneID(grantID).SetStatus(enums.AccessGrantStatusRevoked).Exec(f.ctx))
@@ -1003,7 +1003,7 @@ func TestConfirmAccessRequestAgreement(t *testing.T) {
 
 		state, err := hooks.ConfirmAccessRequest(f.requesterCtx(link, email), s.client, link, f.trustCenterID, email)
 		assert.NilError(t, err)
-		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AwaitingApproval: true}, *state))
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{}, *state))
 		assert.Check(t, !s.isGrantee(grantID, f.autoDocID))
 	})
 }

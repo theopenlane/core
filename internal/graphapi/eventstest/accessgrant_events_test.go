@@ -297,7 +297,7 @@ func TestNDARequestForcedToManualApproval(t *testing.T) {
 		return doc.ID
 	}
 
-	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, true, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))
+	assertRequest(t, enums.TrustCenterNDARequestStatusNeedsApproval, true, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodManual))
 	assertRequest(t, enums.TrustCenterNDARequestStatusApproved, false, strings.ToLower(gofakeit.LetterN(12))+ndaRequestEmailDomain, newDoc(enums.AccessGrantApprovalMethodAutomatic))
 
 	th.CleanupOrganizationDataWithContext(tcOrg.Owner.UserCtx, t)

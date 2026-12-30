@@ -3,8 +3,9 @@ package handlers
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/theopenlane/iam/auth"
+	"gotest.tools/v3/assert"
+	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 )
@@ -44,7 +45,7 @@ func TestAccessRecordCaller(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			caller := auth.NewTrustCenterCaller("01J0000000000000000000001", tc.subjectID, "Holder", tc.email)
 
-			assert.Equal(t, tc.expected, accessRecordCaller(caller))
+			assert.Check(t, is.Equal(tc.expected, accessRecordCaller(caller)))
 		})
 	}
 }

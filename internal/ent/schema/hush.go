@@ -150,7 +150,6 @@ func (Hush) Annotations() []schema.Annotation {
 		entx.FileCategory(SchemaHush),
 		entx.QueryGenSkip(true),
 		entgql.Mutations(entgql.MutationCreate(), entgql.MutationUpdate()),
-		entx.QueryGenSkip(true),
 	}
 }
 

@@ -54,10 +54,11 @@ func BuildURL(customDomain, slug string) string {
 	return ""
 }
 
-// unsubscribePath and subscribeVerifyPath are the trust center frontend routes tokenized links land on
+// unsubscribePath, subscribeVerifyPath and accessRecordPath are the trust center frontend routes tokenized links land on
 const (
 	unsubscribePath     = "/unsubscribe"
 	subscribeVerifyPath = "/subscribe/verify"
+	accessRecordPath    = "/access/events"
 )
 
 // tokenizedURL appends a tokenized path to the trust center base URL; the token value must already be
@@ -98,5 +99,5 @@ func AccessRecordURL(customDomain, slug string) string {
 		return ""
 	}
 
-	return base + "/access/events"
+	return base + accessRecordPath
 }

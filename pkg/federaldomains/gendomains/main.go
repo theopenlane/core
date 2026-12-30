@@ -188,10 +188,10 @@ func merge(registry, agencies []byte) (map[string]federaldomains.Agency, error) 
 
 		return strings.ToLower(row[registryDomain]), agency
 	})
+
 	homePages := map[string]bool{}
 
 	for _, entry := range entries {
-
 		website, err := url.Parse(entry.Website)
 		if err != nil || website.Hostname() == "" {
 			continue

@@ -3,6 +3,7 @@ package hooks
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"testing"
 
 	"gotest.tools/v3/assert"
@@ -53,11 +54,7 @@ func TestAccessEventMessageValidate(t *testing.T) {
 	}
 
 	with := func(key string, value any) map[string]any {
-		event := make(map[string]any, len(valid))
-		for k, v := range valid {
-			event[k] = v
-		}
-
+		event := maps.Clone(valid)
 		event[key] = value
 
 		return event

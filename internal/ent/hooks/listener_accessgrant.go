@@ -19,8 +19,12 @@ import (
 
 func init() { registerListeners(AccessGrantListeners) }
 
-// accessGrantLinkKeyPrefix scopes the access link cooldown to one grant
-const accessGrantLinkKeyPrefix = "accessgrant:link:"
+const (
+	// accessGrantLinkKeyPrefix scopes the access link cooldown to one grant
+	accessGrantLinkKeyPrefix = "accessgrant:link:"
+	// accessGrantApprovalKeyPrefix scopes the approver notification cooldown to one grant
+	accessGrantApprovalKeyPrefix = "accessgrant:approval:"
+)
 
 // accessGrantSource marks access grant mutations whose grantee is notified by the flow that made them
 type accessGrantSource struct {
@@ -87,8 +91,7 @@ func handleAccessGrantActivated(inv entityops.Invocation, payload entityops.Muta
 	return SendAccessGrantLink(inv.Context, &grant)
 }
 
-// accessGrantDocumentsReleased reports whether no document of the grant still waits for an approval or a signature,
-// the grantee is sent one access link once every requested document is decided
+// accessGrantDocumentsReleased reports whether no document of the grant waits for an approval or a signature
 func accessGrantDocumentsReleased(ctx context.Context, client *generated.Client, grantID string) (bool, error) {
 	waiting, err := client.AccessGrantDocument.Query().
 		Where(

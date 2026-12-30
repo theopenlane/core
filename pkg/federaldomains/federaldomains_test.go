@@ -3,7 +3,7 @@ package federaldomains
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"gotest.tools/v3/assert"
 )
 
 func TestLookup(t *testing.T) {
@@ -85,7 +85,7 @@ func TestLookupDetails(t *testing.T) {
 
 	assert.Equal(t, "22-019", listed.ID)
 	assert.Equal(t, "GSA", listed.Abbreviation)
-	assert.NotEmpty(t, listed.Logo)
+	assert.Check(t, listed.Logo != "")
 	assert.Equal(t, "https://www.gsa.gov/", listed.Website)
 
 	registryOnly, _ := Lookup("fedramp.gov")

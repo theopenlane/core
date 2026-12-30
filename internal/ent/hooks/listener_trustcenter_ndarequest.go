@@ -138,6 +138,7 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 	}
 
 	switch req.Status {
+	// requested status is the default case and we still fall in here if auto approval is not turned on
 	case enums.TrustCenterNDARequestStatusRequested, enums.TrustCenterNDARequestStatusApproved:
 		// a request that was signed before is approved to restore its access grant, there is nothing to sign
 		if req.SignedAt != nil {
@@ -246,7 +247,7 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 	}
 
 	// a federal agency requester is granted access without an approval decision
-	if _, federal := federaldomains.Lookup(ssoutils.EmailDomain(request.Email)); federal && setting.AccessApprovalRules.ApproveFederalDomains {
+	if federalRequestApproved(request, setting.AccessApprovalRules) {
 		return request, nil
 	}
 
@@ -272,16 +273,8 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 
 	// a revoked person's new request is approved manually
 	if !restricted {
-		restricted, err = client.AccessGrant.Query().
-			Where(
-				accessgrant.TrustCenterID(request.TrustCenterID),
-				accessgrant.EmailEQ(strings.ToLower(request.Email)),
-				accessgrant.StatusEQ(enums.AccessGrantStatusRevoked),
-			).
-			Exist(readCtx)
+		restricted, err = hasRevokedAccessGrant(readCtx, client, request)
 		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
-
 			return nil, err
 		}
 	}
@@ -290,35 +283,16 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		return request, nil
 	}
 
-	rules := setting.AutoApprovalRules
-
-	ok := false
-
-	status := enums.TrustCenterNDARequestStatusNeedsApproval
-
-	if setting.EnableAutoApproval && !restricted {
-		ok, err = evaluateRules(ctx, client, request, rules)
-		if err != nil {
-			return nil, err
-		}
-
-		if ok {
-			status = enums.TrustCenterNDARequestStatusApproved
-		} else if !rules.ManualApprovalOnFailure {
-			status = enums.TrustCenterNDARequestStatusDeclined
-		}
-	}
-
-	// saving this will retrigger the listener, so be sure to skip it
-	oc, _ := gala.OperationContextFromContext(ctx)
-	source, _ := gala.DecodeAttributes[ndaApprovalSource](oc)
-	source.SkipNDAApprovalNotification = true
-
-	if err := gala.SetAttributes(&oc, source); err != nil {
+	status, ok, err := ndaRuleStatus(ctx, client, request, setting, restricted)
+	if err != nil {
 		return nil, err
 	}
 
-	ctx = gala.WithOperationContext(ctx, oc)
+	// saving this will retrigger the listener, so be sure to skip it
+	ctx, err = withoutNDAApprovalNotification(ctx)
+	if err != nil {
+		return nil, err
+	}
 
 	return client.TrustCenterNDARequest.UpdateOneID(request.ID).
 		Where(
@@ -331,8 +305,7 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		Save(ctx)
 }
 
-// grantAccessRequestWithoutAgreement applies a request that has no agreement to sign, which is a federal agency requester on a
-// trust center approving federal domains or an approved request for documents that require no agreement
+// grantAccessRequestWithoutAgreement applies a request that has no agreement to sign
 func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) (bool, error) {
 	readCtx := auth.WithInternalReadContext(ctx)
 
@@ -348,9 +321,10 @@ func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.C
 		return false, err
 	}
 
-	_, federal := federaldomains.Lookup(ssoutils.EmailDomain(request.Email))
+	federal := federalRequestApproved(request, setting.AccessApprovalRules)
 
-	if !federal || !setting.AccessApprovalRules.ApproveFederalDomains {
+	// a federal agency requester signs nothing, any other request needs approval and documents that require no agreement
+	if !federal {
 		if request.Status != enums.TrustCenterNDARequestStatusApproved {
 			return false, nil
 		}
@@ -362,22 +336,9 @@ func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.C
 			return false, err
 		}
 
-		agreementRequired, err := client.TrustCenterDoc.Query().
-			Where(
-				trustcenterdoc.TrustCenterID(request.TrustCenterID),
-				trustcenterdoc.VisibilityEQ(enums.TrustCenterDocumentVisibilityProtected),
-				trustcenterdoc.AgreementRequired(true),
-				requestedDocuments(request.AccessLevel, docIDs),
-			).
-			Exist(readCtx)
-		if err != nil {
-			logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for a required agreement")
-
+		required, err := agreementRequired(ctx, client, request.TrustCenterID, request.AccessLevel, docIDs)
+		if err != nil || required {
 			return false, err
-		}
-
-		if agreementRequired {
-			return false, nil
 		}
 	}
 
@@ -387,7 +348,8 @@ func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.C
 		return false, err
 	}
 
-	return !state.SignatureRequired && (state.AccessGranted || state.AwaitingApproval), nil
+	// a federal agency requester is never sent an agreement to sign
+	return federal || (!state.SignatureRequired && (state.AccessGranted || state.AwaitingApproval)), nil
 }
 
 // withoutNDAApprovalNotification marks mutations as notified elsewhere
@@ -406,8 +368,15 @@ func withoutNDAApprovalNotification(ctx context.Context) (context.Context, error
 	return gala.WithOperationContext(ctx, oc), nil
 }
 
-// ndaApprovalStatus decides whether a requester may sign without user approval
-func ndaApprovalStatus(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting) (enums.TrustCenterNDARequestStatus, bool, error) {
+// federalRequestApproved reports whether a federal agency requester skips approval and the agreement
+func federalRequestApproved(request *generated.TrustCenterNDARequest, rules models.TrustCenterNDARequestSetting) bool {
+	_, federal := federaldomains.Lookup(ssoutils.EmailDomain(request.Email))
+
+	return federal && rules.ApproveFederalDomains
+}
+
+// hasRevokedAccessGrant reports whether the requester holds a revoked grant
+func hasRevokedAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) (bool, error) {
 	revoked, err := client.AccessGrant.Query().
 		Where(
 			accessgrant.TrustCenterID(request.TrustCenterID),
@@ -418,6 +387,16 @@ func ndaApprovalStatus(ctx context.Context, client *generated.Client, request *g
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to check for a revoked access grant")
 
+		return false, err
+	}
+
+	return revoked, nil
+}
+
+// ndaApprovalStatus decides whether a requester may sign without user approval
+func ndaApprovalStatus(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting) (enums.TrustCenterNDARequestStatus, bool, error) {
+	revoked, err := hasRevokedAccessGrant(ctx, client, request)
+	if err != nil {
 		return "", false, err
 	}
 
@@ -425,7 +404,12 @@ func ndaApprovalStatus(ctx context.Context, client *generated.Client, request *g
 		return enums.TrustCenterNDARequestStatusApproved, true, nil
 	}
 
-	if !setting.EnableAutoApproval || revoked {
+	return ndaRuleStatus(ctx, client, request, setting, revoked)
+}
+
+// ndaRuleStatus decides a request by the approval rules, a restricted request goes to a user
+func ndaRuleStatus(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, setting *generated.TrustCenterSetting, restricted bool) (enums.TrustCenterNDARequestStatus, bool, error) {
+	if !setting.EnableAutoApproval || restricted {
 		return enums.TrustCenterNDARequestStatusNeedsApproval, false, nil
 	}
 

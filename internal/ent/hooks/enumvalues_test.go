@@ -3,7 +3,7 @@ package hooks
 import (
 	"testing"
 
-	"github.com/stretchr/testify/assert"
+	"gotest.tools/v3/assert"
 
 	"github.com/theopenlane/core/common/enums"
 )
@@ -43,7 +43,7 @@ func TestValidateEnumValues(t *testing.T) {
 				return
 			}
 
-			assert.NoError(t, err)
+			assert.NilError(t, err)
 		})
 	}
 }

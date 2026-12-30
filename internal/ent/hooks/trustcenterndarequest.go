@@ -23,6 +23,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/ent/tx"
@@ -213,6 +214,12 @@ func HookTrustCenterNDARequestUpdate() ent.Hook {
 				return nil, err
 			}
 
+			if !autoApproved {
+				if err := activateApprovedAccessGrants(ctx, m.Client(), requests); err != nil {
+					return nil, err
+				}
+			}
+
 			if _, ok := retVal.(*generated.TrustCenterNDARequest); ok && len(restored) == 1 {
 				return restored[0], nil
 			}
@@ -315,6 +322,25 @@ func grantNDASignedAccess(ctx context.Context, m *generated.TrustCenterNDAReques
 
 // activateNDAAccessGrant gives a signed request its access grant; the request must be loaded with its documents
 func activateNDAAccessGrant(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) error {
+	// a requester who signs before opening the request link is held to the same approval rules
+	if request.AccessGrantID == nil && auth.IsTrustCenterFromContext(ctx) {
+		if _, err := applyAccessRequest(ctx, client, authmanager.AnonTrustCenterJWTPrefix+request.ID, request.TrustCenterID, request.Email, true); err != nil {
+			return err
+		}
+
+		grantID, err := client.TrustCenterNDARequest.Query().
+			Where(trustcenterndarequest.ID(request.ID)).
+			Select(trustcenterndarequest.FieldAccessGrantID).
+			String(auth.WithInternalReadContext(ctx))
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant of signed nda request")
+
+			return err
+		}
+
+		request.AccessGrantID = &grantID
+	}
+
 	if request.AccessGrantID != nil {
 		signed, err := signAccessGrant(ctx, client, request)
 		if err != nil || signed {
@@ -353,10 +379,7 @@ func recordNDAAccessGrant(ctx context.Context, client *generated.Client, request
 		return nil, err
 	}
 
-	signedAt := time.Now()
-	if request.SignedAt != nil {
-		signedAt = time.Time(*request.SignedAt)
-	}
+	signedAt := ndaRequestSignedAt(request)
 
 	method := ndaRequestApprovalMethod(request)
 
@@ -390,9 +413,6 @@ func recordNDAAccessGrant(ctx context.Context, client *generated.Client, request
 		update.SetAgreementSignedAt(signedAt)
 	}
 
-	// approved_at has whole second precision
-	approvedSinceRevoke := request.ApprovedAt != nil && grant.RevokedAt != nil && time.Time(*request.ApprovedAt).After(*grant.RevokedAt)
-
 	// the documents are written as rows before the grant is saved, one row for each document
 	switch {
 	// an active grant is widened, never narrowed
@@ -405,7 +425,7 @@ func recordNDAAccessGrant(ctx context.Context, client *generated.Client, request
 			return nil, err
 		}
 	// a revoked grant stays revoked unless the request was approved since
-	case grant.Status == enums.AccessGrantStatusRevoked && !approvedSinceRevoke:
+	case grant.Status == enums.AccessGrantStatusRevoked && !approvedSinceRevoke(request, grant):
 	// otherwise the grant becomes what the request covers
 	default:
 		update.SetScope(scope).
@@ -500,12 +520,7 @@ func signAccessGrant(ctx context.Context, client *generated.Client, request *gen
 		return true, nil
 	}
 
-	signedAt := time.Now()
-	if request.SignedAt != nil {
-		signedAt = time.Time(*request.SignedAt)
-	}
-
-	update := client.AccessGrant.UpdateOne(grant).SetAgreementSignedAt(signedAt)
+	update := client.AccessGrant.UpdateOne(grant).SetAgreementSignedAt(ndaRequestSignedAt(request))
 
 	full, err := signedForFullAccess(ctx, client, request, grant)
 	if err != nil {
@@ -531,6 +546,64 @@ func signAccessGrant(ctx context.Context, client *generated.Client, request *gen
 	return true, nil
 }
 
+// ndaRequestSignedAt is when the request was signed, now when it carries no time
+func ndaRequestSignedAt(request *generated.TrustCenterNDARequest) time.Time {
+	if request.SignedAt != nil {
+		return time.Time(*request.SignedAt)
+	}
+
+	return time.Now()
+}
+
+// activateApprovedAccessGrants reactivates a revoked grant or approves the waiting documents of unsigned requests a user approved
+func activateApprovedAccessGrants(ctx context.Context, client *generated.Client, requests []*generated.TrustCenterNDARequest) error {
+	for _, request := range requests {
+		if request.AccessGrantID == nil || request.SignedAt != nil {
+			continue
+		}
+
+		grant, err := client.AccessGrant.Get(ctx, *request.AccessGrantID)
+
+		switch {
+		case generated.IsNotFound(err):
+			continue
+		case err != nil:
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant of approved nda request")
+
+			return err
+		case grant.Status == enums.AccessGrantStatusRevoked:
+			if _, err := activateApprovedAccessGrant(ctx, client, grant.ID); err != nil {
+				return err
+			}
+
+			continue
+		}
+
+		waiting, err := grant.QueryAccessGrantDocuments().
+			Where(accessgrantdocument.StatusEQ(enums.AccessGrantStatusPending), accessgrantdocument.ApprovedAtIsNil()).
+			Select(accessgrantdocument.FieldTrustCenterDocID).
+			Strings(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load waiting documents of approved nda request")
+
+			return err
+		}
+
+		if len(waiting) == 0 {
+			continue
+		}
+
+		// the grant sends its access link once it is active and nothing waits
+		if err := grant.Update().Exec(contextx.With(ctx, AccessGrantDocumentChange{Approve: waiting})); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to approve waiting documents of approved nda request")
+
+			return err
+		}
+	}
+
+	return nil
+}
+
 // ndaRequestApprovalMethod is how the requester was approved to sign
 func ndaRequestApprovalMethod(request *generated.TrustCenterNDARequest) enums.AccessGrantApprovalMethod {
 	if request.AutoApproved || request.ApprovedByUserID == nil {
@@ -546,20 +619,40 @@ func signedForFullAccess(ctx context.Context, client *generated.Client, request 
 		return false, nil
 	}
 
+	readCtx := auth.WithInternalReadContext(ctx)
+
+	// a document waiting for a user or declined keeps the grant to its named documents
 	held, err := client.AccessGrantDocument.Query().
 		Where(
 			accessgrantdocument.AccessGrantID(grant.ID),
-			accessgrantdocument.ApprovedAtIsNil(),
+			accessgrantdocument.Or(accessgrantdocument.ApprovedAtIsNil(), accessgrantdocument.StatusEQ(enums.AccessGrantStatusRevoked)),
 			accessgrantdocument.HasTrustCenterDocWith(trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodAutomatic)),
 		).
-		Exist(auth.WithInternalReadContext(ctx))
+		Exist(readCtx)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to check access grant for automatically approved documents held for a user")
 
 		return false, err
 	}
 
-	return !held, nil
+	if held || request.ApprovedByUserID != nil {
+		return !held, nil
+	}
+
+	setting, err := client.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.TrustCenterID(request.TrustCenterID),
+		).
+		Select(trustcentersetting.FieldAccessApprovalRules).
+		Only(readCtx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access approval rules of signed nda request")
+
+		return false, err
+	}
+
+	return federalAccessApproved(grant, setting.AccessApprovalRules) || !accessRequestExcluded(readCtx, client, setting.AccessApprovalRules, request), nil
 }
 
 // requestedDocuments matches the documents a request covers
@@ -572,9 +665,9 @@ func requestedDocuments(accessLevel enums.TrustCenterNDARequestAccessLevel, docI
 	return trustcenterdoc.Or(named, trustcenterdoc.ApprovalMethodEQ(enums.AccessGrantApprovalMethodAutomatic))
 }
 
-// checkAgreementTemplate rejects documents requiring an agreement when none exists
-func checkAgreementTemplate(ctx context.Context, client *generated.Client, trustCenterID string, accessLevel enums.TrustCenterNDARequestAccessLevel, docIDs []string) error {
-	agreementRequired, err := client.TrustCenterDoc.Query().
+// agreementRequired reports whether a requested document requires a signed agreement
+func agreementRequired(ctx context.Context, client *generated.Client, trustCenterID string, accessLevel enums.TrustCenterNDARequestAccessLevel, docIDs []string) (bool, error) {
+	required, err := client.TrustCenterDoc.Query().
 		Where(
 			trustcenterdoc.TrustCenterID(trustCenterID),
 			trustcenterdoc.VisibilityEQ(enums.TrustCenterDocumentVisibilityProtected),
@@ -585,11 +678,17 @@ func checkAgreementTemplate(ctx context.Context, client *generated.Client, trust
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to check requested documents for a required agreement")
 
-		return err
+		return false, err
 	}
 
-	if !agreementRequired {
-		return nil
+	return required, nil
+}
+
+// checkAgreementTemplate rejects documents requiring an agreement when none exists
+func checkAgreementTemplate(ctx context.Context, client *generated.Client, trustCenterID string, accessLevel enums.TrustCenterNDARequestAccessLevel, docIDs []string) error {
+	required, err := agreementRequired(ctx, client, trustCenterID, accessLevel, docIDs)
+	if err != nil || !required {
+		return err
 	}
 
 	ndaExists, err := client.Template.Query().

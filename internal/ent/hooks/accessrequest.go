@@ -102,13 +102,25 @@ func applyAccessRequest(ctx context.Context, client *generated.Client, subjectID
 		return nil, err
 	}
 
-	change, added, err := requestedDocumentChange(readCtx, client, request, grant, setting.AccessApprovalRules)
+	if request.ApprovedByUserID != nil {
+		// documents are recorded as approved by the user who approved the request
+		writeCtx = contextx.With(writeCtx, AccessGrantDocumentApproval{Method: enums.AccessGrantApprovalMethodManual, UserID: request.ApprovedByUserID})
+
+		if grant.Status == enums.AccessGrantStatusRevoked && approvedSinceRevoke(request, grant) {
+			grant, err = activateApprovedAccessGrant(writeCtx, client, grant.ID)
+			if err != nil {
+				return nil, err
+			}
+		}
+	}
+
+	change, err := requestedDocumentChange(readCtx, client, request, grant, setting.AccessApprovalRules)
 	if err != nil {
 		return nil, err
 	}
 
 	if len(change.Request) > 0 {
-		if err := client.AccessGrant.UpdateOne(grant).AddTrustCenterDocIDs(added...).Exec(contextx.With(writeCtx, change)); err != nil {
+		if err := client.AccessGrant.UpdateOne(grant).AddTrustCenterDocIDs(change.Request...).Exec(contextx.With(writeCtx, change)); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to add requested documents to access grant")
 
 			return nil, err
@@ -223,8 +235,8 @@ func confirmedAccessGrant(ctx context.Context, client *generated.Client, request
 	return grant, nil
 }
 
-// requestedDocumentChange returns what a request asks of its grant
-func requestedDocumentChange(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) (AccessGrantDocumentChange, []string, error) {
+// requestedDocumentChange returns the documents a request adds to its grant
+func requestedDocumentChange(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest, grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) (AccessGrantDocumentChange, error) {
 	named := lo.Map(request.Edges.TrustCenterDocs, func(doc *generated.TrustCenterDoc, _ int) string { return doc.ID })
 
 	docs, err := client.TrustCenterDoc.Query().
@@ -238,52 +250,66 @@ func requestedDocumentChange(ctx context.Context, client *generated.Client, requ
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to load requested trust center documents")
 
-		return AccessGrantDocumentChange{}, nil, err
+		return AccessGrantDocumentChange{}, err
 	}
 
-	rows, err := client.AccessGrantDocument.Query().
+	held, err := client.AccessGrantDocument.Query().
 		Where(accessgrantdocument.AccessGrantID(grant.ID)).
-		All(ctx)
+		Select(accessgrantdocument.FieldTrustCenterDocID).
+		Strings(ctx)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to load documents of access grant")
 
-		return AccessGrantDocumentChange{}, nil, err
+		return AccessGrantDocumentChange{}, err
 	}
 
-	held := lo.KeyBy(rows, func(row *generated.AccessGrantDocument) string { return row.TrustCenterDocID })
-
-	federal := federalAccessApproved(grant, rules)
+	// a user who approved the request approved its documents
+	approved := federalAccessApproved(grant, rules) || request.ApprovedByUserID != nil
 
 	var change AccessGrantDocumentChange
 
-	var added, automatic []string
+	var automatic []string
 
 	for _, doc := range docs {
-		row, onGrant := held[doc.ID]
-		if onGrant && row.Status != enums.AccessGrantStatusRevoked {
+		// a document already on the grant keeps its decision
+		if lo.Contains(held, doc.ID) {
 			continue
 		}
 
 		change.Request = append(change.Request, doc.ID)
 
-		if !onGrant {
-			added = append(added, doc.ID)
-		}
-
-		if (federal || doc.ApprovalMethod == enums.AccessGrantApprovalMethodAutomatic) && (!onGrant || row.RevokedByUserID == nil) {
+		if approved || doc.ApprovalMethod == enums.AccessGrantApprovalMethodAutomatic {
 			automatic = append(automatic, doc.ID)
 		}
 	}
 
 	switch {
 	case len(automatic) == 0 || grant.Status == enums.AccessGrantStatusRevoked:
-	case federal || !accessRequestExcluded(ctx, client, rules, request):
+	case approved || !accessRequestExcluded(ctx, client, rules, request):
 		change.Approve = automatic
 	case !rules.ManualApprovalOnFailure:
 		change.Decline = automatic
 	}
 
-	return change, added, nil
+	return change, nil
+}
+
+// approvedSinceRevoke reports whether the request was approved after its grant was revoked
+func approvedSinceRevoke(request *generated.TrustCenterNDARequest, grant *generated.AccessGrant) bool {
+	// approved_at has whole second precision
+	return request.ApprovedAt != nil && grant.RevokedAt != nil && time.Time(*request.ApprovedAt).After(*grant.RevokedAt)
+}
+
+// activateApprovedAccessGrant activates the grant of a request a user approved
+func activateApprovedAccessGrant(ctx context.Context, client *generated.Client, grantID string) (*generated.AccessGrant, error) {
+	grant, err := client.AccessGrant.UpdateOneID(grantID).SetStatus(enums.AccessGrantStatusActive).Save(ctx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to activate access grant of approved access request")
+
+		return nil, err
+	}
+
+	return grant, nil
 }
 
 // accessRequestExcluded reports whether approval rules exclude the requester from auto approval
@@ -392,7 +418,7 @@ func notifyAccessGrantApprovers(ctx context.Context, client *generated.Client, r
 		return nil
 	}
 
-	allowed, err := rt.AllowN(ctx, "accessgrant:approval:"+grant.ID, 1, 1, ndaNotificationCooldown)
+	allowed, err := rt.AllowN(ctx, accessGrantApprovalKeyPrefix+grant.ID, 1, 1, ndaNotificationCooldown)
 	if err != nil || !allowed {
 		return err
 	}
@@ -414,6 +440,8 @@ func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 		Where(accessgrantdocument.TrustCenterDocIDIn(docIDs...)).
 		Count(ctx)
 	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to count access grant documents to decide")
+
 		return nil, err
 	}
 
@@ -425,6 +453,8 @@ func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 
 	before, err := grant.QueryAccessGrantDocuments().Where(active).Count(ctx)
 	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to count active access grant documents")
+
 		return nil, err
 	}
 
@@ -434,16 +464,22 @@ func UpdateAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 	}
 
 	if err := grant.Update().Exec(contextx.With(ctx, change)); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to decide access grant documents")
+
 		return nil, err
 	}
 
 	grant, err = client.AccessGrant.Get(ctx, grant.ID)
 	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load decided access grant")
+
 		return nil, err
 	}
 
 	after, err := grant.QueryAccessGrantDocuments().Where(active).Count(ctx)
 	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to count active access grant documents")
+
 		return nil, err
 	}
 

@@ -10,6 +10,7 @@ import (
 	"github.com/samber/lo"
 	"github.com/theopenlane/entx"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/logx"
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
@@ -113,8 +114,14 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 
 	// the owning organization comes from the trust center
 	tc, found, err := entityops.LoadEntity(entx.SkipSoftDelete(auth.WithInternalReadCrossOrgContext(ctx)), event.TrustCenterID, client.TrustCenter.Get)
-	if err != nil || !found {
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load trust center of access event")
+
 		return err
+	}
+
+	if !found {
+		return nil
 	}
 
 	ownerCtx := auth.WithOrgInternalCaller(ctx, tc.OwnerID)
@@ -145,6 +152,8 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 			Select(oauthtoken.FieldAccessGrantID).
 			String(ownerCtx)
 		if err != nil && !generated.IsNotFound(err) {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant of access event token")
+
 			return err
 		}
 	}
@@ -154,6 +163,8 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 			return client.AccessGrant.Query().Where(accessgrant.ID(id), accessgrant.TrustCenterID(event.TrustCenterID)).Only(ctx)
 		})
 		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant of access event")
+
 			return err
 		}
 
@@ -170,7 +181,11 @@ func recordAccessEvent(ctx context.Context, client *generated.Client, event acce
 		return fmt.Errorf("%w: %w", ErrAccessEventInvalid, err)
 	}
 
-	_, _, _, err = entityops.SchemaAccessEvent.PersistIngest(ownerCtx, client, nil, payload)
+	if _, _, _, err = entityops.SchemaAccessEvent.PersistIngest(ownerCtx, client, nil, payload); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to store access event")
 
-	return err
+		return err
+	}
+
+	return nil
 }

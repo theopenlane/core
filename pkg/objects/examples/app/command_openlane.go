@@ -133,8 +133,8 @@ func runOpenlane(ctx context.Context, out io.Writer, cfg openlaneConfig) error {
 				if fileID == "" {
 					fileID = edge.Node.ID
 				}
-				if edge.Node.PresignedURL != nil && *edge.Node.PresignedURL != "" {
-					fmt.Fprintf(out, "      Presigned URL: %s\n", *edge.Node.PresignedURL)
+				if edge.Node.DownloadURL != nil && *edge.Node.DownloadURL != "" {
+					fmt.Fprintf(out, "      Presigned URL: %s\n", *edge.Node.DownloadURL)
 				}
 			}
 		}

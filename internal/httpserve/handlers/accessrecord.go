@@ -23,6 +23,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/core/v2/internal/trustcenterurl"
 	"github.com/theopenlane/core/v2/pkg/federaldomains"
+	"github.com/theopenlane/core/v2/pkg/shortlinks"
 	"github.com/theopenlane/core/v2/pkg/ssoutils"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
@@ -116,11 +117,12 @@ func (h *Handler) sendAccessRecordLink(ctx context.Context, ownerID, trustCenter
 
 	duration := h.DBClient.TokenManager.Config().TrustCenterNDARequestAccessDuration
 
-	result, err := urlx.GenerateAnonTokenURL(ctx, h.DBClient.TokenManager, nil, *baseURL, urlx.AnonTokenRequest{
+	result, err := urlx.GenerateAnonTokenURL(ctx, h.DBClient.TokenManager, h.DBClient.Shortlinks, *baseURL, urlx.AnonTokenRequest{
 		Prefix:    authmanager.AnonAccessRecordJWTPrefix,
 		SubjectID: address,
 		OrgID:     ownerID,
 		Email:     address,
+		Purpose:   shortlinks.PurposeTrustCenterAccessRecord,
 		Duration:  duration,
 		ExtraClaims: func(c *tokens.Claims) {
 			c.TrustCenterID = trustCenterID

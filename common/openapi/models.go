@@ -2431,6 +2431,19 @@ type AccessGrantTokenReply struct {
 	ExpiresAt time.Time `json:"expires_at"`
 }
 
+// ExampleResponse returns an example AccessGrantTokenReply for OpenAPI documentation
+func (r *AccessGrantTokenReply) ExampleResponse() any {
+	return ExampleAccessGrantTokenReply
+}
+
+// ExampleAccessGrantTokenReply is an example access grant API token for OpenAPI documentation
+var ExampleAccessGrantTokenReply = AccessGrantTokenReply{
+	Reply:       rout.Reply{Success: true},
+	AccessToken: "tola_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0",
+	TokenType:   "Bearer",
+	ExpiresAt:   exampleTime(365 * 24 * time.Hour), //nolint:mnd
+}
+
 // AccessRecordRequest asks for a link to the requester access record
 type AccessRecordRequest struct {
 	// Email is the address the link is sent to
@@ -2452,6 +2465,17 @@ type AccessRecordRequestReply struct {
 	rout.Reply
 	// Message is the message value
 	Message string `json:"message"`
+}
+
+// ExampleResponse returns an example AccessRecordRequestReply for OpenAPI documentation
+func (r *AccessRecordRequestReply) ExampleResponse() any {
+	return ExampleAccessRecordRequestReply
+}
+
+// ExampleAccessRecordRequestReply is an example reply to an access record request for OpenAPI documentation
+var ExampleAccessRecordRequestReply = AccessRecordRequestReply{
+	Reply:   rout.Reply{Success: true},
+	Message: "If this trust center holds a record of access for the email address, a link to download it has been sent",
 }
 
 // AccessRecordEvent is one access served to the record owner
@@ -2488,6 +2512,32 @@ type AccessRecordReply struct {
 	Since time.Time `json:"since"`
 	// Events are the accesses in that period
 	Events []AccessRecordEvent `json:"events"`
+}
+
+// ExampleResponse returns an example AccessRecordReply for OpenAPI documentation
+func (r *AccessRecordReply) ExampleResponse() any {
+	return ExampleAccessRecordReply
+}
+
+// ExampleAccessRecordReply is an example access record for OpenAPI documentation
+var ExampleAccessRecordReply = AccessRecordReply{
+	Reply:         rout.Reply{Success: true},
+	Email:         "jsnow@example.gov",
+	TrustCenterID: exampleULID("trust_center"),
+	Since:         exampleTime(-180 * 24 * time.Hour), //nolint:mnd
+	Events: []AccessRecordEvent{
+		{
+			OccurredAt:   exampleTime(-time.Hour),
+			Action:       "DOWNLOAD",
+			ResourceType: "document",
+			ResourceID:   exampleULID("trust_center_doc"),
+			ResourcePath: "/api/documents/" + exampleULID("trust_center_doc") + "/download",
+			FileID:       exampleULID("file"),
+			Host:         "trust.example.com",
+			IPAddress:    "203.0.113.7",
+			UserAgent:    "curl/8.7.1",
+		},
+	},
 }
 
 // AssessmentLogo returns the logo setting configuration for an org

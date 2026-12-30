@@ -86,8 +86,6 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 		expectedErr            string
 		expectedStatus         enums.TrustCenterNDARequestStatus
 		expectEmailSent        string
-		confirmedStatus        enums.TrustCenterNDARequestStatus
-		confirmedEmail         string
 		setStatus              *enums.TrustCenterNDARequestStatus
 		setEmptyStatus         bool
 		expectedSecondaryEmail string
@@ -111,14 +109,12 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 			expectedSecondaryEmail: authEmail,
 		},
 		{
-			name:                   "happy path - approval required, status should be NEEDS_APPROVAL once the link is opened, set to approved",
+			name:                   "happy path - approval required, status should be NEEDS_APPROVAL, set to approved",
 			input:                  emailApprovedRequest,
 			client:                 suite.Client.API,
 			ctx:                    tcOrg2.Owner.UserCtx,
-			expectedStatus:         enums.TrustCenterNDARequestStatusRequested,
-			expectEmailSent:        ndaEmail,
-			confirmedStatus:        enums.TrustCenterNDARequestStatusNeedsApproval,
-			confirmedEmail:         approvalEmail, // approvers notified the request is pending approval
+			expectedStatus:         enums.TrustCenterNDARequestStatusNeedsApproval,
+			expectEmailSent:        approvalEmail, // approvers notified the request is pending approval
 			setStatus:              &enums.TrustCenterNDARequestStatusApproved,
 			expectedSecondaryEmail: ndaEmail, // should get nda email
 		},
@@ -142,14 +138,12 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 
 		},
 		{
-			name:                   "happy path - approval required, status should be NEEDS_APPROVAL once the link is opened, set to declined for next test",
+			name:                   "happy path - approval required, status should be NEEDS_APPROVAL, set to declined for next test",
 			input:                  emailDeclinedRequest,
 			client:                 suite.Client.API,
 			ctx:                    tcOrg2.Owner.UserCtx,
-			expectedStatus:         enums.TrustCenterNDARequestStatusRequested,
-			expectEmailSent:        ndaEmail,
-			confirmedStatus:        enums.TrustCenterNDARequestStatusNeedsApproval,
-			confirmedEmail:         approvalEmail, // approvers notified the request is pending approval
+			expectedStatus:         enums.TrustCenterNDARequestStatusNeedsApproval,
+			expectEmailSent:        approvalEmail, // approvers notified the request is pending approval
 			setStatus:              &enums.TrustCenterNDARequestStatusDeclined,
 			expectedSecondaryEmail: "",
 		},
@@ -266,22 +260,6 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 			} else {
 				msgs := mockEmailSender().Messages()
 				assert.Assert(t, len(msgs) == 0, "expected no emails, got %d", len(msgs))
-			}
-
-			if tc.confirmedStatus != "" {
-				mockEmailSender().Reset()
-
-				th.ConfirmAccessRequest(tc.ctx, t, trustCenterWithApproval.ID, trustCenterWithApproval.OwnerID, tc.input.Email)
-
-				waitForEvents()
-
-				request, err := suite.Client.API.GetTrustCenterNDARequestByID(tc.ctx, resp.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
-				assert.NilError(t, err)
-				assert.Equal(t, tc.confirmedStatus, *request.TrustCenterNDARequest.Status)
-
-				msgs := mockEmailSender().Messages()
-				assert.Assert(t, len(msgs) == 1, "expected 1 email, got %d", len(msgs))
-				assert.Assert(t, strings.Contains(msgs[0].Subject, tc.confirmedEmail), "expected email containing '%s' to be sent", tc.confirmedEmail)
 			}
 
 			if tc.setStatus != nil || tc.setEmptyStatus {
@@ -506,12 +484,7 @@ func TestMutationTrustCenterNDARequestApprovalEmailsUseConfiguredGroup(t *testin
 	assert.NilError(t, err)
 	assert.Equal(t, enums.TrustCenterNDARequestStatusRequested, *req.CreateTrustCenterNDARequest.TrustCenterNDARequest.Status)
 
-	waitForEvents()
-	mockEmailSender().Reset()
-
-	// approvers are notified once the requester opens the link sent to their address
-	th.ConfirmAccessRequest(trustcenterOrg.Owner.UserCtx, t, trustCenter.ID, trustCenter.OwnerID, req.CreateTrustCenterNDARequest.TrustCenterNDARequest.Email)
-
+	// approvers are notified when the request is made
 	waitForEvents()
 
 	request, err := suite.Client.API.GetTrustCenterNDARequestByID(trustcenterOrg.Owner.UserCtx, req.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
@@ -562,12 +535,7 @@ func TestMutationTrustCenterNDARequestApprovalEmailsFallBackToApproverRoles(t *t
 	assert.NilError(t, err)
 	assert.Equal(t, enums.TrustCenterNDARequestStatusRequested, *req.CreateTrustCenterNDARequest.TrustCenterNDARequest.Status)
 
-	waitForEvents()
-	mockEmailSender().Reset()
-
-	// approvers are notified once the requester opens the link sent to their address
-	th.ConfirmAccessRequest(trustcenterOrg.Owner.UserCtx, t, trustCenter.ID, trustCenter.OwnerID, req.CreateTrustCenterNDARequest.TrustCenterNDARequest.Email)
-
+	// approvers are notified when the request is made
 	waitForEvents()
 
 	request, err := suite.Client.API.GetTrustCenterNDARequestByID(trustcenterOrg.Owner.UserCtx, req.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
