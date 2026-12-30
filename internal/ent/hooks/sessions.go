@@ -26,8 +26,9 @@ func sessionOrgAfterDelete(ctx context.Context, client *generated.Client, orgID 
 		return "", err
 	}
 
+	// not found means the user only reaches the organization through a parent, so its requirements cannot be checked
 	allowed, err := canIssueSession(ctx, client, orgID, userID)
-	if err != nil {
+	if err != nil && !generated.IsNotFound(err) {
 		return "", err
 	}
 

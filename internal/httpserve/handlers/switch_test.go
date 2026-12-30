@@ -325,12 +325,14 @@ func TestDeleteOrganizationSessionEnforcement(t *testing.T) {
 		tfaRequired     bool
 		tfaEnabled      bool
 		ssoExempt       bool
+		noMembership    bool
 		expectedDefault bool
 	}{
 		{name: "sso required"},
 		{name: "sso required, exempt member", ssoExempt: true, expectedDefault: true},
 		{name: "tfa required, not set up", tfaRequired: true},
 		{name: "tfa required, set up", tfaRequired: true, tfaEnabled: true, expectedDefault: true},
+		{name: "not a direct member", noMembership: true},
 	}
 
 	for _, tc := range tests {
@@ -355,12 +357,14 @@ func TestDeleteOrganizationSessionEnforcement(t *testing.T) {
 			setupCtx := auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(member.ID, defaultOrgID))
 			setupCtx = ent.NewContext(setupCtx, suite.db)
 
-			assert.NilError(t, suite.db.OrgMembership.Create().SetInput(ent.CreateOrgMembershipInput{
-				OrganizationID: defaultOrgID,
-				UserID:         member.ID,
-				Role:           &enums.RoleMember,
-				SSOExempt:      &tc.ssoExempt,
-			}).Exec(setupCtx))
+			if !tc.noMembership {
+				assert.NilError(t, suite.db.OrgMembership.Create().SetInput(ent.CreateOrgMembershipInput{
+					OrganizationID: defaultOrgID,
+					UserID:         member.ID,
+					Role:           &enums.RoleMember,
+					SSOExempt:      &tc.ssoExempt,
+				}).Exec(setupCtx))
+			}
 
 			assert.NilError(t, suite.db.UserSetting.UpdateOneID(member.UserInfo.Edges.Setting.ID).
 				SetDefaultOrgID(defaultOrgID).
