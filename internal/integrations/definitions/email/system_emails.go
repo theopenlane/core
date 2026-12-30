@@ -40,7 +40,7 @@ const (
 const ndaApprovalRequestPath = "/trust-center/NDAs"
 
 // JoinRequestPath is the console path where pending requests to join are reviewed
-const JoinRequestPath = "/user-management/members"
+const JoinRequestPath = "/user-management/members?tab=invites"
 
 // billingPath is the console route where an organization adds a payment method
 const billingPath = "/organization-settings/billing"
