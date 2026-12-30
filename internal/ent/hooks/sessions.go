@@ -66,7 +66,7 @@ func canIssueSession(ctx context.Context, client *generated.Client, orgID, userI
 			usersetting.UserID(userID),
 			usersetting.IsTfaEnabled(true),
 		).
-		Exist(auth.WithInternalReadContext(ctx))
+		Exist(ctx)
 }
 
 // updateUserAuthSession updates the user session with the new org ID
