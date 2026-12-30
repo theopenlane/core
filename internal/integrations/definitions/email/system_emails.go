@@ -39,6 +39,9 @@ const (
 // ndaApprovalRequestPath is the console path where an approver reviews pending NDA requests
 const ndaApprovalRequestPath = "/trust-center/NDAs"
 
+// JoinRequestPath is the console path where pending requests to join are reviewed
+const JoinRequestPath = "/user-management/members"
+
 // billingPath is the console route where an organization adds a payment method
 const billingPath = "/organization-settings/billing"
 
@@ -145,6 +148,19 @@ type InviteJoinedRequest struct {
 	OrgID string `json:"org_id,omitempty" jsonschema:"description=Identifier of the joined organization"`
 	// GetStartedURL is the console link the button points at
 	GetStartedURL string `json:"getStartedURL,omitempty" jsonschema:"description=Console link the button points at"`
+}
+
+// JoinRequestEmail is the input for notifying an organization's admins that a user asked to join
+type JoinRequestEmail struct {
+	RecipientInfo
+	// OrgName is the organization the user asked to join
+	OrgName string `json:"org_name" jsonschema:"required,description=Organization name"`
+	// OrgID identifies the organization the user asked to join
+	OrgID string `json:"org_id,omitempty" jsonschema:"description=Identifier of the organization"`
+	// RequesterEmail is the email address of the user asking to join
+	RequesterEmail string `json:"requester_email" jsonschema:"required,description=Email address of the requester"`
+	// ReviewURL is the console review link the button points at
+	ReviewURL string `json:"reviewURL,omitempty" jsonschema:"description=Review link the button points at"`
 }
 
 // PasswordResetEmailRequest is the input for the password reset request operation
@@ -305,6 +321,7 @@ var (
 	WelcomeOp              = types.OperationPayloadOf[WelcomeRequest]()
 	InviteOp               = types.OperationPayloadOf[InviteRequest]()
 	InviteJoinedOp         = types.OperationPayloadOf[InviteJoinedRequest]()
+	JoinRequestOp          = types.OperationPayloadOf[JoinRequestEmail]()
 	ResetRequestOp         = types.OperationPayloadOf[PasswordResetEmailRequest]() //nolint:revive
 	ResetSuccessOp         = types.OperationPayloadOf[PasswordResetSuccessRequest]()
 	SubscribeOp            = types.OperationPayloadOf[SubscribeRequest]()
@@ -461,6 +478,48 @@ var _ = RegisterEmailOperation(Operation[InviteJoinedRequest]{
 	},
 	Config: func(cfg RuntimeEmailConfig, _ InviteJoinedRequest) RuntimeEmailConfig {
 		return applyCalloutBranding(cfg)
+	},
+})
+
+var _ = RegisterEmailOperation(Operation[JoinRequestEmail]{
+	Op: JoinRequestOp, Theme: baseTheme,
+	Description: "System email notifying an organization's admins that a user asked to join",
+	Subject: func(cfg RuntimeEmailConfig, req JoinRequestEmail) string {
+		return "Request to join " + req.OrgName + " on " + cfg.CompanyName
+	},
+	PreHook: func(ctx context.Context, req types.OperationRequest, cfg RuntimeEmailConfig, input *JoinRequestEmail) error {
+		if input.ReviewURL != "" {
+			return nil
+		}
+
+		input.ReviewURL = trackingLink(ctx, req, cfg.ProductURL+JoinRequestPath, shortlinks.Metadata{Purpose: shortlinks.PurposeOrgJoinRequest, OrganizationID: input.OrgID, RecipientEmail: linkRecipient(input.RecipientInfo)}, "")
+
+		return nil
+	},
+	Build: func(cfg RuntimeEmailConfig, req JoinRequestEmail) render.ContentBody {
+		return render.ContentBody{
+			Preheader: req.RequesterEmail + " asked to join " + req.OrgName,
+			Header:    defaultHeader(cfg),
+			Title:     "Request to join " + req.OrgName,
+			Intros: render.IntrosBlock{
+				Paragraphs: []string{
+					req.RequesterEmail + " has a verified email address on one of your allowed domains and asked to join your organization.",
+					"No one is added until the request is approved. If you do not recognize this person, decline the request.",
+				},
+			},
+			Dictionary: render.Dictionary{
+				Cells: []render.Cell{
+					{Key: "Organization", Value: req.OrgName},
+					{Key: "Requester", Value: req.RequesterEmail},
+				},
+			},
+			Actions: []render.Action{{
+				Button: render.Button{Text: "Review Request", Link: cmp.Or(req.ReviewURL, cfg.ProductURL+JoinRequestPath)},
+			}},
+		}
+	},
+	Config: func(cfg RuntimeEmailConfig, _ JoinRequestEmail) RuntimeEmailConfig {
+		return applySystemBranding(cfg)
 	},
 })
 

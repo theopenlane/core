@@ -100,7 +100,7 @@ func (h *Handler) LoginHandler(ctx echo.Context) error {
 		return h.startTFAEnrollment(ctx, user, pendingRequest)
 	}
 
-	authData, err := h.generateAuthSession(ctx, user, false, "")
+	authData, err := h.generateAuthSession(ctx, user, false, "", "")
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
@@ -117,7 +117,7 @@ func (h *Handler) LoginHandler(ctx echo.Context) error {
 // startTFAEnrollment issues an enrollment-only session when the organization enforces two factor authentication
 // and the user has not enrolled yet
 func (h *Handler) startTFAEnrollment(ctx echo.Context, user *ent.User, pendingRequest tfaAuthenticationRequest) error {
-	authData, err := h.generateAuthSession(ctx, user, true, pendingRequest.OrganizationID)
+	authData, err := h.generateAuthSession(ctx, user, true, pendingRequest.OrganizationID, pendingRequest.SSOOrganizationID)
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
@@ -150,9 +150,9 @@ func (h *Handler) startTFAEnrollment(ctx echo.Context, user *ent.User, pendingRe
 
 // generateAuthSession mints the session for the user. if the orgID is provided, the session is scoped there else it
 // uses the default organization of the user. enrollment-only when tfaEnrollmentRequired is set
-func (h *Handler) generateAuthSession(ctx echo.Context, user *ent.User, tfaEnrollmentRequired bool, orgID string) (*models.AuthData, error) {
+func (h *Handler) generateAuthSession(ctx echo.Context, user *ent.User, tfaEnrollmentRequired bool, orgID, ssoOrgID string) (*models.AuthData, error) {
 	reqCtx := ctx.Request().Context()
-	userCtx := setAuthenticatedContext(reqCtx, user)
+	userCtx := auth.WithCallerSSOOrganization(setAuthenticatedContext(reqCtx, user), ssoOrgID)
 
 	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(userCtx, ctx.Response().Writer, user, orgID, tfaEnrollmentRequired)
 	if err != nil {

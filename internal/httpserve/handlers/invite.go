@@ -54,8 +54,16 @@ func (h *Handler) OrganizationInviteAccept(ctx echo.Context) error {
 	reqCtx := ctx.Request().Context()
 
 	// accepting an invite mints a new session, so only a user signed in with their own session can accept
-	if _, ok := auth.InteractiveUserCallerFromContext(reqCtx); !ok {
+	caller, ok := auth.InteractiveUserCallerFromContext(reqCtx)
+	if !ok {
 		return h.Unauthorized(ctx, ErrAuthenticationRequired)
+	}
+
+	if caller.SSOOrganizationID != "" {
+		return h.Success(ctx, &models.InviteResponse{
+			Success:    true,
+			NeedsLogin: true,
+		})
 	}
 
 	// get the authenticated user from the context
@@ -139,6 +147,10 @@ func (h *Handler) processInvitation(ctx echo.Context, invitationToken, userEmail
 		logx.FromContext(reqCtx).Error().Err(err).Msg("error retrieving invite token")
 
 		return nil, nil, nil, err
+	}
+
+	if invitedUser.JoinRequest {
+		return nil, nil, nil, ErrNotFound
 	}
 
 	// check if we already have an authenticated caller in the context (from registration flow)

@@ -44,6 +44,15 @@ func TestUpdateUserAuthSessionSkipsNonInteractiveCallers(t *testing.T) {
 				Impersonation:      &auth.ImpersonationContext{ImpersonatorID: ulids.New().String(), TargetUserID: userID},
 			},
 		},
+		{
+			name: "sso session",
+			caller: &auth.Caller{
+				SubjectID:          userID,
+				OrganizationID:     orgID,
+				AuthenticationType: auth.JWTAuthentication,
+				SSOOrganizationID:  orgID,
+			},
+		},
 	}
 
 	for _, tc := range tests {

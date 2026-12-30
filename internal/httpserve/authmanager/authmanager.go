@@ -159,6 +159,11 @@ func createClaimsWithOrg(ctx context.Context, u *generated.User, targetOrgID str
 
 // createTokenPair creates a new token pair for the user and the target organization id (or default org if none provided)
 func (a *Client) createTokenPair(ctx context.Context, user *generated.User, targetOrgID string, tfaEnrollmentRequired bool) (*models.AuthData, error) {
+	ssoOrgID, ssoRestricted := auth.SSOOrganizationIDFromContext(ctx)
+	if ssoRestricted && targetOrgID != ssoOrgID {
+		return nil, auth.ErrSSOSessionRestricted
+	}
+
 	newTarget, err := a.authCheck(ctx, user, targetOrgID)
 	if err != nil {
 		if targetOrgID != "" {
@@ -173,6 +178,7 @@ func (a *Client) createTokenPair(ctx context.Context, user *generated.User, targ
 	// create new claims for the user
 	newClaims := createClaimsWithOrg(ctx, user, targetOrgID)
 	newClaims.TFAEnrollmentRequired = tfaEnrollmentRequired
+	newClaims.SSOOrgID = ssoOrgID
 
 	// create a new token pair for the user
 	access, refresh, err := a.db.TokenManager.CreateTokenPair(newClaims)

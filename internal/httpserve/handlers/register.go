@@ -101,6 +101,12 @@ func (h *Handler) RegisterHandler(ctx echo.Context) error {
 
 			return h.BadRequest(ctx, ErrUnableToVerifyEmail)
 		}
+
+		if err := h.notifyJoinableOrganizations(userCtx, meowuser); err != nil {
+			logx.FromContext(reqCtx).Error().Err(err).Str("email", input.Email).Msg("unable to notify user of organizations accepting requests to join")
+
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
 	}
 
 	out := &models.RegisterResponse{

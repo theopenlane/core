@@ -54,6 +54,12 @@ const (
 	FieldOwnershipTransfer = "ownership_transfer"
 	// FieldSSOExempt holds the string denoting the sso_exempt field in the database.
 	FieldSSOExempt = "sso_exempt"
+	// FieldJoinRequest holds the string denoting the join_request field in the database.
+	FieldJoinRequest = "join_request"
+	// FieldApprovedBy holds the string denoting the approved_by field in the database.
+	FieldApprovedBy = "approved_by"
+	// FieldApprovedAt holds the string denoting the approved_at field in the database.
+	FieldApprovedAt = "approved_at"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
 	EdgeOwner = "owner"
 	// EdgeEvents holds the string denoting the events edge name in mutations.
@@ -102,6 +108,9 @@ var Columns = []string{
 	FieldSecret,
 	FieldOwnershipTransfer,
 	FieldSSOExempt,
+	FieldJoinRequest,
+	FieldApprovedBy,
+	FieldApprovedAt,
 }
 
 var (
@@ -156,6 +165,8 @@ var (
 	DefaultOwnershipTransfer bool
 	// DefaultSSOExempt holds the default value on creation for the "sso_exempt" field.
 	DefaultSSOExempt bool
+	// DefaultJoinRequest holds the default value on creation for the "join_request" field.
+	DefaultJoinRequest bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -165,7 +176,7 @@ const DefaultStatus enums.InviteStatus = "INVITATION_SENT"
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s enums.InviteStatus) error {
 	switch s.String() {
-	case "INVITATION_SENT", "APPROVAL_REQUIRED", "INVITATION_ACCEPTED", "INVITATION_EXPIRED":
+	case "INVITATION_SENT", "APPROVAL_REQUIRED", "INVITATION_ACCEPTED", "INVITATION_EXPIRED", "INVITATION_DECLINED":
 		return nil
 	default:
 		return fmt.Errorf("invite: invalid enum value for status field: %q", s)
@@ -275,6 +286,21 @@ func ByOwnershipTransfer(opts ...sql.OrderTermOption) OrderOption {
 // BySSOExempt orders the results by the sso_exempt field.
 func BySSOExempt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldSSOExempt, opts...).ToFunc()
+}
+
+// ByJoinRequest orders the results by the join_request field.
+func ByJoinRequest(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldJoinRequest, opts...).ToFunc()
+}
+
+// ByApprovedBy orders the results by the approved_by field.
+func ByApprovedBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldApprovedBy, opts...).ToFunc()
+}
+
+// ByApprovedAt orders the results by the approved_at field.
+func ByApprovedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldApprovedAt, opts...).ToFunc()
 }
 
 // ByOwnerField orders the results by owner field.

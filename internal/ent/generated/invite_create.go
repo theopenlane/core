@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
@@ -252,6 +253,48 @@ func (_c *InviteCreate) SetNillableSSOExempt(v *bool) *InviteCreate {
 	return _c
 }
 
+// SetJoinRequest sets the "join_request" field.
+func (_c *InviteCreate) SetJoinRequest(v bool) *InviteCreate {
+	_c.mutation.SetJoinRequest(v)
+	return _c
+}
+
+// SetNillableJoinRequest sets the "join_request" field if the given value is not nil.
+func (_c *InviteCreate) SetNillableJoinRequest(v *bool) *InviteCreate {
+	if v != nil {
+		_c.SetJoinRequest(*v)
+	}
+	return _c
+}
+
+// SetApprovedBy sets the "approved_by" field.
+func (_c *InviteCreate) SetApprovedBy(v string) *InviteCreate {
+	_c.mutation.SetApprovedBy(v)
+	return _c
+}
+
+// SetNillableApprovedBy sets the "approved_by" field if the given value is not nil.
+func (_c *InviteCreate) SetNillableApprovedBy(v *string) *InviteCreate {
+	if v != nil {
+		_c.SetApprovedBy(*v)
+	}
+	return _c
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (_c *InviteCreate) SetApprovedAt(v models.DateTime) *InviteCreate {
+	_c.mutation.SetApprovedAt(v)
+	return _c
+}
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (_c *InviteCreate) SetNillableApprovedAt(v *models.DateTime) *InviteCreate {
+	if v != nil {
+		_c.SetApprovedAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *InviteCreate) SetID(v string) *InviteCreate {
 	_c.mutation.SetID(v)
@@ -378,6 +421,10 @@ func (_c *InviteCreate) defaults() error {
 	if _, ok := _c.mutation.SSOExempt(); !ok {
 		v := invite.DefaultSSOExempt
 		_c.mutation.SetSSOExempt(v)
+	}
+	if _, ok := _c.mutation.JoinRequest(); !ok {
+		v := invite.DefaultJoinRequest
+		_c.mutation.SetJoinRequest(v)
 	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if invite.DefaultID == nil {
@@ -546,6 +593,18 @@ func (_c *InviteCreate) createSpec() (*Invite, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.SSOExempt(); ok {
 		_spec.SetField(invite.FieldSSOExempt, field.TypeBool, value)
 		_node.SSOExempt = value
+	}
+	if value, ok := _c.mutation.JoinRequest(); ok {
+		_spec.SetField(invite.FieldJoinRequest, field.TypeBool, value)
+		_node.JoinRequest = value
+	}
+	if value, ok := _c.mutation.ApprovedBy(); ok {
+		_spec.SetField(invite.FieldApprovedBy, field.TypeString, value)
+		_node.ApprovedBy = &value
+	}
+	if value, ok := _c.mutation.ApprovedAt(); ok {
+		_spec.SetField(invite.FieldApprovedAt, field.TypeTime, value)
+		_node.ApprovedAt = &value
 	}
 	if nodes := _c.mutation.OwnerIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{

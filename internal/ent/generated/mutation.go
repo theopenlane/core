@@ -149922,6 +149922,9 @@ type InviteMutation struct {
 	secret                  *[]byte
 	ownership_transfer      *bool
 	sso_exempt              *bool
+	join_request            *bool
+	approved_by             *string
+	approved_at             *models.DateTime
 	clearedFields           map[string]struct{}
 	owner                   *string
 	clearedowner            bool
@@ -150864,6 +150867,153 @@ func (m *InviteMutation) ResetSSOExempt() {
 	delete(m.clearedFields, invite.FieldSSOExempt)
 }
 
+// SetJoinRequest sets the "join_request" field.
+func (m *InviteMutation) SetJoinRequest(b bool) {
+	m.join_request = &b
+}
+
+// JoinRequest returns the value of the "join_request" field in the mutation.
+func (m *InviteMutation) JoinRequest() (r bool, exists bool) {
+	v := m.join_request
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldJoinRequest returns the old "join_request" field's value of the Invite entity.
+// If the Invite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteMutation) OldJoinRequest(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldJoinRequest is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldJoinRequest requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldJoinRequest: %w", err)
+	}
+	return oldValue.JoinRequest, nil
+}
+
+// ClearJoinRequest clears the value of the "join_request" field.
+func (m *InviteMutation) ClearJoinRequest() {
+	m.join_request = nil
+	m.clearedFields[invite.FieldJoinRequest] = struct{}{}
+}
+
+// JoinRequestCleared returns if the "join_request" field was cleared in this mutation.
+func (m *InviteMutation) JoinRequestCleared() bool {
+	_, ok := m.clearedFields[invite.FieldJoinRequest]
+	return ok
+}
+
+// ResetJoinRequest resets all changes to the "join_request" field.
+func (m *InviteMutation) ResetJoinRequest() {
+	m.join_request = nil
+	delete(m.clearedFields, invite.FieldJoinRequest)
+}
+
+// SetApprovedBy sets the "approved_by" field.
+func (m *InviteMutation) SetApprovedBy(s string) {
+	m.approved_by = &s
+}
+
+// ApprovedBy returns the value of the "approved_by" field in the mutation.
+func (m *InviteMutation) ApprovedBy() (r string, exists bool) {
+	v := m.approved_by
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedBy returns the old "approved_by" field's value of the Invite entity.
+// If the Invite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteMutation) OldApprovedBy(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedBy: %w", err)
+	}
+	return oldValue.ApprovedBy, nil
+}
+
+// ClearApprovedBy clears the value of the "approved_by" field.
+func (m *InviteMutation) ClearApprovedBy() {
+	m.approved_by = nil
+	m.clearedFields[invite.FieldApprovedBy] = struct{}{}
+}
+
+// ApprovedByCleared returns if the "approved_by" field was cleared in this mutation.
+func (m *InviteMutation) ApprovedByCleared() bool {
+	_, ok := m.clearedFields[invite.FieldApprovedBy]
+	return ok
+}
+
+// ResetApprovedBy resets all changes to the "approved_by" field.
+func (m *InviteMutation) ResetApprovedBy() {
+	m.approved_by = nil
+	delete(m.clearedFields, invite.FieldApprovedBy)
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (m *InviteMutation) SetApprovedAt(mt models.DateTime) {
+	m.approved_at = &mt
+}
+
+// ApprovedAt returns the value of the "approved_at" field in the mutation.
+func (m *InviteMutation) ApprovedAt() (r models.DateTime, exists bool) {
+	v := m.approved_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldApprovedAt returns the old "approved_at" field's value of the Invite entity.
+// If the Invite object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *InviteMutation) OldApprovedAt(ctx context.Context) (v *models.DateTime, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldApprovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldApprovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldApprovedAt: %w", err)
+	}
+	return oldValue.ApprovedAt, nil
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (m *InviteMutation) ClearApprovedAt() {
+	m.approved_at = nil
+	m.clearedFields[invite.FieldApprovedAt] = struct{}{}
+}
+
+// ApprovedAtCleared returns if the "approved_at" field was cleared in this mutation.
+func (m *InviteMutation) ApprovedAtCleared() bool {
+	_, ok := m.clearedFields[invite.FieldApprovedAt]
+	return ok
+}
+
+// ResetApprovedAt resets all changes to the "approved_at" field.
+func (m *InviteMutation) ResetApprovedAt() {
+	m.approved_at = nil
+	delete(m.clearedFields, invite.FieldApprovedAt)
+}
+
 // ClearOwner clears the "owner" edge to the Organization entity.
 func (m *InviteMutation) ClearOwner() {
 	m.clearedowner = true
@@ -151033,7 +151183,7 @@ func (m *InviteMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *InviteMutation) Fields() []string {
-	fields := make([]string, 0, 18)
+	fields := make([]string, 0, 21)
 	if m.created_at != nil {
 		fields = append(fields, invite.FieldCreatedAt)
 	}
@@ -151088,6 +151238,15 @@ func (m *InviteMutation) Fields() []string {
 	if m.sso_exempt != nil {
 		fields = append(fields, invite.FieldSSOExempt)
 	}
+	if m.join_request != nil {
+		fields = append(fields, invite.FieldJoinRequest)
+	}
+	if m.approved_by != nil {
+		fields = append(fields, invite.FieldApprovedBy)
+	}
+	if m.approved_at != nil {
+		fields = append(fields, invite.FieldApprovedAt)
+	}
 	return fields
 }
 
@@ -151132,6 +151291,12 @@ func (m *InviteMutation) Field(name string) (ent.Value, bool) {
 		return m.OwnershipTransfer()
 	case invite.FieldSSOExempt:
 		return m.SSOExempt()
+	case invite.FieldJoinRequest:
+		return m.JoinRequest()
+	case invite.FieldApprovedBy:
+		return m.ApprovedBy()
+	case invite.FieldApprovedAt:
+		return m.ApprovedAt()
 	}
 	return nil, false
 }
@@ -151177,6 +151342,12 @@ func (m *InviteMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldOwnershipTransfer(ctx)
 	case invite.FieldSSOExempt:
 		return m.OldSSOExempt(ctx)
+	case invite.FieldJoinRequest:
+		return m.OldJoinRequest(ctx)
+	case invite.FieldApprovedBy:
+		return m.OldApprovedBy(ctx)
+	case invite.FieldApprovedAt:
+		return m.OldApprovedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Invite field %s", name)
 }
@@ -151312,6 +151483,27 @@ func (m *InviteMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetSSOExempt(v)
 		return nil
+	case invite.FieldJoinRequest:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetJoinRequest(v)
+		return nil
+	case invite.FieldApprovedBy:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedBy(v)
+		return nil
+	case invite.FieldApprovedAt:
+		v, ok := value.(models.DateTime)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetApprovedAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Invite field %s", name)
 }
@@ -151393,6 +151585,15 @@ func (m *InviteMutation) ClearedFields() []string {
 	if m.FieldCleared(invite.FieldSSOExempt) {
 		fields = append(fields, invite.FieldSSOExempt)
 	}
+	if m.FieldCleared(invite.FieldJoinRequest) {
+		fields = append(fields, invite.FieldJoinRequest)
+	}
+	if m.FieldCleared(invite.FieldApprovedBy) {
+		fields = append(fields, invite.FieldApprovedBy)
+	}
+	if m.FieldCleared(invite.FieldApprovedAt) {
+		fields = append(fields, invite.FieldApprovedAt)
+	}
 	return fields
 }
 
@@ -151442,6 +151643,15 @@ func (m *InviteMutation) ClearField(name string) error {
 		return nil
 	case invite.FieldSSOExempt:
 		m.ClearSSOExempt()
+		return nil
+	case invite.FieldJoinRequest:
+		m.ClearJoinRequest()
+		return nil
+	case invite.FieldApprovedBy:
+		m.ClearApprovedBy()
+		return nil
+	case invite.FieldApprovedAt:
+		m.ClearApprovedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Invite nullable field %s", name)
@@ -151504,6 +151714,15 @@ func (m *InviteMutation) ResetField(name string) error {
 		return nil
 	case invite.FieldSSOExempt:
 		m.ResetSSOExempt()
+		return nil
+	case invite.FieldJoinRequest:
+		m.ResetJoinRequest()
+		return nil
+	case invite.FieldApprovedBy:
+		m.ResetApprovedBy()
+		return nil
+	case invite.FieldApprovedAt:
+		m.ResetApprovedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Invite field %s", name)

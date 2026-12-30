@@ -9958,11 +9958,14 @@ func init() {
 		{Name: "workflow_eligible_marker", Label: "WorkflowEligibleMarker", Type: "bool", Clearable: true, SystemControlled: true},
 	}
 	SchemaInvite.Fields = []FieldDescriptor{
+		{Name: "approved_at", Label: "ApprovedAt", Type: "models.DateTime", Clearable: true},
+		{Name: "approved_by", Label: "ApprovedBy", Type: "string", MatchKey: true, Clearable: true},
 		{Name: "created_at", Label: "CreatedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "created_by", Label: "CreatedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "deleted_at", Label: "DeletedAt", Type: "time.Time", Clearable: true, SystemControlled: true},
 		{Name: "deleted_by", Label: "DeletedBy", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "expires", Label: "Expires", Type: "time.Time", Clearable: true},
+		{Name: "join_request", Label: "JoinRequest", Type: "bool", Clearable: true},
 		{Name: "owner_id", Label: "OwnerID", Type: "string", MatchKey: true, Clearable: true, SystemControlled: true},
 		{Name: "ownership_transfer", Label: "OwnershipTransfer", Type: "bool", Clearable: true},
 		{Name: "recipient", Label: "Recipient", Type: "string", MatchKey: true},

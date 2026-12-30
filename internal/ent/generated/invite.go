@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 )
@@ -55,6 +56,12 @@ type Invite struct {
 	OwnershipTransfer bool `json:"ownership_transfer,omitempty"`
 	// when accepted, grants the member an SSO exemption so they are not redirected through the organization's SSO login flow
 	SSOExempt bool `json:"sso_exempt,omitempty"`
+	// indicates the recipient asked to join the organization, rather than being invited by a member
+	JoinRequest bool `json:"join_request,omitempty"`
+	// id of the user that approved the request to join; stamped server-side, not settable via the API
+	ApprovedBy *string `json:"approved_by,omitempty"`
+	// when the request to join was approved; stamped server-side, not settable via the API
+	ApprovedAt *models.DateTime `json:"approved_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the InviteQuery when eager-loading is set.
 	Edges        InviteEdges `json:"edges"`
@@ -113,13 +120,15 @@ func (*Invite) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case invite.FieldApprovedAt:
+			values[i] = &sql.NullScanner{S: new(models.DateTime)}
 		case invite.FieldSecret:
 			values[i] = new([]byte)
-		case invite.FieldOwnershipTransfer, invite.FieldSSOExempt:
+		case invite.FieldOwnershipTransfer, invite.FieldSSOExempt, invite.FieldJoinRequest:
 			values[i] = new(sql.NullBool)
 		case invite.FieldSendAttempts:
 			values[i] = new(sql.NullInt64)
-		case invite.FieldID, invite.FieldCreatedBy, invite.FieldUpdatedBy, invite.FieldUpdatedByImpersonator, invite.FieldDeletedBy, invite.FieldRequestorID, invite.FieldOwnerID, invite.FieldToken, invite.FieldRecipient, invite.FieldStatus, invite.FieldRole:
+		case invite.FieldID, invite.FieldCreatedBy, invite.FieldUpdatedBy, invite.FieldUpdatedByImpersonator, invite.FieldDeletedBy, invite.FieldRequestorID, invite.FieldOwnerID, invite.FieldToken, invite.FieldRecipient, invite.FieldStatus, invite.FieldRole, invite.FieldApprovedBy:
 			values[i] = new(sql.NullString)
 		case invite.FieldCreatedAt, invite.FieldUpdatedAt, invite.FieldDeletedAt, invite.FieldExpires:
 			values[i] = new(sql.NullTime)
@@ -253,6 +262,26 @@ func (_m *Invite) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SSOExempt = value.Bool
 			}
+		case invite.FieldJoinRequest:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field join_request", values[i])
+			} else if value.Valid {
+				_m.JoinRequest = value.Bool
+			}
+		case invite.FieldApprovedBy:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field approved_by", values[i])
+			} else if value.Valid {
+				_m.ApprovedBy = new(string)
+				*_m.ApprovedBy = value.String
+			}
+		case invite.FieldApprovedAt:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field approved_at", values[i])
+			} else if value.Valid {
+				_m.ApprovedAt = new(models.DateTime)
+				*_m.ApprovedAt = *value.S.(*models.DateTime)
+			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
 		}
@@ -357,6 +386,19 @@ func (_m *Invite) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("sso_exempt=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SSOExempt))
+	builder.WriteString(", ")
+	builder.WriteString("join_request=")
+	builder.WriteString(fmt.Sprintf("%v", _m.JoinRequest))
+	builder.WriteString(", ")
+	if v := _m.ApprovedBy; v != nil {
+		builder.WriteString("approved_by=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
+	if v := _m.ApprovedAt; v != nil {
+		builder.WriteString("approved_at=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

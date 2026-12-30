@@ -32,6 +32,8 @@ type tfaAuthenticationRequest struct {
 	OrganizationID string `json:"organization_id,omitempty"`
 	TokenID        string `json:"token_id,omitempty"`
 	TokenType      string `json:"token_type,omitempty"`
+
+	SSOOrganizationID string `json:"sso_organization_id,omitempty"`
 }
 
 // ValidateLoginTOTP completes a pending login by validating the second factor of the user tied to the pending cookie
@@ -59,7 +61,7 @@ func (h *Handler) ValidateLoginTOTP(ctx echo.Context) error {
 // startTFAAuthentication parks the login behind a one time pending cookie until the second factor is validated
 // the orgID if provided is preserved as that would be the identifier for the org the user is to be logged into. In
 // cases where the sso starts with the org level sso login url, we need to bring the user back into that org.
-// Without tracking, we cannot generate a sesion for the specific org
+// Without tracking, we cannot generate a session for the specific org
 func (h *Handler) startTFAAuthentication(ctx echo.Context, pendingRequest tfaAuthenticationRequest) error {
 	state, err := auth.GenerateOAuthState(stateLength)
 	if err != nil {
@@ -115,13 +117,16 @@ func (h *Handler) completeTFALogin(ctx echo.Context, state, subjectID string, pe
 			return h.InternalServerError(ctx, ErrProcessingRequest)
 		}
 
+		ssoOrgID, _ := auth.SSOOrganizationIDFromContext(reqCtx)
+
 		pendingRequest = tfaAuthenticationRequest{
-			UserID:         subjectID,
-			OrganizationID: orgID,
+			UserID:            subjectID,
+			OrganizationID:    orgID,
+			SSOOrganizationID: ssoOrgID,
 		}
 
 		if data != "" {
-			if err := json.Unmarshal([]byte(data), &pendingRequest); err != nil || pendingRequest.UserID != subjectID || pendingRequest.OrganizationID != orgID {
+			if err := json.Unmarshal([]byte(data), &pendingRequest); err != nil || pendingRequest.UserID != subjectID || pendingRequest.OrganizationID != orgID || pendingRequest.SSOOrganizationID != ssoOrgID {
 				return h.Unauthorized(ctx, ErrAuthenticationRequired)
 			}
 		}
@@ -173,7 +178,7 @@ func (h *Handler) issueTFALoginSession(ctx echo.Context, pendingRequest tfaAuthe
 		}
 	}
 
-	authData, err := h.generateAuthSession(ctx, user, false, orgID)
+	authData, err := h.generateAuthSession(ctx, user, false, orgID, pendingRequest.SSOOrganizationID)
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}

@@ -12,6 +12,7 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
+	"github.com/theopenlane/core/v2/internal/ent/validator"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"github.com/theopenlane/core/v2/pkg/middleware/transaction"
 	"github.com/theopenlane/iam/auth"
@@ -289,6 +290,21 @@ func TestHandlerCheckAndCreateProviderUser(t *testing.T) {
 	}
 
 	const image = "https://example.com/images/photo.jpg"
+
+	for _, email := range []string{auth.SupportEmail, auth.IntegrationEmail} {
+		t.Run("virtual identity is rejected, "+email, func(t *testing.T) {
+			ctx, _ := begin(t)
+
+			for _, provider := range []enums.AuthProvider{enums.AuthProviderGoogle, enums.AuthProviderGitHub} {
+				_, err := suite.h.CheckAndCreateProviderUser(ctx, "Virtual Identity", email, provider, ulids.New().String(), image)
+				assert.ErrorIs(t, err, validator.ErrEmailNotAllowed)
+			}
+
+			exists, err := suite.db.User.Query().Where(user.Email(email)).Exist(baseCtx)
+			assert.NilError(t, err)
+			assert.Check(t, !exists)
+		})
+	}
 
 	t.Run("new user, google", func(t *testing.T) {
 		ctx, _ := begin(t)

@@ -30,6 +30,16 @@ var (
 	ErrMissingRole = errors.New("missing role in update")
 	// ErrUserAlreadyOrgMember is returned when an user attempts to be invited to an org they are already a member of
 	ErrUserAlreadyOrgMember = errors.New("user already member of organization")
+	// ErrInviteAlreadyExists is returned when a user asks to join an organization that already holds an invite or request for them
+	ErrInviteAlreadyExists = errors.New("an invitation or request to join already exists for this organization")
+	// ErrJoinRequestPending is returned when a user who already asked to join is invited instead of approved
+	ErrJoinRequestPending = errors.New("user has already requested to join, approve the request instead")
+	// ErrInviteNotPending is returned when an invitation that was already accepted or declined is accepted
+	ErrInviteNotPending = errors.New("invitation has already been accepted or declined")
+	// ErrJoinRequestNotAllowed is returned when a request to join does not meet the organization's requirements
+	ErrJoinRequestNotAllowed = errors.New("request to join organization is not allowed")
+	// ErrCredentialChangeRequiresSession is returned when a personal access token is used to change a password or email
+	ErrCredentialChangeRequiresSession = errors.New("password and email can only be changed from a signed in session")
 	// ErrUserAlreadySubscriber is returned when an user attempts to subscribe to an organization but is already a subscriber
 	ErrUserAlreadySubscriber = errors.New("subscriber already exists")
 	// ErrEmailRequired is returned when an email is required but not provided

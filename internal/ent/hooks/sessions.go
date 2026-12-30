@@ -32,6 +32,10 @@ func updateUserAuthSession(ctx context.Context, am *authmanager.Client, newOrgID
 		return ctx, nil
 	}
 
+	if sessionCaller.SSOOrganizationID != "" {
+		return ctx, nil
+	}
+
 	user, err := generated.FromContext(ctx).User.
 		Query().
 		WithSetting().

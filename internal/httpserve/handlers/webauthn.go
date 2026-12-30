@@ -45,6 +45,13 @@ func (h *Handler) BeginWebauthnRegistration(ctx echo.Context) error {
 		return h.Unauthorized(ctx, ErrAuthenticationRequired)
 	}
 
+	if caller.SSOOrganizationID != "" {
+		return h.Success(ctx, &models.WebauthnBeginRegistrationResponse{
+			Reply:      rout.Reply{Success: true},
+			NeedsLogin: true,
+		})
+	}
+
 	entUser, _, err := h.getUserByID(reqCtx, caller.SubjectID)
 	if err != nil {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to get user by id")

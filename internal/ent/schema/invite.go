@@ -108,6 +108,30 @@ func (Invite) Fields() []ent.Field {
 			Comment("when accepted, grants the member an SSO exemption so they are not redirected through the organization's SSO login flow").
 			Default(false).
 			Optional(),
+		field.Bool("join_request").
+			Comment("indicates the recipient asked to join the organization, rather than being invited by a member").
+			Default(false).
+			Immutable().
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			).
+			Optional(),
+		field.String("approved_by").
+			Comment("id of the user that approved the request to join; stamped server-side, not settable via the API").
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput | entgql.SkipMutationUpdateInput),
+			).
+			Optional().
+			Nillable(),
+		field.Time("approved_at").
+			Comment("when the request to join was approved; stamped server-side, not settable via the API").
+			GoType(models.DateTime{}).
+			Annotations(
+				entgql.Skip(entgql.SkipMutationCreateInput|entgql.SkipMutationUpdateInput),
+				entgql.OrderField("approved_at"),
+			).
+			Optional().
+			Nillable(),
 	}
 }
 
@@ -126,7 +150,7 @@ func (i Invite) Mixin() []ent.Mixin {
 func (Invite) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("recipient", ownerFieldName).
-			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL")),
+			Unique().Annotations(entsql.IndexWhere("deleted_at is NULL AND status != 'INVITATION_ACCEPTED' AND status != 'INVITATION_DECLINED'")),
 	}
 }
 

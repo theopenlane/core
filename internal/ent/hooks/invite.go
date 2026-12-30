@@ -6,6 +6,8 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	openfga "github.com/openfga/go-sdk"
+	"github.com/samber/lo"
 
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	"github.com/theopenlane/iam/auth"
@@ -22,9 +24,15 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/token"
 	"github.com/theopenlane/core/v2/internal/graphapi/gqlerrors"
+	"github.com/theopenlane/core/v2/pkg/ssoutils"
 	"github.com/theopenlane/logx"
 )
+
+// PendingInviteStatuses are the statuses of an invitation that has not been accepted or declined
+var PendingInviteStatuses = []enums.InviteStatus{enums.InvitationSent, enums.ApprovalRequired, enums.InvitationExpired}
 
 // HookInvite runs on invite create mutations
 func HookInvite() ent.Hook {
@@ -35,6 +43,15 @@ func HookInvite() ent.Hook {
 				logx.FromContext(ctx).Info().Err(err).Msg("unable to add user to specified organization")
 
 				return nil, err
+			}
+
+			joinRequest, _ := m.JoinRequest()
+			if joinRequest {
+				if err := validateJoinRequest(ctx, m); err != nil {
+					logx.FromContext(ctx).Info().Err(err).Msg("request to join organization rejected")
+
+					return nil, err
+				}
 			}
 
 			emailAddress, emailOK := m.Recipient()
@@ -58,8 +75,13 @@ func HookInvite() ent.Hook {
 			// check if the invite already exists
 			existingInvite, err := getInvite(ctx, m)
 
-			// if the invite exists, update the token and resend
-			if existingInvite != nil && err == nil {
+			switch {
+			case existingInvite != nil && err == nil && joinRequest:
+				return nil, ErrInviteAlreadyExists
+			case existingInvite != nil && err == nil && existingInvite.JoinRequest:
+				return nil, ErrJoinRequestPending
+			case existingInvite != nil && err == nil:
+				// if the invite exists, update the token and resend
 				logx.FromContext(ctx).Info().Msg("invitation for user already exists")
 
 				// update invite instead
@@ -69,12 +91,16 @@ func HookInvite() ent.Hook {
 
 					return retValue, err
 				}
-			} else {
+			default:
 				// create new invite
 				retValue, err = next.Mutate(ctx, m)
 				if err != nil {
 					return retValue, err
 				}
+			}
+
+			if joinRequest {
+				return retValue, notifyJoinRequest(ctx, m.Client(), retValue)
 			}
 
 			orgID, _ := m.OwnerID()
@@ -189,6 +215,12 @@ func HookInviteAccepted() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.InviteFunc(func(ctx context.Context, m *generated.InviteMutation) (generated.Value, error) {
 			status, ok := m.Status()
+			if ok && status == enums.InvitationDeclined {
+				if err := requirePendingInvite(ctx, m); err != nil {
+					return nil, err
+				}
+			}
+
 			if !ok || status != enums.InvitationAccepted {
 				// nothing to do here
 				return next.Mutate(ctx, m)
@@ -235,6 +267,10 @@ func HookInviteAccepted() ent.Hook {
 				return nil, err
 			}
 
+			if !lo.Contains(PendingInviteStatuses, inviteResp.Status) {
+				return nil, ErrInviteNotPending
+			}
+
 			// get the group IDs from the invite edges
 			groups := inviteResp.Edges.Groups
 			for _, group := range groups {
@@ -247,6 +283,31 @@ func HookInviteAccepted() ent.Hook {
 				logx.FromContext(ctx).Error().Err(err).Msg("unable to get user to add to organization")
 
 				return nil, err
+			}
+
+			exemptionGrantedBy := inviteResp.RequestorID
+
+			if inviteResp.JoinRequest {
+				approverID := userID
+
+				userID, err = joinRequestMember(ctx, m, inviteResp, approverID)
+				if err != nil {
+					logx.FromContext(ctx).Info().Err(err).Msg("request to join organization could not be approved")
+
+					return nil, err
+				}
+
+				exemptionGrantedBy = approverID
+				role = enums.RoleMember
+				ssoExempt = false
+				ownershipTransfer = false
+
+				m.SetRole(role)
+				m.SetSSOExempt(ssoExempt)
+				m.SetOwnershipTransfer(ownershipTransfer)
+
+				m.SetApprovedBy(approverID)
+				m.SetApprovedAt(models.DateTime(time.Now()))
 			}
 
 			input := generated.CreateOrgMembershipInput{
@@ -268,7 +329,7 @@ func HookInviteAccepted() ent.Hook {
 
 				memberCreate.SetSSOExempt(true).
 					SetSSOExemptReason(reason).
-					SetSSOExemptGrantedBy(inviteResp.RequestorID).
+					SetSSOExemptGrantedBy(exemptionGrantedBy).
 					SetSSOExemptGrantedAt(models.DateTime(time.Now()))
 			}
 
@@ -351,15 +412,27 @@ func HookInviteAccepted() ent.Hook {
 				return retValue, err
 			}
 
-			// delete the invite that has been accepted
-			if err := deleteInvite(ctx, m); err != nil {
-				logx.FromContext(ctx).Error().Err(err).Msg("unable to delete invite")
-				return retValue, err
-			}
-
 			return retValue, err
 		})
 	}, ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne)
+}
+
+// requirePendingInvite rejects declining an invitation that was already accepted or declined
+func requirePendingInvite(ctx context.Context, m *generated.InviteMutation) error {
+	id, _ := m.ID()
+
+	pending, err := m.Client().Invite.Query().
+		Where(invite.ID(id), invite.StatusIn(PendingInviteStatuses...)).
+		Exist(ctx)
+	if err != nil {
+		return err
+	}
+
+	if !pending {
+		return ErrInviteNotPending
+	}
+
+	return nil
 }
 
 // validateCanCreateInvite checks if the mutation is for a personal org and denies if true or
@@ -387,6 +460,154 @@ func validateCanCreateInvite(ctx context.Context, m *generated.InviteMutation) e
 
 	// make sure the user is not already a member of the org
 	return checkUserAlreadyMember(ctx, m, email, orgID)
+}
+
+// validateJoinRequest checks the caller may ask to join the organization and pins the request to a pending member role
+func validateJoinRequest(ctx context.Context, m *generated.InviteMutation) error {
+	caller, ok := auth.CallerFromContext(ctx)
+	if !ok || caller.SSOOrganizationID != "" {
+		return ErrJoinRequestNotAllowed
+	}
+
+	orgID, _ := m.OwnerID()
+	recipient, _ := m.Recipient()
+
+	requester, err := m.Client().User.Query().
+		WithSetting().
+		Where(user.ID(caller.SubjectID)).
+		Only(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		return err
+	}
+
+	org, err := m.Client().Organization.Query().
+		WithSetting().
+		Where(organization.ID(orgID)).
+		Only(ctx)
+	if err != nil {
+		return err
+	}
+
+	domainAllowed := ssoutils.DomainMatches(ssoutils.EmailDomain(requester.Email), org.Edges.Setting.AllowedEmailDomains)
+
+	switch {
+	case !requester.Edges.Setting.EmailConfirmed:
+		return ErrJoinRequestNotAllowed
+	case !strings.EqualFold(requester.Email, recipient):
+		return ErrJoinRequestNotAllowed
+	case !org.Edges.Setting.AllowMatchingDomainsAutojoin:
+		return ErrJoinRequestNotAllowed
+	case !domainAllowed:
+		return ErrJoinRequestNotAllowed
+	}
+
+	m.SetStatus(enums.ApprovalRequired)
+	m.SetRole(enums.RoleMember)
+	m.SetOwnershipTransfer(false)
+	m.SetSSOExempt(false)
+
+	return nil
+}
+
+// joinRequestMember returns the user a request to join adds, once the approver is confirmed to be someone else
+func joinRequestMember(ctx context.Context, m *generated.InviteMutation, request *generated.Invite, approverID string) (string, error) {
+	if token.OrgInviteTokenFromContext(ctx) != nil || request.RequestorID == "" || request.RequestorID == approverID {
+		return "", generated.ErrPermissionDenied
+	}
+
+	requester, err := m.Client().User.Query().
+		Where(user.ID(request.RequestorID)).
+		Select(user.FieldEmail).
+		Only(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		return "", err
+	}
+
+	if !strings.EqualFold(requester.Email, request.Recipient) {
+		return "", ErrJoinRequestNotAllowed
+	}
+
+	return requester.ID, nil
+}
+
+// joinRequestObjectType is the notification object type for a request to join an organization
+const joinRequestObjectType = "invite.join_request"
+
+// notifyJoinRequest tells each user who can approve the request, in app and by email, that a user asked to join
+func notifyJoinRequest(ctx context.Context, client *generated.Client, created ent.Value) error {
+	request, ok := created.(*generated.Invite)
+	if !ok {
+		return ErrInternalServerError
+	}
+
+	approvers, err := client.Authz.ListUserRequest(ctx, fgax.ListRequest{
+		ObjectID:   request.OwnerID,
+		ObjectType: generated.TypeOrganization,
+		Relation:   rule.JoinRequestApprovalRelation,
+	})
+	if err != nil {
+		return err
+	}
+
+	approverIDs := lo.Map(approvers.GetUsers(), func(approver openfga.User, _ int) string {
+		return approver.Object.Id
+	})
+
+	if len(approverIDs) == 0 {
+		return nil
+	}
+
+	internalCtx := auth.WithInternalOperationContext(ctx)
+
+	for _, approverID := range approverIDs {
+		err := client.Notification.Create().
+			SetNotificationType(enums.NotificationTypeUser).
+			SetObjectType(joinRequestObjectType).
+			SetTitle("New request to join").
+			SetBody(request.Recipient + " has asked to join your organization.").
+			SetTopic(enums.NotificationTopicApproval).
+			SetData(map[string]any{
+				"invite_id": request.ID,
+				"email":     request.Recipient,
+				"url":       emaildef.JoinRequestPath,
+			}).
+			SetUserID(approverID).
+			SetOwnerID(request.OwnerID).
+			Exec(internalCtx)
+		if err != nil {
+			return err
+		}
+	}
+
+	var emails []string
+
+	err = client.User.Query().
+		Where(user.IDIn(approverIDs...)).
+		Select(user.FieldEmail).
+		Scan(auth.WithInternalReadContext(ctx), &emails)
+	if err != nil {
+		return err
+	}
+
+	emails = lo.Uniq(lo.Filter(emails, func(email string, _ int) bool {
+		return email != ""
+	}))
+
+	if len(emails) == 0 {
+		return nil
+	}
+
+	orgName, err := organizationDisplayNameByID(internalCtx, client, request.OwnerID)
+	if err != nil {
+		return err
+	}
+
+	return sendSystemEmail(ctx, emaildef.JoinRequestOp.Name(), emaildef.JoinRequestEmail{
+		Email: emails[0], Recipients: emails,
+		OrgName:        orgName,
+		OrgID:          request.OwnerID,
+		RequesterEmail: request.Recipient,
+	})
 }
 
 func checkUserAlreadyMember(ctx context.Context, m *generated.InviteMutation, email, orgID string) error {
@@ -464,7 +685,7 @@ func updateInvite(ctx context.Context, m *generated.InviteMutation) (*generated.
 	rec, _ := m.Recipient()
 	ownerID, _ := m.OwnerID()
 
-	invite, err := m.Client().Invite.Query().Where(invite.Recipient(rec)).Where(invite.OwnerID(ownerID)).Only(ctx)
+	invite, err := m.Client().Invite.Query().Where(invite.Recipient(rec)).Where(invite.OwnerID(ownerID)).Where(invite.StatusIn(PendingInviteStatuses...)).Only(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -498,16 +719,9 @@ func updateInvite(ctx context.Context, m *generated.InviteMutation) (*generated.
 		Save(ctx)
 }
 
-// deleteInvite deletes an invite from the database
-func deleteInvite(ctx context.Context, m *generated.InviteMutation) error {
-	id, _ := m.ID()
-
-	return m.Client().Invite.DeleteOneID(id).Exec(ctx)
-}
-
 func getInvite(ctx context.Context, m *generated.InviteMutation) (*generated.Invite, error) {
 	rec, _ := m.Recipient()
 	ownerID, _ := m.OwnerID()
 
-	return m.Client().Invite.Query().Where(invite.Recipient(rec)).Where(invite.OwnerID(ownerID)).Only(ctx)
+	return m.Client().Invite.Query().Where(invite.Recipient(rec)).Where(invite.OwnerID(ownerID)).Where(invite.StatusIn(PendingInviteStatuses...)).Only(ctx)
 }

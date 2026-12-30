@@ -134,6 +134,8 @@ type Router struct {
 	// SpecTypes accumulates every model type name the analyzed handlers need, used by the instance
 	// emitter and to detect missing instances after registration
 	SpecTypes map[string]bool
+	// Inventory registers config-gated routes regardless of handler configuration; only route inventory generation sets it
+	Inventory bool
 }
 
 // VersionOne returns a new echo group for version 1 of the API
@@ -395,6 +397,8 @@ func RegisterRoutes(router *Router) error {
 		registerOpenIDConfigurationHandler,
 		registerOAuthServerHandlers,
 		registerInviteHandler,
+		registerJoinRequestHandler,
+		registerJoinableOrganizationsHandler,
 		registerGithubLoginHandler,
 		registerGithubCallbackHandler,
 		registerGoogleLoginHandler,
@@ -422,6 +426,7 @@ func RegisterRoutes(router *Router) error {
 		registerOpenAPIHandler,
 		registerLoginHandler,
 		registerLogin2FAHandler,
+		registerLoginConfirmHandler,
 		registerAccountAccessHandler,
 		registerAccountRolesHandler,
 		registerAccountRolesMeHandler,
@@ -462,14 +467,14 @@ func RegisterRoutes(router *Router) error {
 		// it's own service/binary
 	}
 
-	if router.Handler.CloudflareConfig.Enabled {
+	if router.Inventory || router.Handler.CloudflareConfig.Enabled {
 		routeHandlers = append(routeHandlers, registerCloudflareSnapshotHandler)
 	}
 
 	// Register the Stripe webhook endpoint only when the entitlements
 	// client has been configured. This ensures the server can run without
 	// requiring Stripe credentials or webhook support
-	if router.Handler != nil && router.Handler.Entitlements != nil {
+	if router.Inventory || (router.Handler != nil && router.Handler.Entitlements != nil) {
 		routeHandlers = append(routeHandlers, registerWebhookHandler)
 	}
 
@@ -478,7 +483,7 @@ func RegisterRoutes(router *Router) error {
 	}
 
 	// Register the storage worker callbacks only when storage links are enabled and the forwarder secret is configured
-	if router.Handler.ObjectStore != nil && router.Handler.ObjectStore.Links().Enabled && router.Handler.ForwarderSecret != "" {
+	if router.Inventory || (router.Handler.ObjectStore != nil && router.Handler.ObjectStore.Links().Enabled && router.Handler.ForwarderSecret != "") {
 		routeHandlers = append(routeHandlers,
 			registerShareLinkResolveHandler,
 			registerShareLinkCodeHandler,

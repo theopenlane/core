@@ -1,10 +1,13 @@
 mutation CreateBulkCSVInvite ($input: Upload!) {
 	createBulkCSVInvite(input: $input) {
 		invites {
+			approvedAt
+			approvedBy
 			createdAt
 			createdBy
 			expires
 			id
+			joinRequest
 			ownerID
 			ownershipTransfer
 			recipient
@@ -22,10 +25,13 @@ mutation CreateBulkCSVInvite ($input: Upload!) {
 mutation CreateBulkInvite ($input: [CreateInviteInput!]) {
 	createBulkInvite(input: $input) {
 		invites {
+			approvedAt
+			approvedBy
 			createdAt
 			createdBy
 			expires
 			id
+			joinRequest
 			ownerID
 			ownershipTransfer
 			recipient
@@ -43,10 +49,13 @@ mutation CreateBulkInvite ($input: [CreateInviteInput!]) {
 mutation CreateInvite ($input: CreateInviteInput!) {
 	createInvite(input: $input) {
 		invite {
+			approvedAt
+			approvedBy
 			createdAt
 			createdBy
 			expires
 			id
+			joinRequest
 			ownerID
 			ownershipTransfer
 			recipient
@@ -97,10 +106,13 @@ query GetAllInvites {
 }
 query GetInviteByID ($inviteId: ID!) {
 	invite(id: $inviteId) {
+		approvedAt
+		approvedBy
 		createdAt
 		createdBy
 		expires
 		id
+		joinRequest
 		ownerID
 		ownershipTransfer
 		recipient

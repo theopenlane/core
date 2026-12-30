@@ -43,7 +43,13 @@ func HookCreatePersonalAccessToken() ent.Hook {
 
 // ensurePATOrgMemberships rejects adding an organization to a token unless the token owner is a member of it
 func ensurePATOrgMemberships(ctx context.Context, m *generated.PersonalAccessTokenMutation) error {
+	ssoOrgID, ssoRestricted := auth.SSOOrganizationIDFromContext(ctx)
+
 	for _, orgID := range m.OrganizationsIDs() {
+		if ssoRestricted && orgID != ssoOrgID {
+			return auth.ErrSSOSessionRestricted
+		}
+
 		member, err := utils.CheckCallerOrgMembership(ctx, m.Authz, orgID)
 		if err != nil {
 			return err

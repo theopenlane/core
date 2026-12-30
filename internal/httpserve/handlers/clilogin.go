@@ -51,6 +51,8 @@ type cliAuthorization struct {
 	UserID string `json:"user_id,omitempty"`
 	// OrganizationID is the organization the session is issued for, set on the pending request when the CLI asked for one and on the entry stored under the single use code as the approving user's organization
 	OrganizationID string `json:"organization_id,omitempty"`
+	// SSOOrganizationID is the organization whose identity provider authenticated the approving session
+	SSOOrganizationID string `json:"sso_organization_id,omitempty"`
 }
 
 // CLIAuthorizeHandler registers a pending CLI login and returns the console page the user opens to decide on it
@@ -123,9 +125,10 @@ func (h *Handler) CLIAuthorizeDecisionHandler(ctx echo.Context) error {
 		return h.Forbidden(ctx, ErrCLIAuthorizationOrganizationMismatch)
 	case in.Approved:
 		code, err := h.storeCLIAuthorization(reqCtx, cliAuthorizeCodeKeyPrefix, cliAuthorizeCodeTTL, cliAuthorization{
-			CodeChallenge:  pending.CodeChallenge,
-			UserID:         caller.SubjectID,
-			OrganizationID: caller.OrganizationID,
+			CodeChallenge:     pending.CodeChallenge,
+			UserID:            caller.SubjectID,
+			OrganizationID:    caller.OrganizationID,
+			SSOOrganizationID: caller.SSOOrganizationID,
 		})
 		if err != nil {
 			logx.FromContext(reqCtx).Error().Err(err).Msg("could not store cli login code")
@@ -191,7 +194,9 @@ func (h *Handler) CLITokenHandler(ctx echo.Context) error {
 		return h.BadRequest(ctx, ErrLoginFailed)
 	}
 
-	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(setAuthenticatedContext(reqCtx, user), ctx.Response().Writer, user, approved.OrganizationID, false)
+	userCtx := auth.WithCallerSSOOrganization(setAuthenticatedContext(reqCtx, user), approved.SSOOrganizationID)
+
+	authData, err := h.AuthManager.GenerateUserAuthSessionWithOrg(userCtx, ctx.Response().Writer, user, approved.OrganizationID, false)
 	if err != nil {
 		metrics.RecordLogin(false)
 		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to create new auth session for cli login")

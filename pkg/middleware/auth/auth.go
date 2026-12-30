@@ -379,6 +379,7 @@ func createCallerFromClaims(ctx context.Context, opts *Options, claims *tokens.C
 		OrganizationIDs:       []string{claims.OrgID},
 		AuthenticationType:    authType,
 		TFAEnrollmentRequired: claims.TFAEnrollmentRequired,
+		SSOOrganizationID:     claims.SSOOrgID,
 		Capabilities:          auth.CapabilitiesForSystemAdmin(systemAdmin),
 	}
 

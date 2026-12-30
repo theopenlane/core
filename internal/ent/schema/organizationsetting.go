@@ -95,7 +95,7 @@ func (OrganizationSetting) Fields() []ent.Field {
 			Validate(validator.ValidateDomains()).
 			Optional(),
 		field.Bool("allow_matching_domains_autojoin").
-			Comment("allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization").
+			Comment("allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically").
 			Default(false).
 			Optional(),
 		field.Bool("external_sharing_enabled").

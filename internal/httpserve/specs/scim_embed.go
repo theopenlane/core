@@ -11,3 +11,8 @@ var SCIMSpec []byte
 
 //go:embed openlane.openapi.json
 var OpenlaneSpec []byte
+
+// RouteInventory contains the Cloudflare rule expression matching requests outside the served routes
+
+//go:embed openlane.waf.expr
+var RouteInventory string

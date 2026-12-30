@@ -18,6 +18,7 @@ import (
 	"github.com/theopenlane/core/common/models"
 
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
+	"github.com/theopenlane/core/v2/internal/ent/generated/privacy"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/interceptors"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/policy"
@@ -194,7 +195,8 @@ func (OrgMembership) Policy() ent.Policy {
 		),
 		policy.WithOnMutationRulesBeforeScope(
 			ent.OpCreate,
-			rule.DenyOrgMemberRoleAboveCeiling(),
+			rule.AllowMutationIfSystemAdmin(),
+			privacy.AlwaysDenyRule(),
 		),
 		policy.WithMutationRules(
 			rule.AllowIfContextHasPrivacyTokenOfType[*token.OrgInviteToken](),

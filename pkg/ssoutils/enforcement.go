@@ -71,7 +71,7 @@ func Evaluate(in EnforcementInput) Decision {
 	case in.MemberExempt:
 		d.Exempt = true
 		d.ExemptReason = ExemptReasonUser
-	case in.IsMember && domainMatches(EmailDomain(in.Email), in.ExemptDomains):
+	case in.IsMember && DomainMatches(EmailDomain(in.Email), in.ExemptDomains):
 		d.Exempt = true
 		d.ExemptReason = ExemptReasonDomain
 	}
@@ -91,8 +91,8 @@ func EmailDomain(email string) string {
 	return strings.ToLower(email[at+1:])
 }
 
-// domainMatches reports whether domain is non-empty and present in candidates, case-insensitively
-func domainMatches(domain string, candidates []string) bool {
+// DomainMatches reports whether domain is non-empty and present in candidates, case-insensitively
+func DomainMatches(domain string, candidates []string) bool {
 	if domain == "" {
 		return false
 	}

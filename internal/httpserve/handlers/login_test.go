@@ -298,6 +298,9 @@ func TestLoginHandler(t *testing.T) {
 
 				assert.Check(t, is.DeepEqual(tc.expectedOrgID, claims["org"]))
 
+				_, restricted := claims["sso_org"]
+				assert.Check(t, !restricted)
+
 				// Module ordering is not guaranteed; assert as a set to avoid flakiness.
 				if tc.expectedModules != nil {
 					modules, ok := claims["modules"].([]any)

@@ -383,6 +383,28 @@ func TestOrgInviteAcceptHandler_ExistingMemberNoReInvitation(t *testing.T) {
 
 	assert.Assert(t, err != nil)
 	assert.Check(t, is.Contains(err.Error(), hooks.ErrUserAlreadyOrgMember.Error()))
+
+	// the accepted invitation is kept as a record
+	accepted, err := suite.db.Invite.Get(ctx, inv.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(enums.InvitationAccepted, accepted.Status))
+
+	// its token cannot add the user again once they are no longer a member
+	_, err = suite.db.OrgMembership.Delete().
+		Where(orgmembership.UserID(recipient.ID), orgmembership.OrganizationID(testUser.OrganizationID)).
+		Exec(ctx)
+	assert.NilError(t, err)
+
+	replay := httptest.NewRecorder()
+	suite.e.ServeHTTP(replay, httptest.NewRequest(http.MethodGet, target, nil).WithContext(recipientCtx))
+
+	assert.Check(t, replay.Code != http.StatusCreated)
+
+	rejoined, err := suite.db.OrgMembership.Query().
+		Where(orgmembership.UserID(recipient.ID), orgmembership.OrganizationID(testUser.OrganizationID)).
+		Exist(ctx)
+	assert.NilError(t, err)
+	assert.Check(t, !rejoined)
 }
 
 func TestOrgInviteAcceptHandler_OwnerRoleBecomesSuperAdmin(t *testing.T) {

@@ -27,6 +27,25 @@ func registerLoginHandler(router *Router) error {
 	return router.AddV1HandlerRoute(config)
 }
 
+// registerLoginConfirmHandler registers the handler that reissues a session once the signed in user proves their own credentials
+func registerLoginConfirmHandler(router *Router) error {
+	config := Config{
+		Path:         "/login/confirm",
+		Method:       http.MethodPost,
+		Name:         "LoginConfirm",
+		Description:  "Confirm the signed in user with their own password or social login and reissue their session",
+		Tags:         []string{"Authentication"},
+		OperationID:  "ConfirmLoginHandler",
+		Security:     handlers.AuthenticatedSecurity,
+		Middlewares:  *authenticatedEndpoint,
+		RateLimit:    authRateLimit,
+		IncludeInOAS: true,
+		Handler:      router.Handler.ConfirmLoginHandler,
+	}
+
+	return router.AddV1HandlerRoute(config)
+}
+
 // registerLogin2FAHandler registers the handler that completes a pending login with a second factor
 func registerLogin2FAHandler(router *Router) error {
 	config := Config{

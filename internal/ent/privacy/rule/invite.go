@@ -17,6 +17,8 @@ const (
 	inviteAdminRelation      = "can_invite_admins"
 	inviteSuperAdminRelation = "can_invite_super_admins"
 	inviteAuditors           = "can_invite_auditors"
+	// JoinRequestApprovalRelation is the organization relation required to approve or decline a request to join
+	JoinRequestApprovalRelation = inviteAdminRelation
 )
 
 // CanInviteUsers is a rule that returns allow decision if user has access to invite members or admins to the organization
@@ -94,18 +96,23 @@ func getInviteOwnerID(ctx context.Context, m *generated.InviteMutation) (string,
 
 // getRelationToCheck returns the relation to check based on the role on the mutation
 func getRelationToCheck(ctx context.Context, m *generated.InviteMutation) (string, error) {
-	role, ok := m.Role()
-	if ok {
-		return InviteRelationForRole(role), nil
-	}
+	role, hasRole := m.Role()
 
 	if m.Op() == generated.OpCreate {
+		if hasRole {
+			return InviteRelationForRole(role), nil
+		}
+
 		return InviteRelationForRole(enums.RoleMember), nil
 	}
 
 	// if it is not a create operation, we need to to check the existing invite for the role
 	id, ok := m.ID()
 	if !ok {
+		if hasRole {
+			return InviteRelationForRole(role), nil
+		}
+
 		return "", generated.ErrPermissionDenied
 	}
 
@@ -115,5 +122,12 @@ func getRelationToCheck(ctx context.Context, m *generated.InviteMutation) (strin
 		return "", err
 	}
 
-	return InviteRelationForRole(invite.Role), nil
+	switch {
+	case invite.JoinRequest:
+		return JoinRequestApprovalRelation, nil
+	case hasRole:
+		return InviteRelationForRole(role), nil
+	default:
+		return InviteRelationForRole(invite.Role), nil
+	}
 }

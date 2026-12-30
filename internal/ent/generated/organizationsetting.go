@@ -57,7 +57,7 @@ type OrganizationSetting struct {
 	BillingNotificationsEnabled bool `json:"billing_notifications_enabled,omitempty"`
 	// domains allowed to access the organization via autojoin
 	AllowedEmailDomains []string `json:"allowed_email_domains,omitempty"`
-	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	// allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	AllowMatchingDomainsAutojoin bool `json:"allow_matching_domains_autojoin,omitempty"`
 	// allow members to create share links that grant people outside the organization downloads of files
 	ExternalSharingEnabled bool `json:"external_sharing_enabled,omitempty"`

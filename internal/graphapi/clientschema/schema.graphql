@@ -17950,7 +17950,7 @@ input CreateOrganizationSettingInput {
 	"""
 	allowedEmailDomains: [String!]
 	"""
-	allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	"""
 	allowMatchingDomainsAutojoin: Boolean
 	"""
@@ -43753,6 +43753,18 @@ type Invite implements Node @agentExcluded {
 	when accepted, grants the member an SSO exemption so they are not redirected through the organization's SSO login flow
 	"""
 	ssoExempt: Boolean
+	"""
+	indicates the recipient asked to join the organization, rather than being invited by a member
+	"""
+	joinRequest: Boolean
+	"""
+	id of the user that approved the request to join; stamped server-side, not settable via the API
+	"""
+	approvedBy: String
+	"""
+	when the request to join was approved; stamped server-side, not settable via the API
+	"""
+	approvedAt: DateTime
 	owner: Organization
 	events(
 		"""
@@ -43910,6 +43922,7 @@ enum InviteInviteStatus @goModel(model: "github.com/theopenlane/core/common/enum
 	APPROVAL_REQUIRED
 	INVITATION_ACCEPTED
 	INVITATION_EXPIRED
+	INVITATION_DECLINED
 }
 """
 Ordering options for Invite connections
@@ -43933,6 +43946,7 @@ enum InviteOrderField {
 	expires
 	STATUS
 	send_attempts
+	approved_at
 }
 """
 InviteRole is enum for the field role
@@ -44119,6 +44133,37 @@ input InviteWhereInput {
 	ssoExemptNEQ: Boolean
 	ssoExemptIsNil: Boolean
 	ssoExemptNotNil: Boolean
+	"""
+	join_request field predicates
+	"""
+	joinRequest: Boolean
+	joinRequestNEQ: Boolean
+	joinRequestIsNil: Boolean
+	joinRequestNotNil: Boolean
+	"""
+	approved_by field predicates
+	"""
+	approvedBy: String
+	approvedByNEQ: String
+	approvedByIn: [String!]
+	approvedByNotIn: [String!]
+	approvedByContains: String
+	approvedByHasPrefix: String
+	approvedByHasSuffix: String
+	approvedByIsNil: Boolean
+	approvedByNotNil: Boolean
+	approvedByEqualFold: String
+	approvedByContainsFold: String
+	"""
+	approved_at field predicates
+	"""
+	approvedAt: DateTime
+	approvedAtGT: DateTime
+	approvedAtGTE: DateTime
+	approvedAtLT: DateTime
+	approvedAtLTE: DateTime
+	approvedAtIsNil: Boolean
+	approvedAtNotNil: Boolean
 	"""
 	owner edge predicates
 	"""
@@ -58080,7 +58125,7 @@ type OrganizationSetting implements Node @agentExcluded {
 	"""
 	allowedEmailDomains: [String!]
 	"""
-	allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	"""
 	allowMatchingDomainsAutojoin: Boolean
 	"""
@@ -94893,7 +94938,7 @@ input UpdateOrganizationSettingInput {
 	appendAllowedEmailDomains: [String!]
 	clearAllowedEmailDomains: Boolean
 	"""
-	allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	"""
 	allowMatchingDomainsAutojoin: Boolean
 	clearAllowMatchingDomainsAutojoin: Boolean

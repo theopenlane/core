@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -144,6 +145,21 @@ func OwnershipTransfer(v bool) predicate.Invite {
 // SSOExempt applies equality check predicate on the "sso_exempt" field. It's identical to SSOExemptEQ.
 func SSOExempt(v bool) predicate.Invite {
 	return predicate.Invite(sql.FieldEQ(FieldSSOExempt, v))
+}
+
+// JoinRequest applies equality check predicate on the "join_request" field. It's identical to JoinRequestEQ.
+func JoinRequest(v bool) predicate.Invite {
+	return predicate.Invite(sql.FieldEQ(FieldJoinRequest, v))
+}
+
+// ApprovedBy applies equality check predicate on the "approved_by" field. It's identical to ApprovedByEQ.
+func ApprovedBy(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldEQ(FieldApprovedBy, v))
+}
+
+// ApprovedAt applies equality check predicate on the "approved_at" field. It's identical to ApprovedAtEQ.
+func ApprovedAt(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldEQ(FieldApprovedAt, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -1104,6 +1120,151 @@ func SSOExemptIsNil() predicate.Invite {
 // SSOExemptNotNil applies the NotNil predicate on the "sso_exempt" field.
 func SSOExemptNotNil() predicate.Invite {
 	return predicate.Invite(sql.FieldNotNull(FieldSSOExempt))
+}
+
+// JoinRequestEQ applies the EQ predicate on the "join_request" field.
+func JoinRequestEQ(v bool) predicate.Invite {
+	return predicate.Invite(sql.FieldEQ(FieldJoinRequest, v))
+}
+
+// JoinRequestNEQ applies the NEQ predicate on the "join_request" field.
+func JoinRequestNEQ(v bool) predicate.Invite {
+	return predicate.Invite(sql.FieldNEQ(FieldJoinRequest, v))
+}
+
+// JoinRequestIsNil applies the IsNil predicate on the "join_request" field.
+func JoinRequestIsNil() predicate.Invite {
+	return predicate.Invite(sql.FieldIsNull(FieldJoinRequest))
+}
+
+// JoinRequestNotNil applies the NotNil predicate on the "join_request" field.
+func JoinRequestNotNil() predicate.Invite {
+	return predicate.Invite(sql.FieldNotNull(FieldJoinRequest))
+}
+
+// ApprovedByEQ applies the EQ predicate on the "approved_by" field.
+func ApprovedByEQ(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldEQ(FieldApprovedBy, v))
+}
+
+// ApprovedByNEQ applies the NEQ predicate on the "approved_by" field.
+func ApprovedByNEQ(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldNEQ(FieldApprovedBy, v))
+}
+
+// ApprovedByIn applies the In predicate on the "approved_by" field.
+func ApprovedByIn(vs ...string) predicate.Invite {
+	return predicate.Invite(sql.FieldIn(FieldApprovedBy, vs...))
+}
+
+// ApprovedByNotIn applies the NotIn predicate on the "approved_by" field.
+func ApprovedByNotIn(vs ...string) predicate.Invite {
+	return predicate.Invite(sql.FieldNotIn(FieldApprovedBy, vs...))
+}
+
+// ApprovedByGT applies the GT predicate on the "approved_by" field.
+func ApprovedByGT(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldGT(FieldApprovedBy, v))
+}
+
+// ApprovedByGTE applies the GTE predicate on the "approved_by" field.
+func ApprovedByGTE(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldGTE(FieldApprovedBy, v))
+}
+
+// ApprovedByLT applies the LT predicate on the "approved_by" field.
+func ApprovedByLT(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldLT(FieldApprovedBy, v))
+}
+
+// ApprovedByLTE applies the LTE predicate on the "approved_by" field.
+func ApprovedByLTE(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldLTE(FieldApprovedBy, v))
+}
+
+// ApprovedByContains applies the Contains predicate on the "approved_by" field.
+func ApprovedByContains(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldContains(FieldApprovedBy, v))
+}
+
+// ApprovedByHasPrefix applies the HasPrefix predicate on the "approved_by" field.
+func ApprovedByHasPrefix(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldHasPrefix(FieldApprovedBy, v))
+}
+
+// ApprovedByHasSuffix applies the HasSuffix predicate on the "approved_by" field.
+func ApprovedByHasSuffix(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldHasSuffix(FieldApprovedBy, v))
+}
+
+// ApprovedByIsNil applies the IsNil predicate on the "approved_by" field.
+func ApprovedByIsNil() predicate.Invite {
+	return predicate.Invite(sql.FieldIsNull(FieldApprovedBy))
+}
+
+// ApprovedByNotNil applies the NotNil predicate on the "approved_by" field.
+func ApprovedByNotNil() predicate.Invite {
+	return predicate.Invite(sql.FieldNotNull(FieldApprovedBy))
+}
+
+// ApprovedByEqualFold applies the EqualFold predicate on the "approved_by" field.
+func ApprovedByEqualFold(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldEqualFold(FieldApprovedBy, v))
+}
+
+// ApprovedByContainsFold applies the ContainsFold predicate on the "approved_by" field.
+func ApprovedByContainsFold(v string) predicate.Invite {
+	return predicate.Invite(sql.FieldContainsFold(FieldApprovedBy, v))
+}
+
+// ApprovedAtEQ applies the EQ predicate on the "approved_at" field.
+func ApprovedAtEQ(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldEQ(FieldApprovedAt, v))
+}
+
+// ApprovedAtNEQ applies the NEQ predicate on the "approved_at" field.
+func ApprovedAtNEQ(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldNEQ(FieldApprovedAt, v))
+}
+
+// ApprovedAtIn applies the In predicate on the "approved_at" field.
+func ApprovedAtIn(vs ...models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldIn(FieldApprovedAt, vs...))
+}
+
+// ApprovedAtNotIn applies the NotIn predicate on the "approved_at" field.
+func ApprovedAtNotIn(vs ...models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldNotIn(FieldApprovedAt, vs...))
+}
+
+// ApprovedAtGT applies the GT predicate on the "approved_at" field.
+func ApprovedAtGT(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldGT(FieldApprovedAt, v))
+}
+
+// ApprovedAtGTE applies the GTE predicate on the "approved_at" field.
+func ApprovedAtGTE(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldGTE(FieldApprovedAt, v))
+}
+
+// ApprovedAtLT applies the LT predicate on the "approved_at" field.
+func ApprovedAtLT(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldLT(FieldApprovedAt, v))
+}
+
+// ApprovedAtLTE applies the LTE predicate on the "approved_at" field.
+func ApprovedAtLTE(v models.DateTime) predicate.Invite {
+	return predicate.Invite(sql.FieldLTE(FieldApprovedAt, v))
+}
+
+// ApprovedAtIsNil applies the IsNil predicate on the "approved_at" field.
+func ApprovedAtIsNil() predicate.Invite {
+	return predicate.Invite(sql.FieldIsNull(FieldApprovedAt))
+}
+
+// ApprovedAtNotNil applies the NotNil predicate on the "approved_at" field.
+func ApprovedAtNotNil() predicate.Invite {
+	return predicate.Invite(sql.FieldNotNull(FieldApprovedAt))
 }
 
 // HasOwner applies the HasEdge predicate on the "owner" edge.

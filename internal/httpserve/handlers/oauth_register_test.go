@@ -16,9 +16,12 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/iam/providers/github"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/notification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
+	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/user"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"gotest.tools/v3/assert"
@@ -157,6 +160,9 @@ func TestOauthRegister(t *testing.T) {
 		assert.Check(t, !out.TFAEnabled) // we did not setup the user to have TFA
 		assert.Check(t, is.Equal("Bearer", out.TokenType))
 
+		_, restricted := accessTokenClaims(t, out.AccessToken)["sso_org"]
+		assert.Check(t, !restricted)
+
 		suite.WaitForEvents()
 
 		msgs := suite.mockEmailSender().Messages()
@@ -240,6 +246,77 @@ func TestOauthRegister(t *testing.T) {
 		assert.Check(t, out.TFASetupRequired)
 		assert.Check(t, !out.TFAEnabled)
 		assert.Assert(t, out.AccessToken != "")
+	})
+
+	t.Run("token issued to another application is rejected", func(t *testing.T) {
+		suite.ClearTestData()
+
+		email := "antman@theopenlane.io"
+		ensureUserAbsent(t, email)
+
+		recorder, out := send(t, models.OauthTokenRequest{
+			Name:         "Ant Man",
+			Email:        email,
+			AuthProvider: enums.AuthProviderGitHub.String(),
+			ClientToken:  github.MockForeignClientToken,
+		})
+		assert.Check(t, is.Equal(http.StatusBadRequest, recorder.Code))
+		assert.Check(t, is.Equal("", out.AccessToken))
+	})
+
+	t.Run("new user is told about a matching organization and not added to it", func(t *testing.T) {
+		suite.ClearTestData()
+
+		email := "antman@theopenlane.io"
+
+		ctx := generated.NewContext(auth.WithInternalOperationContext(suite.testUser1.UserCtx), suite.db)
+
+		// the mocked github account is shared with the other subtests, so its holder is renamed and unlinked to sign up fresh
+		holders, err := suite.db.User.Query().Where(user.Or(user.Email(email), user.GithubUserID("1"))).All(auth.WithInternalReadContext(ctx))
+		assert.NilError(t, err)
+
+		for _, holder := range holders {
+			assert.NilError(t, suite.db.User.UpdateOneID(holder.ID).SetEmail(strings.ToLower(ulids.New().String())+"@theopenlane.io").ClearGithubUserID().Exec(ctx))
+		}
+
+		optIn := func(enabled bool) {
+			suite.db.OrganizationSetting.Update().
+				Where(organizationsetting.OrganizationID(suite.testUser1.OrganizationID)).
+				SetAllowedEmailDomains([]string{"theopenlane.io"}).
+				SetAllowMatchingDomainsAutojoin(enabled).
+				ExecX(ctx)
+		}
+
+		optIn(true)
+		t.Cleanup(func() { optIn(false) })
+
+		recorder, out := send(t, models.OauthTokenRequest{
+			Name:         "Ant Man",
+			Email:        email,
+			AuthProvider: enums.AuthProviderGitHub.String(),
+			ClientToken:  "gh_thistokenisvalid",
+		})
+		assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
+
+		claims := accessTokenClaims(t, out.AccessToken)
+		assert.Check(t, claims["org"] != suite.testUser1.OrganizationID)
+
+		antman, err := suite.db.User.Query().Where(user.Email(email)).Only(ctx)
+		assert.NilError(t, err)
+
+		joined, err := suite.db.OrgMembership.Query().
+			Where(orgmembership.UserID(antman.ID), orgmembership.OrganizationID(suite.testUser1.OrganizationID)).
+			Exist(ctx)
+		assert.NilError(t, err)
+		assert.Check(t, !joined)
+
+		userCtx := generated.NewContext(auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(antman.ID, claims["org"].(string))), suite.db)
+
+		notified, err := suite.db.Notification.Query().
+			Where(notification.UserID(antman.ID), notification.ObjectType("organization.joinable")).
+			Exist(userCtx)
+		assert.NilError(t, err)
+		assert.Check(t, notified)
 	})
 
 	t.Run("mismatch email", func(t *testing.T) {

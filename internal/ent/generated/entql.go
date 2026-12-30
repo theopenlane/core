@@ -2019,6 +2019,9 @@ var schemaGraph = func() *sqlgraph.Schema {
 			invite.FieldSecret:                {Type: field.TypeBytes, Column: invite.FieldSecret},
 			invite.FieldOwnershipTransfer:     {Type: field.TypeBool, Column: invite.FieldOwnershipTransfer},
 			invite.FieldSSOExempt:             {Type: field.TypeBool, Column: invite.FieldSSOExempt},
+			invite.FieldJoinRequest:           {Type: field.TypeBool, Column: invite.FieldJoinRequest},
+			invite.FieldApprovedBy:            {Type: field.TypeString, Column: invite.FieldApprovedBy},
+			invite.FieldApprovedAt:            {Type: field.TypeTime, Column: invite.FieldApprovedAt},
 		},
 	}
 	graph.Nodes[45] = &sqlgraph.Node{
@@ -38035,6 +38038,21 @@ func (f *InviteFilter) WhereOwnershipTransfer(p entql.BoolP) {
 // WhereSSOExempt applies the entql bool predicate on the sso_exempt field.
 func (f *InviteFilter) WhereSSOExempt(p entql.BoolP) {
 	f.Where(p.Field(invite.FieldSSOExempt))
+}
+
+// WhereJoinRequest applies the entql bool predicate on the join_request field.
+func (f *InviteFilter) WhereJoinRequest(p entql.BoolP) {
+	f.Where(p.Field(invite.FieldJoinRequest))
+}
+
+// WhereApprovedBy applies the entql string predicate on the approved_by field.
+func (f *InviteFilter) WhereApprovedBy(p entql.StringP) {
+	f.Where(p.Field(invite.FieldApprovedBy))
+}
+
+// WhereApprovedAt applies the entql time.Time predicate on the approved_at field.
+func (f *InviteFilter) WhereApprovedAt(p entql.TimeP) {
+	f.Where(p.Field(invite.FieldApprovedAt))
 }
 
 // WhereHasOwner applies a predicate to check if query has an edge owner.

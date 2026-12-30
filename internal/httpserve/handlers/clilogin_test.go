@@ -400,11 +400,29 @@ func TestCLITokenHandler(t *testing.T) {
 		_, enrollment := claims["tfa_enrollment_required"]
 		assert.Check(t, !enrollment)
 
+		_, ssoRestricted := claims["sso_org"]
+		assert.Check(t, !ssoRestricted)
+
 		var replay models.LoginResponse
 
 		status = suite.postCLILogin(t, nil, cliTokenPath, models.CLITokenRequest{Code: code, CodeVerifier: verifier}, &replay)
 		assert.Check(t, is.Equal(http.StatusBadRequest, status))
 		assert.Check(t, is.Equal(models.AuthData{}, replay.AuthData))
+	})
+
+	t.Run("exchanges a code approved by an sso session for a session restricted to the same organization", func(t *testing.T) {
+		verifier := oauth2.GenerateVerifier()
+		ssoCtx := auth.WithCallerSSOOrganization(user.UserCtx, user.OrganizationID)
+		code := suite.approveCLILogin(t, ssoCtx, suite.registerCLILogin(t, verifier, ""))
+
+		var out models.LoginResponse
+
+		status := suite.postCLILogin(t, nil, cliTokenPath, models.CLITokenRequest{Code: code, CodeVerifier: verifier}, &out)
+		assert.Assert(t, is.Equal(http.StatusOK, status))
+
+		claims := accessTokenClaims(t, out.AccessToken)
+		assert.Check(t, is.Equal(user.OrganizationID, claims["org"]))
+		assert.Check(t, is.Equal(user.OrganizationID, claims["sso_org"]))
 	})
 
 	t.Run("exchanges a code approved in the requested organization for a session in that organization", func(t *testing.T) {

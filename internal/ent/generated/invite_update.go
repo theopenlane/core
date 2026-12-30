@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
@@ -253,6 +254,46 @@ func (_u *InviteUpdate) ClearSSOExempt() *InviteUpdate {
 	return _u
 }
 
+// SetApprovedBy sets the "approved_by" field.
+func (_u *InviteUpdate) SetApprovedBy(v string) *InviteUpdate {
+	_u.mutation.SetApprovedBy(v)
+	return _u
+}
+
+// SetNillableApprovedBy sets the "approved_by" field if the given value is not nil.
+func (_u *InviteUpdate) SetNillableApprovedBy(v *string) *InviteUpdate {
+	if v != nil {
+		_u.SetApprovedBy(*v)
+	}
+	return _u
+}
+
+// ClearApprovedBy clears the value of the "approved_by" field.
+func (_u *InviteUpdate) ClearApprovedBy() *InviteUpdate {
+	_u.mutation.ClearApprovedBy()
+	return _u
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (_u *InviteUpdate) SetApprovedAt(v models.DateTime) *InviteUpdate {
+	_u.mutation.SetApprovedAt(v)
+	return _u
+}
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (_u *InviteUpdate) SetNillableApprovedAt(v *models.DateTime) *InviteUpdate {
+	if v != nil {
+		_u.SetApprovedAt(*v)
+	}
+	return _u
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (_u *InviteUpdate) ClearApprovedAt() *InviteUpdate {
+	_u.mutation.ClearApprovedAt()
+	return _u
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *InviteUpdate) AddEventIDs(ids ...string) *InviteUpdate {
 	_u.mutation.AddEventIDs(ids...)
@@ -489,6 +530,21 @@ func (_u *InviteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.SSOExemptCleared() {
 		_spec.ClearField(invite.FieldSSOExempt, field.TypeBool)
+	}
+	if _u.mutation.JoinRequestCleared() {
+		_spec.ClearField(invite.FieldJoinRequest, field.TypeBool)
+	}
+	if value, ok := _u.mutation.ApprovedBy(); ok {
+		_spec.SetField(invite.FieldApprovedBy, field.TypeString, value)
+	}
+	if _u.mutation.ApprovedByCleared() {
+		_spec.ClearField(invite.FieldApprovedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.ApprovedAt(); ok {
+		_spec.SetField(invite.FieldApprovedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ApprovedAtCleared() {
+		_spec.ClearField(invite.FieldApprovedAt, field.TypeTime)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -823,6 +879,46 @@ func (_u *InviteUpdateOne) ClearSSOExempt() *InviteUpdateOne {
 	return _u
 }
 
+// SetApprovedBy sets the "approved_by" field.
+func (_u *InviteUpdateOne) SetApprovedBy(v string) *InviteUpdateOne {
+	_u.mutation.SetApprovedBy(v)
+	return _u
+}
+
+// SetNillableApprovedBy sets the "approved_by" field if the given value is not nil.
+func (_u *InviteUpdateOne) SetNillableApprovedBy(v *string) *InviteUpdateOne {
+	if v != nil {
+		_u.SetApprovedBy(*v)
+	}
+	return _u
+}
+
+// ClearApprovedBy clears the value of the "approved_by" field.
+func (_u *InviteUpdateOne) ClearApprovedBy() *InviteUpdateOne {
+	_u.mutation.ClearApprovedBy()
+	return _u
+}
+
+// SetApprovedAt sets the "approved_at" field.
+func (_u *InviteUpdateOne) SetApprovedAt(v models.DateTime) *InviteUpdateOne {
+	_u.mutation.SetApprovedAt(v)
+	return _u
+}
+
+// SetNillableApprovedAt sets the "approved_at" field if the given value is not nil.
+func (_u *InviteUpdateOne) SetNillableApprovedAt(v *models.DateTime) *InviteUpdateOne {
+	if v != nil {
+		_u.SetApprovedAt(*v)
+	}
+	return _u
+}
+
+// ClearApprovedAt clears the value of the "approved_at" field.
+func (_u *InviteUpdateOne) ClearApprovedAt() *InviteUpdateOne {
+	_u.mutation.ClearApprovedAt()
+	return _u
+}
+
 // AddEventIDs adds the "events" edge to the Event entity by IDs.
 func (_u *InviteUpdateOne) AddEventIDs(ids ...string) *InviteUpdateOne {
 	_u.mutation.AddEventIDs(ids...)
@@ -1089,6 +1185,21 @@ func (_u *InviteUpdateOne) sqlSave(ctx context.Context) (_node *Invite, err erro
 	}
 	if _u.mutation.SSOExemptCleared() {
 		_spec.ClearField(invite.FieldSSOExempt, field.TypeBool)
+	}
+	if _u.mutation.JoinRequestCleared() {
+		_spec.ClearField(invite.FieldJoinRequest, field.TypeBool)
+	}
+	if value, ok := _u.mutation.ApprovedBy(); ok {
+		_spec.SetField(invite.FieldApprovedBy, field.TypeString, value)
+	}
+	if _u.mutation.ApprovedByCleared() {
+		_spec.ClearField(invite.FieldApprovedBy, field.TypeString)
+	}
+	if value, ok := _u.mutation.ApprovedAt(); ok {
+		_spec.SetField(invite.FieldApprovedAt, field.TypeTime, value)
+	}
+	if _u.mutation.ApprovedAtCleared() {
+		_spec.ClearField(invite.FieldApprovedAt, field.TypeTime)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{

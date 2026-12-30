@@ -124,6 +124,11 @@ func TestFixture(name, toEmail string, defaultBranding bool) json.RawMessage {
 			RecipientInfo: RecipientInfo{Email: toEmail},
 			OrgName:       "Acme Corp",
 		},
+		"JoinRequestEmail": JoinRequestEmail{
+			Email: toEmail, Recipients: []string{toEmail},
+			OrgName:        "Acme Corp",
+			RequesterEmail: "dolores.abernathy@example.com",
+		},
 		"PasswordResetEmailRequest": PasswordResetEmailRequest{
 			RecipientInfo: r,
 			Token:         "test-reset-token-12345",

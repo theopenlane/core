@@ -66,20 +66,19 @@ func TestBulkAuthz_OrgMembership(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			_, err := suite.Client.API.CreateBulkOrgMembers(org.Member.UserCtx, []*testclient.CreateOrgMembershipInput{tc.input})
-			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+			assert.ErrorContains(t, err, th.NotFoundErrorMsg)
 
 			_, err = suite.Client.API.CreateBulkCSVOrgMembers(org.Member.UserCtx, createCSVUpload("org_members.csv", tc.csv))
-			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+			assert.ErrorContains(t, err, th.NotFoundErrorMsg)
 		})
 	}
 
-	t.Run("owner can add users with and without an organization ID", func(t *testing.T) {
-		resp, err := suite.Client.API.CreateBulkOrgMembers(org.Owner.UserCtx, []*testclient.CreateOrgMembershipInput{
+	t.Run("owner cannot add users with or without an organization ID", func(t *testing.T) {
+		_, err := suite.Client.API.CreateBulkOrgMembers(org.Owner.UserCtx, []*testclient.CreateOrgMembershipInput{
 			implicitOrg,
 			explicitOrg,
 		})
-		assert.NilError(t, err)
-		assert.Check(t, is.Len(resp.CreateBulkOrgMembership.OrgMemberships, 2))
+		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
 	})
 
 	membershipID := func(t *testing.T, userID string) string {

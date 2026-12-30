@@ -2,6 +2,7 @@ package authmanager
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -18,6 +19,17 @@ func TestCreateClaimsWithOrg(t *testing.T) {
 	c2 := createClaimsWithOrg(context.Background(), user, "org2")
 	if c2.OrgID != "org2" {
 		t.Fatalf("target org not used")
+	}
+}
+
+func TestCreateTokenPairSSORestricted(t *testing.T) {
+	user := &generated.User{ID: "u1"}
+	ctx := auth.WithCallerSSOOrganization(auth.WithCaller(context.Background(), &auth.Caller{SubjectID: user.ID, OrganizationID: "org1"}), "org1")
+
+	for _, targetOrgID := range []string{"org2", ""} {
+		if _, err := (&Client{}).createTokenPair(ctx, user, targetOrgID, false); !errors.Is(err, auth.ErrSSOSessionRestricted) {
+			t.Fatalf("target %q: expected sso restricted error, got %v", targetOrgID, err)
+		}
 	}
 }
 

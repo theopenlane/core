@@ -47952,6 +47952,21 @@ func (_q *InviteQuery) collectField(ctx context.Context, oneNode bool, opCtx *gr
 				selectedFields = append(selectedFields, invite.FieldSSOExempt)
 				fieldSeen[invite.FieldSSOExempt] = struct{}{}
 			}
+		case "joinRequest":
+			if _, ok := fieldSeen[invite.FieldJoinRequest]; !ok {
+				selectedFields = append(selectedFields, invite.FieldJoinRequest)
+				fieldSeen[invite.FieldJoinRequest] = struct{}{}
+			}
+		case "approvedBy":
+			if _, ok := fieldSeen[invite.FieldApprovedBy]; !ok {
+				selectedFields = append(selectedFields, invite.FieldApprovedBy)
+				fieldSeen[invite.FieldApprovedBy] = struct{}{}
+			}
+		case "approvedAt":
+			if _, ok := fieldSeen[invite.FieldApprovedAt]; !ok {
+				selectedFields = append(selectedFields, invite.FieldApprovedAt)
+				fieldSeen[invite.FieldApprovedAt] = struct{}{}
+			}
 		case "id":
 		case "__typename":
 		default:
