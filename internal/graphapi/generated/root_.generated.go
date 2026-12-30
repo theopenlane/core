@@ -3557,12 +3557,15 @@ type ComplexityRoot struct {
 	}
 
 	Invite struct {
+		ApprovedAt            func(childComplexity int) int
+		ApprovedBy            func(childComplexity int) int
 		CreatedAt             func(childComplexity int) int
 		CreatedBy             func(childComplexity int) int
 		Events                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EventOrder, where *generated.EventWhereInput) int
 		Expires               func(childComplexity int) int
 		Groups                func(childComplexity int, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.GroupOrder, where *generated.GroupWhereInput) int
 		ID                    func(childComplexity int) int
+		JoinRequest           func(childComplexity int) int
 		Owner                 func(childComplexity int) int
 		OwnerID               func(childComplexity int) int
 		OwnershipTransfer     func(childComplexity int) int
@@ -25719,6 +25722,18 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.InternalPolicyUpdatePayload.InternalPolicy(childComplexity), true
 
+	case "Invite.approvedAt":
+		if e.ComplexityRoot.Invite.ApprovedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invite.ApprovedAt(childComplexity), true
+	case "Invite.approvedBy":
+		if e.ComplexityRoot.Invite.ApprovedBy == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invite.ApprovedBy(childComplexity), true
 	case "Invite.createdAt":
 		if e.ComplexityRoot.Invite.CreatedAt == nil {
 			break
@@ -25765,6 +25780,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Invite.ID(childComplexity), true
+	case "Invite.joinRequest":
+		if e.ComplexityRoot.Invite.JoinRequest == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invite.JoinRequest(childComplexity), true
 	case "Invite.owner":
 		if e.ComplexityRoot.Invite.Owner == nil {
 			break
@@ -77150,7 +77171,7 @@ input CreateOrganizationSettingInput {
   """
   allowedEmailDomains: [String!]
   """
-  allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+  allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
   """
   allowMatchingDomainsAutojoin: Boolean
   """
@@ -100774,6 +100795,18 @@ type Invite implements Node @agentExcluded {
   when accepted, grants the member an SSO exemption so they are not redirected through the organization's SSO login flow
   """
   ssoExempt: Boolean
+  """
+  indicates the recipient asked to join the organization, rather than being invited by a member
+  """
+  joinRequest: Boolean
+  """
+  id of the user that approved the request to join; stamped server-side, not settable via the API
+  """
+  approvedBy: String
+  """
+  when the request to join was approved; stamped server-side, not settable via the API
+  """
+  approvedAt: DateTime
   owner: Organization
   events(
     """
@@ -100889,6 +100922,7 @@ enum InviteOrderField {
   expires
   STATUS
   send_attempts
+  approved_at
 }
 """
 InviteRole is enum for the field role
@@ -101066,6 +101100,37 @@ input InviteWhereInput {
   ssoExemptNEQ: Boolean
   ssoExemptIsNil: Boolean
   ssoExemptNotNil: Boolean
+  """
+  join_request field predicates
+  """
+  joinRequest: Boolean
+  joinRequestNEQ: Boolean
+  joinRequestIsNil: Boolean
+  joinRequestNotNil: Boolean
+  """
+  approved_by field predicates
+  """
+  approvedBy: String
+  approvedByNEQ: String
+  approvedByIn: [String!]
+  approvedByNotIn: [String!]
+  approvedByContains: String
+  approvedByHasPrefix: String
+  approvedByHasSuffix: String
+  approvedByIsNil: Boolean
+  approvedByNotNil: Boolean
+  approvedByEqualFold: String
+  approvedByContainsFold: String
+  """
+  approved_at field predicates
+  """
+  approvedAt: DateTime
+  approvedAtGT: DateTime
+  approvedAtGTE: DateTime
+  approvedAtLT: DateTime
+  approvedAtLTE: DateTime
+  approvedAtIsNil: Boolean
+  approvedAtNotNil: Boolean
   """
   owner edge predicates
   """
@@ -108175,7 +108240,7 @@ type OrganizationSetting implements Node @agentExcluded {
   """
   allowedEmailDomains: [String!]
   """
-  allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+  allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
   """
   allowMatchingDomainsAutojoin: Boolean
   """
@@ -140231,7 +140296,7 @@ input UpdateOrganizationSettingInput {
   appendAllowedEmailDomains: [String!]
   clearAllowedEmailDomains: Boolean
   """
-  allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+  allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
   """
   allowMatchingDomainsAutojoin: Boolean
   clearAllowMatchingDomainsAutojoin: Boolean
@@ -171709,6 +171774,12 @@ func (ec *executionContext) childFields_Invite(ctx context.Context, field graphq
 		return ec.fieldContext_Invite_ownershipTransfer(ctx, field)
 	case "ssoExempt":
 		return ec.fieldContext_Invite_ssoExempt(ctx, field)
+	case "joinRequest":
+		return ec.fieldContext_Invite_joinRequest(ctx, field)
+	case "approvedBy":
+		return ec.fieldContext_Invite_approvedBy(ctx, field)
+	case "approvedAt":
+		return ec.fieldContext_Invite_approvedAt(ctx, field)
 	case "owner":
 		return ec.fieldContext_Invite_owner(ctx, field)
 	case "events":

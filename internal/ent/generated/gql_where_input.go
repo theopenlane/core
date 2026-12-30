@@ -60082,6 +60082,34 @@ type InviteWhereInput struct {
 	SSOExemptIsNil  bool  `json:"ssoExemptIsNil,omitempty"`
 	SSOExemptNotNil bool  `json:"ssoExemptNotNil,omitempty"`
 
+	// "join_request" field predicates.
+	JoinRequest       *bool `json:"joinRequest,omitempty"`
+	JoinRequestNEQ    *bool `json:"joinRequestNEQ,omitempty"`
+	JoinRequestIsNil  bool  `json:"joinRequestIsNil,omitempty"`
+	JoinRequestNotNil bool  `json:"joinRequestNotNil,omitempty"`
+
+	// "approved_by" field predicates.
+	ApprovedBy             *string  `json:"approvedBy,omitempty"`
+	ApprovedByNEQ          *string  `json:"approvedByNEQ,omitempty"`
+	ApprovedByIn           []string `json:"approvedByIn,omitempty"`
+	ApprovedByNotIn        []string `json:"approvedByNotIn,omitempty"`
+	ApprovedByContains     *string  `json:"approvedByContains,omitempty"`
+	ApprovedByHasPrefix    *string  `json:"approvedByHasPrefix,omitempty"`
+	ApprovedByHasSuffix    *string  `json:"approvedByHasSuffix,omitempty"`
+	ApprovedByIsNil        bool     `json:"approvedByIsNil,omitempty"`
+	ApprovedByNotNil       bool     `json:"approvedByNotNil,omitempty"`
+	ApprovedByEqualFold    *string  `json:"approvedByEqualFold,omitempty"`
+	ApprovedByContainsFold *string  `json:"approvedByContainsFold,omitempty"`
+
+	// "approved_at" field predicates.
+	ApprovedAt       *models.DateTime `json:"approvedAt,omitempty"`
+	ApprovedAtGT     *models.DateTime `json:"approvedAtGT,omitempty"`
+	ApprovedAtGTE    *models.DateTime `json:"approvedAtGTE,omitempty"`
+	ApprovedAtLT     *models.DateTime `json:"approvedAtLT,omitempty"`
+	ApprovedAtLTE    *models.DateTime `json:"approvedAtLTE,omitempty"`
+	ApprovedAtIsNil  bool             `json:"approvedAtIsNil,omitempty"`
+	ApprovedAtNotNil bool             `json:"approvedAtNotNil,omitempty"`
+
 	// "owner" edge predicates.
 	HasOwner     *bool                     `json:"hasOwner,omitempty"`
 	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`
@@ -60504,6 +60532,72 @@ func (i *InviteWhereInput) P() (predicate.Invite, error) {
 	}
 	if i.SSOExemptNotNil {
 		predicates = append(predicates, invite.SSOExemptNotNil())
+	}
+	if i.JoinRequest != nil {
+		predicates = append(predicates, invite.JoinRequestEQ(*i.JoinRequest))
+	}
+	if i.JoinRequestNEQ != nil {
+		predicates = append(predicates, invite.JoinRequestNEQ(*i.JoinRequestNEQ))
+	}
+	if i.JoinRequestIsNil {
+		predicates = append(predicates, invite.JoinRequestIsNil())
+	}
+	if i.JoinRequestNotNil {
+		predicates = append(predicates, invite.JoinRequestNotNil())
+	}
+	if i.ApprovedBy != nil {
+		predicates = append(predicates, invite.ApprovedByEQ(*i.ApprovedBy))
+	}
+	if i.ApprovedByNEQ != nil {
+		predicates = append(predicates, invite.ApprovedByNEQ(*i.ApprovedByNEQ))
+	}
+	if len(i.ApprovedByIn) > 0 {
+		predicates = append(predicates, invite.ApprovedByIn(i.ApprovedByIn...))
+	}
+	if len(i.ApprovedByNotIn) > 0 {
+		predicates = append(predicates, invite.ApprovedByNotIn(i.ApprovedByNotIn...))
+	}
+	if i.ApprovedByContains != nil {
+		predicates = append(predicates, invite.ApprovedByContains(*i.ApprovedByContains))
+	}
+	if i.ApprovedByHasPrefix != nil {
+		predicates = append(predicates, invite.ApprovedByHasPrefix(*i.ApprovedByHasPrefix))
+	}
+	if i.ApprovedByHasSuffix != nil {
+		predicates = append(predicates, invite.ApprovedByHasSuffix(*i.ApprovedByHasSuffix))
+	}
+	if i.ApprovedByIsNil {
+		predicates = append(predicates, invite.ApprovedByIsNil())
+	}
+	if i.ApprovedByNotNil {
+		predicates = append(predicates, invite.ApprovedByNotNil())
+	}
+	if i.ApprovedByEqualFold != nil {
+		predicates = append(predicates, invite.ApprovedByEqualFold(*i.ApprovedByEqualFold))
+	}
+	if i.ApprovedByContainsFold != nil {
+		predicates = append(predicates, invite.ApprovedByContainsFold(*i.ApprovedByContainsFold))
+	}
+	if i.ApprovedAt != nil {
+		predicates = append(predicates, invite.ApprovedAtEQ(*i.ApprovedAt))
+	}
+	if i.ApprovedAtGT != nil {
+		predicates = append(predicates, invite.ApprovedAtGT(*i.ApprovedAtGT))
+	}
+	if i.ApprovedAtGTE != nil {
+		predicates = append(predicates, invite.ApprovedAtGTE(*i.ApprovedAtGTE))
+	}
+	if i.ApprovedAtLT != nil {
+		predicates = append(predicates, invite.ApprovedAtLT(*i.ApprovedAtLT))
+	}
+	if i.ApprovedAtLTE != nil {
+		predicates = append(predicates, invite.ApprovedAtLTE(*i.ApprovedAtLTE))
+	}
+	if i.ApprovedAtIsNil {
+		predicates = append(predicates, invite.ApprovedAtIsNil())
+	}
+	if i.ApprovedAtNotNil {
+		predicates = append(predicates, invite.ApprovedAtNotNil())
 	}
 
 	if i.HasOwner != nil {

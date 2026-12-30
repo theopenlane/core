@@ -19770,6 +19770,33 @@ var (
 			}
 		},
 	}
+	// InviteOrderFieldApprovedAt orders Invite by approved_at.
+	InviteOrderFieldApprovedAt = &InviteOrderField{
+		Value: func(_m *Invite) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ApprovedAt == nil {
+				return nil, nil
+			}
+			return _m.ApprovedAt, nil
+		},
+		column: invite.FieldApprovedAt,
+		toTerm: func(opts ...sql.OrderTermOption) invite.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return invite.ByApprovedAt(opts...)
+		},
+		toCursor: func(_m *Invite) Cursor {
+			if _m.ApprovedAt == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ApprovedAt,
+			}
+		},
+	}
 )
 
 // String implement fmt.Stringer interface.
@@ -19786,6 +19813,8 @@ func (f InviteOrderField) String() string {
 		str = "STATUS"
 	case InviteOrderFieldSendAttempts.column:
 		str = "send_attempts"
+	case InviteOrderFieldApprovedAt.column:
+		str = "approved_at"
 	}
 	return str
 }
@@ -19812,6 +19841,8 @@ func (f *InviteOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *InviteOrderFieldStatus
 	case "send_attempts":
 		*f = *InviteOrderFieldSendAttempts
+	case "approved_at":
+		*f = *InviteOrderFieldApprovedAt
 	default:
 		return fmt.Errorf("%s is not a valid InviteOrderField", str)
 	}

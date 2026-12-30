@@ -105,6 +105,9 @@ const (
 	providerPostmark = "postmark"
 )
 
+// Providers lists the selectable runtime email providers
+var Providers = []string{providerResend, providerPostmark}
+
 // runtimeSender constructs the sender for the provider cfg selects, from that provider's own credential block; devMode routes every provider to the mock writer that outputs MIME files to TestDir instead of sending
 func runtimeSender(cfg RuntimeEmailConfig, devMode bool) (newman.EmailSender, error) {
 	if devMode {

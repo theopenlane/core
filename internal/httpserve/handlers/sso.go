@@ -6,6 +6,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/redis/go-redis/v9"
 	"github.com/theopenlane/httpsling"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/sessions"
@@ -36,6 +37,10 @@ const (
 	authenticatedUserSSOCookieName  = "user_sso"
 	authenticatedUserSSOCookieValue = "1"
 	stateLength                     = 16
+	// ssoConfirmedKeyPrefix keys the user who started an sso flow from their own unrestricted session, by flow state
+	ssoConfirmedKeyPrefix = "sso:confirmed:"
+	// ssoConfirmedTTL is how long an sso flow started from a switch may take to complete
+	ssoConfirmedTTL = 10 * time.Minute
 )
 
 var ssoNonceContextKey = contextx.NewKey[nonce]()
@@ -65,7 +70,7 @@ func (h *Handler) SSOLoginHandler(ctx echo.Context) error {
 		sessions.SetCookie(ctx.Response().Writer, in.ReturnURL, "return", cfg)
 	}
 
-	authURL, err := h.generateSSOAuthURL(ctx, orgID)
+	authURL, _, err := h.generateSSOAuthURL(ctx, orgID)
 	if err != nil {
 		metrics.RecordLogin(false)
 		return h.BadRequest(ctx, err)
@@ -91,7 +96,7 @@ func (h *Handler) SSOTestHandler(ctx echo.Context) error {
 		return h.Forbidden(ctx, ErrUnauthorized)
 	}
 
-	authURL, err := h.generateSSOAuthURL(ctx, caller.OrganizationID)
+	authURL, _, err := h.generateSSOAuthURL(ctx, caller.OrganizationID)
 	if err != nil {
 		return h.BadRequest(ctx, err)
 	}
@@ -126,7 +131,7 @@ func (h *Handler) SSOInitiateHandler(ctx echo.Context) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	authURL, err := h.generateSSOAuthURL(ctx, org.ID)
+	authURL, _, err := h.generateSSOAuthURL(ctx, org.ID)
 	if err != nil {
 		metrics.RecordLogin(false)
 		return h.BadRequest(ctx, err)
@@ -227,6 +232,13 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.Success(ctx, rout.Reply{Success: true})
 	}
 
+	if auth.IsVirtualEmail(tokens.IDTokenClaims.Email) || strings.EqualFold(tokens.IDTokenClaims.Email, h.SupportAccessConfig.Email) {
+		metrics.RecordLogin(false)
+		logx.FromContext(reqCtx).Warn().Str("organization_id", in.OrganizationID).Msg("identity provider asserted a virtual identity email")
+
+		return h.Forbidden(ctx, ErrUnauthorized)
+	}
+
 	// an existing user can only be signed in by the identity provider of an organization they already belong to
 	allowed, err := h.ssoExistingUserAllowed(reqCtx, tokens.IDTokenClaims.Email, in.OrganizationID)
 	if err != nil {
@@ -262,8 +274,7 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 		return h.InternalServerError(ctx, ErrProcessingRequest)
 	}
 
-	// OIDC has already verified the user's email. Marking it confirmed before session generation triggers
-	// the existing matching-domain auto-join hook for non-enforced organizations
+	// OIDC has already verified the user's email
 	if !entUser.Edges.Setting.EmailConfirmed {
 		if err := h.setEmailConfirmed(ctxWithToken, entUser); err != nil {
 			metrics.RecordLogin(false)
@@ -274,7 +285,15 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 	}
 
 	// set the context for the authenticated user
-	userCtx := setAuthenticatedContext(ctxWithToken, entUser)
+	ssoOrgID, err := h.ssoSessionOrganization(reqCtx, in.State, entUser.ID, in.OrganizationID)
+	if err != nil {
+		metrics.RecordLogin(false)
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to resolve the sso session restriction")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	userCtx := auth.WithCallerSSOOrganization(setAuthenticatedContext(ctxWithToken, entUser), ssoOrgID)
 
 	// just-in-time provision the user into the organization when SSO is enforced and the org opts in,
 	// so a directory-authenticated user gains access instead of falling back to their personal org
@@ -304,8 +323,9 @@ func (h *Handler) handleSSOCallback(ctx echo.Context, isSSOTest bool) error {
 	}
 
 	pendingRequest := tfaAuthenticationRequest{
-		UserID:         entUser.ID,
-		OrganizationID: in.OrganizationID,
+		UserID:            entUser.ID,
+		OrganizationID:    in.OrganizationID,
+		SSOOrganizationID: ssoOrgID,
 	}
 
 	if id, err := sessions.GetCookie(ctx.Request(), "token_id"); err == nil && id.Value != "" {
@@ -631,10 +651,10 @@ func withSSOAuthorization(auths models.SSOAuthorizationMap, orgID string) models
 // the nonce value is sent to the IdP as part of the authentication request, and the IdP includes it in the ID token.
 // when the application receives the ID token, it verifies that the nonce matches the one stored in the cookie,
 // ensuring the token was issued in response to this specific authentication flow
-func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, error) {
+func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, string, error) {
 	rpCfg, err := h.oidcConfig(ctx.Request().Context(), orgID)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	cfg := *h.SessionConfig.CookieConfig
@@ -642,11 +662,11 @@ func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, er
 	// set the org ID as a cookie for the OIDC flow
 	state, err := auth.GenerateOAuthState(stateLength)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	nonce, err := auth.GenerateOAuthState(stateLength)
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 
 	sessions.SetCookies(ctx.Response().Writer, cfg, map[string]string{
@@ -656,5 +676,19 @@ func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, er
 	})
 	h.clearAuthFlowCookies(ctx.Response().Writer, authenticatedUserSSOCookieName)
 
-	return rpCfg.OAuthConfig().AuthCodeURL(state, oauth2.SetAuthURLParam("nonce", nonce)), nil
+	return rpCfg.OAuthConfig().AuthCodeURL(state, oauth2.SetAuthURLParam("nonce", nonce)), state, nil
+}
+
+// ssoSessionOrganization returns the organization the callback session is restricted to, empty when the user started the flow from their own unrestricted session
+func (h *Handler) ssoSessionOrganization(ctx context.Context, state, userID, orgID string) (string, error) {
+	confirmedUserID, err := h.SessionConfig.RedisStore.TakeSession(ctx, ssoConfirmedKeyPrefix+state)
+	if err != nil && !errors.Is(err, redis.Nil) {
+		return "", err
+	}
+
+	if confirmedUserID == userID {
+		return "", nil
+	}
+
+	return orgID, nil
 }

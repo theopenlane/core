@@ -44,7 +44,7 @@ func (h *Handler) SSOTokenAuthorizeHandler(ctx echo.Context) error {
 		return h.BadRequest(ctx, errInvalidTokenType)
 	}
 
-	authURL, err := h.generateSSOAuthURL(ctx, in.OrganizationID)
+	authURL, _, err := h.generateSSOAuthURL(ctx, in.OrganizationID)
 	if err != nil {
 		return h.BadRequest(ctx, err)
 	}

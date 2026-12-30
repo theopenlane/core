@@ -577,11 +577,9 @@ func defaultOrganizationSettings(ctx context.Context, m *generated.OrganizationM
 		input.BillingContact = &billingContact
 
 		// automatically add the user's email domain to the allowed email domains
-		// and enable auto-join for matching domains
 		emailDomain := strings.SplitAfter(user.Email, "@")[1]
 
 		input.AllowedEmailDomains = []string{emailDomain}
-		input.AllowMatchingDomainsAutojoin = new(true)
 	}
 
 	organizationSetting, err := m.Client().OrganizationSetting.Create().SetInput(input).Save(ctx)

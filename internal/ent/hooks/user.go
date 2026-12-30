@@ -87,6 +87,12 @@ func HookUser() ent.Hook {
 				}
 			}
 
+			if _, passwordChanged := m.Password(); passwordChanged || isEmailChanged {
+				if _, restricted := auth.SSOOrganizationIDFromContext(ctx); restricted {
+					return nil, auth.ErrSSOSessionRestricted
+				}
+			}
+
 			// check for uploaded files (e.g. avatar image)
 			fileIDs := objects.GetFileIDsFromContext(ctx)
 			if len(fileIDs) > 0 {
@@ -215,6 +221,10 @@ func HookDeleteUser() ent.Hook {
 	return func(next ent.Mutator) ent.Mutator {
 		return hook.UserFunc(func(ctx context.Context, m *generated.UserMutation) (generated.Value, error) {
 			if isDeleteOp(ctx, m) {
+				if _, restricted := auth.SSOOrganizationIDFromContext(ctx); restricted {
+					return nil, auth.ErrSSOSessionRestricted
+				}
+
 				userID, _ := m.ID()
 				// get the personal org id
 				user, err := m.Client().User.Get(ctx, userID)

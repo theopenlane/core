@@ -116,6 +116,12 @@ func TestBeginWebauthnRegistration(t *testing.T) {
 			}),
 			expectedCode: http.StatusUnauthorized,
 		},
+		{
+			name:         "sso session cannot register a passkey",
+			email:        existingUser.UserInfo.Email,
+			ctx:          auth.WithCallerSSOOrganization(existingUser.UserCtx, existingUser.OrganizationID),
+			expectedCode: http.StatusForbidden,
+		},
 	}
 
 	for _, tc := range testCases {

@@ -39,15 +39,9 @@ func TestIdentityHolder_IsOpenlaneUser(t *testing.T) {
 
 	// add 2 users to the new org
 	for _, user := range users {
-		member, err := client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
-			OrganizationID: orgID,
-			UserID:         user.ID,
-			Role:           &enums.RoleMember,
-		})
-		assert.NilError(t, err)
-		assert.Assert(t, member != nil)
+		member := (&th.OrgMemberBuilder{Client: suite.Client, UserID: user.ID}).MustNew(ctx, t)
 
-		orgMemberIDs = append(orgMemberIDs, member.CreateOrgMembership.OrgMembership.ID)
+		orgMemberIDs = append(orgMemberIDs, member.ID)
 	}
 
 	// create identity holders, make 2 use the emails of the previously added org users and a completely new email
@@ -109,13 +103,7 @@ func TestIdentityHolder_AutoSetOpenlaneUserFromOrgMembership(t *testing.T) {
 		assert.NilError(t, err)
 	})
 
-	_, err := client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
-		OrganizationID: orgID,
-		UserID:         th.SharedTestUser2.ID,
-		Role:           new(enums.RoleMember),
-	})
-
-	assert.NilError(t, err)
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: th.SharedTestUser2.ID}).MustNew(ctx, t)
 
 	// create a new identity holder with an email that is not a member of the org yet
 	// then add the org member using SharedTestUser1
@@ -130,12 +118,7 @@ func TestIdentityHolder_AutoSetOpenlaneUserFromOrgMembership(t *testing.T) {
 	assert.Check(t, is.Equal(false, *holder.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser))
 
 	// now add the user to the org
-	_, err = client.AddUserToOrgWithRole(ctx, testclient.CreateOrgMembershipInput{
-		OrganizationID: orgID,
-		Role:           new(enums.RoleMember),
-		UserID:         th.SharedTestUser1.ID,
-	})
-	assert.NilError(t, err)
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: th.SharedTestUser1.ID}).MustNew(ctx, t)
 
 	// verify the identity holder got toggled
 	newHolder, err := client.GetIdentityHolderByID(ctx, holder.CreateIdentityHolder.IdentityHolder.ID)
@@ -176,12 +159,7 @@ func TestIdentityHolder_ScopedToOrg(t *testing.T) {
 	assert.NilError(t, err)
 	assert.Equal(t, lo.FromPtr(identityHolderSecondOrg.CreateIdentityHolder.IdentityHolder.IsOpenlaneUser), false)
 
-	_, err = client.AddUserToOrgWithRole(org.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: org.OrganizationID,
-		UserID:         user.ID,
-		Role:           &enums.RoleMember,
-	})
-	assert.NilError(t, err)
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: user.ID}).MustNew(org.UserCtx, t)
 
 	identityHolder, err := client.GetIdentityHolderByID(org.UserCtx, identityHolderFirstOrg.CreateIdentityHolder.IdentityHolder.ID)
 	assert.NilError(t, err)

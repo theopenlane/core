@@ -102,6 +102,8 @@ type AuthSecurityRequirements struct {
 	NeedsSSO bool `json:"needs_sso,omitempty"`
 	// TFASetupRequired is the tfa_required value
 	TFASetupRequired bool `json:"tfa_required,omitempty"`
+	// NeedsLogin is set when the user must confirm their own credentials to continue
+	NeedsLogin bool `json:"needs_login,omitempty"`
 }
 
 // =========
@@ -118,6 +120,39 @@ type LoginRequest struct {
 	TargetOrganizationID string `json:"target_organization_id,omitempty" description:"For Openlane support login only: the organization to access"`
 	// Reason is only used for the Openlane support login path to record why support is accessing the org
 	Reason string `json:"reason,omitempty" description:"For Openlane support login only: the reason for accessing the organization"`
+}
+
+// ConfirmLoginRequest holds the credential a signed in user confirms their account with
+type ConfirmLoginRequest struct {
+	// Password is the password of the signed in user
+	Password string `json:"password,omitempty" description:"The password associated with the account"`
+	// AuthProvider is the social provider that issued the client token
+	AuthProvider string `json:"authProvider,omitempty" description:"The provider that issued the client token, e.g. google, github" example:"google"`
+	// ClientToken is the access token issued by the social provider
+	ClientToken string `json:"clientToken,omitempty" description:"The token provided by the external provider"`
+}
+
+// Validate ensures a password or a provider token is set on the ConfirmLoginRequest
+func (r *ConfirmLoginRequest) Validate() error {
+	switch {
+	case r.Password != "":
+		return nil
+	case r.AuthProvider == "":
+		return rout.NewMissingRequiredFieldError("password")
+	case r.ClientToken == "":
+		return rout.NewMissingRequiredFieldError("clientToken")
+	}
+
+	return nil
+}
+
+// ExampleSet returns the curated named examples published for ConfirmLoginRequest in the OpenAPI spec
+func (ConfirmLoginRequest) ExampleSet() map[string]any {
+	return map[string]any{
+		"ConfirmLoginPasswordRequest": ConfirmLoginRequest{
+			Password: "mitb!",
+		},
+	}
 }
 
 // LoginResponse contains authentication tokens and user information after successful login
@@ -1525,6 +1560,77 @@ func (UnsubscribeResponse) ExampleSet() map[string]any {
 // =========
 // ORGANIZATION INVITE
 // =========
+
+// JoinRequest names the organization the signed in user asks to join
+type JoinRequest struct {
+	// OrganizationID is the organization the user asks to join
+	OrganizationID string `json:"organization_id" description:"The ID of the organization to ask to join" example:"01J4EXD5MM60CX4YNYN0DEE3Y1"`
+}
+
+// Validate ensures the required fields are set on the JoinRequest
+func (r *JoinRequest) Validate() error {
+	if r.OrganizationID == "" {
+		return rout.NewMissingRequiredFieldError("organization_id")
+	}
+
+	return nil
+}
+
+// ExampleSet returns the curated named examples published for JoinRequest in the OpenAPI spec
+func (JoinRequest) ExampleSet() map[string]any {
+	return map[string]any{
+		"JoinRequestSuccessRequest": JoinRequest{
+			OrganizationID: exampleULID("organization"),
+		},
+	}
+}
+
+// JoinRequestResponse is returned once a request to join is recorded and awaiting approval
+type JoinRequestResponse struct {
+	// Reply is the reply value
+	rout.Reply
+	AuthSecurityRequirements
+	// Message is the message value
+	Message string `json:"message,omitempty"`
+}
+
+// ExampleResponse returns an example JoinRequestResponse for OpenAPI documentation
+func (r *JoinRequestResponse) ExampleResponse() any {
+	return JoinRequestResponse{
+		Reply:   rout.Reply{Success: true},
+		Message: "Your request to join is awaiting approval",
+	}
+}
+
+// JoinableOrganization is an organization the signed in user may ask to join
+type JoinableOrganization struct {
+	// ID is the organization ID
+	ID string `json:"id" description:"The ID of the organization" example:"01J4EXD5MM60CX4YNYN0DEE3Y1"`
+	// DisplayName is the organization's display name
+	DisplayName string `json:"display_name" description:"The display name of the organization"`
+	// Requested reports whether the user already has a pending request or invitation
+	Requested bool `json:"requested" description:"Whether a request or invitation is already pending for the user"`
+}
+
+// JoinableOrganizationsResponse lists the organizations the signed in user may ask to join
+type JoinableOrganizationsResponse struct {
+	// Reply is the reply value
+	rout.Reply
+	AuthSecurityRequirements
+	// Organizations are the organizations accepting requests from the user's email domain
+	Organizations []JoinableOrganization `json:"organizations"`
+}
+
+// ExampleResponse returns an example JoinableOrganizationsResponse for OpenAPI documentation
+func (r *JoinableOrganizationsResponse) ExampleResponse() any {
+	return JoinableOrganizationsResponse{
+		Reply: rout.Reply{Success: true},
+		Organizations: []JoinableOrganization{{
+			ID:          exampleULID("organization"),
+			DisplayName: "Acme Corp",
+		}},
+	}
+}
 
 // InviteRequest contains invitation token for organization membership
 type InviteRequest struct {

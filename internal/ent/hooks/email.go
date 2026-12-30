@@ -5,6 +5,8 @@ import (
 
 	"entgo.io/ent"
 
+	"github.com/theopenlane/iam/auth"
+
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
@@ -31,14 +33,18 @@ func HookEmailValidation() ent.Hook {
 				return next.Mutate(ctx, m)
 			}
 
-			// skip if email validation is not enabled
-			if !mut.Client().EntConfig.EmailValidation.Enabled {
-				return next.Mutate(ctx, m)
-			}
-
 			email := getEmailFromMutation(m)
 			if email == "" {
 				// no email to validate, skip
+				return next.Mutate(ctx, m)
+			}
+
+			if auth.IsVirtualEmail(email) {
+				return nil, validator.ErrEmailNotAllowed
+			}
+
+			// skip if email validation is not enabled
+			if !mut.Client().EntConfig.EmailValidation.Enabled {
 				return next.Mutate(ctx, m)
 			}
 

@@ -50,10 +50,18 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 	// fetchSSOStatus already applied this user's exemption, so status.Enforced reflects whether they
 	// must be redirected through SSO for the target organization
 	if status.Enforced {
-		authURL, err := h.generateSSOAuthURL(ctx, in.TargetOrganizationID)
+		authURL, state, err := h.generateSSOAuthURL(ctx, in.TargetOrganizationID)
 		if err != nil {
 			logx.FromContext(reqCtx).Error().Err(err).Msg("unable to generate SSO auth URL")
 			return h.BadRequest(ctx, err)
+		}
+
+		if caller.SSOOrganizationID == "" {
+			if err := h.SessionConfig.RedisStore.StoreSessionWithExpiration(reqCtx, ssoConfirmedKeyPrefix+state, user.ID, ssoConfirmedTTL); err != nil {
+				logx.FromContext(reqCtx).Error().Err(err).Msg("could not store the sso flow starter in redis")
+
+				return h.InternalServerError(ctx, ErrProcessingRequest)
+			}
 		}
 
 		sessions.SetCookie(ctx.Response().Writer, authenticatedUserSSOCookieValue, authenticatedUserSSOCookieName, *h.SessionConfig.CookieConfig)
@@ -65,6 +73,13 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 		}
 
 		return h.Success(ctx, out)
+	}
+
+	if caller.SSOOrganizationID != "" {
+		return h.Success(ctx, &models.SwitchOrganizationResponse{
+			Success:    true,
+			NeedsLogin: true,
+		})
 	}
 
 	// check if TFA is enforced for the target organization and user doesn't have TFA enabled

@@ -550,6 +550,7 @@ func TestSSOLoginAndCallback(t *testing.T) {
 			var out models.LoginResponse
 			assert.Check(t, json.NewDecoder(cbRec.Body).Decode(&out))
 			assert.Check(t, out.Success)
+			assert.Check(t, is.Equal(org.ID, accessTokenClaims(t, out.AccessToken)["sso_org"]))
 
 			if tc.tokenID != "" {
 				pat, err := suite.db.PersonalAccessToken.Get(testUserCtx, tc.tokenID)

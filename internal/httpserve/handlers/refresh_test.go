@@ -80,8 +80,16 @@ func TestRefreshHandler(t *testing.T) {
 	access, refresh, err := tm.CreateTokenPair(claims)
 	assert.NilError(t, err)
 
+	_, restrictedRefresh, err := tm.CreateTokenPair(&tokens.Claims{
+		Subject:  user.ID,
+		UserID:   user.ID,
+		OrgID:    suite.testUser1.OrganizationID,
+		SSOOrgID: suite.testUser1.OrganizationID,
+	})
+	assert.NilError(t, err)
+
 	// Ensure refresh token is valid by waiting until its NotBefore time instead of a fixed sleep.
-	nbf, err := tokens.NotBefore(refresh)
+	nbf, err := tokens.NotBefore(restrictedRefresh)
 	assert.NilError(t, err)
 	if !nbf.IsZero() {
 		if wait := time.Until(nbf); wait > 0 {
@@ -92,6 +100,7 @@ func TestRefreshHandler(t *testing.T) {
 	testCases := []struct {
 		name               string
 		refresh            string
+		expectedSSOOrgID   string
 		expectedErrMessage string
 		expectedStatus     int
 	}{
@@ -99,6 +108,12 @@ func TestRefreshHandler(t *testing.T) {
 			name:           "happy path, valid credentials",
 			refresh:        refresh,
 			expectedStatus: http.StatusOK,
+		},
+		{
+			name:             "sso session stays restricted to its organization",
+			refresh:          restrictedRefresh,
+			expectedSSOOrgID: suite.testUser1.OrganizationID,
+			expectedStatus:   http.StatusOK,
 		},
 		{
 			name:               "empty refresh",
@@ -150,6 +165,7 @@ func TestRefreshHandler(t *testing.T) {
 
 				// ensure the claims contain the modules
 				assert.Check(t, len(jwt.Modules) > 0)
+				assert.Check(t, is.Equal(tc.expectedSSOOrgID, jwt.SSOOrgID))
 			} else {
 				assert.Check(t, is.Contains(out.Error, tc.expectedErrMessage))
 			}

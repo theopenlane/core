@@ -9858,7 +9858,7 @@ type CreateOrganizationSettingInput struct {
 	BillingNotificationsEnabled *bool `json:"billingNotificationsEnabled,omitempty"`
 	// domains allowed to access the organization via autojoin
 	AllowedEmailDomains []string `json:"allowedEmailDomains,omitempty"`
-	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	// allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	AllowMatchingDomainsAutojoin *bool `json:"allowMatchingDomainsAutojoin,omitempty"`
 	// allow members to create share links that grant people outside the organization downloads of files
 	ExternalSharingEnabled *bool `json:"externalSharingEnabled,omitempty"`
@@ -23086,10 +23086,16 @@ type Invite struct {
 	// indicates if this invitation is for transferring organization ownership - when accepted, current owner becomes super admin and invitee becomes owner
 	OwnershipTransfer *bool `json:"ownershipTransfer,omitempty"`
 	// when accepted, grants the member an SSO exemption so they are not redirected through the organization's SSO login flow
-	SsoExempt *bool            `json:"ssoExempt,omitempty"`
-	Owner     *Organization    `json:"owner,omitempty"`
-	Events    *EventConnection `json:"events"`
-	Groups    *GroupConnection `json:"groups"`
+	SsoExempt *bool `json:"ssoExempt,omitempty"`
+	// indicates the recipient asked to join the organization, rather than being invited by a member
+	JoinRequest *bool `json:"joinRequest,omitempty"`
+	// id of the user that approved the request to join; stamped server-side, not settable via the API
+	ApprovedBy *string `json:"approvedBy,omitempty"`
+	// when the request to join was approved; stamped server-side, not settable via the API
+	ApprovedAt *models.DateTime `json:"approvedAt,omitempty"`
+	Owner      *Organization    `json:"owner,omitempty"`
+	Events     *EventConnection `json:"events"`
+	Groups     *GroupConnection `json:"groups"`
 }
 
 func (Invite) IsNode() {}
@@ -23300,6 +23306,31 @@ type InviteWhereInput struct {
 	SsoExemptNeq    *bool `json:"ssoExemptNEQ,omitempty"`
 	SsoExemptIsNil  *bool `json:"ssoExemptIsNil,omitempty"`
 	SsoExemptNotNil *bool `json:"ssoExemptNotNil,omitempty"`
+	// join_request field predicates
+	JoinRequest       *bool `json:"joinRequest,omitempty"`
+	JoinRequestNeq    *bool `json:"joinRequestNEQ,omitempty"`
+	JoinRequestIsNil  *bool `json:"joinRequestIsNil,omitempty"`
+	JoinRequestNotNil *bool `json:"joinRequestNotNil,omitempty"`
+	// approved_by field predicates
+	ApprovedBy             *string  `json:"approvedBy,omitempty"`
+	ApprovedByNeq          *string  `json:"approvedByNEQ,omitempty"`
+	ApprovedByIn           []string `json:"approvedByIn,omitempty"`
+	ApprovedByNotIn        []string `json:"approvedByNotIn,omitempty"`
+	ApprovedByContains     *string  `json:"approvedByContains,omitempty"`
+	ApprovedByHasPrefix    *string  `json:"approvedByHasPrefix,omitempty"`
+	ApprovedByHasSuffix    *string  `json:"approvedByHasSuffix,omitempty"`
+	ApprovedByIsNil        *bool    `json:"approvedByIsNil,omitempty"`
+	ApprovedByNotNil       *bool    `json:"approvedByNotNil,omitempty"`
+	ApprovedByEqualFold    *string  `json:"approvedByEqualFold,omitempty"`
+	ApprovedByContainsFold *string  `json:"approvedByContainsFold,omitempty"`
+	// approved_at field predicates
+	ApprovedAt       *models.DateTime `json:"approvedAt,omitempty"`
+	ApprovedAtGt     *models.DateTime `json:"approvedAtGT,omitempty"`
+	ApprovedAtGte    *models.DateTime `json:"approvedAtGTE,omitempty"`
+	ApprovedAtLt     *models.DateTime `json:"approvedAtLT,omitempty"`
+	ApprovedAtLte    *models.DateTime `json:"approvedAtLTE,omitempty"`
+	ApprovedAtIsNil  *bool            `json:"approvedAtIsNil,omitempty"`
+	ApprovedAtNotNil *bool            `json:"approvedAtNotNil,omitempty"`
 	// owner edge predicates
 	HasOwner     *bool                     `json:"hasOwner,omitempty"`
 	HasOwnerWith []*OrganizationWhereInput `json:"hasOwnerWith,omitempty"`
@@ -26719,7 +26750,7 @@ type OrganizationSetting struct {
 	BillingNotificationsEnabled bool `json:"billingNotificationsEnabled"`
 	// domains allowed to access the organization via autojoin
 	AllowedEmailDomains []string `json:"allowedEmailDomains,omitempty"`
-	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	// allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	AllowMatchingDomainsAutojoin *bool `json:"allowMatchingDomainsAutojoin,omitempty"`
 	// allow members to create share links that grant people outside the organization downloads of files
 	ExternalSharingEnabled *bool `json:"externalSharingEnabled,omitempty"`
@@ -44958,7 +44989,7 @@ type UpdateOrganizationSettingInput struct {
 	AllowedEmailDomains       []string `json:"allowedEmailDomains,omitempty"`
 	AppendAllowedEmailDomains []string `json:"appendAllowedEmailDomains,omitempty"`
 	ClearAllowedEmailDomains  *bool    `json:"clearAllowedEmailDomains,omitempty"`
-	// allow users who can successfully confirm their email or who login via social providers with an email that matches the organizations configured allowed domain to auto-join the organization
+	// allow users with a confirmed email on one of the organization's allowed domains to request to join the organization; every request requires approval and no one is added automatically
 	AllowMatchingDomainsAutojoin      *bool `json:"allowMatchingDomainsAutojoin,omitempty"`
 	ClearAllowMatchingDomainsAutojoin *bool `json:"clearAllowMatchingDomainsAutojoin,omitempty"`
 	// allow members to create share links that grant people outside the organization downloads of files
@@ -55678,6 +55709,7 @@ const (
 	InviteOrderFieldExpires      InviteOrderField = "expires"
 	InviteOrderFieldStatus       InviteOrderField = "STATUS"
 	InviteOrderFieldSendAttempts InviteOrderField = "send_attempts"
+	InviteOrderFieldApprovedAt   InviteOrderField = "approved_at"
 )
 
 var AllInviteOrderField = []InviteOrderField{
@@ -55686,11 +55718,12 @@ var AllInviteOrderField = []InviteOrderField{
 	InviteOrderFieldExpires,
 	InviteOrderFieldStatus,
 	InviteOrderFieldSendAttempts,
+	InviteOrderFieldApprovedAt,
 }
 
 func (e InviteOrderField) IsValid() bool {
 	switch e {
-	case InviteOrderFieldCreatedAt, InviteOrderFieldUpdatedAt, InviteOrderFieldExpires, InviteOrderFieldStatus, InviteOrderFieldSendAttempts:
+	case InviteOrderFieldCreatedAt, InviteOrderFieldUpdatedAt, InviteOrderFieldExpires, InviteOrderFieldStatus, InviteOrderFieldSendAttempts, InviteOrderFieldApprovedAt:
 		return true
 	}
 	return false

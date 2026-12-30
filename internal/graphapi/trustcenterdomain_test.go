@@ -29,12 +29,13 @@ func TestMutationCreatePreviewDomain(t *testing.T) {
 	org := th.CreateFreshOrgWithTrustCenter(t, th.WithAllUserTypes(), th.WithSupportUser())
 	secondOrg := th.CreateFreshOrgWithTrustCenter(t)
 
+	mappableDomain := trustCenterMappableDomain(t, org)
+
 	defer func() {
 		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
 		th.CleanupOrganizationDataWithContext(secondOrg.Owner.UserCtx, t)
+		(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, ID: mappableDomain.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
 	}()
-
-	trustCenterMappableDomain(t, org)
 
 	tt := []struct {
 		name          string
@@ -147,9 +148,12 @@ func deletePreviewDomain(t *testing.T, org *th.TrustCenterOrg) {
 func TestMutationSetupTrustCenterDomains(t *testing.T) {
 	org := th.CreateFreshOrgWithTrustCenter(t)
 
-	defer th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+	mappableDomain := trustCenterMappableDomain(t, org)
 
-	trustCenterMappableDomain(t, org)
+	defer func() {
+		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
+		(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, ID: mappableDomain.ID}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+	}()
 
 	tt := []struct {
 		name          string

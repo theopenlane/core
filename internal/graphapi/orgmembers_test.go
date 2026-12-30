@@ -10,7 +10,6 @@ import (
 
 	"github.com/theopenlane/entx/history"
 	"github.com/theopenlane/iam/auth"
-	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
@@ -288,177 +287,7 @@ func TestQueryOrgMembersWithAdditionalRoles(t *testing.T) {
 	th.CleanupOrganizationDataWithContext(localTestOrg.Owner.UserCtx, t)
 }
 
-func TestMutationCreateOrgMembers(t *testing.T) {
-	t.Parallel()
-
-	localTestOrg := suite.UserBuilder(context.Background(), t)
-	org1ID := localTestOrg.OrganizationID
-
-	userCtx := localTestOrg.UserCtx
-	personalOrgCtx := auth.NewTestContextWithOrgID(localTestOrg.ID, localTestOrg.PersonalOrgID)
-
-	user1 := (&th.UserBuilder{Client: suite.Client}).MustNew(userCtx, t)
-	user2 := (&th.UserBuilder{Client: suite.Client}).MustNew(userCtx, t)
-	user3 := (&th.UserBuilder{Client: suite.Client, Email: "mitb2@anderson.io", FirstName: "FirstName!@"}).MustNew(userCtx, t)
-
-	userWithValidDomain := (&th.UserBuilder{Client: suite.Client, Email: "matt@anderson.net"}).MustNew(userCtx, t)
-	userWithAnotherDomain := (&th.UserBuilder{Client: suite.Client, Email: "mitb@example.com"}).MustNew(userCtx, t)
-
-	orgWithRestrictions := (&th.OrganizationBuilder{Client: suite.Client, AllowedDomains: []string{"anderson.io", "anderson.net"}}).MustNew(localTestOrg.UserCtx, t)
-	otherOrgCtx := auth.NewTestContextWithOrgID(localTestOrg.ID, orgWithRestrictions.ID)
-
-	testCases := []struct {
-		name   string
-		orgID  string
-		userID string
-		role   enums.Role
-		ctx    context.Context
-		errMsg string
-	}{
-		{
-			name:   "happy path, add admin",
-			orgID:  org1ID,
-			userID: user1.ID,
-			ctx:    userCtx,
-			role:   enums.RoleAdmin,
-		},
-		{
-			name:   "happy path, add member",
-			orgID:  orgWithRestrictions.ID,
-			userID: userWithValidDomain.ID,
-			ctx:    otherOrgCtx,
-			role:   enums.RoleMember,
-		},
-		{
-			// it will be a managed group so it passes
-			name:   "happy path, add member with invalid name",
-			orgID:  orgWithRestrictions.ID,
-			userID: user3.ID,
-			ctx:    otherOrgCtx,
-			role:   enums.RoleMember,
-		},
-		{
-			name:   "happy path, add member in org with allowed domains",
-			orgID:  org1ID,
-			userID: user2.ID,
-			ctx:    userCtx,
-			role:   enums.RoleMember,
-		},
-		{
-			name:   "add member with another domain, allowed because allowed domains is only enforce for auto join",
-			orgID:  orgWithRestrictions.ID,
-			userID: userWithAnotherDomain.ID,
-			ctx:    otherOrgCtx,
-			role:   enums.RoleAuditor,
-		},
-		{
-			name:   "duplicate user, different role",
-			orgID:  org1ID,
-			userID: user1.ID,
-			role:   enums.RoleMember,
-			ctx:    userCtx,
-			errMsg: "already exists",
-		},
-		{
-			name:   "cannot add self to organization",
-			orgID:  org1ID,
-			userID: th.SharedTestUser2.ID,
-			role:   enums.RoleMember,
-			ctx:    th.SharedTestUser2.UserCtx,
-			errMsg: th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:   "add user to personal org not allowed",
-			orgID:  localTestOrg.PersonalOrgID,
-			userID: user1.ID,
-			role:   enums.RoleMember,
-			ctx:    personalOrgCtx,
-			errMsg: hooks.ErrPersonalOrgsNoMembers.Error(),
-		},
-		{
-			name:   "invalid user",
-			orgID:  org1ID,
-			userID: ulids.New().String(),
-			role:   enums.RoleMember,
-			ctx:    userCtx,
-			errMsg: "constraint failed",
-		},
-		{
-			name:   "no access",
-			orgID:  org1ID,
-			userID: user1.ID,
-			role:   enums.RoleMember,
-			ctx:    th.SharedViewOnlyUser.UserCtx,
-			errMsg: th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:   "invalid role",
-			orgID:  org1ID,
-			userID: user1.ID,
-			role:   enums.RoleInvalid,
-			ctx:    userCtx,
-			errMsg: "not a valid OrgMembershipRole",
-		},
-	}
-
-	for _, tc := range testCases {
-		t.Run("Create "+tc.name, func(t *testing.T) {
-			input := testclient.CreateOrgMembershipInput{
-				OrganizationID: tc.orgID,
-				UserID:         tc.userID,
-				Role:           &tc.role,
-			}
-
-			resp, err := suite.Client.API.AddUserToOrgWithRole(tc.ctx, input)
-
-			if tc.errMsg != "" {
-				assert.ErrorContains(t, err, tc.errMsg)
-
-				return
-			}
-
-			assert.NilError(t, err)
-			assert.Assert(t, resp != nil)
-			assert.Check(t, is.Equal(tc.userID, resp.CreateOrgMembership.OrgMembership.UserID))
-			assert.Check(t, is.Equal(tc.orgID, resp.CreateOrgMembership.OrgMembership.OrganizationID))
-			assert.Check(t, is.Equal(tc.role, resp.CreateOrgMembership.OrgMembership.Role))
-
-			// make sure the user default org is set to the new org
-			suite.assertDefaultOrgUpdate(th.SharedTestUser1.UserCtx, t, tc.userID, tc.orgID, true)
-		})
-	}
-
-	// delete created org and users
-	th.CleanupOrganizationDataWithContext(otherOrgCtx, t)
-	th.CleanupOrganizationDataWithContext(localTestOrg.UserCtx, t)
-}
-
-func TestMutationCreateOrgMember_NoOrganizationID(t *testing.T) {
-	t.Parallel()
-
-	org := suite.SeedFreshOrgUsers(t)
-	t.Cleanup(func() {
-		th.CleanupOrganizationDataWithContext(org.Owner.UserCtx, t)
-	})
-
-	user := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
-
-	// no org id
-	_, err := suite.Client.API.AddUserToOrgWithRole(org.Member.UserCtx, testclient.CreateOrgMembershipInput{
-		UserID: user.ID,
-		Role:   new(enums.RoleMember),
-	})
-	assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
-
-	_, err = suite.Client.API.AddUserToOrgWithRole(org.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		UserID:         user.ID,
-		Role:           new(enums.RoleMember),
-		OrganizationID: org.Owner.OrganizationID,
-	})
-	assert.NilError(t, err)
-}
-
-func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
+func TestMutationCreateOrgMembersDenied(t *testing.T) {
 	t.Parallel()
 
 	org := suite.SeedFreshOrgUsers(t)
@@ -469,79 +298,37 @@ func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
 		ctx      context.Context
 		role     enums.Role
 		emptyOrg bool
-		errMsg   string
 	}{
 		{
-			name: "admin can add admin",
-			ctx:  org.Admin.UserCtx,
-			role: enums.RoleAdmin,
+			name: "owner cannot add member",
+			ctx:  org.Owner.UserCtx,
+			role: enums.RoleMember,
 		},
 		{
-			name: "super admin can add super admin",
-			ctx:  org.SuperAdmin.UserCtx,
-			role: enums.RoleSuperAdmin,
-		},
-		{
-			name: "owner can add super admin",
+			name: "owner cannot add super admin",
 			ctx:  org.Owner.UserCtx,
 			role: enums.RoleSuperAdmin,
 		},
 		{
-			name:   "admin cannot add super admin",
-			ctx:    org.Admin.UserCtx,
-			role:   enums.RoleSuperAdmin,
-			errMsg: th.NotAuthorizedErrorMsg,
+			name: "super admin cannot add admin",
+			ctx:  org.SuperAdmin.UserCtx,
+			role: enums.RoleAdmin,
 		},
 		{
-			name:   "admin cannot add owner",
-			ctx:    org.Admin.UserCtx,
-			role:   enums.RoleOwner,
-			errMsg: th.NotAuthorizedErrorMsg,
+			name: "admin cannot add member",
+			ctx:  org.Admin.UserCtx,
+			role: enums.RoleMember,
 		},
 		{
-			name:   "super admin cannot add owner",
-			ctx:    org.SuperAdmin.UserCtx,
-			role:   enums.RoleOwner,
-			errMsg: th.NotAuthorizedErrorMsg,
+			name: "member cannot add member",
+			ctx:  org.Member.UserCtx,
+			role: enums.RoleMember,
 		},
 		{
-			name:   "owner cannot add another owner",
-			ctx:    org.Owner.UserCtx,
-			role:   enums.RoleOwner,
-			errMsg: th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:   "member cannot add admin",
-			ctx:    org.Member.UserCtx,
-			role:   enums.RoleAdmin,
-			errMsg: th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:     "admin can add admin with an empty organization id",
-			ctx:      org.Admin.UserCtx,
-			role:     enums.RoleAdmin,
+			name:     "owner cannot add member with an empty organization id",
+			ctx:      org.Owner.UserCtx,
+			role:     enums.RoleMember,
 			emptyOrg: true,
-		},
-		{
-			name:     "member cannot add owner with an empty organization id",
-			ctx:      org.Member.UserCtx,
-			role:     enums.RoleOwner,
-			emptyOrg: true,
-			errMsg:   th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:     "member cannot add super admin with an empty organization id",
-			ctx:      org.Member.UserCtx,
-			role:     enums.RoleSuperAdmin,
-			emptyOrg: true,
-			errMsg:   th.NotAuthorizedErrorMsg,
-		},
-		{
-			name:     "admin cannot add owner with an empty organization id",
-			ctx:      org.Admin.UserCtx,
-			role:     enums.RoleOwner,
-			emptyOrg: true,
-			errMsg:   th.NotAuthorizedErrorMsg,
 		},
 	}
 
@@ -560,59 +347,36 @@ func TestMutationCreateOrgMemberRoleCeiling(t *testing.T) {
 				Role:           &tc.role,
 			}
 
-			resp, err := suite.Client.API.AddUserToOrgWithRole(tc.ctx, input)
+			_, err := suite.Client.API.AddUserToOrgWithRole(tc.ctx, input)
+			assert.ErrorContains(t, err, th.NotFoundErrorMsg)
 
-			if tc.errMsg != "" {
-				assert.ErrorContains(t, err, tc.errMsg)
-				return
-			}
+			_, err = suite.Client.API.CreateBulkOrgMembers(tc.ctx, []*testclient.CreateOrgMembershipInput{&input})
+			assert.ErrorContains(t, err, th.NotFoundErrorMsg)
 
+			exists, err := suite.Client.DB.OrgMembership.Query().
+				Where(
+					orgmembership.OrganizationID(org.Owner.OrganizationID),
+					orgmembership.UserID(target.ID),
+				).
+				Exist(auth.WithInternalCrossOrgContext(context.Background()))
 			assert.NilError(t, err)
-			assert.Assert(t, resp != nil)
-			assert.Check(t, is.Equal(tc.role, resp.CreateOrgMembership.OrgMembership.Role))
+			assert.Check(t, !exists)
 		})
 	}
 
-	for _, role := range []enums.Role{enums.RoleOwner, enums.RoleSuperAdmin} {
-		t.Run("bulk, admin cannot add "+role.String(), func(t *testing.T) {
-			target := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
+	t.Run("system admin can add member", func(t *testing.T) {
+		target := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
 
-			input := []*testclient.CreateOrgMembershipInput{
-				{
-					OrganizationID: org.Owner.OrganizationID,
-					UserID:         target.ID,
-					Role:           &role,
-				},
-			}
-
-			_, err := suite.Client.API.CreateBulkOrgMembers(org.Admin.UserCtx, input)
-			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
+		resp, err := suite.Client.API.AddUserToOrgWithRole(th.SharedSystemAdminUser.UserCtx, testclient.CreateOrgMembershipInput{
+			OrganizationID: org.Owner.OrganizationID,
+			UserID:         target.ID,
+			Role:           &enums.RoleAdmin,
 		})
-
-		t.Run("bulk, member cannot add "+role.String()+" with an empty organization id", func(t *testing.T) {
-			target := (&th.UserBuilder{Client: suite.Client}).MustNew(org.Owner.UserCtx, t)
-
-			input := []*testclient.CreateOrgMembershipInput{
-				{
-					UserID: target.ID,
-					Role:   &role,
-				},
-			}
-
-			_, err := suite.Client.API.CreateBulkOrgMembers(org.Member.UserCtx, input)
-			assert.ErrorContains(t, err, th.NotAuthorizedErrorMsg)
-		})
-	}
-
-	owners, err := suite.Client.DB.OrgMembership.Query().
-		Where(
-			orgmembership.OrganizationID(org.Owner.OrganizationID),
-			orgmembership.RoleEQ(enums.RoleOwner),
-		).
-		All(auth.WithInternalCrossOrgContext(context.Background()))
-	assert.NilError(t, err)
-	assert.Assert(t, is.Len(owners, 1))
-	assert.Check(t, is.Equal(org.Owner.ID, owners[0].UserID))
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(target.ID, resp.CreateOrgMembership.OrgMembership.UserID))
+		assert.Check(t, is.Equal(org.Owner.OrganizationID, resp.CreateOrgMembership.OrgMembership.OrganizationID))
+		assert.Check(t, is.Equal(enums.RoleAdmin, resp.CreateOrgMembership.OrgMembership.Role))
+	})
 }
 
 func TestMutationUpdateOrgMembers(t *testing.T) {
@@ -879,14 +643,8 @@ func TestMutationDeleteOrgMembers(t *testing.T) {
 
 	// re-adding the user to the org should succeed since the org membership
 	// is deleted and the managed group is properly cleaned up
-	reAddResp, err := suite.Client.API.AddUserToOrgWithRole(localTestOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: localTestOrg.Owner.OrganizationID,
-		UserID:         om.UserID,
-		Role:           &enums.RoleAdmin,
-	})
-
-	assert.NilError(t, err)
-	assert.Assert(t, reAddResp != nil)
+	reAdded := (&th.OrgMemberBuilder{Client: suite.Client, UserID: om.UserID, Role: enums.RoleAdmin.String()}).MustNew(localTestOrg.Owner.UserCtx, t)
+	assert.Assert(t, reAdded != nil)
 
 	// cant remove self from org and owners cannot be removed
 	orgMembers, err := suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Owner.UserCtx, &testclient.OrgMembershipWhereInput{
@@ -918,20 +676,13 @@ func TestMutationLeaveOrganization(t *testing.T) {
 	currentOrg := suite.SeedOrgOwner(t)
 	orgToLeave := suite.SeedOrgOwner(t)
 
-	memberRole := enums.RoleMember
-	member, err := suite.Client.API.AddUserToOrgWithRole(orgToLeave.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: orgToLeave.Owner.OrganizationID,
-		UserID:         currentOrg.Owner.ID,
-		Role:           &memberRole,
-	})
-	assert.NilError(t, err)
-	assert.Assert(t, member != nil)
+	member := (&th.OrgMemberBuilder{Client: suite.Client, UserID: currentOrg.Owner.ID}).MustNew(orgToLeave.Owner.UserCtx, t)
 
 	resp, err := suite.Client.API.LeaveOrganization(currentOrg.Owner.UserCtx, orgToLeave.Owner.OrganizationID)
 
 	assert.NilError(t, err)
 	assert.Assert(t, resp != nil)
-	assert.Check(t, is.Equal(member.CreateOrgMembership.OrgMembership.ID, resp.LeaveOrganization.DeletedID))
+	assert.Check(t, is.Equal(member.ID, resp.LeaveOrganization.DeletedID))
 
 	members, err := suite.Client.API.GetOrgMembersByOrgID(orgToLeave.Owner.UserCtx, &testclient.OrgMembershipWhereInput{
 		OrganizationID: &orgToLeave.Owner.OrganizationID,
@@ -955,14 +706,7 @@ func TestMutationLeaveOrganizationPreservesOtherOrgMemberships(t *testing.T) {
 
 	userID := currentOrg.Owner.ID
 
-	memberRole := enums.RoleMember
-	member, err := suite.Client.API.AddUserToOrgWithRole(orgToLeave.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: orgToLeave.Owner.OrganizationID,
-		UserID:         userID,
-		Role:           &memberRole,
-	})
-	assert.NilError(t, err)
-	assert.Assert(t, member != nil)
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: userID}).MustNew(orgToLeave.Owner.UserCtx, t)
 
 	// creating a program adds the creator as a program admin, giving the user a
 	// program membership in the org they are staying in
@@ -1005,20 +749,13 @@ func TestMutationDeleteOrgMembersPreservesOtherOrgMemberships(t *testing.T) {
 
 	userID := homeOrg.Owner.ID
 
-	memberRole := enums.RoleMember
-	member, err := suite.Client.API.AddUserToOrgWithRole(otherOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: otherOrg.Owner.OrganizationID,
-		UserID:         userID,
-		Role:           &memberRole,
-	})
-	assert.NilError(t, err)
-	assert.Assert(t, member != nil)
+	member := (&th.OrgMemberBuilder{Client: suite.Client, UserID: userID}).MustNew(otherOrg.Owner.UserCtx, t)
 
 	groupsBefore := suite.countOrgScopedGroupMemberships(t, userID, homeOrg.Owner.OrganizationID)
 	assert.Assert(t, groupsBefore > 0)
 
 	// the other org's owner removes the user from their org
-	resp, err := suite.Client.API.RemoveUserFromOrg(otherOrg.Owner.UserCtx, member.CreateOrgMembership.OrgMembership.ID)
+	resp, err := suite.Client.API.RemoveUserFromOrg(otherOrg.Owner.UserCtx, member.ID)
 	assert.NilError(t, err)
 	assert.Assert(t, resp != nil)
 
@@ -1042,14 +779,7 @@ func TestMutationDeleteOrganizationPreservesOtherOrgMemberships(t *testing.T) {
 
 	userID := homeOrg.Owner.ID
 
-	memberRole := enums.RoleMember
-	member, err := suite.Client.API.AddUserToOrgWithRole(orgToDelete.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: orgToDelete.Owner.OrganizationID,
-		UserID:         userID,
-		Role:           &memberRole,
-	})
-	assert.NilError(t, err)
-	assert.Assert(t, member != nil)
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: userID}).MustNew(orgToDelete.Owner.UserCtx, t)
 
 	groupsBefore := suite.countOrgScopedGroupMemberships(t, userID, homeOrg.Owner.OrganizationID)
 	assert.Assert(t, groupsBefore > 0)
@@ -1079,13 +809,7 @@ func TestMutationDeleteBulkOrgMembers(t *testing.T) {
 	crossOrgUserID := homeOrg.Owner.ID
 
 	// user with a membership in another org, to verify bulk removal stays org-scoped
-	memberRole := enums.RoleMember
-	crossOrgMember, err := suite.Client.API.AddUserToOrgWithRole(bulkOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: bulkOrg.Owner.OrganizationID,
-		UserID:         crossOrgUserID,
-		Role:           &memberRole,
-	})
-	assert.NilError(t, err)
+	crossOrgMember := (&th.OrgMemberBuilder{Client: suite.Client, UserID: crossOrgUserID}).MustNew(bulkOrg.Owner.UserCtx, t)
 
 	otherMember := (&th.OrgMemberBuilder{Client: suite.Client}).MustNew(bulkOrg.Owner.UserCtx, t)
 
@@ -1103,7 +827,7 @@ func TestMutationDeleteBulkOrgMembers(t *testing.T) {
 	assert.Check(t, suite.countOrgScopedGroupMemberships(t, otherMember.UserID, bulkOrg.Owner.OrganizationID) > 0)
 
 	resp, err := suite.Client.API.RemoveBulkUsersFromOrg(bulkOrg.Owner.UserCtx, []string{
-		crossOrgMember.CreateOrgMembership.OrgMembership.ID,
+		crossOrgMember.ID,
 		otherMember.ID,
 		ownerMembershipID,
 	})
@@ -1111,7 +835,7 @@ func TestMutationDeleteBulkOrgMembers(t *testing.T) {
 	assert.Assert(t, resp != nil)
 
 	// the two regular members are removed, the owner is protected
-	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.DeletedIDs, crossOrgMember.CreateOrgMembership.OrgMembership.ID))
+	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.DeletedIDs, crossOrgMember.ID))
 	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.DeletedIDs, otherMember.ID))
 	assert.Check(t, is.Contains(resp.DeleteBulkOrgMembership.NotDeletedIDs, ownerMembershipID))
 	assert.Check(t, resp.DeleteBulkOrgMembership.Error != nil)
@@ -1140,18 +864,11 @@ func TestMutationLeaveOrganizationReassignsDefaultOrgToMemberOrg(t *testing.T) {
 
 	userID := user.Owner.ID
 
-	memberRole := enums.RoleMember
-	member, err := suite.Client.API.AddUserToOrgWithRole(orgToLeave.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: orgToLeave.Owner.OrganizationID,
-		UserID:         userID,
-		Role:           &memberRole,
-	})
-	assert.NilError(t, err)
-	assert.Assert(t, member != nil)
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: userID}).MustNew(orgToLeave.Owner.UserCtx, t)
 
 	// make the org they are about to leave their default org
 	internalCtx := auth.WithInternalCrossOrgContext(context.Background())
-	_, err = suite.Client.DB.UserSetting.Update().
+	_, err := suite.Client.DB.UserSetting.Update().
 		Where(usersetting.UserID(userID)).
 		SetDefaultOrgID(orgToLeave.Owner.OrganizationID).
 		Save(internalCtx)
@@ -1278,15 +995,10 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 	memberUserCtx := auth.NewTestContextWithOrgID(memberUser.ID, memberUser.Edges.Setting.Edges.DefaultOrg.ID)
 
 	// add user to org
-	resp, err := suite.Client.API.AddUserToOrgWithRole(localTestOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-		OrganizationID: localTestOrg.Owner.OrganizationID,
-		UserID:         memberUser.ID,
-		Role:           &enums.RoleMember,
-	})
-	assert.NilError(t, err)
+	added := (&th.OrgMemberBuilder{Client: suite.Client, UserID: memberUser.ID}).MustNew(localTestOrg.Owner.UserCtx, t)
 
 	// then remove the user again
-	_, err = suite.Client.API.RemoveUserFromOrg(localTestOrg.Owner.UserCtx, resp.CreateOrgMembership.OrgMembership.ID)
+	_, err := suite.Client.API.RemoveUserFromOrg(localTestOrg.Owner.UserCtx, added.ID)
 	assert.NilError(t, err)
 
 	t.Run("removed user excluded without includeDeleted", func(t *testing.T) {
@@ -1401,12 +1113,7 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 	})
 
 	t.Run("multiple removals and invite acceptions keep only one user", func(t *testing.T) {
-		rejoiningMember, err := suite.Client.API.AddUserToOrgWithRole(localTestOrg.Owner.UserCtx, testclient.CreateOrgMembershipInput{
-			OrganizationID: localTestOrg.Owner.OrganizationID,
-			UserID:         memberUser.ID,
-			Role:           &enums.RoleMember,
-		})
-		assert.NilError(t, err)
+		rejoiningMember := (&th.OrgMemberBuilder{Client: suite.Client, UserID: memberUser.ID}).MustNew(localTestOrg.Owner.UserCtx, t)
 
 		whereFilter := &testclient.OrgMembershipWhereInput{
 			UserID:         &memberUser.ID,
@@ -1418,10 +1125,10 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 		assert.Assert(t, is.Len(members.OrgMemberships.Edges, 1))
 
 		member := members.OrgMemberships.Edges[0].Node
-		assert.Check(t, is.Equal(member.ID, rejoiningMember.CreateOrgMembership.OrgMembership.ID))
+		assert.Check(t, is.Equal(member.ID, rejoiningMember.ID))
 		assert.Check(t, !lo.FromPtr(member.IsDeleted))
 
-		_, err = suite.Client.API.RemoveUserFromOrg(localTestOrg.Owner.UserCtx, rejoiningMember.CreateOrgMembership.OrgMembership.ID)
+		_, err = suite.Client.API.RemoveUserFromOrg(localTestOrg.Owner.UserCtx, rejoiningMember.ID)
 		assert.NilError(t, err)
 
 		members, err = suite.Client.API.GetOrgMembersByOrgID(localTestOrg.Member.UserCtx, whereFilter)
@@ -1429,7 +1136,7 @@ func TestQueryOrgMembers_IncludesHistory(t *testing.T) {
 		assert.Assert(t, is.Len(members.OrgMemberships.Edges, 1))
 
 		member = members.OrgMemberships.Edges[0].Node
-		assert.Check(t, is.Equal(member.ID, rejoiningMember.CreateOrgMembership.OrgMembership.ID))
+		assert.Check(t, is.Equal(member.ID, rejoiningMember.ID))
 		assert.Check(t, lo.FromPtr(member.IsDeleted))
 	})
 

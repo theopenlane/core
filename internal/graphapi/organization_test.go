@@ -548,7 +548,6 @@ func TestMutationCreateOrganization(t *testing.T) {
 
 				// ensure the allowed email domains is set properly
 				assert.Check(t, is.Contains(resp.CreateOrganization.Organization.Setting.AllowedEmailDomains, userResp.User.Email[strings.Index(userResp.User.Email, "@")+1:]))
-				assert.Check(t, is.Equal(true, *resp.CreateOrganization.Organization.Setting.AllowMatchingDomainsAutojoin))
 			}
 
 			// ensure entity types are created
@@ -627,6 +626,8 @@ func TestMutationUpdateOrganization(t *testing.T) {
 	om := (&th.OrgMemberBuilder{Client: suite.Client}).MustNew(reqCtx, t)
 	memberUserCtx := auth.NewTestContextWithOrgID(om.UserID, org.ID)
 
+	(&th.OrgMemberBuilder{Client: suite.Client, UserID: user1.ID, Role: enums.RoleAdmin.String()}).MustNew(reqCtx, t)
+
 	ownerMembershipID, err := suite.Client.DB.OrgMembership.Query().
 		Where(orgmembership.UserID(orgUser.ID), orgmembership.OrganizationID(org.ID)).
 		OnlyID(ent.NewContext(reqCtx, suite.Client.DB))
@@ -662,34 +663,19 @@ func TestMutationUpdateOrganization(t *testing.T) {
 			},
 		},
 		{
-			name:  "add member as admin",
+			name:  "add member directly, not allowed",
 			orgID: org.ID,
 			updateInput: testclient.UpdateOrganizationInput{
 				AddOrgMembers: []*testclient.CreateOrgMembershipInput{
 					{
-						UserID: user1.ID,
+						UserID: th.SharedTestUser2.ID,
 						Role:   &enums.RoleAdmin,
 					},
 				},
 			},
-			client: suite.Client.API,
-			ctx:    reqCtx,
-			expectedRes: testclient.UpdateOrganization_UpdateOrganization_Organization{
-				ID:          org.ID,
-				Name:        org.Name,
-				DisplayName: nameUpdate,
-				Description: &org.Description,
-				Members: testclient.UpdateOrganization_UpdateOrganization_Organization_Members{
-					Edges: []*testclient.UpdateOrganization_UpdateOrganization_Organization_Members_Edges{
-						{
-							Node: &testclient.UpdateOrganization_UpdateOrganization_Organization_Members_Edges_Node{
-								Role:   enums.RoleAdmin,
-								UserID: user1.ID,
-							},
-						},
-					},
-				},
-			},
+			client:   suite.Client.API,
+			ctx:      reqCtx,
+			errorMsg: th.NotFoundErrorMsg,
 		},
 		{
 			name:  "add two program creators group",
@@ -901,15 +887,6 @@ func TestMutationUpdateOrganization(t *testing.T) {
 			assert.Check(t, is.Equal(tc.expectedRes.Name, updatedOrg.Name))
 			assert.Check(t, is.Equal(tc.expectedRes.DisplayName, updatedOrg.DisplayName))
 			assert.Check(t, is.DeepEqual(tc.expectedRes.Description, updatedOrg.Description))
-
-			if tc.updateInput.AddOrgMembers != nil {
-				// Adding a member to an org will make it 3 users, there is an owner
-				// assigned to the org automatically and an another member added in the test and
-				// 3 created as part of the group member logic
-				assert.Check(t, is.Len(updatedOrg.Members.Edges, 6))
-				assert.Check(t, is.Equal(tc.expectedRes.Members.Edges[0].Node.Role, updatedOrg.Members.Edges[5].Node.Role))
-				assert.Check(t, is.Equal(tc.expectedRes.Members.Edges[0].Node.UserID, updatedOrg.Members.Edges[5].Node.UserID))
-			}
 
 			if tc.updateInput.UpdateOrgSettings != nil {
 				assert.Check(t, is.Len(updatedOrg.GetSetting().Domains, 2))

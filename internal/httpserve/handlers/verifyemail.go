@@ -100,6 +100,12 @@ func (h *Handler) VerifyEmail(ctx echo.Context) error {
 		return h.BadRequest(ctx, err)
 	}
 
+	if err := h.notifyJoinableOrganizations(userCtx, entUser); err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("unable to notify user of organizations accepting requests to join")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
 	orgID, err := h.getUserDefaultOrgID(userCtx, entUser.ID)
 	if err != nil {
 		return h.InternalServerError(ctx, ErrProcessingRequest)

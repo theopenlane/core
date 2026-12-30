@@ -558,6 +558,25 @@
         },
         "type": "object"
       },
+      "ConfirmLoginRequest": {
+        "description": "ConfirmLoginRequest holds the credential a signed in user confirms their account with",
+        "properties": {
+          "authProvider": {
+            "description": "The provider that issued the client token, e.g. google, github",
+            "example": "google",
+            "type": "string"
+          },
+          "clientToken": {
+            "description": "The token provided by the external provider",
+            "type": "string"
+          },
+          "password": {
+            "description": "The password associated with the account",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "DeleteIntegrationResponse": {
         "description": "DeleteIntegrationResponse is the response for deleting an integration",
         "properties": {
@@ -1131,6 +1150,9 @@
           "message": {
             "type": "string"
           },
+          "needs_login": {
+            "type": "boolean"
+          },
           "needs_sso": {
             "type": "boolean"
           },
@@ -1166,6 +1188,102 @@
             "description": "The ID of the user that was created",
             "example": "01J4EXD5MM60CX4YNYN0DEE3Y1",
             "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "JoinRequest": {
+        "description": "JoinRequest names the organization the signed in user asks to join",
+        "properties": {
+          "organization_id": {
+            "description": "The ID of the organization to ask to join",
+            "example": "01J4EXD5MM60CX4YNYN0DEE3Y1",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "JoinRequestResponse": {
+        "description": "JoinRequestResponse is returned once a request to join is recorded and awaiting approval",
+        "properties": {
+          "error": {
+            "description": "The error message if the request was unsuccessful",
+            "type": "string"
+          },
+          "error_code": {
+            "description": "The error code if the request was unsuccessful",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "needs_login": {
+            "type": "boolean"
+          },
+          "needs_sso": {
+            "type": "boolean"
+          },
+          "success": {
+            "description": "Whether or not the request was successful or not",
+            "type": "boolean"
+          },
+          "tfa_required": {
+            "type": "boolean"
+          },
+          "unverified": {
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      },
+      "JoinableOrganizationsResponse": {
+        "description": "JoinableOrganizationsResponse lists the organizations the signed in user may ask to join",
+        "properties": {
+          "error": {
+            "description": "The error message if the request was unsuccessful",
+            "type": "string"
+          },
+          "error_code": {
+            "description": "The error code if the request was unsuccessful",
+            "type": "string"
+          },
+          "needs_login": {
+            "type": "boolean"
+          },
+          "needs_sso": {
+            "type": "boolean"
+          },
+          "organizations": {
+            "items": {
+              "description": "JoinableOrganization is an organization the signed in user may ask to join",
+              "properties": {
+                "display_name": {
+                  "description": "The display name of the organization",
+                  "type": "string"
+                },
+                "id": {
+                  "description": "The ID of the organization",
+                  "example": "01J4EXD5MM60CX4YNYN0DEE3Y1",
+                  "type": "string"
+                },
+                "requested": {
+                  "description": "Whether a request or invitation is already pending for the user",
+                  "type": "boolean"
+                }
+              },
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "success": {
+            "description": "Whether or not the request was successful or not",
+            "type": "boolean"
+          },
+          "tfa_required": {
+            "type": "boolean"
+          },
+          "unverified": {
+            "type": "boolean"
           }
         },
         "type": "object"
@@ -1211,6 +1329,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "needs_login": {
+            "type": "boolean"
           },
           "needs_sso": {
             "type": "boolean"
@@ -2289,6 +2410,9 @@
             "description": "The error code if the request was unsuccessful",
             "type": "string"
           },
+          "needs_login": {
+            "type": "boolean"
+          },
           "needs_sso": {
             "type": "boolean"
           },
@@ -2624,6 +2748,9 @@
           },
           "message": {
             "type": "string"
+          },
+          "needs_login": {
+            "type": "boolean"
           },
           "needs_sso": {
             "type": "boolean"
@@ -5857,6 +5984,32 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "InviteResponse": {
+                    "value": {
+                      "access_token": "access_token",
+                      "email": "",
+                      "joined_org_id": "1234",
+                      "message": "Welcome to your new organization!",
+                      "refresh_token": "refresh_token",
+                      "role": "admin",
+                      "session": "session",
+                      "success": true,
+                      "token_type": "bearer",
+                      "user_id": "1234"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/InviteResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
           "201": {
             "content": {
               "application/json": {
@@ -5947,6 +6100,249 @@
           }
         ],
         "summary": "OrganizationInviteAccept",
+        "tags": [
+          "Invites"
+        ]
+      }
+    },
+    "/v1/join-requests": {
+      "post": {
+        "description": "Ask to join an organization that accepts requests from the user's email domain; every request requires approval",
+        "operationId": "JoinRequestHandler",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "JoinRequestSuccessRequest": {
+                  "value": {
+                    "organization_id": "01K9MJ3PD7XKJSCT9ZWYGW9CVE"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/JoinRequest"
+              }
+            }
+          },
+          "description": "Request body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "success": {
+                    "value": {
+                      "message": "Your request to join is awaiting approval",
+                      "success": true
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "success": {
+                    "value": {
+                      "message": "Your request to join is awaiting approval",
+                      "success": true
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/JoinRequestResponse"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "bad request",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "unauthorized",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "too many requests",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "internal server error",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "JoinRequest",
+        "tags": [
+          "Invites"
+        ]
+      }
+    },
+    "/v1/join-requests/organizations": {
+      "get": {
+        "description": "List the organizations that accept requests to join from the user's email domain",
+        "operationId": "JoinableOrganizationsHandler",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "success": {
+                    "value": {
+                      "organizations": [
+                        {
+                          "display_name": "Acme Corp",
+                          "id": "01K9MJ3PD7XKJSCT9ZWYGW9CVE",
+                          "requested": false
+                        }
+                      ],
+                      "success": true
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/JoinableOrganizationsResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "unauthorized",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "too many requests",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "internal server error",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "JoinableOrganizations",
         "tags": [
           "Invites"
         ]
@@ -6262,6 +6658,138 @@
         },
         "security": [],
         "summary": "LoginTFAValidation",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/v1/login/confirm": {
+      "post": {
+        "description": "Confirm the signed in user with their own password or social login and reissue their session",
+        "operationId": "ConfirmLoginHandler",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "ConfirmLoginPasswordRequest": {
+                  "value": {
+                    "password": "mitb!"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmLoginRequest"
+              }
+            }
+          },
+          "description": "Request body"
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "LoginSuccessResponse": {
+                    "value": {
+                      "access_token": "access_token",
+                      "message": "",
+                      "refresh_token": "refresh_token",
+                      "session": "session",
+                      "success": true,
+                      "tfa_enabled": true,
+                      "token_type": "bearer"
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "bad request",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "unauthorized",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "too many requests",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "error": {
+                    "value": {
+                      "error": "internal server error",
+                      "success": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorReply"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "apiKey": []
+          }
+        ],
+        "summary": "LoginConfirm",
         "tags": [
           "Authentication"
         ]
@@ -7780,7 +8308,7 @@
       "name": "Integrations"
     },
     {
-      "description": "OrganizationInviteAccept",
+      "description": "JoinRequest",
       "name": "Invites"
     },
     {

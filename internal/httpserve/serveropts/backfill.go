@@ -74,6 +74,14 @@ var backfillRoutines = []backfillRoutine{
 			return BackfillAccessGrants(ctx, deps.Client)
 		},
 	},
+	{
+		Name:    joinRequestOptInBackfillName,
+		Version: joinRequestOptInBackfillVersion,
+		Enabled: true,
+		Run: func(ctx context.Context, deps backfillDeps) error {
+			return BackfillJoinRequestOptIn(ctx, deps.Client)
+		},
+	},
 }
 
 // WithBackfill submits the config-gated backfill scheduling run

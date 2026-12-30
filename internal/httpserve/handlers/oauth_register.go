@@ -72,6 +72,12 @@ func (h *Handler) OauthRegister(ctx echo.Context) error {
 
 			return h.InternalServerError(ctx, ErrProcessingRequest)
 		}
+
+		if err := h.notifyJoinableOrganizations(ctxWithToken, user); err != nil {
+			logx.FromContext(reqCtx).Error().Err(err).Msg("unable to notify user of organizations accepting requests to join")
+
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
 	}
 
 	readCtx := auth.WithInternalReadContext(reqCtx)

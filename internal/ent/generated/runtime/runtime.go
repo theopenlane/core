@@ -4327,6 +4327,10 @@ func init() {
 	inviteDescSSOExempt := inviteFields[8].Descriptor()
 	// invite.DefaultSSOExempt holds the default value on creation for the sso_exempt field.
 	invite.DefaultSSOExempt = inviteDescSSOExempt.Default.(bool)
+	// inviteDescJoinRequest is the schema descriptor for join_request field.
+	inviteDescJoinRequest := inviteFields[9].Descriptor()
+	// invite.DefaultJoinRequest holds the default value on creation for the join_request field.
+	invite.DefaultJoinRequest = inviteDescJoinRequest.Default.(bool)
 	// inviteDescID is the schema descriptor for id field.
 	inviteDescID := inviteMixinFields4[0].Descriptor()
 	// invite.DefaultID holds the default value on creation for the id field.

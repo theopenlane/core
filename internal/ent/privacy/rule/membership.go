@@ -123,45 +123,6 @@ func AllowOrgMemberRoleUpdate() privacy.OrgMembershipMutationRuleFunc {
 	})
 }
 
-// DenyOrgMemberRoleAboveCeiling denies creating a membership with a role the caller is not allowed to invite
-func DenyOrgMemberRoleAboveCeiling() privacy.OrgMembershipMutationRuleFunc {
-	return privacy.OrgMembershipMutationRuleFunc(func(ctx context.Context, m *generated.OrgMembershipMutation) error {
-		orgID, ok := m.OrganizationID()
-		if !ok || orgID == "" {
-			// HookOrgMembers fills in the caller's org when none is set, so check against that same org
-			ctxOrgID, err := auth.GetOrganizationIDFromContext(ctx)
-			if err != nil {
-				return privacy.Skip
-			}
-
-			orgID = ctxOrgID
-		}
-
-		role, ok := m.Role()
-		if !ok {
-			// add same default as the db would have
-			role = enums.RoleMember
-		}
-
-		// an org has a single owner, set only on org creation or ownership transfer
-		if role == enums.RoleOwner {
-			return generated.ErrPermissionDenied
-		}
-
-		caller, ok := auth.CallerFromContext(ctx)
-		if !ok {
-			return auth.ErrNoAuthUser
-		}
-
-		access, err := canAssignOrgRole(ctx, m.Authz, caller, orgID, role)
-		if err != nil || !access {
-			return generated.ErrPermissionDenied
-		}
-
-		return privacy.Skip
-	})
-}
-
 // canAssignOrgRole checks the caller has the invite relation required to grant the role in the organization
 func canAssignOrgRole(ctx context.Context, authz fgax.Client, caller *auth.Caller, orgID string, role enums.Role) (bool, error) {
 	check := fgax.AccessCheck{

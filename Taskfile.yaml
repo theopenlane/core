@@ -239,6 +239,7 @@ tasks:
     generates:
       - internal/httpserve/specs/openlane.openapi.json
       - internal/httpserve/specs/openlane.openapi.yaml
+      - internal/httpserve/specs/openlane.waf.expr
     method: checksum
     cmds:
       - go generate internal/httpserve/specs/generate/generate.go

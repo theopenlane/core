@@ -1348,9 +1348,12 @@ type InternalPolicyProjection struct {
 type InviteProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                    string             `json:"id,omitempty"`
+	ApprovedAt            models.DateTime    `json:"approved_at,omitempty"`
+	ApprovedBy            string             `json:"approved_by,omitempty"`
 	CreatedAt             time.Time          `json:"created_at,omitempty"`
 	CreatedBy             string             `json:"created_by,omitempty"`
 	Expires               time.Time          `json:"expires,omitempty"`
+	JoinRequest           bool               `json:"join_request,omitempty"`
 	OwnerID               string             `json:"owner_id,omitempty"`
 	OwnershipTransfer     bool               `json:"ownership_transfer,omitempty"`
 	Recipient             string             `json:"recipient,omitempty"`

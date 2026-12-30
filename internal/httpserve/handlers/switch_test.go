@@ -254,3 +254,64 @@ func TestSwitchHandlerRequiresInteractiveUser(t *testing.T) {
 		})
 	}
 }
+
+// TestSwitchHandlerSSOSessionTFAEnforced verifies an sso session is asked to sign in before the target organization's second factor is considered
+func TestSwitchHandlerSSOSessionTFAEnforced(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+
+	suite.registerTestHandler("POST", "switch", suite.h.SwitchHandler)
+
+	ctx := auth.WithInternalOperationContext(context.Background())
+
+	owner := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true})
+	ownerCtx := ent.NewContext(auth.WithInternalOperationContext(owner.UserCtx), suite.db)
+
+	setting := suite.db.OrganizationSetting.Create().SetInput(ent.CreateOrganizationSettingInput{
+		MultifactorAuthEnforced: new(true),
+	}).SaveX(ownerCtx)
+
+	org := suite.db.Organization.Create().SetInput(ent.CreateOrganizationInput{
+		Name:      ulids.New().String(),
+		SettingID: &setting.ID,
+	}).SaveX(ownerCtx)
+
+	member := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true})
+	suite.addOrganizationMember(org.ID, member.ID)
+
+	testCases := []struct {
+		name       string
+		ctx        context.Context
+		needsLogin bool
+	}{
+		{
+			name:       "sso session must sign in first",
+			ctx:        auth.WithCallerSSOOrganization(member.UserCtx, member.OrganizationID),
+			needsLogin: true,
+		},
+		{
+			name: "session without an identity provider organization is asked for the second factor",
+			ctx:  member.UserCtx,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			body, err := json.Marshal(models.SwitchOrganizationRequest{TargetOrganizationID: org.ID})
+			assert.NilError(t, err)
+
+			req := httptest.NewRequest(http.MethodPost, "/switch", strings.NewReader(string(body)))
+			req.Header.Set(httpsling.HeaderContentType, httpsling.ContentTypeJSONUTF8)
+
+			rec := httptest.NewRecorder()
+			suite.e.ServeHTTP(rec, req.WithContext(tc.ctx))
+
+			assert.Assert(t, is.Equal(http.StatusOK, rec.Code))
+
+			var out models.SwitchOrganizationResponse
+			assert.NilError(t, json.NewDecoder(rec.Body).Decode(&out))
+			assert.Check(t, is.Equal(tc.needsLogin, out.NeedsLogin))
+			assert.Check(t, is.Equal(!tc.needsLogin, out.NeedsTFA))
+			assert.Check(t, is.Equal("", out.AccessToken))
+		})
+	}
+}

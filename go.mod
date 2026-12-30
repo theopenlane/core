@@ -2,6 +2,8 @@ module github.com/theopenlane/core/v2
 
 go 1.27.5
 
+replace github.com/theopenlane/iam => /Users/manderson/openlane/iam
+
 tool (
 	github.com/dave/jennifer
 	github.com/go-task/task/v3/cmd/task

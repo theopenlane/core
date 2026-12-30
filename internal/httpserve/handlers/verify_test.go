@@ -15,14 +15,11 @@ import (
 	"github.com/theopenlane/echox/middleware/echocontext"
 
 	"github.com/theopenlane/core/common/enums"
-	coremodels "github.com/theopenlane/core/common/models"
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
-	"github.com/theopenlane/core/v2/internal/ent/generated/invite"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
+	"github.com/theopenlane/core/v2/internal/ent/generated/notification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
-	"github.com/theopenlane/core/v2/internal/ent/generated/orgmodule"
 	"github.com/theopenlane/core/v2/internal/httpserve/handlers"
 	"github.com/theopenlane/iam/auth"
 	"gotest.tools/v3/assert"
@@ -284,7 +281,8 @@ func TestVerifyHandler_EmailChange(t *testing.T) {
 	}
 }
 
-func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
+// TestVerifyHandler_DoesNotJoinMatchingDomainOrganization verifies confirming an email never adds the user to an organization
+func TestVerifyHandler_DoesNotJoinMatchingDomainOrganization(t *testing.T) {
 	suite := suite.setupParallelTest(t)
 
 	suite.registerTestHandler("GET", "verify", suite.h.VerifyEmail)
@@ -299,8 +297,8 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 	ownerCtx := auth.WithInternalOperationContext(orgOwner.UserCtx)
 	ownerCtx = ent.NewContext(ownerCtx, suite.db)
 
-	allowedDomain := "autojoin-in-test.com"
-	userEmail := fmt.Sprintf("%s@%s", ulids.New().String(), allowedDomain)
+	allowedDomain := strings.ToLower(ulids.New().String()) + ".com"
+	userEmail := fmt.Sprintf("%s@%s", strings.ToLower(ulids.New().String()), allowedDomain)
 
 	org, err := suite.db.Organization.Get(ownerCtx, orgOwner.OrganizationID)
 	assert.NilError(t, err)
@@ -311,7 +309,6 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 	suite.db.OrganizationSetting.UpdateOneID(orgSetting.ID).
 		SetAllowedEmailDomains([]string{allowedDomain}).
 		SetAllowMatchingDomainsAutojoin(true).
-		SetMultifactorAuthEnforced(true).
 		ExecX(ownerCtx)
 
 	userSetting := suite.db.UserSetting.Create().
@@ -333,8 +330,6 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 		SetOwnerID(orgOwner.OrganizationID).
 		SetStatus(enums.InvitationSent).
 		SaveX(ownerCtx)
-
-	assert.Check(t, is.DeepEqual(enums.InvitationSent, invitation.Status))
 
 	user := handlers.User{
 		FirstName: u.FirstName,
@@ -369,21 +364,13 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 
 	var out models.VerifyResponse
 	assert.NilError(t, json.NewDecoder(res.Body).Decode(&out))
-	assert.Check(t, out.TFASetupRequired)
+
 	claims := accessTokenClaims(t, out.AccessToken)
-	assert.Check(t, is.Equal(org.ID, claims["org"]))
-	assert.Check(t, is.Equal(true, claims["tfa_enrollment_required"]))
+	assert.Check(t, claims["org"] != org.ID)
 
-	// the invite should be deleted after acceptance
-	_, err = suite.db.Invite.Query().
-		Where(
-			invite.ID(invitation.ID),
-		).
-		Only(ownerCtx)
-	assert.Assert(t, err != nil)
-	assert.Check(t, ent.IsNotFound(err))
+	pending := suite.db.Invite.GetX(ownerCtx, invitation.ID)
+	assert.Check(t, is.Equal(enums.InvitationSent, pending.Status))
 
-	// check if user is a member of the organization
 	exists, err := suite.db.OrgMembership.Query().
 		Where(
 			orgmembership.UserID(u.ID),
@@ -391,198 +378,19 @@ func TestVerifyHandler_AutoJoinMarksPendingInvitesAsAccepted(t *testing.T) {
 		).
 		Exist(ownerCtx)
 	assert.NilError(t, err)
-	assert.Check(t, exists)
-}
+	assert.Check(t, !exists)
 
-func TestVerifyHandler_AutoJoinSkipsInactiveOrgs(t *testing.T) {
-	suite := suite.setupParallelTest(t)
+	userCtx := ent.NewContext(auth.WithInternalOperationContext(auth.NewTestContextWithOrgID(u.ID, claims["org"].(string))), suite.db)
 
-	suite.registerTestHandler("GET", "verify", suite.h.VerifyEmail)
-
-	ec := echocontext.NewTestEchoContext().Request().Context()
-	ctx := auth.WithInternalOperationContext(ec)
-
-	const allowedDomain = "expired-autojoin.com"
-
-	inactiveOwner := suite.userBuilder(ctx)
-	baseOnlyOwner := suite.userBuilder(ctx)
-	activeOwner := suite.userBuilder(ctx)
-
-	testCases := []struct {
-		name               string
-		owner              testUserDetails
-		expectedMembership bool
-	}{
-		{
-			name:               "active non-base module",
-			owner:              activeOwner,
-			expectedMembership: true,
-		},
-		{
-			name:               "all modules inactive",
-			owner:              inactiveOwner,
-			expectedMembership: false,
-		},
-		{
-			name:               "only base module remains",
-			owner:              baseOnlyOwner,
-			expectedMembership: false,
-		},
-	}
-
-	for _, tc := range testCases {
-		updated, err := suite.db.OrganizationSetting.Update().
-			Where(organizationsetting.OrganizationID(tc.owner.OrganizationID)).
-			SetAllowedEmailDomains([]string{allowedDomain}).
-			SetAllowMatchingDomainsAutojoin(true).
-			Save(tc.owner.UserCtx)
-		assert.NilError(t, err)
-		assert.Equal(t, updated, 1)
-	}
-
-	updated, err := suite.db.OrgModule.Update().
-		Where(orgmodule.OwnerID(inactiveOwner.OrganizationID)).
-		SetActive(false).
-		Save(inactiveOwner.UserCtx)
+	notified, err := suite.db.Notification.Query().
+		Where(notification.UserID(u.ID), notification.ObjectType("organization.joinable")).
+		Exist(userCtx)
 	assert.NilError(t, err)
-	assert.Assert(t, updated > 0)
+	assert.Check(t, notified)
 
-	removed, err := suite.db.OrgModule.Delete().
-		Where(
-			orgmodule.OwnerID(baseOnlyOwner.OrganizationID),
-			orgmodule.ModuleNEQ(coremodels.CatalogBaseModule),
-		).
-		Exec(baseOnlyOwner.UserCtx)
+	ownerNotified, err := suite.db.Notification.Query().
+		Where(notification.ObjectType("organization.joinable")).
+		Exist(ownerCtx)
 	assert.NilError(t, err)
-	assert.Assert(t, removed > 0)
-
-	member := suite.userBuilderWithInput(ctx, &userInput{
-		email:    ulids.New().String() + "@" + allowedDomain,
-		password: validPassword,
-	})
-
-	user := handlers.User{
-		FirstName: member.UserInfo.FirstName,
-		LastName:  member.UserInfo.LastName,
-		Email:     member.UserInfo.Email,
-		ID:        member.ID,
-	}
-	assert.NilError(t, user.CreateVerificationToken())
-
-	ttl, err := time.Parse(time.RFC3339Nano, user.EmailVerificationExpires.String)
-	assert.NilError(t, err)
-
-	et := suite.db.EmailVerificationToken.Create().
-		SetOwner(member.UserInfo).
-		SetToken(user.EmailVerificationToken.String).
-		SetEmail(user.Email).
-		SetSecret(user.EmailVerificationSecret).
-		SetTTL(ttl).
-		SaveX(member.UserCtx)
-
-	target := fmt.Sprintf("/verify?token=%s", et.Token)
-	req := httptest.NewRequest(http.MethodGet, target, nil)
-	recorder := httptest.NewRecorder()
-
-	suite.e.ServeHTTP(recorder, req)
-
-	assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
-
-	var out models.VerifyResponse
-	assert.NilError(t, json.NewDecoder(recorder.Body).Decode(&out))
-	claims := accessTokenClaims(t, out.AccessToken)
-	assert.Check(t, is.Equal(activeOwner.OrganizationID, claims["org"]))
-
-	for _, tc := range testCases {
-		t.Run(tc.name, func(t *testing.T) {
-			exists, err := suite.db.OrgMembership.Query().
-				Where(
-					orgmembership.UserID(user.ID),
-					orgmembership.OrganizationID(tc.owner.OrganizationID),
-				).
-				Exist(tc.owner.UserCtx)
-			assert.NilError(t, err)
-			assert.Check(t, is.Equal(tc.expectedMembership, exists))
-		})
-	}
-}
-
-func TestVerifyHandler_AutoJoinWithModulesDisabled(t *testing.T) {
-	suite := suite.setupTest(t)
-
-	originalModules := suite.db.EntConfig.Modules
-
-	t.Cleanup(func() {
-		suite.db.EntConfig.Modules = originalModules
-	})
-
-	suite.registerTestHandler("GET", "verify", suite.h.VerifyEmail)
-
-	ec := echocontext.NewTestEchoContext().Request().Context()
-	ctx := auth.WithInternalOperationContext(ec)
-
-	const allowedDomain = "modules-disabled-autojoin.com"
-
-	owner := suite.userBuilder(ctx)
-
-	_, err := suite.db.OrgModule.Delete().
-		Where(orgmodule.OwnerID(owner.OrganizationID)).
-		Exec(owner.UserCtx)
-	assert.NilError(t, err)
-
-	suite.db.EntConfig.Modules.Enabled = false
-
-	updated, err := suite.db.OrganizationSetting.Update().
-		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
-		SetAllowedEmailDomains([]string{allowedDomain}).
-		SetAllowMatchingDomainsAutojoin(true).
-		Save(owner.UserCtx)
-	assert.NilError(t, err)
-	assert.Equal(t, updated, 1)
-
-	member := suite.userBuilderWithInput(ctx, &userInput{
-		email:    ulids.New().String() + "@" + allowedDomain,
-		password: validPassword,
-	})
-
-	user := handlers.User{
-		FirstName: member.UserInfo.FirstName,
-		LastName:  member.UserInfo.LastName,
-		Email:     member.UserInfo.Email,
-		ID:        member.ID,
-	}
-	assert.NilError(t, user.CreateVerificationToken())
-
-	ttl, err := time.Parse(time.RFC3339Nano, user.EmailVerificationExpires.String)
-	assert.NilError(t, err)
-
-	et := suite.db.EmailVerificationToken.Create().
-		SetOwner(member.UserInfo).
-		SetToken(user.EmailVerificationToken.String).
-		SetEmail(user.Email).
-		SetSecret(user.EmailVerificationSecret).
-		SetTTL(ttl).
-		SaveX(member.UserCtx)
-
-	target := fmt.Sprintf("/verify?token=%s", et.Token)
-	req := httptest.NewRequest(http.MethodGet, target, nil)
-	recorder := httptest.NewRecorder()
-
-	suite.e.ServeHTTP(recorder, req)
-
-	assert.Assert(t, is.Equal(http.StatusOK, recorder.Code))
-
-	var out models.VerifyResponse
-	assert.NilError(t, json.NewDecoder(recorder.Body).Decode(&out))
-	claims := accessTokenClaims(t, out.AccessToken)
-	assert.Check(t, is.Equal(owner.OrganizationID, claims["org"]))
-
-	exists, err := suite.db.OrgMembership.Query().
-		Where(
-			orgmembership.UserID(user.ID),
-			orgmembership.OrganizationID(owner.OrganizationID),
-		).
-		Exist(owner.UserCtx)
-	assert.NilError(t, err)
-	assert.Check(t, exists)
+	assert.Check(t, !ownerNotified)
 }

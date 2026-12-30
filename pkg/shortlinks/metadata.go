@@ -25,6 +25,8 @@ const (
 	PurposeOrgInviteJoined Purpose = "org_invite_joined"
 	// PurposeTrustCenterNDAApproval is the console link sent to an NDA approver
 	PurposeTrustCenterNDAApproval Purpose = "trust_center_nda_approval"
+	// PurposeOrgJoinRequest is the console link sent to the admins who can approve a request to join
+	PurposeOrgJoinRequest Purpose = "org_join_request"
 	// PurposeOrgDeletionNotice is the billing link in an organization deletion notice
 	PurposeOrgDeletionNotice Purpose = "org_deletion_notice"
 	// PurposeTrustCenterUpdate is the trust center link in a published-post notification

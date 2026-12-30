@@ -22,6 +22,7 @@ import (
 
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	authmiddleware "github.com/theopenlane/core/v2/pkg/middleware/auth"
 )
 
@@ -205,6 +206,9 @@ func TestTFALogin(t *testing.T) {
 
 		_, enrollment := accessTokenClaims(t, out.AccessToken)["tfa_enrollment_required"]
 		assert.Check(t, !enrollment)
+
+		_, restricted := accessTokenClaims(t, out.AccessToken)["sso_org"]
+		assert.Check(t, !restricted)
 	})
 
 	t.Run("replayed cookie is rejected without spending a recovery code", func(t *testing.T) {
@@ -281,6 +285,9 @@ func TestTFAEnrollmentSession(t *testing.T) {
 	assert.Check(t, out.Session != "")
 	assert.Check(t, is.Equal(true, accessTokenClaims(t, out.AccessToken)["tfa_enrollment_required"]))
 
+	_, restricted := accessTokenClaims(t, out.AccessToken)["sso_org"]
+	assert.Check(t, !restricted)
+
 	enrollmentToken := out.AccessToken
 
 	getBlocked := func(bearer string) int {
@@ -327,6 +334,173 @@ func TestTFAEnrollmentSession(t *testing.T) {
 		_, enrollment := accessTokenClaims(t, out.AccessToken)["tfa_enrollment_required"]
 		assert.Check(t, !enrollment)
 
+		_, restricted := accessTokenClaims(t, out.AccessToken)["sso_org"]
+		assert.Check(t, !restricted)
+
 		assert.Check(t, is.Equal(http.StatusOK, getBlocked(out.AccessToken)))
 	})
+}
+
+// TestTFALoginSSOSession verifies the second factor never changes whether the session is restricted to the identity provider's organization
+func TestTFALoginSSOSession(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+
+	suite.registerTestHandler("POST", "switch", suite.h.SwitchHandler)
+	suite.registerTestHandler("GET", "v1/sso/callback", suite.h.SSOCallbackHandler)
+	suite.registerTestHandler(http.MethodPost, tfaLoginValidatePath, suite.h.ValidateLoginTOTP)
+
+	ctx := auth.WithInternalOperationContext(context.Background())
+
+	testCases := []struct {
+		name       string
+		restricted bool
+	}{
+		{
+			name:       "sso session stays restricted after a recovery code",
+			restricted: true,
+		},
+		{
+			name: "switch from the user's own session stays unrestricted after a recovery code",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			member := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true, tfaEnabled: true})
+			tfaSetting := suite.verifiedTFASetting(t, member)
+			assert.Assert(t, len(tfaSetting.RecoveryCodes) > 0)
+
+			oidc := newMockOIDCServer(t,
+				withExpectedCode("code123"),
+				withClientSecret("secret"),
+				withUserInfo(member.UserInfo.Email, "SSO User", "https://example.com/avatar.png"),
+			)
+			defer oidc.Close()
+
+			org := suite.ssoEnforcedOrganization(t, oidc)
+			suite.addOrganizationMember(org.ID, member.ID)
+
+			sessionCtx := member.UserCtx
+			if tc.restricted {
+				sessionCtx = auth.WithCallerSSOOrganization(member.UserCtx, member.OrganizationID)
+			}
+
+			cbRec := suite.switchThroughSSO(t, sessionCtx, org.ID, oidc)
+			assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code), cbRec.Body.String())
+
+			var pending models.LoginResponse
+			assert.NilError(t, json.NewDecoder(cbRec.Body).Decode(&pending))
+			assert.Assert(t, pending.TFAEnabled)
+			assert.Assert(t, is.Equal("", pending.AccessToken))
+
+			res, out := suite.postTFAValidate(t, tfaLoginValidatePath, models.TFARequest{RecoveryCode: tfaSetting.RecoveryCodes[0]}, cbRec.Result().Cookies(), "")
+			assert.Assert(t, is.Equal(http.StatusOK, res.StatusCode))
+			assert.Assert(t, out.AccessToken != "")
+
+			claims := accessTokenClaims(t, out.AccessToken)
+			assert.Check(t, is.Equal(org.ID, claims["org"]))
+
+			ssoOrg, restricted := claims["sso_org"]
+			assert.Check(t, is.Equal(tc.restricted, restricted))
+
+			if tc.restricted {
+				assert.Check(t, is.Equal(org.ID, ssoOrg))
+			}
+		})
+	}
+}
+
+// TestTFAEnrollmentSSOSession verifies an enrollment session issued after an identity provider login keeps its restriction once enrollment completes
+func TestTFAEnrollmentSSOSession(t *testing.T) {
+	suite := suite.setupParallelTest(t)
+
+	suite.registerTestHandler("POST", "switch", suite.h.SwitchHandler)
+	suite.registerTestHandler("GET", "v1/sso/callback", suite.h.SSOCallbackHandler)
+	suite.registerAuthenticatedTestHandler(http.MethodPost, tfaValidatePath, suite.h.ValidateTOTP)
+
+	ctx := auth.WithInternalOperationContext(context.Background())
+
+	testCases := []struct {
+		name       string
+		restricted bool
+	}{
+		{
+			name:       "sso session stays restricted through enrollment",
+			restricted: true,
+		},
+		{
+			name: "switch from the user's own session stays unrestricted through enrollment",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			member := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true})
+
+			oidc := newMockOIDCServer(t,
+				withExpectedCode("code123"),
+				withClientSecret("secret"),
+				withUserInfo(member.UserInfo.Email, "SSO User", "https://example.com/avatar.png"),
+			)
+			defer oidc.Close()
+
+			org := suite.ssoEnforcedOrganization(t, oidc)
+			suite.addOrganizationMember(org.ID, member.ID)
+
+			setupCtx := ent.NewContext(auth.WithInternalOperationContext(suite.testUser1.UserCtx), suite.db)
+			suite.db.OrganizationSetting.Update().
+				Where(organizationsetting.OrganizationID(org.ID)).
+				SetMultifactorAuthEnforced(true).
+				ExecX(setupCtx)
+
+			sessionCtx := member.UserCtx
+			if tc.restricted {
+				sessionCtx = auth.WithCallerSSOOrganization(member.UserCtx, member.OrganizationID)
+			}
+
+			assertRestriction := func(t *testing.T, accessToken string) {
+				t.Helper()
+
+				claims := accessTokenClaims(t, accessToken)
+				assert.Check(t, is.Equal(org.ID, claims["org"]))
+
+				ssoOrg, restricted := claims["sso_org"]
+				assert.Check(t, is.Equal(tc.restricted, restricted))
+
+				if tc.restricted {
+					assert.Check(t, is.Equal(org.ID, ssoOrg))
+				}
+			}
+
+			cbRec := suite.switchThroughSSO(t, sessionCtx, org.ID, oidc)
+			assert.Assert(t, is.Equal(http.StatusOK, cbRec.Code), cbRec.Body.String())
+
+			var enrollment models.LoginResponse
+			assert.NilError(t, json.NewDecoder(cbRec.Body).Decode(&enrollment))
+			assert.Assert(t, enrollment.TFASetupRequired)
+			assert.Assert(t, enrollment.AccessToken != "")
+			assert.Check(t, is.Equal(true, accessTokenClaims(t, enrollment.AccessToken)["tfa_enrollment_required"]))
+
+			assertRestriction(t, enrollment.AccessToken)
+
+			setting, err := suite.db.TFASetting.Create().
+				SetTotpAllowed(true).
+				SetOwnerID(member.ID).
+				Save(member.UserCtx)
+			assert.NilError(t, err)
+			assert.Assert(t, setting.TfaSecret != nil)
+
+			code, err := totpGenerator(*setting.TfaSecret)
+			assert.NilError(t, err)
+
+			res, out := suite.postTFAValidate(t, tfaValidatePath, models.TFARequest{TOTPCode: code}, nil, enrollment.AccessToken)
+			assert.Assert(t, is.Equal(http.StatusOK, res.StatusCode))
+			assert.Assert(t, out.AccessToken != "")
+
+			_, stillEnrolling := accessTokenClaims(t, out.AccessToken)["tfa_enrollment_required"]
+			assert.Check(t, !stillEnrolling)
+
+			assertRestriction(t, out.AccessToken)
+		})
+	}
 }

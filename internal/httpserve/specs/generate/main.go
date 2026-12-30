@@ -27,6 +27,9 @@ const (
 	instancesFilename = "zz_generated_spec_types.go"
 
 	specFilePerm fs.FileMode = 0o600
+
+	// inventoryHost is the api hostname the route inventory expression applies to
+	inventoryHost = "api.theopenlane.io"
 )
 
 // ErrUnexpectedTypeName is returned when an analyzed type name has no package qualifier
@@ -65,7 +68,11 @@ func run() error {
 		return fmt.Errorf("build OpenAPI spec: %w", err)
 	}
 
-	return writeSpec(outputDir, spec)
+	if err := writeSpec(outputDir, spec); err != nil {
+		return err
+	}
+
+	return writeInventory(outputDir, inventoryHost)
 }
 
 // rerun builds and runs the generator again so the spec reflects over the new instances file

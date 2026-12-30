@@ -10,7 +10,7 @@ import (
 
 // registerOAuthServerHandlers registers every OAuth authorization server route, only when the server is enabled
 func registerOAuthServerHandlers(router *Router) error {
-	if !router.Handler.OAuthServerConfig.Enabled {
+	if !router.Inventory && !router.Handler.OAuthServerConfig.Enabled {
 		return nil
 	}
 
