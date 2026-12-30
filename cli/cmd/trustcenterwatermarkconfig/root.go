@@ -86,7 +86,7 @@ func tableOutput(out []graphclient.GetAllTrustCenterWatermarkConfigs_TrustCenter
 	for _, i := range out {
 		logoFile := ""
 		if i.File != nil {
-			logoFile = *i.File.PresignedURL
+			logoFile = *i.File.DownloadURL
 		}
 		text := ""
 		if i.Text != nil {

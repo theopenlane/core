@@ -27,8 +27,6 @@ func init() {
 	updateCmd.Flags().StringP("id", "i", "", "DNS verification ID to update")
 	updateCmd.Flags().StringP("dns-verification-status", "d", "", "DNS verification status (PENDING, ACTIVE, FAILED)")
 	updateCmd.Flags().StringP("dns-verification-status-reason", "r", "", "DNS verification status reason")
-	updateCmd.Flags().StringP("acme-challenge-status", "s", "", "SSL certificate status (PENDING, ACTIVE, FAILED)")
-	updateCmd.Flags().StringP("acme-challenge-status-reason", "c", "", "SSL certificate status reason")
 }
 
 // updateValidation validates the required fields for the command
@@ -46,15 +44,6 @@ func updateValidation() (id string, input graphclient.UpdateDNSVerificationInput
 
 	if dnsStatusReason := cmd.Config.String("dns-verification-status-reason"); dnsStatusReason != "" {
 		input.DNSVerificationStatusReason = &dnsStatusReason
-	}
-
-	if sslStatus := cmd.Config.String("acme-challenge-status"); sslStatus != "" {
-		status := enums.SSLVerificationStatus(sslStatus)
-		input.AcmeChallengeStatus = &status
-	}
-
-	if sslStatusReason := cmd.Config.String("acme-challenge-status-reason"); sslStatusReason != "" {
-		input.AcmeChallengeStatusReason = &sslStatusReason
 	}
 
 	return id, input, nil

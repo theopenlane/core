@@ -1,7 +1,6 @@
 package schema
 
 import (
-	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema"
@@ -69,25 +68,6 @@ func (DNSVerification) Fields() []ent.Field {
 			GoType(enums.DNSVerificationStatus("")),
 		field.String("dns_verification_status_reason").
 			Comment("Reason of the dns verification status, for giving the user diagnostic info").
-			MaxLen(maxStatusReasonLen).
-			Optional(),
-		field.String("acme_challenge_path").
-			Comment("Path under /.well-known/acme-challenge/ to serve the ACME challenge").
-			MaxLen(maxDomainNameLen).
-			Optional(),
-		field.String("expected_acme_challenge_value").
-			Comment("the expected value of the acme challenge record").
-			MaxLen(maxTXTValueLen).
-			Optional(),
-		field.Enum("acme_challenge_status").
-			Comment("Status of the ACME challenge validation").
-			Default(string(enums.SSLVerificationStatusInitializing)).
-			GoType(enums.SSLVerificationStatus("")),
-		field.String("acme_challenge_status_reason").
-			Comment("Reason of the ACME status, for giving the user diagnostic info").
-			Annotations(
-				entgql.Skip(entgql.SkipMutationCreateInput),
-			).
 			MaxLen(maxStatusReasonLen).
 			Optional(),
 	}

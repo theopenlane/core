@@ -1893,10 +1893,6 @@ type DNSVerificationBuilder struct {
 	DNSTxtValue                 string
 	DNSVerificationStatus       *enums.DNSVerificationStatus
 	DNSVerificationStatusReason *string
-	AcmeChallengePath           string
-	ExpectedAcmeChallengeValue  string
-	AcmeChallengeStatus         *enums.SSLVerificationStatus
-	AcmeChallengeStatusReason   *string
 	CustomDomainIDs             []string
 }
 
@@ -1951,9 +1947,7 @@ func (d *DNSVerificationBuilder) MustNew(ctx context.Context, t *testing.T) *ent
 	mutation := d.Client.DB.DNSVerification.Create().
 		SetCloudflareHostnameID(d.CloudflareHostnameID).
 		SetDNSTxtRecord(d.DNSTxtRecord).
-		SetDNSTxtValue(d.DNSTxtValue).
-		SetAcmeChallengePath(d.AcmeChallengePath).
-		SetExpectedAcmeChallengeValue(d.ExpectedAcmeChallengeValue)
+		SetDNSTxtValue(d.DNSTxtValue)
 
 	if d.DNSVerificationStatus != nil {
 		mutation.SetDNSVerificationStatus(*d.DNSVerificationStatus)
@@ -1961,14 +1955,6 @@ func (d *DNSVerificationBuilder) MustNew(ctx context.Context, t *testing.T) *ent
 
 	if d.DNSVerificationStatusReason != nil {
 		mutation.SetDNSVerificationStatusReason(*d.DNSVerificationStatusReason)
-	}
-
-	if d.AcmeChallengeStatus != nil {
-		mutation.SetAcmeChallengeStatus(*d.AcmeChallengeStatus)
-	}
-
-	if d.AcmeChallengeStatusReason != nil {
-		mutation.SetAcmeChallengeStatusReason(*d.AcmeChallengeStatusReason)
 	}
 
 	if len(d.CustomDomainIDs) > 0 {
