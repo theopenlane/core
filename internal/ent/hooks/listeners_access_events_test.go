@@ -1,11 +1,25 @@
 package hooks
 
 import (
+	"context"
 	"encoding/json"
 	"testing"
 
 	"gotest.tools/v3/assert"
+
+	"github.com/theopenlane/core/v2/internal/ent/generated"
 )
+
+// RecordAccessEvent records the queued access event encoded in body, for the tests outside the package
+func RecordAccessEvent(ctx context.Context, client *generated.Client, body []byte) error {
+	var event accessEventMessage
+
+	if err := json.Unmarshal(body, &event); err != nil {
+		return err
+	}
+
+	return recordAccessEvent(ctx, client, event)
+}
 
 // TestAccessEventMessageValidate covers accepted access events
 func TestAccessEventMessageValidate(t *testing.T) {
