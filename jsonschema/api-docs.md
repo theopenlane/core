@@ -284,6 +284,7 @@ Server settings for the echo server
 |**trustcenterpreviewdomain**|`string`|TrustCenterPreviewDomain is the domain trust center preview hostnames are created under<br/>|no|
 |**trustcentercacherefreshsecret**|`string`|TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center<br/>cache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty<br/>|no|
 |**trustcenterallowlistbucket**|`string`|TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty<br/>|no|
+|**trustcenteraccesseventsqueueid**|`string`|TrustCenterAccessEventsQueueID is the cloudflare queue id for access events, unset disables recording<br/>|no|
 |**notificationlookbackdays**|`integer`|NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription<br/>Unread notifications are always pulled regardless of this setting<br/>|no|
 
 **Additional Properties:** not allowed   

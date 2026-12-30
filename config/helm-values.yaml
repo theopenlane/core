@@ -133,6 +133,8 @@ coreConfiguration:
     trustcenterpreviewdomain: ""  # @schema type:string
     # -- TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
     trustcenterallowlistbucket: ""  # @schema type:string
+    # -- TrustCenterAccessEventsQueueID is the cloudflare queue id for access events, unset disables recording
+    trustcenteraccesseventsqueueid: ""  # @schema type:string
     # -- NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
     # Unread notifications are always pulled regardless of this setting
     notificationlookbackdays: 30  # @schema type:integer; default:30

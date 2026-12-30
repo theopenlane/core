@@ -532,6 +532,10 @@
           "type": "string",
           "description": "TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty"
         },
+        "trustcenteraccesseventsqueueid": {
+          "type": "string",
+          "description": "TrustCenterAccessEventsQueueID is the cloudflare queue id for access events, unset disables recording"
+        },
         "notificationlookbackdays": {
           "type": "integer",
           "description": "NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription\nUnread notifications are always pulled regardless of this setting"

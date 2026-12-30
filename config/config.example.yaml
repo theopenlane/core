@@ -631,6 +631,7 @@ server:
         certfile: server.crt
         certkey: server.key
         enabled: false
+    trustcenteraccesseventsqueueid: ""
     trustcenterallowlistbucket: ""
     trustcentercacherefreshsecret: ""
     trustcentercnametarget: cname.openlane-dns.com
