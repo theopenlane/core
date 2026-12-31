@@ -687,6 +687,27 @@ func (h *Handler) generateSSOAuthURL(ctx echo.Context, orgID string) (string, st
 	return rpCfg.OAuthConfig().AuthCodeURL(state, oauth2.SetAuthURLParam("nonce", nonce)), state, nil
 }
 
+func (h *Handler) storeSS0State(ctx echo.Context, state, userID string) error {
+	reqCtx := ctx.Request().Context()
+
+	confirmation, err := auth.GenerateOAuthState(stateLength)
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("could not generate the sso flow confirmation")
+
+		return err
+	}
+
+	if err := h.SessionConfig.RedisStore.StoreSessionWithExpiration(reqCtx, ssoConfirmedKey(state, confirmation), userID, ssoConfirmedTTL); err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("could not store the sso flow starter in redis")
+
+		return err
+	}
+
+	sessions.SetCookie(ctx.Response().Writer, confirmation, ssoConfirmedCookieName, *h.SessionConfig.CookieConfig)
+
+	return nil
+}
+
 // ssoConfirmedKey keys the user who started an sso flow by its state and the secret held by their browser
 func ssoConfirmedKey(state, confirmation string) string {
 	return ssoConfirmedKeyPrefix + state + ":" + confirmation

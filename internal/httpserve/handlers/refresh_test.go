@@ -64,8 +64,16 @@ func TestRefreshHandler(t *testing.T) {
 	})
 	assert.NilError(t, err)
 
+	_, mismatchedSSORefreshToken, err := tm.CreateTokenPair(&tokens.Claims{
+		Subject:  user.ID,
+		UserID:   user.ID,
+		OrgID:    owner.OrganizationID,
+		SSOOrgID: user.PersonalOrgID,
+	})
+	assert.NilError(t, err)
+
 	// Ensure refresh token is valid by waiting until its NotBefore time instead of a fixed sleep.
-	nbf, err := tokens.NotBefore(restrictedRefresh)
+	nbf, err := tokens.NotBefore(mismatchedSSORefreshToken)
 	assert.NilError(t, err)
 	if !nbf.IsZero() {
 		if wait := time.Until(nbf); wait > 0 {
@@ -90,6 +98,11 @@ func TestRefreshHandler(t *testing.T) {
 			refresh:          restrictedRefresh,
 			expectedSSOOrgID: suite.testUser1.OrganizationID,
 			expectedStatus:   http.StatusOK,
+		},
+		{
+			name:           "SSO restriction belongs to another organization",
+			refresh:        mismatchedSSORefreshToken,
+			expectedStatus: http.StatusUnauthorized,
 		},
 		{
 			name:               "empty refresh",
@@ -154,10 +167,10 @@ func TestRefreshHandler(t *testing.T) {
 		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
 		OnlyX(ctx)
 
-	checkRefresh := func(t *testing.T, status int) apimodels.RefreshResponse {
+	checkRefresh := func(t *testing.T, token string, status int) (apimodels.RefreshResponse, *httptest.ResponseRecorder) {
 		t.Helper()
 
-		body, err := json.Marshal(apimodels.RefreshRequest{RefreshToken: refresh})
+		body, err := json.Marshal(apimodels.RefreshRequest{RefreshToken: token})
 		assert.NilError(t, err)
 
 		req := httptest.NewRequest(http.MethodPost, "/refresh", strings.NewReader(string(body)))
@@ -171,24 +184,58 @@ func TestRefreshHandler(t *testing.T) {
 		var out apimodels.RefreshResponse
 		assert.NilError(t, json.NewDecoder(rec.Body).Decode(&out))
 		assert.Check(t, is.Equal(status == http.StatusOK, out.Success))
-		assert.Check(t, is.Equal("", out.AccessToken))
-		assert.Check(t, is.Equal("", out.RefreshToken))
-		assert.Check(t, is.Equal("", out.Session))
 
-		return out
+		if status != http.StatusOK || out.NeedsSSO {
+			assert.Check(t, is.Equal("", out.AccessToken))
+			assert.Check(t, is.Equal("", out.RefreshToken))
+			assert.Check(t, is.Equal("", out.Session))
+		}
+
+		return out, rec
 	}
 
 	t.Run("new two-factor requirement", func(t *testing.T) {
 		suite.db.OrganizationSetting.UpdateOne(setting).SetMultifactorAuthEnforced(true).ExecX(ctx)
 		defer suite.db.OrganizationSetting.UpdateOne(setting).SetMultifactorAuthEnforced(false).ExecX(ctx)
 
-		out := checkRefresh(t, http.StatusOK)
-		assert.Check(t, out.TFASetupRequired)
-		assert.Check(t, !out.NeedsSSO)
+		testCases := []struct {
+			token    string
+			ssoOrgID string
+		}{
+			{
+				token:    refresh,
+				ssoOrgID: "",
+			},
+			{
+				token:    restrictedRefresh,
+				ssoOrgID: owner.OrganizationID,
+			},
+		}
+
+		for _, tc := range testCases {
+			out, _ := checkRefresh(t, tc.token, http.StatusOK)
+			assert.Check(t, out.TFASetupRequired)
+			assert.Check(t, !out.NeedsSSO)
+			assert.Check(t, out.Session != "")
+
+			for _, token := range []string{out.AccessToken, out.RefreshToken} {
+				claims, err := tokens.ParseUnverifiedTokenClaims(token)
+				assert.NilError(t, err)
+				assert.Check(t, claims.TFAEnrollmentRequired)
+				assert.Check(t, is.Equal(owner.OrganizationID, claims.OrgID))
+				assert.Check(t, is.Equal(tc.ssoOrgID, claims.SSOOrgID))
+			}
+		}
 	})
 
 	t.Run("new SSO requirement", func(t *testing.T) {
-		oidc := newMockOIDCServer(t)
+		suite.registerTestHandler(http.MethodGet, "v1/sso/callback", suite.h.SSOCallbackHandler)
+
+		oidc := newMockOIDCServer(t,
+			withExpectedCode("code123"),
+			withClientSecret("secret"),
+			withUserInfo(user.UserInfo.Email, "SSO User", "https://example.com/avatar.png"),
+		)
 		defer oidc.Close()
 
 		suite.db.OrganizationSetting.UpdateOneID(setting.ID).
@@ -202,10 +249,31 @@ func TestRefreshHandler(t *testing.T) {
 		suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderLoginEnforced(true).ExecX(ctx)
 		defer suite.db.OrganizationSetting.UpdateOneID(setting.ID).SetIdentityProviderLoginEnforced(false).ExecX(ctx)
 
-		out := checkRefresh(t, http.StatusOK)
+		restricted, _ := checkRefresh(t, restrictedRefresh, http.StatusOK)
+		assert.Check(t, !restricted.NeedsSSO)
+
+		for _, token := range []string{restricted.AccessToken, restricted.RefreshToken} {
+			claims, err := tokens.ParseUnverifiedTokenClaims(token)
+			assert.NilError(t, err)
+			assert.Check(t, is.Equal(owner.OrganizationID, claims.SSOOrgID))
+		}
+
+		out, rec := checkRefresh(t, refresh, http.StatusOK)
 		assert.Check(t, out.NeedsSSO)
 		assert.Check(t, !out.TFASetupRequired)
 		assert.Check(t, is.Contains(out.RedirectURI, oidc.server.URL+"/auth"))
+
+		callback := suite.completeSSOCallback(t, rec, owner.OrganizationID, oidc, true)
+		assert.Assert(t, is.Equal(http.StatusOK, callback.Code), callback.Body.String())
+
+		var login apimodels.LoginResponse
+		assert.NilError(t, json.NewDecoder(callback.Body).Decode(&login))
+
+		claims, err := tokens.ParseUnverifiedTokenClaims(login.AccessToken)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(user.ID, claims.UserID))
+		assert.Check(t, is.Equal(owner.OrganizationID, claims.OrgID))
+		assert.Check(t, is.Equal("", claims.SSOOrgID))
 	})
 
 	t.Run("removed member", func(t *testing.T) {
@@ -240,7 +308,8 @@ func TestRefreshHandler(t *testing.T) {
 
 		suite.db.OrgMembership.DeleteOne(membership).ExecX(ctx)
 
-		checkRefresh(t, http.StatusUnauthorized)
+		checkRefresh(t, refresh, http.StatusUnauthorized)
+		checkRefresh(t, restrictedRefresh, http.StatusUnauthorized)
 
 		assert.Check(t, authenticate(access) != nil)
 
