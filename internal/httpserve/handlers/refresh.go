@@ -38,6 +38,10 @@ func (h *Handler) RefreshHandler(ctx echo.Context) error {
 		return h.BadRequest(ctx, ErrUnableToVerifyToken)
 	}
 
+	if claims.SSOOrgID != "" && claims.SSOOrgID != claims.OrgID {
+		return h.Unauthorized(ctx, auth.ErrSSOSessionRestricted)
+	}
+
 	// an enrollment-only session is never exchanged for a full one
 	if claims.TFAEnrollmentRequired {
 		logx.FromContext(reqCtx).Info().Str("userID", claims.Subject).Msg("token presented for refresh belongs to an enrollment-only session")
@@ -63,6 +67,40 @@ func (h *Handler) RefreshHandler(ctx echo.Context) error {
 		logx.FromContext(reqCtx).Info().Str("userID", user.ID).Msg("user not active during token refresh")
 
 		return h.NotFound(ctx, ErrProcessingRequest)
+	}
+
+	status, err := h.fetchSSOStatus(auth.WithInternalReadContext(reqCtx), claims.OrgID, user.ID)
+	if err != nil {
+		if ent.IsNotFound(err) {
+			return h.Unauthorized(ctx, ErrAuthenticationRequired)
+		}
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if status.Enforced && claims.SSOOrgID == "" {
+		authURL, state, err := h.generateSSOAuthURL(ctx, claims.OrgID)
+		if err != nil {
+			return h.BadRequest(ctx, err)
+		}
+
+		if err := h.storeSS0State(ctx, state, user.ID); err != nil {
+			return h.InternalServerError(ctx, ErrProcessingRequest)
+		}
+
+		return h.Success(ctx, &models.RefreshResponse{
+			Success:     true,
+			NeedsSSO:    true,
+			RedirectURI: authURL,
+		})
+	}
+
+	if status.OrgTFAEnforced && !user.Edges.Setting.IsTfaEnabled {
+		return h.startTFAEnrollment(ctx, user, tfaAuthenticationRequest{
+			UserID:            user.ID,
+			OrganizationID:    claims.OrgID,
+			SSOOrganizationID: claims.SSOOrgID,
+		})
 	}
 
 	// get modules on refresh

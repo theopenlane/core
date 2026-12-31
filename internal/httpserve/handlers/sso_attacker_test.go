@@ -83,6 +83,12 @@ func (suite *HandlerTestSuite) ssoSwitchCallback(t *testing.T, sessionCtx contex
 	assert.NilError(t, json.NewDecoder(rec.Body).Decode(&switched))
 	assert.Assert(t, switched.NeedsSSO)
 
+	return suite.completeSSOCallback(t, rec, orgID, oidc, sameBrowser)
+}
+
+func (suite *HandlerTestSuite) completeSSOCallback(t *testing.T, rec *httptest.ResponseRecorder, orgID string, oidc *mockOIDCServer, sameBrowser bool) *httptest.ResponseRecorder {
+	t.Helper()
+
 	var state, nonce *http.Cookie
 
 	cookieHeader := "organization_id=" + orgID

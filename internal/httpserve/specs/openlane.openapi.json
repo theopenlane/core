@@ -1757,6 +1757,15 @@
           "message": {
             "type": "string"
           },
+          "needs_login": {
+            "type": "boolean"
+          },
+          "needs_sso": {
+            "type": "boolean"
+          },
+          "redirect_uri": {
+            "type": "string"
+          },
           "refresh_token": {
             "description": "The refresh token to be used to refresh the access token after it expires",
             "type": "string"
@@ -1767,6 +1776,9 @@
           },
           "success": {
             "description": "Whether or not the request was successful or not",
+            "type": "boolean"
+          },
+          "tfa_required": {
             "type": "boolean"
           },
           "token_type": {

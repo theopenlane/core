@@ -430,7 +430,7 @@ func (suite *GraphTestSuite) TearDownSuite(t *testing.T) {
 
 // NewTestGraphServer creates a new GraphQL server for testing
 // this is used when the test client can't be used such as subscriptions
-func NewTestGraphServer(t *testing.T) http.Handler {
+func NewTestGraphServer(t *testing.T) *handler.Server {
 	cfg := config.Config{}
 	defaults.SetDefaults(&cfg)
 
@@ -468,6 +468,7 @@ func NewTestGraphServer(t *testing.T) http.Handler {
 
 	srv.AddTransport(transport.GET{})
 	srv.AddTransport(r.CreateWebsocketClient())
+	srv.AroundOperations(authmw.CheckUserAccess)
 
 	// add test case extension to signal tests on after cancel
 	testCaseExtension(srv)
@@ -485,7 +486,7 @@ var TestAfterCancel = make(chan struct{}, 1)
 func testCaseExtension(h *handler.Server) {
 	h.AroundResponses(func(ctx context.Context, next graphql.ResponseHandler) *graphql.Response {
 		resp := next(ctx)
-		if resp != nil {
+		if resp != nil && ctx.Err() != nil {
 			// Signal the test that a response was returned after cancellation
 			select {
 			case TestAfterCancel <- struct{}{}:

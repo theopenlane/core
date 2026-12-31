@@ -331,7 +331,8 @@ func WithHistoryGraphRoute(srv *server.Server, c *historygenerated.Client) Serve
 			WithExtensions(s.Config.Settings.Server.EnableGraphExtensions).
 			WithDevelopment(s.Config.Settings.Server.Dev).
 			WithComplexityLimitConfig(s.Config.Settings.Server.ComplexityLimit).
-			WithMaxResultLimit(s.Config.Settings.Server.MaxResultLimit)
+			WithMaxResultLimit(s.Config.Settings.Server.MaxResultLimit).
+			WithAuthOptions(s.Config.Handler.AuthOptions)
 
 		// add pool to the resolver to manage the number of goroutines
 		r.WithPool(

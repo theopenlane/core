@@ -851,7 +851,8 @@ func TestShareLinkConsumeHandlerRequireSession(t *testing.T) {
 		code, out := suite.consumeWith(link.ID, in, suite.sessionToken(fx.userID, stranger.PersonalOrgID))
 		assert.Assert(t, is.Equal(http.StatusOK, code))
 		assert.Check(t, !out.Allowed)
-		assert.Check(t, is.Equal(models.ShareLinkConsumeReasonForbidden, out.Reason))
+		assert.Check(t, is.Equal(models.ShareLinkConsumeReasonSessionRequired, out.Reason))
+		assert.Check(t, out.File == nil)
 
 		stored, err := suite.db.ShareLink.Get(fx.ctx, link.ID)
 		assert.NilError(t, err)

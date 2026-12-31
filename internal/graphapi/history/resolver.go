@@ -30,6 +30,7 @@ type Resolver struct {
 	isDevelopment     bool
 	complexityLimit   int
 	maxResultLimit    *int
+	authOptions       *authmw.Options
 }
 
 // NewResolver returns a resolver configured with the given ent client
@@ -67,6 +68,12 @@ func (r Resolver) WithMaxResultLimit(limit int) *Resolver {
 	return &r
 }
 
+func (r Resolver) WithAuthOptions(options *authmw.Options) *Resolver {
+	r.authOptions = options
+
+	return &r
+}
+
 // Handler is an http handler wrapping a Resolver
 type Handler struct {
 	r              *Resolver
@@ -86,6 +93,12 @@ func (r *Resolver) Handler() *Handler {
 
 	srv.AddTransport(transport.Websocket{
 		KeepAlivePingInterval: 10 * time.Second, //nolint:mnd
+		InitTimeout:           10 * time.Second, //nolint:mnd
+		InitFunc: func(ctx context.Context, payload transport.InitPayload) (context.Context, *transport.InitPayload, error) {
+			ctx, err := authmw.AuthenticateTransport(ctx, payload, r.authOptions)
+
+			return ctx, nil, err
+		},
 		Implementation: transport.CoderWebsocketImplementation{
 			AcceptOptions: websocket.AcceptOptions{
 				InsecureSkipVerify: true, // allow all origins
@@ -99,6 +112,8 @@ func (r *Resolver) Handler() *Handler {
 	srv.AddTransport(transport.MultipartForm{
 		MaxMemory: common.DefaultMaxMemoryMB << 20, //nolint:mnd,
 	})
+
+	srv.AroundOperations(authmw.CheckUserAccess)
 
 	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000)) //nolint:mnd
 

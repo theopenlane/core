@@ -57,20 +57,9 @@ func (h *Handler) SwitchHandler(ctx echo.Context) error {
 		}
 
 		if caller.SSOOrganizationID == "" {
-			confirmation, err := auth.GenerateOAuthState(stateLength)
-			if err != nil {
-				logx.FromContext(reqCtx).Error().Err(err).Msg("could not generate the sso flow confirmation")
-
+			if err := h.storeSS0State(ctx, state, user.ID); err != nil {
 				return h.InternalServerError(ctx, ErrProcessingRequest)
 			}
-
-			if err := h.SessionConfig.RedisStore.StoreSessionWithExpiration(reqCtx, ssoConfirmedKey(state, confirmation), user.ID, ssoConfirmedTTL); err != nil {
-				logx.FromContext(reqCtx).Error().Err(err).Msg("could not store the sso flow starter in redis")
-
-				return h.InternalServerError(ctx, ErrProcessingRequest)
-			}
-
-			sessions.SetCookie(ctx.Response().Writer, confirmation, ssoConfirmedCookieName, *h.SessionConfig.CookieConfig)
 		}
 
 		sessions.SetCookie(ctx.Response().Writer, authenticatedUserSSOCookieValue, authenticatedUserSSOCookieName, *h.SessionConfig.CookieConfig)
