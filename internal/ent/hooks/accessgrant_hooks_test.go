@@ -1036,11 +1036,11 @@ func TestConfirmAccessRequestFederalDomain(t *testing.T) {
 	}
 
 	t.Run("a federal address follows the documents until federal domains are approved", func(t *testing.T) {
-		state, grant := confirm(gofakeit.Username() + "@cisa.gov")
+		state, grant := confirm(gofakeit.Username() + "@fedramp.gov")
 
 		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
-		assert.Check(t, is.Equal("Department of Homeland Security", grant.Agency))
-		assert.Check(t, is.Equal("Cybersecurity and Infrastructure Security Agency", grant.SubAgency))
+		assert.Check(t, is.Equal("General Services Administration", grant.Agency))
+		assert.Check(t, is.Equal("Federal Acquisition Service", grant.SubAgency))
 		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
 	})
 
@@ -1055,11 +1055,10 @@ func TestConfirmAccessRequestFederalDomain(t *testing.T) {
 	t.Run("a federal address needs no approval and no agreement", func(t *testing.T) {
 		s := s.withT(t)
 
-		state, grant := confirm(gofakeit.Username() + "@mail.access-board.gov")
+		state, grant := confirm(gofakeit.Username() + "@mail.gsa.gov")
 
 		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
-		assert.Check(t, is.Equal("Access Board", grant.Agency))
-		assert.Check(t, is.Equal("", grant.SubAgency))
+		assert.Check(t, is.Equal("General Services Administration", grant.Agency))
 		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
 		assert.Check(t, grant.AgreementSignedAt == nil)
 		assert.Check(t, s.isGrantee(grant.ID, f.autoDocID))
@@ -1071,6 +1070,15 @@ func TestConfirmAccessRequestFederalDomain(t *testing.T) {
 		assert.NilError(t, err)
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusApproved, request.Status))
 		assert.Check(t, request.AutoApproved)
+	})
+
+	t.Run("a federal address outside the access domains still follows the documents", func(t *testing.T) {
+		state, grant := confirm(gofakeit.Username() + "@cisa.gov")
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+		assert.Check(t, is.Equal("Department of Homeland Security", grant.Agency))
+		assert.Check(t, is.Equal("Cybersecurity and Infrastructure Security Agency", grant.SubAgency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
 	})
 
 	t.Run("any other address still follows the documents", func(t *testing.T) {

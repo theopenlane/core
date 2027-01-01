@@ -88,6 +88,10 @@ type Handler struct {
 	ShortlinksClient *shortlinks.Client
 	// SupportAccessConfig contains the configuration for the Openlane support access flow
 	SupportAccessConfig SupportAccessConfig
+	// TrustCenterWorkerTrustEnabled requires the trust center worker secret to issue a trust center token
+	TrustCenterWorkerTrustEnabled bool
+	// TrustCenterWorkerTrustSecret is the secret the trust center worker presents
+	TrustCenterWorkerTrustSecret string
 	// ForwarderSecret is the shared secret the file worker presents on share link callbacks; empty disables those endpoints
 	ForwarderSecret string
 	// OAuthServerConfig contains the configuration for the OAuth authorization server

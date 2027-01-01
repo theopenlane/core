@@ -560,6 +560,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 			anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, gofakeit.Email())
 
 			_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+				CompanyName:   new("Test Company"),
 				FirstName:     gofakeit.FirstName(),
 				LastName:      gofakeit.LastName(),
 				Email:         gofakeit.Email(),
@@ -574,6 +575,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 		anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, gofakeit.Email())
 
 		resp, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:   new("Test Company"),
 			FirstName:     gofakeit.FirstName(),
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
@@ -591,6 +593,7 @@ func TestMutationCreateTrustCenterNDARequestRecordSigned(t *testing.T) {
 		keylessCtx := th.NewAnonTrustCenterCtxFromCaller(caller, "")
 
 		_, err := suite.Client.API.CreateTrustCenterNDARequest(keylessCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:   new("Test Company"),
 			FirstName:     gofakeit.FirstName(),
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
@@ -707,6 +710,7 @@ func TestAccessRequestAgreementTemplate(t *testing.T) {
 		anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
 
 		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:       new("Test Company"),
 			FirstName:         gofakeit.FirstName(),
 			LastName:          gofakeit.LastName(),
 			Email:             email,

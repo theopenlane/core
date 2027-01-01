@@ -194,6 +194,10 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 			// token carries exactly one of a trust center id or an assessment id
 			switch {
 			case claims.TrustCenterID != "" && claims.AssessmentID == "":
+				if !WorkerTrustSecretPresented(c.Request(), conf.trustCenterWorkerTrustEnabled, conf.trustCenterWorkerTrustSecret) {
+					return ErrTrustCenterWorkerRequired
+				}
+
 				subjectID := signedRequestGrantSubject(reqCtx, conf, claims)
 
 				if err := verifyAccessGrant(reqCtx, conf, claims); err != nil {

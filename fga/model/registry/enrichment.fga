@@ -1,6 +1,6 @@
 module registry
 
-# enrichments inherit permissions from their entity or trust center
+# enrichments inherit permissions from their object, entity today
 type enrichment
   relations
     # base permissions - these should all be derived permissions

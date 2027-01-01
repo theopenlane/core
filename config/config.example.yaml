@@ -636,6 +636,8 @@ server:
     trustcentercacherefreshsecret: ""
     trustcentercnametarget: cname.openlane-dns.com
     trustcenterpreviewdomain: ""
+    trustcenterworkertrustenabled: false
+    trustcenterworkertrustsecret: ""
     writetimeout: 0
 sessions:
     absolutetimeout: 86400000000000

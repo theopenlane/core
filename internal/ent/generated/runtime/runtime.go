@@ -4762,10 +4762,12 @@ func init() {
 	note.Hooks[10] = noteHooks[3]
 	noteMixinInters3 := noteMixin[3].Interceptors()
 	noteMixinInters6 := noteMixin[6].Interceptors()
+	noteInters := schema.Note{}.Interceptors()
 	note.Interceptors[0] = noteMixinInters3[0]
 	note.Interceptors[1] = noteMixinInters6[0]
 	note.Interceptors[2] = noteMixinInters6[1]
 	note.Interceptors[3] = noteMixinInters6[2]
+	note.Interceptors[4] = noteInters[0]
 	noteMixinFields0 := noteMixin[0].Fields()
 	_ = noteMixinFields0
 	noteMixinFields4 := noteMixin[4].Fields()

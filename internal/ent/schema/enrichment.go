@@ -145,5 +145,6 @@ func (Enrichment) Annotations() []schema.Annotation {
 func (Enrichment) Modules() []models.OrgModule {
 	return []models.OrgModule{
 		models.CatalogEntityManagementModule,
+		models.CatalogAnyModule,
 	}
 }

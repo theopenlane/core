@@ -216,6 +216,14 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 		),
 	).Only(ctx)
 	if err == nil {
+		// a limited request is refused without its documents
+		docIDs, err := existing.QueryTrustCenterDocs().IDs(utils.WithOrgInternalReadCaller(ctx, orgID))
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to load documents of existing trust center nda request")
+
+			return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "trustcenterndarequest"})
+		}
+
 		// do an create to the request to re-trigger any notifications or resend emails, this will follow-the same logic as creating a new request, but will be idempotent for users that have already signed the nda
 		if _, err = r.CreateTrustCenterNDARequest(ctx, generated.CreateTrustCenterNDARequestInput{
 			Email:         email,
@@ -223,7 +231,8 @@ func (r *mutationResolver) RequestNewTrustCenterToken(ctx context.Context, email
 			LastName:      existing.LastName,
 			TrustCenterID: &tcID,
 			// the default would widen a limited request to full access
-			AccessLevel: &existing.AccessLevel,
+			AccessLevel:       &existing.AccessLevel,
+			TrustCenterDocIDs: docIDs,
 		}); err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to create trust center nda request for existing nda, this may cause the user to not receive a notification email with their new token")
 

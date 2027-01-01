@@ -24,7 +24,6 @@ import (
 	"github.com/theopenlane/core/v2/internal/trustcenterurl"
 	"github.com/theopenlane/core/v2/pkg/federaldomains"
 	"github.com/theopenlane/core/v2/pkg/shortlinks"
-	"github.com/theopenlane/core/v2/pkg/ssoutils"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 )
 
@@ -54,7 +53,7 @@ func (h *Handler) RequestAccessRecord(ctx echo.Context) error {
 
 	address := strings.ToLower(strings.TrimSpace(in.Email))
 
-	if _, federal := federaldomains.Lookup(ssoutils.EmailDomain(address)); !federal {
+	if !federaldomains.AccessEmail(address) {
 		return h.Success(ctx, out)
 	}
 
@@ -146,9 +145,7 @@ func accessRecordCaller(caller *auth.Caller) bool {
 	case strings.HasPrefix(caller.SubjectID, authmanager.AnonAccessRecordJWTPrefix):
 		return true
 	case strings.HasPrefix(caller.SubjectID, authmanager.AnonAccessGrantJWTPrefix):
-		_, federal := federaldomains.Lookup(ssoutils.EmailDomain(caller.SubjectEmail))
-
-		return federal
+		return federaldomains.AccessEmail(caller.SubjectEmail)
 	}
 
 	return false

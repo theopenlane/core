@@ -11,11 +11,16 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	authmw "github.com/theopenlane/core/v2/pkg/middleware/auth"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/logx"
 )
 
 func (h *Handler) CreateTrustCenterAnonymousJWT(ctx echo.Context) error {
+	if !authmw.WorkerTrustSecretPresented(ctx.Request(), h.TrustCenterWorkerTrustEnabled, h.TrustCenterWorkerTrustSecret) {
+		return h.Forbidden(ctx, authmw.ErrTrustCenterWorkerRequired)
+	}
+
 	referer := ctx.Request().Referer()
 	reqCtx := ctx.Request().Context()
 

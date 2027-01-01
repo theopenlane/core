@@ -2,11 +2,11 @@ package federaldomains
 
 import (
 	_ "embed"
-	"encoding/json"
 	"strings"
 	"sync"
 
 	"github.com/samber/lo"
+	"github.com/theopenlane/utils/jsonx"
 )
 
 //go:embed domains.json
@@ -40,11 +40,7 @@ type Agency struct {
 
 // registered maps domains to agencies, read from the generated list on first use
 var registered = sync.OnceValue(func() map[string]Agency {
-	var domains map[string]Agency
-
-	lo.Must0(json.Unmarshal(domainsJSON, &domains))
-
-	return domains
+	return lo.Must(jsonx.Decode[map[string]Agency](domainsJSON))
 })
 
 // Lookup returns the agency a domain or its parent domains belong to

@@ -173,7 +173,7 @@ func TestAccessGrantAPIToken(t *testing.T) {
 		return resp.TrustCenterDoc.OriginalFile != nil && *resp.TrustCenterDoc.OriginalFile.PresignedURL != ""
 	}
 
-	grantEmail := strings.ToLower(gofakeit.Email())
+	grantEmail := strings.ToLower(gofakeit.LetterN(12)) + "@fedramp.gov"
 
 	created, err := suite.Client.API.CreateAccessGrant(tcOrg.Owner.UserCtx, testclient.CreateAccessGrantInput{
 		Email:             grantEmail,
@@ -391,7 +391,7 @@ func TestAccessGrantAPIToken(t *testing.T) {
 		expiresAt := time.Now().Add(grantLifetime)
 
 		shortLived, err := suite.Client.API.CreateAccessGrant(tcOrg.Owner.UserCtx, testclient.CreateAccessGrantInput{
-			Email:         strings.ToLower(gofakeit.Email()),
+			Email:         strings.ToLower(gofakeit.LetterN(12)) + "@gsa.gov",
 			TrustCenterID: &trustCenter.ID,
 			ExpiresAt:     &expiresAt,
 		})

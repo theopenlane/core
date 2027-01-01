@@ -149,6 +149,8 @@ var (
 	ErrMissingSlugInPath = errors.New("slug is required in the path for default trust center domain")
 	// ErrAccessGrantTokensNotEnabled is returned when access grant tokens are not enabled
 	ErrAccessGrantTokensNotEnabled = errors.New("api tokens are not enabled")
+	// ErrAccessGrantTokenNotAllowed is returned when the grant email is not a FedRAMP access email
+	ErrAccessGrantTokenNotAllowed = errors.New("api tokens are available to fedramp.gov and gsa.gov email addresses")
 	// ErrAccessGrantLinkRequired is returned when the request lacks an active access grant link
 	ErrAccessGrantLinkRequired = errors.New("an api token can only be created from the access link the trust center emailed you")
 	// ErrTrustCenterCredentialRequired is returned when no trust center credential is presented

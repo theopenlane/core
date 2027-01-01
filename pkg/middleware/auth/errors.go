@@ -29,6 +29,8 @@ var (
 	ErrTokenSSORequired = errors.New("token requires SSO authorization")
 	// ErrAnonymousAccessNotAllowed is returned when anonymous access is not allowed
 	ErrAnonymousAccessNotAllowed = errors.New("anonymous access not allowed")
+	// ErrTrustCenterWorkerRequired is returned when a trust center request lacks the worker secret
+	ErrTrustCenterWorkerRequired = errors.New("trust center credentials are only accepted from the trust center")
 	// ErrUnableToAuthenticateTransport is returned when unable to authenticate transport
 	ErrUnableToAuthenticateTransport = errors.New("unable to authenticate transport")
 	// ErrAccessGrantTokenExpired is returned when an access grant token is expired

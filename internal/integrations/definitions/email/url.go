@@ -19,6 +19,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
 	"github.com/theopenlane/core/v2/pkg/shortlinks"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/logx"
@@ -236,10 +237,13 @@ func resolveTrustCenterAuthFields(ctx context.Context, req types.OperationReques
 		input.OrgName = result.OrgName
 	}
 
-	federal, err := req.DB.AccessGrant.Query().
+	if !federaldomains.AccessEmail(input.Email) {
+		return nil
+	}
+
+	enabled, err := req.DB.AccessGrant.Query().
 		Where(
 			accessgrant.ID(input.AccessGrantID),
-			accessgrant.AgencyNEQ(""),
 			accessgrant.HasTrustCenterWith(trustcenter.HasSettingWith(trustcentersetting.APIAccessEnabled(true))),
 		).
 		Exist(auth.WithInternalReadContext(ctx))
@@ -249,7 +253,7 @@ func resolveTrustCenterAuthFields(ctx context.Context, req types.OperationReques
 		return fmt.Errorf("%w: %w", ErrSendFailed, err)
 	}
 
-	if !federal {
+	if !enabled {
 		return nil
 	}
 

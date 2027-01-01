@@ -106,6 +106,7 @@ func (f *accessRequestFlow) request(t *testing.T, email string, docIDs ...string
 	anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(f.trustCenter.ID, f.trustCenter.OwnerID, email)
 
 	input := testclient.CreateTrustCenterNDARequestInput{
+		CompanyName:       new("Test Company"),
 		FirstName:         gofakeit.FirstName(),
 		LastName:          gofakeit.LastName(),
 		Email:             email,
@@ -250,7 +251,7 @@ func TestFederalAccessRequestIsNeverSentAnAgreement(t *testing.T) {
 
 	f := newAccessRequestFlow(t, true)
 
-	for _, domain := range []string{"gsa.gov", "fedramp.gov", "agency.fedramp.gov", "cisa.gov"} {
+	for _, domain := range []string{"gsa.gov", "fedramp.gov", "agency.fedramp.gov"} {
 		t.Run("a request for all documents from "+domain+" is given access", func(t *testing.T) {
 			email := newRequesterEmail(domain)
 
@@ -273,6 +274,39 @@ func TestFederalAccessRequestIsNeverSentAnAgreement(t *testing.T) {
 			assert.Check(t, !lo.HasKey(docs, f.manualDoc))
 		})
 	}
+
+	t.Run("a request from a federal domain outside the access domains is sent the agreement", func(t *testing.T) {
+		email := newRequesterEmail("cisa.gov")
+
+		request := f.request(t, email, f.agreementDoc)
+
+		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, request.Status))
+		assert.Check(t, is.Equal(1, requestEmails(email)))
+		assert.Check(t, is.Equal(0, accessEmails(email)))
+
+		state := f.confirm(t, email)
+
+		assert.Check(t, state.SignatureRequired)
+		assert.Check(t, !state.AccessGranted)
+
+		grant, docs := f.grant(t, email)
+		assert.Assert(t, grant != nil)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
+		assert.Check(t, is.Equal("Department of Homeland Security", grant.Agency))
+		assert.Check(t, is.Equal("Cybersecurity and Infrastructure Security Agency", grant.SubAgency))
+		assert.Check(t, grant.AgreementSignedAt == nil)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, docs[f.agreementDoc]))
+	})
+
+	t.Run("a request from a federal domain outside the access domains waits for a user", func(t *testing.T) {
+		email := newRequesterEmail("cisa.gov")
+
+		request := f.request(t, email, f.manualDoc)
+
+		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusNeedsApproval, request.Status))
+		assert.Check(t, is.Equal(0, accessEmails(email)))
+		assert.Check(t, is.Equal(1, approverEmails()))
+	})
 
 	t.Run("a request for one document that requires an agreement is given access", func(t *testing.T) {
 		email := newRequesterEmail("gsa.gov")
@@ -382,17 +416,20 @@ func TestAccessRequestFlow(t *testing.T) {
 
 	f := newAccessRequestFlow(t, true)
 
-	t.Run("a document that requires no agreement is given once the link is opened", func(t *testing.T) {
+	t.Run("a document that requires no agreement is granted on request and sent one access link", func(t *testing.T) {
 		email := newRequesterEmail("theopenlane.io")
 
 		request := f.request(t, email, f.openDoc)
 
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, request.Status))
-		assert.Check(t, is.Equal(1, requestEmails(email)))
-		assert.Check(t, is.Equal(0, accessEmails(email)))
+		assert.Check(t, is.Equal(0, requestEmails(email)))
+		assert.Check(t, is.Equal(1, accessEmails(email)))
 
-		grant, _ := f.grant(t, email)
-		assert.Check(t, grant == nil)
+		grant, docs := f.grant(t, email)
+		assert.Assert(t, grant != nil)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
+		assert.Check(t, grant.EmailVerifiedAt == nil)
+		assert.Check(t, is.DeepEqual(map[string]enums.AccessGrantStatus{f.openDoc: enums.AccessGrantStatusActive}, docs))
 
 		f.reset(t)
 
@@ -401,9 +438,10 @@ func TestAccessRequestFlow(t *testing.T) {
 		assert.Check(t, state.AccessGranted)
 		assert.Check(t, !state.SignatureRequired)
 		assert.Check(t, !state.AwaitingApproval)
-		assert.Check(t, is.Equal(1, accessEmails(email)))
+		assert.Check(t, is.Equal(0, requestEmails(email)))
+		assert.Check(t, is.Equal(0, accessEmails(email)))
 
-		grant, docs := f.grant(t, email)
+		grant, docs = f.grant(t, email)
 		assert.Assert(t, grant != nil)
 		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
 		assert.Check(t, grant.EmailVerifiedAt != nil)
@@ -599,4 +637,72 @@ func TestAccessRequestFlow(t *testing.T) {
 		grant, _ := f.grant(t, email)
 		assert.Check(t, is.Equal(enums.AccessGrantStatusRevoked, grant.Status))
 	})
+}
+
+// TestAccessRequestCompanyName covers when a visitor may request access without naming a company
+func TestAccessRequestCompanyName(t *testing.T) {
+	approving := newAccessRequestFlow(t, true)
+	notApproving := newAccessRequestFlow(t, false)
+
+	tests := []struct {
+		name        string
+		flow        *accessRequestFlow
+		domain      string
+		expectedErr string
+	}{
+		{
+			name:        "any other address must name a company",
+			flow:        approving,
+			domain:      "theopenlane.io",
+			expectedErr: hooks.ErrCompanyNameRequired.Error(),
+		},
+		{
+			name:        "a federal address outside the access domains must name a company",
+			flow:        approving,
+			domain:      "cisa.gov",
+			expectedErr: hooks.ErrCompanyNameRequired.Error(),
+		},
+		{
+			name:   "a fedramp.gov address needs no company",
+			flow:   approving,
+			domain: "fedramp.gov",
+		},
+		{
+			name:   "a gsa.gov subdomain address needs no company",
+			flow:   approving,
+			domain: "mail.gsa.gov",
+		},
+		{
+			name:        "a gsa.gov address must name a company when federal domains are not approved",
+			flow:        notApproving,
+			domain:      "gsa.gov",
+			expectedErr: hooks.ErrCompanyNameRequired.Error(),
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			email := newRequesterEmail(tc.domain)
+			trustCenter := tc.flow.trustCenter
+
+			anonCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, email)
+
+			_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+				FirstName:         gofakeit.FirstName(),
+				LastName:          gofakeit.LastName(),
+				Email:             email,
+				TrustCenterID:     &trustCenter.ID,
+				AccessLevel:       new(enums.TrustCenterNDARequestAccessLevelLimited),
+				TrustCenterDocIDs: []string{tc.flow.openDoc},
+			})
+
+			if tc.expectedErr != "" {
+				assert.ErrorContains(t, err, tc.expectedErr)
+
+				return
+			}
+
+			assert.NilError(t, err)
+		})
+	}
 }

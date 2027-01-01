@@ -87606,7 +87606,7 @@ input EmailTemplateWhereInput {
   hasFiles: Boolean
   hasFilesWith: [FileWhereInput!]
 }
-type Enrichment implements Node @modules(names: ["entity_management_module"]) {
+type Enrichment implements Node @modules(names: ["entity_management_module","any_module"]) {
   id: ID!
   createdAt: Time
   updatedAt: Time

@@ -91,19 +91,19 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 		expectedSecondaryEmail string
 	}{
 		{
-			name:            "happy path - no approval required, status should be REQUESTED",
+			name:            "happy path - no approval required, status should be APPROVED",
 			input:           noApprovalRequiredRequest,
 			client:          suite.Client.API,
 			ctx:             tcOrg.Owner.UserCtx,
-			expectedStatus:  enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:  enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent: ndaEmail,
 		},
 		{
-			name:                   "happy path - resend request with no approval required, status should be REQUESTED",
+			name:                   "happy path - resend request with no approval required, status should be APPROVED",
 			input:                  noApprovalRequiredRequest,
 			client:                 suite.Client.API,
 			ctx:                    tcOrg.Owner.UserCtx,
-			expectedStatus:         enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:         enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent:        ndaEmail,
 			setStatus:              &enums.TrustCenterNDARequestStatusSigned,
 			expectedSecondaryEmail: authEmail,
@@ -159,7 +159,7 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 			},
 			client:          suite.Client.API,
 			ctx:             tcOrg.Owner.UserCtx,
-			expectedStatus:  enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:  enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent: ndaEmail,
 		},
 		{
@@ -655,7 +655,7 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 			},
 			client:          suite.Client.API,
 			ctx:             anonCtx,
-			expectedStatus:  enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:  enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent: true,
 			testResponse:    true,
 		},

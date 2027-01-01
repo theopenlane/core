@@ -8,9 +8,11 @@ import (
 	"testing"
 
 	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/utils/rout"
 	"gotest.tools/v3/assert"
 
 	"github.com/theopenlane/core/common/enums"
+	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/rule"
 	"github.com/theopenlane/core/v2/internal/oauthserver"
 )
@@ -147,4 +149,21 @@ func TestEnforceOAuthAccessWriteAppRESTWrite(t *testing.T) {
 			assert.NilError(t, enforceOAuthAccess(read, grant))
 		})
 	}
+}
+
+func TestRedeemOAuthAccessTokenWithoutIssuer(t *testing.T) {
+	conf := NewAuthOptions()
+
+	token, held, err := redeemOAuthAccessToken(t.Context(), &conf, "tolo_token")
+	assert.ErrorIs(t, err, rout.ErrInvalidCredentials)
+	assert.Check(t, token == nil)
+	assert.Check(t, !held)
+}
+
+func TestAuthenticateAccessGrantTokenAnonymousNotAllowed(t *testing.T) {
+	conf := NewAuthOptions(WithAllowAnonymous(false))
+	c := echo.New().NewContext(httptest.NewRequest(http.MethodGet, "/query", nil), httptest.NewRecorder())
+
+	err := authenticateAccessGrantToken(c, &conf, &ent.OauthToken{AccessGrantID: "grant"})
+	assert.ErrorIs(t, err, ErrAnonymousAccessNotAllowed)
 }

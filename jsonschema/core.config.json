@@ -528,6 +528,14 @@
           "type": "string",
           "description": "TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center\ncache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty"
         },
+        "trustcenterworkertrustenabled": {
+          "type": "boolean",
+          "description": "TrustCenterWorkerTrustEnabled requires the trust center worker secret alongside trust center credentials"
+        },
+        "trustcenterworkertrustsecret": {
+          "type": "string",
+          "description": "TrustCenterWorkerTrustSecret is the secret the trust center worker presents with trust center credentials"
+        },
         "trustcenterallowlistbucket": {
           "type": "string",
           "description": "TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty"

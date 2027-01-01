@@ -142,14 +142,14 @@ func setAccessGrantAgency(m *generated.AccessGrantMutation, email string) {
 	}
 }
 
-// federalAccessApproved reports whether a federal agency grant skips manual approval
+// federalAccessApproved reports whether a FedRAMP access email skips manual approval
 func federalAccessApproved(grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) bool {
-	return grant.Agency != "" && rules.ApproveFederalDomains
+	return federaldomains.AccessEmail(grant.Email) && rules.ApproveFederalDomains
 }
 
-// federalAccessGrantIDs returns grants held by federal agencies on trust centers approving them
+// federalAccessGrantIDs returns the grants held by FedRAMP access emails
 func federalAccessGrantIDs(ctx context.Context, client *generated.Client, grants []*generated.AccessGrant) ([]string, error) {
-	federal := lo.Filter(grants, func(g *generated.AccessGrant, _ int) bool { return g.Agency != "" })
+	federal := lo.Filter(grants, func(g *generated.AccessGrant, _ int) bool { return federaldomains.AccessEmail(g.Email) })
 	if len(federal) == 0 {
 		return nil, nil
 	}
@@ -410,7 +410,7 @@ func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, g
 
 	grants, err := client.AccessGrant.Query().
 		Where(accessgrant.IDIn(grantIDs...)).
-		Select(accessgrant.FieldID, accessgrant.FieldStatus, accessgrant.FieldAgreementSignedAt, accessgrant.FieldAgency, accessgrant.FieldTrustCenterID).
+		Select(accessgrant.FieldID, accessgrant.FieldStatus, accessgrant.FieldAgreementSignedAt, accessgrant.FieldEmail, accessgrant.FieldTrustCenterID).
 		All(readCtx)
 	if err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grants to settle")

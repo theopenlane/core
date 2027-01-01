@@ -442,6 +442,7 @@ func TestNDAAutoApprovalRules(t *testing.T) {
 			assert.NilError(t, err)
 
 			input := testclient.CreateTrustCenterNDARequestInput{
+				CompanyName:   new("Test Company"),
 				TrustCenterID: &tcOrg.TrustCenter.ID,
 				FirstName:     gofakeit.FirstName(),
 				LastName:      gofakeit.LastName(),

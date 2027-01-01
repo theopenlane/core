@@ -139,6 +139,10 @@ var (
 	ErrNDATemplateRequired = errors.New("you need a nda template before a request can be made")
 	// ErrDocumentNotGrantable is returned when a document cannot be named by an access grant or an access request
 	ErrDocumentNotGrantable = errors.New("one or more documents cannot be granted individually")
+	// ErrCompanyNameRequired is returned when an access request names no company
+	ErrCompanyNameRequired = errors.New("company name is required")
+	// ErrAccessGrantEmailInvalid is returned when the email of an access request cannot be parsed
+	ErrAccessGrantEmailInvalid = errors.New("email of the access request is not valid")
 	// ErrDocumentsRequired is returned when limited access is requested without naming any documents
 	ErrDocumentsRequired = errors.New("limited access requires at least one document")
 	// ErrNDARequestNotApproved is returned when signing a request that is not approved

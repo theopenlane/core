@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/brianvoe/gofakeit/v7"
+	"github.com/theopenlane/utils/ulids"
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
@@ -185,6 +186,13 @@ func TestTrustCenterPostVisibility(t *testing.T) {
 		posts := resp.TrustCenters.Edges[0].Node.Posts.Edges
 		assert.Assert(t, is.Len(posts, 1))
 		assert.Check(t, is.Equal(publicText, posts[0].Node.Text))
+	})
+
+	t.Run("the holder of an access grant sees both posts", func(t *testing.T) {
+		resp, err := suite.Client.API.GetTrustCenterFrontendQuery(th.CreateAccessGrantContext(trustCenter.ID, trustCenter.OwnerID, ulids.New().String()))
+		assert.NilError(t, err)
+		assert.Assert(t, is.Len(resp.TrustCenters.Edges, 1))
+		assert.Check(t, is.Len(resp.TrustCenters.Edges[0].Node.Posts.Edges, 2))
 	})
 
 	th.CleanupOrganizationDataWithContext(ownerCtx, t)

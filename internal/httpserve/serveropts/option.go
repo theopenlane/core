@@ -188,6 +188,8 @@ func WithAuth() ServerOption {
 		// add oauth providers for social login and integrations
 		s.Config.Handler.OauthProvider = s.Config.Settings.Auth.Providers
 		s.Config.Handler.ConsoleURL = s.Config.Settings.EntConfig.Notifications.ConsoleURL
+		s.Config.Handler.TrustCenterWorkerTrustEnabled = s.Config.Settings.Server.TrustCenterWorkerTrustEnabled
+		s.Config.Handler.TrustCenterWorkerTrustSecret = s.Config.Settings.Server.TrustCenterWorkerTrustSecret
 
 		// add auth middleware
 		opts := getAuthOptions(s)
@@ -227,6 +229,7 @@ func getAuthOptions(s *ServerOptions) []authmw.Option {
 		authmw.WithDBClient(s.Config.Handler.DBClient),
 		authmw.WithCookieConfig(s.Config.SessionConfig.CookieConfig),
 		authmw.WithAllowAnonymous(true),
+		authmw.WithTrustCenterWorkerTrust(s.Config.Settings.Server.TrustCenterWorkerTrustEnabled, s.Config.Settings.Server.TrustCenterWorkerTrustSecret),
 		authmw.WithSkipperFunc(skipperFunc),
 		authmw.WithSupportIdentity(s.Config.Handler.SupportAccessConfig.SubjectID, s.Config.Handler.SupportAccessConfig.DisplayName, s.Config.Handler.SupportAccessConfig.Email),
 	}

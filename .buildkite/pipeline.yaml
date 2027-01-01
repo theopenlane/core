@@ -644,7 +644,7 @@ steps:
           exclude:
             - cli/**
         if: *if-pull-request
-        depends_on: ["go_test_graph", "go_test_no_api", "go_test_handlers", "go_test_events"]
+        depends_on: ["go_test_graph", "go_test_no_api", "go_test_handlers", "go_test_events", "go_test_common"]
         plugins:
           - artifacts#v1.11.0:
               download: "coverage-handlers-*.out"
@@ -671,6 +671,14 @@ steps:
           - artifacts#v1.11.0:
               download: "junit-events.xml"
               step: "go_test_events"
+              ignore_missing: true
+          - artifacts#v1.11.0:
+              download: "coverage-common.out"
+              step: "go_test_common"
+              ignore_missing: true
+          - artifacts#v1.11.0:
+              download: "junit-common.xml"
+              step: "go_test_common"
               ignore_missing: true
 
           - docker#v5.15.0:
@@ -691,7 +699,7 @@ steps:
             - cli/**
         cancel_on_build_failing: true
         if: *if-main-untagged
-        depends_on: ["go_test_graph", "go_test_no_api", "go_test_handlers", "go_test_events"]
+        depends_on: ["go_test_graph", "go_test_no_api", "go_test_handlers", "go_test_events", "go_test_common"]
         plugins:
           - artifacts#v1.11.0:
               download: "coverage-no-api.out"
@@ -718,6 +726,14 @@ steps:
           - artifacts#v1.11.0:
               download: "junit-events.xml"
               step: "go_test_events"
+              ignore_missing: true
+          - artifacts#v1.11.0:
+              download: "coverage-common.out"
+              step: "go_test_common"
+              ignore_missing: true
+          - artifacts#v1.11.0:
+              download: "junit-common.xml"
+              step: "go_test_common"
               ignore_missing: true
           - docker#v5.15.0:
               !!merge <<: *sonar-scanner

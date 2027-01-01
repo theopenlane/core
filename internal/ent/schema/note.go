@@ -278,6 +278,13 @@ func (n Note) Policy() ent.Policy {
 	)
 }
 
+// Interceptors of the Note
+func (Note) Interceptors() []ent.Interceptor {
+	return []ent.Interceptor{
+		interceptors.InterceptorNoteVisibility(),
+	}
+}
+
 // Hooks of the Note
 func (Note) Hooks() []ent.Hook {
 	return []ent.Hook{

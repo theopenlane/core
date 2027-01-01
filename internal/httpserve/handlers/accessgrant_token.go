@@ -17,12 +17,13 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
 )
 
 // accessGrantTokenTTL is the maximum validity of an access grant token
 const accessGrantTokenTTL = 365 * 24 * time.Hour
 
-// CreateAccessGrantToken issues an API token to the holder of an active access grant
+// CreateAccessGrantToken issues an API token for an active access grant with a FedRAMP access email
 func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
 	reqCtx := ctx.Request().Context()
 
@@ -61,6 +62,10 @@ func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
 		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to load access grant to issue a token for")
 
 		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if !federaldomains.AccessEmail(grant.Email) {
+		return h.Forbidden(ctx, ErrAccessGrantTokenNotAllowed)
 	}
 
 	enabled, err := h.DBClient.TrustCenterSetting.Query().

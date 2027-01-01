@@ -64,6 +64,10 @@ func authenticateAccessGrantToken(c echo.Context, conf *Options, token *ent.Oaut
 		return ErrAnonymousAccessNotAllowed
 	}
 
+	if !WorkerTrustSecretPresented(c.Request(), conf.trustCenterWorkerTrustEnabled, conf.trustCenterWorkerTrustSecret) {
+		return ErrTrustCenterWorkerRequired
+	}
+
 	ctx := c.Request().Context()
 
 	grant, err := conf.DBClient.AccessGrant.Query().

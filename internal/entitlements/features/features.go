@@ -26,7 +26,7 @@ var FeatureOfType = map[string][]models.OrgModule{
 	"DocumentData":                {models.CatalogComplianceModule},
 	"EmailTemplate":               {models.CatalogAnyModule},
 	"EmailVerificationToken":      {models.CatalogBaseModule},
-	"Enrichment":                  {models.CatalogEntityManagementModule},
+	"Enrichment":                  {models.CatalogEntityManagementModule, models.CatalogAnyModule},
 	"Entity":                      {models.CatalogEntityManagementModule, models.CatalogComplianceModule, models.CatalogRegistryModule},
 	"EntityType":                  {models.CatalogAnyModule},
 	"Event":                       {models.CatalogBaseModule},

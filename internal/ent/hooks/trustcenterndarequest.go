@@ -3,7 +3,6 @@ package hooks
 import (
 	"context"
 	"fmt"
-	"net/mail"
 	"strings"
 	"time"
 
@@ -29,6 +28,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/iam/fgax"
 	"github.com/theopenlane/logx"
@@ -95,6 +95,13 @@ func HookTrustCenterNDARequestCreate() ent.Hook {
 				}
 
 				return repeatNDARequest(ctx, queryCtx, m, existingRequest)
+			}
+
+			companyName, _ := m.CompanyName()
+			if auth.IsAnonymousFromContext(ctx) && strings.TrimSpace(companyName) == "" {
+				if err := checkCompanyNameOptional(ctx, m.Client(), trustCenterID, email); err != nil {
+					return nil, err
+				}
 			}
 
 			if recordSigned {
@@ -485,14 +492,14 @@ func linkNDAAccessGrant(ctx context.Context, client *generated.Client, request *
 
 // accessGrantEmail returns the normalized grant email for a request email
 func accessGrantEmail(ctx context.Context, email string) (string, error) {
-	address, err := mail.ParseAddress(email)
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to parse nda request email")
+	address, ok := parseEmail(email)
+	if !ok {
+		logx.FromContext(ctx).Error().Msg("failed to parse nda request email")
 
-		return "", err
+		return "", ErrAccessGrantEmailInvalid
 	}
 
-	return strings.ToLower(address.Address), nil
+	return strings.ToLower(address), nil
 }
 
 // signAccessGrant records the request signature on its grant, false when the grant is gone
@@ -705,6 +712,32 @@ func checkAgreementTemplate(ctx context.Context, client *generated.Client, trust
 	return nil
 }
 
+// checkCompanyNameOptional allows no company only for a FedRAMP access email on an exempting trust center
+func checkCompanyNameOptional(ctx context.Context, client *generated.Client, trustCenterID, email string) error {
+	if !federaldomains.AccessEmail(email) {
+		return ErrCompanyNameRequired
+	}
+
+	setting, err := client.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.TrustCenterID(trustCenterID),
+		).
+		Select(trustcentersetting.FieldAccessApprovalRules).
+		Only(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access approval rules for a request without a company")
+
+		return err
+	}
+
+	if !setting.AccessApprovalRules.ApproveFederalDomains {
+		return ErrCompanyNameRequired
+	}
+
+	return nil
+}
+
 // repeatNDARequest adds a repeat request's documents to the existing request
 func repeatNDARequest(ctx, queryCtx context.Context, m *generated.TrustCenterNDARequestMutation, existing *generated.TrustCenterNDARequest) (*generated.TrustCenterNDARequest, error) {
 	held, err := existing.QueryTrustCenterDocs().IDs(queryCtx)
@@ -723,6 +756,11 @@ func repeatNDARequest(ctx, queryCtx context.Context, m *generated.TrustCenterNDA
 		update := tx.FromContext(ctx).TrustCenterNDARequest.UpdateOne(existing).AddTrustCenterDocIDs(added...)
 		if widened {
 			update.SetAccessLevel(accessLevel)
+		}
+
+		// added documents are not covered by the earlier approval
+		if existing.ApprovedByUserID != nil {
+			update.ClearApprovedByUserID()
 		}
 
 		existing, err = update.Save(queryCtx)

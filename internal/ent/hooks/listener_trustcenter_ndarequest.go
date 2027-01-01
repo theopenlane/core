@@ -120,6 +120,16 @@ func handleNDARequestApproval(inv entityops.Invocation, payload entityops.Mutati
 		if settled {
 			return nil
 		}
+
+		// applying the request may have approved it
+		req, ok, err = entityops.LoadEntity(inv.Context, req.ID, inv.Client.TrustCenterNDARequest.Get)
+		if err != nil {
+			return err
+		}
+
+		if !ok {
+			return nil
+		}
 	}
 
 	if !slices.Contains(ndaNotifyingStatuses, req.Status) {
@@ -246,7 +256,7 @@ func processApproval(ctx context.Context, client *generated.Client, request *gen
 		return nil, err
 	}
 
-	// a federal agency requester is granted access without an approval decision
+	// a FedRAMP access email is granted access without an approval decision
 	if federalRequestApproved(request, setting.AccessApprovalRules) {
 		return request, nil
 	}
@@ -323,12 +333,8 @@ func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.C
 
 	federal := federalRequestApproved(request, setting.AccessApprovalRules)
 
-	// a federal agency requester signs nothing, any other request needs approval and documents that require no agreement
+	// a FedRAMP access email signs nothing, any other request needs documents that require no agreement
 	if !federal {
-		if request.Status != enums.TrustCenterNDARequestStatusApproved {
-			return false, nil
-		}
-
 		docIDs, err := request.QueryTrustCenterDocs().IDs(readCtx)
 		if err != nil {
 			logx.FromContext(ctx).Error().Err(err).Msg("failed to load documents of access request")
@@ -348,8 +354,42 @@ func grantAccessRequestWithoutAgreement(ctx context.Context, client *generated.C
 		return false, err
 	}
 
-	// a federal agency requester is never sent an agreement to sign
+	if state.AccessGranted {
+		resendAccessGrantLink(ctx, client, request)
+	}
+
+	// a FedRAMP access email is never sent an agreement to sign
 	return federal || (!state.SignatureRequired && (state.AccessGranted || state.AwaitingApproval)), nil
+}
+
+// resendAccessGrantLink sends the access link of a request that added nothing to its grant, the link cooldown drops a repeat
+func resendAccessGrantLink(ctx context.Context, client *generated.Client, request *generated.TrustCenterNDARequest) {
+	email, err := accessGrantEmail(ctx, request.Email)
+	if err != nil {
+		return
+	}
+
+	grant, err := client.AccessGrant.Query().
+		Where(
+			accessgrant.TrustCenterID(request.TrustCenterID),
+			accessgrant.Email(email),
+			accessgrant.StatusEQ(enums.AccessGrantStatusActive),
+		).
+		Only(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grant of repeat access request")
+
+		return
+	}
+
+	released, err := accessGrantDocumentsReleased(ctx, client, grant.ID)
+	if err != nil || !released {
+		return
+	}
+
+	if err := SendAccessGrantLink(ctx, grant); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to send access grant link")
+	}
 }
 
 // withoutNDAApprovalNotification marks mutations as notified elsewhere
@@ -368,11 +408,9 @@ func withoutNDAApprovalNotification(ctx context.Context) (context.Context, error
 	return gala.WithOperationContext(ctx, oc), nil
 }
 
-// federalRequestApproved reports whether a federal agency requester skips approval and the agreement
+// federalRequestApproved reports whether a FedRAMP access email skips approval and the agreement
 func federalRequestApproved(request *generated.TrustCenterNDARequest, rules models.TrustCenterNDARequestSetting) bool {
-	_, federal := federaldomains.Lookup(ssoutils.EmailDomain(request.Email))
-
-	return federal && rules.ApproveFederalDomains
+	return federaldomains.AccessEmail(request.Email) && rules.ApproveFederalDomains
 }
 
 // hasRevokedAccessGrant reports whether the requester holds a revoked grant
