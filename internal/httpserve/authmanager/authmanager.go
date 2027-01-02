@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/iam/tokens"
 	"github.com/theopenlane/utils/ulids"
 
+	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
@@ -164,6 +165,10 @@ func (a *Client) createTokenPair(ctx context.Context, user *generated.User, targ
 	ssoOrgID, ssoRestricted := auth.SSOOrganizationIDFromContext(ctx)
 	if ssoRestricted && targetOrgID != ssoOrgID {
 		return nil, auth.ErrSSOSessionRestricted
+	}
+
+	if user.Edges.Setting.Status != enums.UserStatusActive {
+		return nil, ErrUserNotActive
 	}
 
 	newTarget, err := a.authCheck(ctx, user, targetOrgID)

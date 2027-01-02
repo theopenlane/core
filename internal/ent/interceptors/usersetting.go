@@ -27,6 +27,10 @@ func InterceptorUserSetting() ent.Interceptor {
 			return nil
 		}
 
+		if auth.IsSystemAdminFromContext(ctx) && qCtx.Type == generated.TypeUserSetting && qCtx.Op == ent.OpQueryOnly {
+			return nil
+		}
+
 		caller, ok := auth.CallerFromContext(ctx)
 		if !ok {
 			// this happens when this is before authentication, e.g. on login and we are pulling the user settings

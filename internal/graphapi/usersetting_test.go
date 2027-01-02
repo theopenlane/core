@@ -2,11 +2,16 @@ package graphapi_test
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+	"time"
 
 	th "github.com/theopenlane/core/v2/internal/graphapi/testharness"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/samber/lo"
+	"github.com/theopenlane/iam/tokens"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/usersettinghistory"
@@ -291,4 +296,128 @@ func TestMutationUpdateUserSetting(t *testing.T) {
 	// cleanup created organizations
 	(&th.Cleanup[*generated.OrganizationDeleteOne]{Client: suite.Client.DB.Organization, ID: org.ID}).MustDelete(owner.UserCtx, t)
 	(&th.Cleanup[*generated.OrganizationDeleteOne]{Client: suite.Client.DB.Organization, ID: org2.ID}).MustDelete(otherUser.UserCtx, t)
+}
+
+// TestSystemAdminSuspendUser follows the suspend-user cli flow: a system admin suspends another user by
+// their setting id through the api, and the user's issued tokens and stored sessions stop working
+func TestSystemAdminSuspendUser(t *testing.T) {
+	ctx := context.Background()
+
+	systemAdmin := suite.SystemAdminBuilder(ctx, t)
+	target := suite.UserBuilder(ctx, t)
+	otherUser := suite.UserBuilder(ctx, t)
+
+	tm := suite.Client.DB.TokenManager
+	sc := suite.Client.DB.SessionConfig
+
+	// iat has second precision, so the token is backdated instead of waiting out the cutoff second
+	claims := &tokens.Claims{Subject: target.ID, UserID: target.ID}
+
+	token, err := tm.CreateAccessToken(claims)
+	assert.NilError(t, err)
+
+	claims.IssuedAt = jwt.NewNumericDate(time.Now().Add(-time.Minute))
+
+	access, err := tm.Sign(token)
+	assert.NilError(t, err)
+
+	_, err = tm.Verify(access)
+	assert.NilError(t, err)
+
+	rec := httptest.NewRecorder()
+
+	_, err = sc.CreateAndStoreSession(ctx, rec, target.ID)
+	assert.NilError(t, err)
+
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	for _, c := range rec.Result().Cookies() {
+		req.AddCookie(c)
+	}
+
+	session, err := sc.SessionManager.Get(req, sc.CookieConfig.Name)
+	assert.NilError(t, err)
+
+	sessionID := sc.SessionManager.GetSessionIDFromCookie(session)
+
+	exists, err := sc.RedisStore.Exists(ctx, sessionID)
+	assert.NilError(t, err)
+	assert.Assert(t, is.Equal(int64(1), exists))
+
+	settingID := target.UserInfo.Edges.Setting.ID
+
+	t.Run("system admin listing settings without an id only gets their own", func(t *testing.T) {
+		resp, err := suite.Client.API.GetAllUserSettings(systemAdmin.UserCtx)
+		assert.NilError(t, err)
+		assert.Assert(t, is.Len(resp.UserSettings.Edges, 1))
+		assert.Check(t, is.Equal(systemAdmin.UserInfo.Edges.Setting.ID, resp.UserSettings.Edges[0].Node.ID))
+
+		filtered, err := suite.Client.API.GetUserSettings(systemAdmin.UserCtx, testclient.UserSettingWhereInput{
+			HasUserWith: []*testclient.UserWhereInput{{ID: &target.ID}},
+		})
+		assert.NilError(t, err)
+		assert.Check(t, is.Len(filtered.UserSettings.Edges, 0))
+	})
+
+	suspend := testclient.UpdateUserSettingInput{
+		Status:      &enums.UserStatusSuspended,
+		SuspendedAt: new(time.Now()),
+	}
+
+	t.Run("another user cannot suspend the user", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateUserSetting(otherUser.UserCtx, settingID, suspend)
+		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
+	})
+
+	t.Run("system admin cannot change other fields", func(t *testing.T) {
+		_, err := suite.Client.API.UpdateUserSetting(systemAdmin.UserCtx, settingID, testclient.UpdateUserSettingInput{
+			Tags: []string{"nope"},
+		})
+		assert.ErrorContains(t, err, th.NotFoundErrorMsg)
+	})
+
+	t.Run("access is untouched before the suspension", func(t *testing.T) {
+		assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+		_, err := tm.Verify(access)
+		assert.Check(t, err)
+
+		exists, err := sc.RedisStore.Exists(ctx, sessionID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(int64(1), exists))
+	})
+
+	t.Run("system admin suspends the user and access is revoked", func(t *testing.T) {
+		resp, err := suite.Client.API.UpdateUserSetting(systemAdmin.UserCtx, settingID, suspend)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.UserStatusSuspended, resp.UpdateUserSetting.UserSetting.Status))
+
+		assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+		_, err = tm.Verify(access)
+		assert.Check(t, is.ErrorIs(err, tokens.ErrTokenInvalid))
+
+		exists, err := sc.RedisStore.Exists(ctx, sessionID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(int64(0), exists))
+	})
+
+	t.Run("system admin reactivates the user", func(t *testing.T) {
+		resp, err := suite.Client.API.UpdateUserSetting(systemAdmin.UserCtx, settingID, testclient.UpdateUserSettingInput{
+			Status:           &enums.UserStatusActive,
+			ClearSuspendedAt: new(true),
+		})
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.UserStatusActive, resp.UpdateUserSetting.UserSetting.Status))
+
+		assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+		// the revocation cutoff sits one second past the suspension, so a token is only issued after it has passed
+		time.Sleep(2 * time.Second) //nolint:mnd
+
+		newAccess, _, err := tm.CreateTokenPair(&tokens.Claims{Subject: target.ID, UserID: target.ID})
+		assert.NilError(t, err)
+
+		_, err = tm.Verify(newAccess)
+		assert.Check(t, err)
+	})
 }

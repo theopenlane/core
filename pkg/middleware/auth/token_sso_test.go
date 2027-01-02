@@ -8,6 +8,7 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/common/models"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
@@ -47,7 +48,7 @@ func TestAPITokenSSOAuthorization(t *testing.T) {
 }
 
 func TestPATTokenSSOAuthorization(t *testing.T) {
-	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u"}
+	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u", Edges: generated.UserEdges{Setting: &generated.UserSetting{Status: enums.UserStatusActive}}}
 	org := &generated.Organization{ID: "org", Name: "org"}
 	pat := &generated.PersonalAccessToken{
 		ID:       "p1",
@@ -118,7 +119,7 @@ func TestPATTokenSSOAuthorization(t *testing.T) {
 // (userMustSSO resolves false even though the org enforces SSO), the personal access token does not
 // require SSO authorization
 func TestPATTokenSSOExemptOwner(t *testing.T) {
-	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u"}
+	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u", Edges: generated.UserEdges{Setting: &generated.UserSetting{Status: enums.UserStatusActive}}}
 	org := &generated.Organization{ID: "org", Name: "org"}
 	pat := &generated.PersonalAccessToken{
 		ID:       "p1",

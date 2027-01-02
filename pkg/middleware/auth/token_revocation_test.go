@@ -8,6 +8,7 @@ import (
 	"gotest.tools/v3/assert"
 	is "gotest.tools/v3/assert/cmp"
 
+	"github.com/theopenlane/core/common/enums"
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/utils/rout"
@@ -79,7 +80,7 @@ func TestPATRevocation(t *testing.T) {
 	userMustSSOFunc = func(context.Context, *generated.Client, string, string) (bool, error) { return false, nil }
 	isSystemAdminFunc = func(context.Context, *generated.Client, string, string) (bool, error) { return false, nil }
 
-	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u"}
+	user := &generated.User{ID: "u1", Email: "u@example.com", DisplayName: "u", Edges: generated.UserEdges{Setting: &generated.UserSetting{Status: enums.UserStatusActive}}}
 	org := &generated.Organization{ID: "org", Name: "org"}
 	otherOrg := &generated.Organization{ID: "other-org", Name: "other-org"}
 
@@ -143,6 +144,19 @@ func TestPATRevocation(t *testing.T) {
 		assert.Check(t, err)
 		assert.Check(t, is.Equal(pat.ID, id))
 		assert.Check(t, is.Equal(user.ID, au.SubjectID))
+	})
+
+	t.Run("token of a suspended owner is rejected", func(t *testing.T) {
+		pat := newPAT()
+		pat.IsActive = true
+		pat.Edges.Owner = &generated.User{ID: user.ID, Email: user.Email, Edges: generated.UserEdges{Setting: &generated.UserSetting{Status: enums.UserStatusSuspended}}}
+
+		fetchPATFunc = func(context.Context, *generated.Client, string) (*generated.PersonalAccessToken, error) {
+			return pat, nil
+		}
+
+		_, _, err := isValidPersonalAccessToken(context.Background(), (*generated.Client)(nil), pat.Token, "")
+		assert.Check(t, is.ErrorIs(err, ErrTokenOwnerNotActive))
 	})
 
 	t.Run("orgs the owner is not a member of are dropped", func(t *testing.T) {
