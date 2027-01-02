@@ -25,6 +25,7 @@ github.com/arbovm/levenshtein v0.0.0-20160628152529-48b4e1c0c4d0/go.mod h1:t2tdK
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/brianvoe/gofakeit/v7 v7.20.0 h1:uXopcdXgQYzUbUsW0iADfk/+mYwsIMdbFWNj94Nc85Y=
+github.com/brianvoe/gofakeit/v7 v7.20.0/go.mod h1:QXuPeBw164PJCzCUZVmgpgHJ3Llj49jSLVkKPMtxtxA=
 github.com/bsm/ginkgo/v2 v2.12.0 h1:Ny8MWAHyOepLGlLKYmXG4IEkioBysk6GpaRTLC8zwWs=
 github.com/bsm/ginkgo/v2 v2.12.0/go.mod h1:SwYbGRRDovPVboqFv0tPTcG1sN61LM1Z4ARdbAV9g4c=
 github.com/bsm/gomega v1.27.10 h1:yeMWxP2pV2fG3FgAODIY8EiRE3dy0aeFYt4l7wh6yKA=
@@ -336,8 +337,8 @@ github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0 h1:X1sLctw+2
 github.com/testcontainers/testcontainers-go/modules/openfga v0.45.0/go.mod h1:Rj52vWFF9chfJCWqbsfmZz3yxnHLs27eFZqa8lK2PPw=
 github.com/theopenlane/core/common v1.2.8 h1:GZ1f/kNqipxdMqNkOhARRW3amoLXsXb4hIpmGm0/CWg=
 github.com/theopenlane/core/common v1.2.8/go.mod h1:ZSLk1XrUql/PBT7twglvN9R7kZNCxq5spA+X8lBlT+4=
-github.com/theopenlane/core/v2 v2.25.1 h1:xRboTS4HuGxI2J2E3HEPbyzEzxg63sWHPoTRB6UzBNw=
-github.com/theopenlane/core/v2 v2.25.1/go.mod h1:ZsJ9FhsHRWxeDq86gOwtO35iAfX2UYjCnNkqCXzH2zw=
+github.com/theopenlane/core/v2 v2.26.3 h1:j0FDVTwXwNOmNk2jcaeLcm37XpQq/3KfU4djO5wuKVg=
+github.com/theopenlane/core/v2 v2.26.3/go.mod h1:5c74u/gRGo7msPVVFAhuo4bJKQ44gfyMCqIjg6ACai8=
 github.com/theopenlane/echox v0.4.1 h1:CSzFRSp+gjnL9WslKuIAlRh18nRCSo4qVcBLD8dGMVk=
 github.com/theopenlane/echox v0.4.1/go.mod h1:gWLMT8AP2ne9kMc2+X2V0/O5/LyyEcVh+BaytBzv6y0=
 github.com/theopenlane/go-client v0.18.5 h1:vboGv053xiyRI7oFXxMJPd1d3x9+aB2+1u7XSKOhKN4=
