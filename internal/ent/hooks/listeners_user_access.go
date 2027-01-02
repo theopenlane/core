@@ -26,7 +26,7 @@ func UserAccessListeners() []gala.Registration {
 		entityops.MutationListener{
 			Schema:     entityops.SchemaUserSetting,
 			Operations: []string{entityops.OpUpdate, entityops.OpUpdateOne},
-			Fields:     []string{usersetting.FieldStatus},
+			Fields:     []string{usersetting.FieldStatus, usersetting.FieldSuspendedAt},
 			Match: []entityops.FieldMatch{
 				{Field: usersetting.FieldStatus, In: []string{enums.UserStatusActive.String()}, Negate: true},
 			},

@@ -74,6 +74,14 @@ var backfillRoutines = []backfillRoutine{
 			return BackfillVulnerabilityDueAt(ctx, deps.Client)
 		},
 	},
+	{
+		Name:    blockedDomainSuspendBackfillName,
+		Version: blockedDomainSuspendBackfillVersion,
+		Enabled: true,
+		Run: func(ctx context.Context, deps backfillDeps) error {
+			return BackfillBlockedDomainSuspend(ctx, deps.Client)
+		},
+	},
 }
 
 // WithBackfill submits the config-gated backfill scheduling run
