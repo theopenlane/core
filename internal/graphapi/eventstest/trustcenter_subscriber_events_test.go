@@ -188,3 +188,54 @@ func TestTrustCenterSubprocessorNotificationEmail(t *testing.T) {
 	assert.Assert(t, strings.Contains(combinedHTML, "/unsubscribe?token="))
 	assert.Assert(t, strings.Contains(combinedHTML, sub.Token))
 }
+
+// TestTrustCenterPostNotificationSkipsRestrictedPost verifies a post that is not public is never emailed to subscribers
+func TestTrustCenterPostNotificationSkipsRestrictedPost(t *testing.T) {
+	tc := th.CreateFreshOrgWithTrustCenter(t)
+
+	dbCtx := th.SetInternalContext(tc.Owner.UserCtx, suite.Client.DB)
+
+	_, err := suite.Client.DB.Subscriber.Create().
+		SetOwnerID(tc.TrustCenter.OwnerID).
+		SetTrustCenterID(tc.TrustCenter.ID).
+		SetEmail("grace@example.com").
+		SetActive(true).
+		SetVerifiedEmail(true).
+		Save(dbCtx)
+	assert.NilError(t, err)
+
+	stale := time.Now().Add(-2 * time.Hour)
+
+	restricted, err := suite.Client.DB.Note.Create().
+		SetOwnerID(tc.TrustCenter.OwnerID).
+		SetTrustCenterID(tc.TrustCenter.ID).
+		SetTitle("Restricted significant change notice").
+		SetText("Details for holders of an access grant only.").
+		SetNotifySubscribers(true).
+		SetIsPublic(false).
+		SetUpdatedAt(stale).
+		Save(dbCtx)
+	assert.NilError(t, err)
+
+	waitForEvents()
+	mockEmailSender().Reset()
+
+	_, _, err = suite.IntegrationsRT.HandleReconcile(context.Background(), operations.ReconcileEnvelope{
+		OperationContext: types.NewOperationContext("", email.TrustCenterNotificationOp.Name(), types.IntegrationSource{
+			DefinitionID: email.DefinitionID.ID(),
+			RunType:      enums.IntegrationRunTypeScheduled,
+			Runtime:      true,
+		}),
+	})
+	assert.NilError(t, err)
+
+	waitForEvents()
+
+	for _, msg := range mockEmailSender().Messages() {
+		assert.Check(t, !strings.Contains(msg.HTML, "Restricted significant change notice"))
+	}
+
+	restricted, err = suite.Client.DB.Note.Get(dbCtx, restricted.ID)
+	assert.NilError(t, err)
+	assert.Check(t, restricted.NotifiedAt == nil)
+}

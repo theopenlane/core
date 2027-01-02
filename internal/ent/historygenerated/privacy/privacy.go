@@ -520,6 +520,30 @@ func (f EmailTemplateHistoryMutationRuleFunc) EvalMutation(ctx context.Context, 
 	return Denyf("historygenerated/privacy: unexpected mutation type %T, expect *historygenerated.EmailTemplateHistoryMutation", m)
 }
 
+// The EnrichmentHistoryQueryRuleFunc type is an adapter to allow the use of ordinary
+// functions as a query rule.
+type EnrichmentHistoryQueryRuleFunc func(context.Context, *historygenerated.EnrichmentHistoryQuery) error
+
+// EvalQuery return f(ctx, q).
+func (f EnrichmentHistoryQueryRuleFunc) EvalQuery(ctx context.Context, q historygenerated.Query) error {
+	if q, ok := q.(*historygenerated.EnrichmentHistoryQuery); ok {
+		return f(ctx, q)
+	}
+	return Denyf("historygenerated/privacy: unexpected query type %T, expect *historygenerated.EnrichmentHistoryQuery", q)
+}
+
+// The EnrichmentHistoryMutationRuleFunc type is an adapter to allow the use of ordinary
+// functions as a mutation rule.
+type EnrichmentHistoryMutationRuleFunc func(context.Context, *historygenerated.EnrichmentHistoryMutation) error
+
+// EvalMutation calls f(ctx, m).
+func (f EnrichmentHistoryMutationRuleFunc) EvalMutation(ctx context.Context, m historygenerated.Mutation) error {
+	if m, ok := m.(*historygenerated.EnrichmentHistoryMutation); ok {
+		return f(ctx, m)
+	}
+	return Denyf("historygenerated/privacy: unexpected mutation type %T, expect *historygenerated.EnrichmentHistoryMutation", m)
+}
+
 // The EntityHistoryQueryRuleFunc type is an adapter to allow the use of ordinary
 // functions as a query rule.
 type EntityHistoryQueryRuleFunc func(context.Context, *historygenerated.EntityHistoryQuery) error

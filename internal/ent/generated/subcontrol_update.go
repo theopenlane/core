@@ -825,6 +825,118 @@ func (_u *SubcontrolUpdate) ClearEvidenceRequests() *SubcontrolUpdate {
 	return _u
 }
 
+// SetRequirementLevel sets the "requirement_level" field.
+func (_u *SubcontrolUpdate) SetRequirementLevel(v enums.RequirementLevel) *SubcontrolUpdate {
+	_u.mutation.SetRequirementLevel(v)
+	return _u
+}
+
+// SetNillableRequirementLevel sets the "requirement_level" field if the given value is not nil.
+func (_u *SubcontrolUpdate) SetNillableRequirementLevel(v *enums.RequirementLevel) *SubcontrolUpdate {
+	if v != nil {
+		_u.SetRequirementLevel(*v)
+	}
+	return _u
+}
+
+// ClearRequirementLevel clears the value of the "requirement_level" field.
+func (_u *SubcontrolUpdate) ClearRequirementLevel() *SubcontrolUpdate {
+	_u.mutation.ClearRequirementLevel()
+	return _u
+}
+
+// SetAffectedParties sets the "affected_parties" field.
+func (_u *SubcontrolUpdate) SetAffectedParties(v []string) *SubcontrolUpdate {
+	_u.mutation.SetAffectedParties(v)
+	return _u
+}
+
+// AppendAffectedParties appends value to the "affected_parties" field.
+func (_u *SubcontrolUpdate) AppendAffectedParties(v []string) *SubcontrolUpdate {
+	_u.mutation.AppendAffectedParties(v)
+	return _u
+}
+
+// ClearAffectedParties clears the value of the "affected_parties" field.
+func (_u *SubcontrolUpdate) ClearAffectedParties() *SubcontrolUpdate {
+	_u.mutation.ClearAffectedParties()
+	return _u
+}
+
+// SetApplicableClasses sets the "applicable_classes" field.
+func (_u *SubcontrolUpdate) SetApplicableClasses(v []string) *SubcontrolUpdate {
+	_u.mutation.SetApplicableClasses(v)
+	return _u
+}
+
+// AppendApplicableClasses appends value to the "applicable_classes" field.
+func (_u *SubcontrolUpdate) AppendApplicableClasses(v []string) *SubcontrolUpdate {
+	_u.mutation.AppendApplicableClasses(v)
+	return _u
+}
+
+// ClearApplicableClasses clears the value of the "applicable_classes" field.
+func (_u *SubcontrolUpdate) ClearApplicableClasses() *SubcontrolUpdate {
+	_u.mutation.ClearApplicableClasses()
+	return _u
+}
+
+// SetRequiredClasses sets the "required_classes" field.
+func (_u *SubcontrolUpdate) SetRequiredClasses(v []string) *SubcontrolUpdate {
+	_u.mutation.SetRequiredClasses(v)
+	return _u
+}
+
+// AppendRequiredClasses appends value to the "required_classes" field.
+func (_u *SubcontrolUpdate) AppendRequiredClasses(v []string) *SubcontrolUpdate {
+	_u.mutation.AppendRequiredClasses(v)
+	return _u
+}
+
+// ClearRequiredClasses clears the value of the "required_classes" field.
+func (_u *SubcontrolUpdate) ClearRequiredClasses() *SubcontrolUpdate {
+	_u.mutation.ClearRequiredClasses()
+	return _u
+}
+
+// SetClassRequirements sets the "class_requirements" field.
+func (_u *SubcontrolUpdate) SetClassRequirements(v []models.ControlClassRequirement) *SubcontrolUpdate {
+	_u.mutation.SetClassRequirements(v)
+	return _u
+}
+
+// AppendClassRequirements appends value to the "class_requirements" field.
+func (_u *SubcontrolUpdate) AppendClassRequirements(v []models.ControlClassRequirement) *SubcontrolUpdate {
+	_u.mutation.AppendClassRequirements(v)
+	return _u
+}
+
+// ClearClassRequirements clears the value of the "class_requirements" field.
+func (_u *SubcontrolUpdate) ClearClassRequirements() *SubcontrolUpdate {
+	_u.mutation.ClearClassRequirements()
+	return _u
+}
+
+// SetRequirementDetails sets the "requirement_details" field.
+func (_u *SubcontrolUpdate) SetRequirementDetails(v models.ControlRequirementDetails) *SubcontrolUpdate {
+	_u.mutation.SetRequirementDetails(v)
+	return _u
+}
+
+// SetNillableRequirementDetails sets the "requirement_details" field if the given value is not nil.
+func (_u *SubcontrolUpdate) SetNillableRequirementDetails(v *models.ControlRequirementDetails) *SubcontrolUpdate {
+	if v != nil {
+		_u.SetRequirementDetails(*v)
+	}
+	return _u
+}
+
+// ClearRequirementDetails clears the value of the "requirement_details" field.
+func (_u *SubcontrolUpdate) ClearRequirementDetails() *SubcontrolUpdate {
+	_u.mutation.ClearRequirementDetails()
+	return _u
+}
+
 // SetControlOwnerID sets the "control_owner_id" field.
 func (_u *SubcontrolUpdate) SetControlOwnerID(v string) *SubcontrolUpdate {
 	_u.mutation.SetControlOwnerID(v)
@@ -1996,6 +2108,11 @@ func (_u *SubcontrolUpdate) check() error {
 			return &ValidationError{Name: "reference_framework_revision", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.reference_framework_revision": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequirementLevel(); ok {
+		if err := subcontrol.RequirementLevelValidator(v); err != nil {
+			return &ValidationError{Name: "requirement_level", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.requirement_level": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RefCode(); ok {
 		if err := subcontrol.RefCodeValidator(v); err != nil {
 			return &ValidationError{Name: "ref_code", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.ref_code": %w`, err)}
@@ -2329,6 +2446,62 @@ func (_u *SubcontrolUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if _u.mutation.EvidenceRequestsCleared() {
 		_spec.ClearField(subcontrol.FieldEvidenceRequests, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RequirementLevel(); ok {
+		_spec.SetField(subcontrol.FieldRequirementLevel, field.TypeEnum, value)
+	}
+	if _u.mutation.RequirementLevelCleared() {
+		_spec.ClearField(subcontrol.FieldRequirementLevel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.AffectedParties(); ok {
+		_spec.SetField(subcontrol.FieldAffectedParties, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAffectedParties(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldAffectedParties, value)
+		})
+	}
+	if _u.mutation.AffectedPartiesCleared() {
+		_spec.ClearField(subcontrol.FieldAffectedParties, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ApplicableClasses(); ok {
+		_spec.SetField(subcontrol.FieldApplicableClasses, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedApplicableClasses(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldApplicableClasses, value)
+		})
+	}
+	if _u.mutation.ApplicableClassesCleared() {
+		_spec.ClearField(subcontrol.FieldApplicableClasses, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RequiredClasses(); ok {
+		_spec.SetField(subcontrol.FieldRequiredClasses, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedRequiredClasses(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldRequiredClasses, value)
+		})
+	}
+	if _u.mutation.RequiredClassesCleared() {
+		_spec.ClearField(subcontrol.FieldRequiredClasses, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ClassRequirements(); ok {
+		_spec.SetField(subcontrol.FieldClassRequirements, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedClassRequirements(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldClassRequirements, value)
+		})
+	}
+	if _u.mutation.ClassRequirementsCleared() {
+		_spec.ClearField(subcontrol.FieldClassRequirements, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RequirementDetails(); ok {
+		_spec.SetField(subcontrol.FieldRequirementDetails, field.TypeJSON, value)
+	}
+	if _u.mutation.RequirementDetailsCleared() {
+		_spec.ClearField(subcontrol.FieldRequirementDetails, field.TypeJSON)
 	}
 	if _u.mutation.SystemOwnedCleared() {
 		_spec.ClearField(subcontrol.FieldSystemOwned, field.TypeBool)
@@ -4365,6 +4538,118 @@ func (_u *SubcontrolUpdateOne) ClearEvidenceRequests() *SubcontrolUpdateOne {
 	return _u
 }
 
+// SetRequirementLevel sets the "requirement_level" field.
+func (_u *SubcontrolUpdateOne) SetRequirementLevel(v enums.RequirementLevel) *SubcontrolUpdateOne {
+	_u.mutation.SetRequirementLevel(v)
+	return _u
+}
+
+// SetNillableRequirementLevel sets the "requirement_level" field if the given value is not nil.
+func (_u *SubcontrolUpdateOne) SetNillableRequirementLevel(v *enums.RequirementLevel) *SubcontrolUpdateOne {
+	if v != nil {
+		_u.SetRequirementLevel(*v)
+	}
+	return _u
+}
+
+// ClearRequirementLevel clears the value of the "requirement_level" field.
+func (_u *SubcontrolUpdateOne) ClearRequirementLevel() *SubcontrolUpdateOne {
+	_u.mutation.ClearRequirementLevel()
+	return _u
+}
+
+// SetAffectedParties sets the "affected_parties" field.
+func (_u *SubcontrolUpdateOne) SetAffectedParties(v []string) *SubcontrolUpdateOne {
+	_u.mutation.SetAffectedParties(v)
+	return _u
+}
+
+// AppendAffectedParties appends value to the "affected_parties" field.
+func (_u *SubcontrolUpdateOne) AppendAffectedParties(v []string) *SubcontrolUpdateOne {
+	_u.mutation.AppendAffectedParties(v)
+	return _u
+}
+
+// ClearAffectedParties clears the value of the "affected_parties" field.
+func (_u *SubcontrolUpdateOne) ClearAffectedParties() *SubcontrolUpdateOne {
+	_u.mutation.ClearAffectedParties()
+	return _u
+}
+
+// SetApplicableClasses sets the "applicable_classes" field.
+func (_u *SubcontrolUpdateOne) SetApplicableClasses(v []string) *SubcontrolUpdateOne {
+	_u.mutation.SetApplicableClasses(v)
+	return _u
+}
+
+// AppendApplicableClasses appends value to the "applicable_classes" field.
+func (_u *SubcontrolUpdateOne) AppendApplicableClasses(v []string) *SubcontrolUpdateOne {
+	_u.mutation.AppendApplicableClasses(v)
+	return _u
+}
+
+// ClearApplicableClasses clears the value of the "applicable_classes" field.
+func (_u *SubcontrolUpdateOne) ClearApplicableClasses() *SubcontrolUpdateOne {
+	_u.mutation.ClearApplicableClasses()
+	return _u
+}
+
+// SetRequiredClasses sets the "required_classes" field.
+func (_u *SubcontrolUpdateOne) SetRequiredClasses(v []string) *SubcontrolUpdateOne {
+	_u.mutation.SetRequiredClasses(v)
+	return _u
+}
+
+// AppendRequiredClasses appends value to the "required_classes" field.
+func (_u *SubcontrolUpdateOne) AppendRequiredClasses(v []string) *SubcontrolUpdateOne {
+	_u.mutation.AppendRequiredClasses(v)
+	return _u
+}
+
+// ClearRequiredClasses clears the value of the "required_classes" field.
+func (_u *SubcontrolUpdateOne) ClearRequiredClasses() *SubcontrolUpdateOne {
+	_u.mutation.ClearRequiredClasses()
+	return _u
+}
+
+// SetClassRequirements sets the "class_requirements" field.
+func (_u *SubcontrolUpdateOne) SetClassRequirements(v []models.ControlClassRequirement) *SubcontrolUpdateOne {
+	_u.mutation.SetClassRequirements(v)
+	return _u
+}
+
+// AppendClassRequirements appends value to the "class_requirements" field.
+func (_u *SubcontrolUpdateOne) AppendClassRequirements(v []models.ControlClassRequirement) *SubcontrolUpdateOne {
+	_u.mutation.AppendClassRequirements(v)
+	return _u
+}
+
+// ClearClassRequirements clears the value of the "class_requirements" field.
+func (_u *SubcontrolUpdateOne) ClearClassRequirements() *SubcontrolUpdateOne {
+	_u.mutation.ClearClassRequirements()
+	return _u
+}
+
+// SetRequirementDetails sets the "requirement_details" field.
+func (_u *SubcontrolUpdateOne) SetRequirementDetails(v models.ControlRequirementDetails) *SubcontrolUpdateOne {
+	_u.mutation.SetRequirementDetails(v)
+	return _u
+}
+
+// SetNillableRequirementDetails sets the "requirement_details" field if the given value is not nil.
+func (_u *SubcontrolUpdateOne) SetNillableRequirementDetails(v *models.ControlRequirementDetails) *SubcontrolUpdateOne {
+	if v != nil {
+		_u.SetRequirementDetails(*v)
+	}
+	return _u
+}
+
+// ClearRequirementDetails clears the value of the "requirement_details" field.
+func (_u *SubcontrolUpdateOne) ClearRequirementDetails() *SubcontrolUpdateOne {
+	_u.mutation.ClearRequirementDetails()
+	return _u
+}
+
 // SetControlOwnerID sets the "control_owner_id" field.
 func (_u *SubcontrolUpdateOne) SetControlOwnerID(v string) *SubcontrolUpdateOne {
 	_u.mutation.SetControlOwnerID(v)
@@ -5549,6 +5834,11 @@ func (_u *SubcontrolUpdateOne) check() error {
 			return &ValidationError{Name: "reference_framework_revision", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.reference_framework_revision": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.RequirementLevel(); ok {
+		if err := subcontrol.RequirementLevelValidator(v); err != nil {
+			return &ValidationError{Name: "requirement_level", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.requirement_level": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.RefCode(); ok {
 		if err := subcontrol.RefCodeValidator(v); err != nil {
 			return &ValidationError{Name: "ref_code", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.ref_code": %w`, err)}
@@ -5899,6 +6189,62 @@ func (_u *SubcontrolUpdateOne) sqlSave(ctx context.Context) (_node *Subcontrol, 
 	}
 	if _u.mutation.EvidenceRequestsCleared() {
 		_spec.ClearField(subcontrol.FieldEvidenceRequests, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RequirementLevel(); ok {
+		_spec.SetField(subcontrol.FieldRequirementLevel, field.TypeEnum, value)
+	}
+	if _u.mutation.RequirementLevelCleared() {
+		_spec.ClearField(subcontrol.FieldRequirementLevel, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.AffectedParties(); ok {
+		_spec.SetField(subcontrol.FieldAffectedParties, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedAffectedParties(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldAffectedParties, value)
+		})
+	}
+	if _u.mutation.AffectedPartiesCleared() {
+		_spec.ClearField(subcontrol.FieldAffectedParties, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ApplicableClasses(); ok {
+		_spec.SetField(subcontrol.FieldApplicableClasses, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedApplicableClasses(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldApplicableClasses, value)
+		})
+	}
+	if _u.mutation.ApplicableClassesCleared() {
+		_spec.ClearField(subcontrol.FieldApplicableClasses, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RequiredClasses(); ok {
+		_spec.SetField(subcontrol.FieldRequiredClasses, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedRequiredClasses(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldRequiredClasses, value)
+		})
+	}
+	if _u.mutation.RequiredClassesCleared() {
+		_spec.ClearField(subcontrol.FieldRequiredClasses, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.ClassRequirements(); ok {
+		_spec.SetField(subcontrol.FieldClassRequirements, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedClassRequirements(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subcontrol.FieldClassRequirements, value)
+		})
+	}
+	if _u.mutation.ClassRequirementsCleared() {
+		_spec.ClearField(subcontrol.FieldClassRequirements, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.RequirementDetails(); ok {
+		_spec.SetField(subcontrol.FieldRequirementDetails, field.TypeJSON, value)
+	}
+	if _u.mutation.RequirementDetailsCleared() {
+		_spec.ClearField(subcontrol.FieldRequirementDetails, field.TypeJSON)
 	}
 	if _u.mutation.SystemOwnedCleared() {
 		_spec.ClearField(subcontrol.FieldSystemOwned, field.TypeBool)

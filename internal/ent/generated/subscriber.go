@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/subscriber"
@@ -62,6 +63,8 @@ type Subscriber struct {
 	Unsubscribed bool `json:"unsubscribed,omitempty"`
 	// the number of attempts made to perform email send of the subscription, maximum of 5
 	SendAttempts int `json:"send_attempts,omitempty"`
+	// kinds of trust center update the subscriber chose to receive
+	SubscriptionTypes []enums.TrustCenterUpdateType `json:"subscription_types,omitempty"`
 	// the contact record matched to this subscriber by email, set automatically when a matching contact exists
 	ContactID string `json:"contact_id,omitempty"`
 	// the user matched to this subscriber by email, set automatically when a matching user exists
@@ -163,7 +166,7 @@ func (*Subscriber) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case subscriber.FieldTags, subscriber.FieldSecret:
+		case subscriber.FieldTags, subscriber.FieldSecret, subscriber.FieldSubscriptionTypes:
 			values[i] = new([]byte)
 		case subscriber.FieldVerifiedEmail, subscriber.FieldVerifiedPhone, subscriber.FieldActive, subscriber.FieldUnsubscribed:
 			values[i] = new(sql.NullBool)
@@ -319,6 +322,14 @@ func (_m *Subscriber) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.SendAttempts = int(value.Int64)
 			}
+		case subscriber.FieldSubscriptionTypes:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field subscription_types", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SubscriptionTypes); err != nil {
+					return fmt.Errorf("unmarshal field subscription_types: %w", err)
+				}
+			}
 		case subscriber.FieldContactID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field contact_id", values[i])
@@ -464,6 +475,9 @@ func (_m *Subscriber) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("send_attempts=")
 	builder.WriteString(fmt.Sprintf("%v", _m.SendAttempts))
+	builder.WriteString(", ")
+	builder.WriteString("subscription_types=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SubscriptionTypes))
 	builder.WriteString(", ")
 	builder.WriteString("contact_id=")
 	builder.WriteString(_m.ContactID)

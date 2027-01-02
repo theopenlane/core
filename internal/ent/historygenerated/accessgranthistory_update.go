@@ -106,6 +106,12 @@ func (_u *AccessGrantHistoryUpdate) sqlSave(ctx context.Context) (_node int, err
 	if _u.mutation.CompanyNameCleared() {
 		_spec.ClearField(accessgranthistory.FieldCompanyName, field.TypeString)
 	}
+	if _u.mutation.AgencyCleared() {
+		_spec.ClearField(accessgranthistory.FieldAgency, field.TypeString)
+	}
+	if _u.mutation.SubAgencyCleared() {
+		_spec.ClearField(accessgranthistory.FieldSubAgency, field.TypeString)
+	}
 	if _u.mutation.ApprovalMethodCleared() {
 		_spec.ClearField(accessgranthistory.FieldApprovalMethod, field.TypeEnum)
 	}
@@ -256,6 +262,12 @@ func (_u *AccessGrantHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Acce
 	}
 	if _u.mutation.CompanyNameCleared() {
 		_spec.ClearField(accessgranthistory.FieldCompanyName, field.TypeString)
+	}
+	if _u.mutation.AgencyCleared() {
+		_spec.ClearField(accessgranthistory.FieldAgency, field.TypeString)
+	}
+	if _u.mutation.SubAgencyCleared() {
+		_spec.ClearField(accessgranthistory.FieldSubAgency, field.TypeString)
 	}
 	if _u.mutation.ApprovalMethodCleared() {
 		_spec.ClearField(accessgranthistory.FieldApprovalMethod, field.TypeEnum)

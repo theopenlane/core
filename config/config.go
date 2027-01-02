@@ -180,8 +180,14 @@ type Server struct {
 	// TrustCenterCacheRefreshSecret is the shared secret sent in the X-Openlane-Cache-Refresh header on trust center
 	// cache refresh requests so the trust center frontend can authenticate forced-fresh renders; no header is sent when empty
 	TrustCenterCacheRefreshSecret string `json:"trustcentercacherefreshsecret" koanf:"trustcentercacherefreshsecret" default:"" sensitive:"true"`
+	// TrustCenterWorkerTrustEnabled requires the trust center worker secret alongside trust center credentials
+	TrustCenterWorkerTrustEnabled bool `json:"trustcenterworkertrustenabled" koanf:"trustcenterworkertrustenabled" default:"false"`
+	// TrustCenterWorkerTrustSecret is the secret the trust center worker presents with trust center credentials
+	TrustCenterWorkerTrustSecret string `json:"trustcenterworkertrustsecret" koanf:"trustcenterworkertrustsecret" default:"" sensitive:"true"`
 	// TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
 	TrustCenterAllowlistBucket string `json:"trustcenterallowlistbucket" koanf:"trustcenterallowlistbucket" default:""`
+	// TrustCenterAccessEventsQueueID is the cloudflare queue id for access events, unset disables recording
+	TrustCenterAccessEventsQueueID string `json:"trustcenteraccesseventsqueueid" koanf:"trustcenteraccesseventsqueueid" default:""`
 	// NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
 	// Unread notifications are always pulled regardless of this setting
 	NotificationLookbackDays int `json:"notificationlookbackdays" koanf:"notificationlookbackdays" default:"30"`

@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaign"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customdomain"
@@ -594,6 +595,21 @@ func (_u *TrustCenterUpdate) AddCampaigns(v ...*Campaign) *TrustCenterUpdate {
 	return _u.AddCampaignIDs(ids...)
 }
 
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_u *TrustCenterUpdate) AddAccessEventIDs(ids ...string) *TrustCenterUpdate {
+	_u.mutation.AddAccessEventIDs(ids...)
+	return _u
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_u *TrustCenterUpdate) AddAccessEvents(v ...*AccessEvent) *TrustCenterUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessEventIDs(ids...)
+}
+
 // Mutation returns the TrustCenterMutation object of the builder.
 func (_u *TrustCenterUpdate) Mutation() *TrustCenterMutation {
 	return _u.mutation
@@ -921,6 +937,27 @@ func (_u *TrustCenterUpdate) RemoveCampaigns(v ...*Campaign) *TrustCenterUpdate 
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveCampaignIDs(ids...)
+}
+
+// ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
+func (_u *TrustCenterUpdate) ClearAccessEvents() *TrustCenterUpdate {
+	_u.mutation.ClearAccessEvents()
+	return _u
+}
+
+// RemoveAccessEventIDs removes the "access_events" edge to AccessEvent entities by IDs.
+func (_u *TrustCenterUpdate) RemoveAccessEventIDs(ids ...string) *TrustCenterUpdate {
+	_u.mutation.RemoveAccessEventIDs(ids...)
+	return _u
+}
+
+// RemoveAccessEvents removes "access_events" edges to AccessEvent entities.
+func (_u *TrustCenterUpdate) RemoveAccessEvents(v ...*AccessEvent) *TrustCenterUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessEventIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -1866,6 +1903,51 @@ func (_u *TrustCenterUpdate) sqlSave(ctx context.Context) (_node int, err error)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessEventsTable,
+			Columns: []string{trustcenter.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessEventsIDs(); len(nodes) > 0 && !_u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessEventsTable,
+			Columns: []string{trustcenter.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessEventsTable,
+			Columns: []string{trustcenter.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -2435,6 +2517,21 @@ func (_u *TrustCenterUpdateOne) AddCampaigns(v ...*Campaign) *TrustCenterUpdateO
 	return _u.AddCampaignIDs(ids...)
 }
 
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_u *TrustCenterUpdateOne) AddAccessEventIDs(ids ...string) *TrustCenterUpdateOne {
+	_u.mutation.AddAccessEventIDs(ids...)
+	return _u
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_u *TrustCenterUpdateOne) AddAccessEvents(v ...*AccessEvent) *TrustCenterUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessEventIDs(ids...)
+}
+
 // Mutation returns the TrustCenterMutation object of the builder.
 func (_u *TrustCenterUpdateOne) Mutation() *TrustCenterMutation {
 	return _u.mutation
@@ -2762,6 +2859,27 @@ func (_u *TrustCenterUpdateOne) RemoveCampaigns(v ...*Campaign) *TrustCenterUpda
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveCampaignIDs(ids...)
+}
+
+// ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
+func (_u *TrustCenterUpdateOne) ClearAccessEvents() *TrustCenterUpdateOne {
+	_u.mutation.ClearAccessEvents()
+	return _u
+}
+
+// RemoveAccessEventIDs removes the "access_events" edge to AccessEvent entities by IDs.
+func (_u *TrustCenterUpdateOne) RemoveAccessEventIDs(ids ...string) *TrustCenterUpdateOne {
+	_u.mutation.RemoveAccessEventIDs(ids...)
+	return _u
+}
+
+// RemoveAccessEvents removes "access_events" edges to AccessEvent entities.
+func (_u *TrustCenterUpdateOne) RemoveAccessEvents(v ...*AccessEvent) *TrustCenterUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessEventIDs(ids...)
 }
 
 // Where appends a list predicates to the TrustCenterUpdate builder.
@@ -3730,6 +3848,51 @@ func (_u *TrustCenterUpdateOne) sqlSave(ctx context.Context) (_node *TrustCenter
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(campaign.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessEventsTable,
+			Columns: []string{trustcenter.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessEventsIDs(); len(nodes) > 0 && !_u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessEventsTable,
+			Columns: []string{trustcenter.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   trustcenter.AccessEventsTable,
+			Columns: []string{trustcenter.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

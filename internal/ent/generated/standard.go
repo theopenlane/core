@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
@@ -73,6 +74,8 @@ type Standard struct {
 	StandardType string `json:"standard_type,omitempty"`
 	// version of the standard
 	Version string `json:"version,omitempty"`
+	// terms the standard defines
+	Definitions []models.StandardDefinition `json:"definitions,omitempty"`
 	// URL of the logo
 	LogoFileID *string `json:"logo_file_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -170,7 +173,7 @@ func (*Standard) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case standard.FieldTags, standard.FieldDomains:
+		case standard.FieldTags, standard.FieldDomains, standard.FieldDefinitions:
 			values[i] = new([]byte)
 		case standard.FieldSystemOwned, standard.FieldIsPublic, standard.FieldFreeToUse:
 			values[i] = new(sql.NullBool)
@@ -362,6 +365,14 @@ func (_m *Standard) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.Version = value.String
 			}
+		case standard.FieldDefinitions:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field definitions", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.Definitions); err != nil {
+					return fmt.Errorf("unmarshal field definitions: %w", err)
+				}
+			}
 		case standard.FieldLogoFileID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field logo_file_id", values[i])
@@ -518,6 +529,9 @@ func (_m *Standard) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("version=")
 	builder.WriteString(_m.Version)
+	builder.WriteString(", ")
+	builder.WriteString("definitions=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Definitions))
 	builder.WriteString(", ")
 	if v := _m.LogoFileID; v != nil {
 		builder.WriteString("logo_file_id=")

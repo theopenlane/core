@@ -81,6 +81,8 @@ type ControlImplementation struct {
 	Title string `json:"title,omitempty"`
 	// status of the %s, e.g. draft, published, archived, etc.
 	Status enums.DocumentStatus `json:"status,omitempty"`
+	// what the statement describes, how the control is implemented, validated or assessed
+	StatementType enums.ControlStatementType `json:"statement_type,omitempty"`
 	// date the control was implemented
 	ImplementationDate time.Time `json:"implementation_date,omitempty"`
 	// set to true if the control implementation has been verified
@@ -340,7 +342,7 @@ func (*ControlImplementation) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case controlimplementation.FieldSystemOwned, controlimplementation.FieldVerified:
 			values[i] = new(sql.NullBool)
-		case controlimplementation.FieldID, controlimplementation.FieldCreatedBy, controlimplementation.FieldUpdatedBy, controlimplementation.FieldUpdatedByImpersonator, controlimplementation.FieldDeletedBy, controlimplementation.FieldSourceDefinitionID, controlimplementation.FieldSourceDefinitionVersion, controlimplementation.FieldSourceInstanceID, controlimplementation.FieldManagedBy, controlimplementation.FieldIntegrationRunID, controlimplementation.FieldSourceKey, controlimplementation.FieldExternalID, controlimplementation.FieldOwnerID, controlimplementation.FieldInternalOwner, controlimplementation.FieldInternalOwnerUserID, controlimplementation.FieldInternalOwnerGroupID, controlimplementation.FieldInternalOwnerIdentityHolderID, controlimplementation.FieldDelegateName, controlimplementation.FieldDelegateUserID, controlimplementation.FieldDelegateGroupID, controlimplementation.FieldDelegateIdentityHolderID, controlimplementation.FieldInternalNotes, controlimplementation.FieldSystemInternalID, controlimplementation.FieldTitle, controlimplementation.FieldStatus, controlimplementation.FieldDetails:
+		case controlimplementation.FieldID, controlimplementation.FieldCreatedBy, controlimplementation.FieldUpdatedBy, controlimplementation.FieldUpdatedByImpersonator, controlimplementation.FieldDeletedBy, controlimplementation.FieldSourceDefinitionID, controlimplementation.FieldSourceDefinitionVersion, controlimplementation.FieldSourceInstanceID, controlimplementation.FieldManagedBy, controlimplementation.FieldIntegrationRunID, controlimplementation.FieldSourceKey, controlimplementation.FieldExternalID, controlimplementation.FieldOwnerID, controlimplementation.FieldInternalOwner, controlimplementation.FieldInternalOwnerUserID, controlimplementation.FieldInternalOwnerGroupID, controlimplementation.FieldInternalOwnerIdentityHolderID, controlimplementation.FieldDelegateName, controlimplementation.FieldDelegateUserID, controlimplementation.FieldDelegateGroupID, controlimplementation.FieldDelegateIdentityHolderID, controlimplementation.FieldInternalNotes, controlimplementation.FieldSystemInternalID, controlimplementation.FieldTitle, controlimplementation.FieldStatus, controlimplementation.FieldStatementType, controlimplementation.FieldDetails:
 			values[i] = new(sql.NullString)
 		case controlimplementation.FieldCreatedAt, controlimplementation.FieldUpdatedAt, controlimplementation.FieldDeletedAt, controlimplementation.FieldImplementationDate, controlimplementation.FieldVerificationDate:
 			values[i] = new(sql.NullTime)
@@ -545,6 +547,12 @@ func (_m *ControlImplementation) assignValues(columns []string, values []any) er
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = enums.DocumentStatus(value.String)
+			}
+		case controlimplementation.FieldStatementType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field statement_type", values[i])
+			} else if value.Valid {
+				_m.StatementType = enums.ControlStatementType(value.String)
 			}
 		case controlimplementation.FieldImplementationDate:
 			if value, ok := values[i].(*sql.NullTime); !ok {
@@ -803,6 +811,9 @@ func (_m *ControlImplementation) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("statement_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.StatementType))
 	builder.WriteString(", ")
 	builder.WriteString("implementation_date=")
 	builder.WriteString(_m.ImplementationDate.Format(time.ANSIC))

@@ -218,6 +218,34 @@ func (_c *AccessGrantHistoryCreate) SetNillableCompanyName(v *string) *AccessGra
 	return _c
 }
 
+// SetAgency sets the "agency" field.
+func (_c *AccessGrantHistoryCreate) SetAgency(v string) *AccessGrantHistoryCreate {
+	_c.mutation.SetAgency(v)
+	return _c
+}
+
+// SetNillableAgency sets the "agency" field if the given value is not nil.
+func (_c *AccessGrantHistoryCreate) SetNillableAgency(v *string) *AccessGrantHistoryCreate {
+	if v != nil {
+		_c.SetAgency(*v)
+	}
+	return _c
+}
+
+// SetSubAgency sets the "sub_agency" field.
+func (_c *AccessGrantHistoryCreate) SetSubAgency(v string) *AccessGrantHistoryCreate {
+	_c.mutation.SetSubAgency(v)
+	return _c
+}
+
+// SetNillableSubAgency sets the "sub_agency" field if the given value is not nil.
+func (_c *AccessGrantHistoryCreate) SetNillableSubAgency(v *string) *AccessGrantHistoryCreate {
+	if v != nil {
+		_c.SetSubAgency(*v)
+	}
+	return _c
+}
+
 // SetStatus sets the "status" field.
 func (_c *AccessGrantHistoryCreate) SetStatus(v enums.AccessGrantStatus) *AccessGrantHistoryCreate {
 	_c.mutation.SetStatus(v)
@@ -579,6 +607,14 @@ func (_c *AccessGrantHistoryCreate) createSpec() (*AccessGrantHistory, *sqlgraph
 	if value, ok := _c.mutation.CompanyName(); ok {
 		_spec.SetField(accessgranthistory.FieldCompanyName, field.TypeString, value)
 		_node.CompanyName = &value
+	}
+	if value, ok := _c.mutation.Agency(); ok {
+		_spec.SetField(accessgranthistory.FieldAgency, field.TypeString, value)
+		_node.Agency = value
+	}
+	if value, ok := _c.mutation.SubAgency(); ok {
+		_spec.SetField(accessgranthistory.FieldSubAgency, field.TypeString, value)
+		_node.SubAgency = value
 	}
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(accessgranthistory.FieldStatus, field.TypeEnum, value)

@@ -2419,6 +2419,127 @@ var ExampleCreateTrustCenterAnonymousJWTResponse = CreateTrustCenterAnonymousJWT
 	RefreshToken: "refresh_token_here",
 }
 
+// AccessGrantTokenReply is the response to creating an access grant API token
+type AccessGrantTokenReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// AccessToken is the token, shown once
+	AccessToken string `json:"access_token"`
+	// TokenType is the token type, always Bearer
+	TokenType string `json:"token_type"`
+	// ExpiresAt is when the token stops giving access
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+// ExampleResponse returns an example AccessGrantTokenReply for OpenAPI documentation
+func (r *AccessGrantTokenReply) ExampleResponse() any {
+	return ExampleAccessGrantTokenReply
+}
+
+// ExampleAccessGrantTokenReply is an example access grant API token for OpenAPI documentation
+var ExampleAccessGrantTokenReply = AccessGrantTokenReply{ //nolint:gosec
+	Reply:       rout.Reply{Success: true},
+	AccessToken: "tola_01J4HMNDSZCCQBTY93BF9CBF5D.c2VjcmV0",
+	TokenType:   "Bearer",
+	ExpiresAt:   exampleTime(365 * 24 * time.Hour), //nolint:mnd
+}
+
+// AccessRecordRequest asks for a link to the requester access record
+type AccessRecordRequest struct {
+	// Email is the address the link is sent to
+	Email string `json:"email" description:"The email address to send the record of its own access to" example:"jsnow@example.gov"`
+}
+
+// Validate ensures the required fields are set on the AccessRecordRequest
+func (r *AccessRecordRequest) Validate() error {
+	if r.Email == "" {
+		return rout.NewMissingRequiredFieldError("email")
+	}
+
+	return nil
+}
+
+// AccessRecordRequestReply is the response to every accepted AccessRecordRequest
+type AccessRecordRequestReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// Message is the message value
+	Message string `json:"message"`
+}
+
+// ExampleResponse returns an example AccessRecordRequestReply for OpenAPI documentation
+func (r *AccessRecordRequestReply) ExampleResponse() any {
+	return ExampleAccessRecordRequestReply
+}
+
+// ExampleAccessRecordRequestReply is an example reply to an access record request for OpenAPI documentation
+var ExampleAccessRecordRequestReply = AccessRecordRequestReply{
+	Reply:   rout.Reply{Success: true},
+	Message: "If this trust center holds a record of access for the email address, a link to download it has been sent",
+}
+
+// AccessRecordEvent is one access served to the record owner
+type AccessRecordEvent struct {
+	// OccurredAt is when the access was served
+	OccurredAt time.Time `json:"occurred_at"`
+	// Action is the action taken
+	Action string `json:"action"`
+	// ResourceType is the type of content served
+	ResourceType string `json:"resource_type,omitempty"`
+	// ResourceID is the id of the content served
+	ResourceID string `json:"resource_id,omitempty"`
+	// ResourcePath is the request path
+	ResourcePath string `json:"resource_path,omitempty"`
+	// FileID is the file downloaded
+	FileID string `json:"file_id,omitempty"`
+	// Host is the host the request arrived on
+	Host string `json:"host,omitempty"`
+	// IPAddress is the client address
+	IPAddress string `json:"ip_address,omitempty"`
+	// UserAgent is the client user agent
+	UserAgent string `json:"user_agent,omitempty"`
+}
+
+// AccessRecordReply is the access record of one email address, most recent first
+type AccessRecordReply struct {
+	// Reply is the reply value
+	rout.Reply
+	// Email is the address the record belongs to
+	Email string `json:"email"`
+	// TrustCenterID is the trust center that served the access
+	TrustCenterID string `json:"trust_center_id"`
+	// Since is the start of the period the record covers
+	Since time.Time `json:"since"`
+	// Events are the accesses in that period
+	Events []AccessRecordEvent `json:"events"`
+}
+
+// ExampleResponse returns an example AccessRecordReply for OpenAPI documentation
+func (r *AccessRecordReply) ExampleResponse() any {
+	return ExampleAccessRecordReply
+}
+
+// ExampleAccessRecordReply is an example access record for OpenAPI documentation
+var ExampleAccessRecordReply = AccessRecordReply{
+	Reply:         rout.Reply{Success: true},
+	Email:         "jsnow@example.gov",
+	TrustCenterID: exampleULID("trust_center"),
+	Since:         exampleTime(-180 * 24 * time.Hour), //nolint:mnd
+	Events: []AccessRecordEvent{
+		{
+			OccurredAt:   exampleTime(-time.Hour),
+			Action:       "DOWNLOAD",
+			ResourceType: "document",
+			ResourceID:   exampleULID("trust_center_doc"),
+			ResourcePath: "/api/documents/" + exampleULID("trust_center_doc") + "/download",
+			FileID:       exampleULID("file"),
+			Host:         "trust.example.com",
+			IPAddress:    "203.0.113.7",
+			UserAgent:    "curl/8.7.1",
+		},
+	},
+}
+
 // AssessmentLogo returns the logo setting configuration for an org
 type AssessmentLogo struct {
 	// LogoRemoteURL is the remote URL of the organization's logo

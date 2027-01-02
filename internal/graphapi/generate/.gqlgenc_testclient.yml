@@ -40,6 +40,60 @@ models:
   EvidenceRequests:
     model:
       - github.com/theopenlane/core/common/models.EvidenceRequests
+  ControlClassRequirement:
+    model:
+      - github.com/theopenlane/core/common/models.ControlClassRequirement
+  ControlRequirementDetails:
+    model:
+      - github.com/theopenlane/core/common/models.ControlRequirementDetails
+  StandardDefinition:
+    model:
+      - github.com/theopenlane/core/common/models.StandardDefinition
+  EnrichmentCompany:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentCompany
+  EnrichmentContract:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentContract
+  EnrichmentSecurity:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentSecurity
+  EnrichmentContact:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentContact
+  TrustCenterContact:
+    model:
+      - github.com/theopenlane/core/common/models.TrustCenterContact
+  TrustCenterServiceOverview:
+    model:
+      - github.com/theopenlane/core/common/models.TrustCenterServiceOverview
+  TrustCenterService:
+    model:
+      - github.com/theopenlane/core/common/models.TrustCenterService
+  VulnerabilityImpactAssessment:
+    model:
+      - github.com/theopenlane/core/common/models.VulnerabilityImpactAssessment
+  PortProtocol:
+    model:
+      - github.com/theopenlane/core/common/models.PortProtocol
+  ChangeNotice:
+    model:
+      - github.com/theopenlane/core/common/models.ChangeNotice
+  EnrichmentProduct:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentProduct
+  EnrichmentCompliance:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentCompliance
+  EnrichmentDocument:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentDocument
+  EnrichmentLink:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentLink
+  EnrichmentDependency:
+    model:
+      - github.com/theopenlane/core/common/models.EnrichmentDependency
   VersionBump:
     model:
       - github.com/theopenlane/core/common/models.VersionBump

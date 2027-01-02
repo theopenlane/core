@@ -552,6 +552,58 @@ func (_c *ControlCreate) SetEvidenceRequests(v []models.EvidenceRequests) *Contr
 	return _c
 }
 
+// SetRequirementLevel sets the "requirement_level" field.
+func (_c *ControlCreate) SetRequirementLevel(v enums.RequirementLevel) *ControlCreate {
+	_c.mutation.SetRequirementLevel(v)
+	return _c
+}
+
+// SetNillableRequirementLevel sets the "requirement_level" field if the given value is not nil.
+func (_c *ControlCreate) SetNillableRequirementLevel(v *enums.RequirementLevel) *ControlCreate {
+	if v != nil {
+		_c.SetRequirementLevel(*v)
+	}
+	return _c
+}
+
+// SetAffectedParties sets the "affected_parties" field.
+func (_c *ControlCreate) SetAffectedParties(v []string) *ControlCreate {
+	_c.mutation.SetAffectedParties(v)
+	return _c
+}
+
+// SetApplicableClasses sets the "applicable_classes" field.
+func (_c *ControlCreate) SetApplicableClasses(v []string) *ControlCreate {
+	_c.mutation.SetApplicableClasses(v)
+	return _c
+}
+
+// SetRequiredClasses sets the "required_classes" field.
+func (_c *ControlCreate) SetRequiredClasses(v []string) *ControlCreate {
+	_c.mutation.SetRequiredClasses(v)
+	return _c
+}
+
+// SetClassRequirements sets the "class_requirements" field.
+func (_c *ControlCreate) SetClassRequirements(v []models.ControlClassRequirement) *ControlCreate {
+	_c.mutation.SetClassRequirements(v)
+	return _c
+}
+
+// SetRequirementDetails sets the "requirement_details" field.
+func (_c *ControlCreate) SetRequirementDetails(v models.ControlRequirementDetails) *ControlCreate {
+	_c.mutation.SetRequirementDetails(v)
+	return _c
+}
+
+// SetNillableRequirementDetails sets the "requirement_details" field if the given value is not nil.
+func (_c *ControlCreate) SetNillableRequirementDetails(v *models.ControlRequirementDetails) *ControlCreate {
+	if v != nil {
+		_c.SetRequirementDetails(*v)
+	}
+	return _c
+}
+
 // SetControlOwnerID sets the "control_owner_id" field.
 func (_c *ControlCreate) SetControlOwnerID(v string) *ControlCreate {
 	_c.mutation.SetControlOwnerID(v)
@@ -1457,6 +1509,11 @@ func (_c *ControlCreate) check() error {
 			return &ValidationError{Name: "reference_framework_revision", err: fmt.Errorf(`generated: validator failed for field "Control.reference_framework_revision": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.RequirementLevel(); ok {
+		if err := control.RequirementLevelValidator(v); err != nil {
+			return &ValidationError{Name: "requirement_level", err: fmt.Errorf(`generated: validator failed for field "Control.requirement_level": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.OwnerID(); ok {
 		if err := control.OwnerIDValidator(v); err != nil {
 			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Control.owner_id": %w`, err)}
@@ -1677,6 +1734,30 @@ func (_c *ControlCreate) createSpec() (*Control, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EvidenceRequests(); ok {
 		_spec.SetField(control.FieldEvidenceRequests, field.TypeJSON, value)
 		_node.EvidenceRequests = value
+	}
+	if value, ok := _c.mutation.RequirementLevel(); ok {
+		_spec.SetField(control.FieldRequirementLevel, field.TypeEnum, value)
+		_node.RequirementLevel = &value
+	}
+	if value, ok := _c.mutation.AffectedParties(); ok {
+		_spec.SetField(control.FieldAffectedParties, field.TypeJSON, value)
+		_node.AffectedParties = value
+	}
+	if value, ok := _c.mutation.ApplicableClasses(); ok {
+		_spec.SetField(control.FieldApplicableClasses, field.TypeJSON, value)
+		_node.ApplicableClasses = value
+	}
+	if value, ok := _c.mutation.RequiredClasses(); ok {
+		_spec.SetField(control.FieldRequiredClasses, field.TypeJSON, value)
+		_node.RequiredClasses = value
+	}
+	if value, ok := _c.mutation.ClassRequirements(); ok {
+		_spec.SetField(control.FieldClassRequirements, field.TypeJSON, value)
+		_node.ClassRequirements = value
+	}
+	if value, ok := _c.mutation.RequirementDetails(); ok {
+		_spec.SetField(control.FieldRequirementDetails, field.TypeJSON, value)
+		_node.RequirementDetails = value
 	}
 	if value, ok := _c.mutation.SystemOwned(); ok {
 		_spec.SetField(control.FieldSystemOwned, field.TypeBool, value)

@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/iam/entfga"
 	"github.com/theopenlane/logx"
 
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
@@ -35,6 +36,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/evidence"
@@ -125,9 +127,36 @@ func APITokenEdgeCleanup(ctx context.Context, id string) error {
 	return nil
 }
 
+func AccessEventEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
 func AccessGrantEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	{
+		ids, err := FromContext(ctx).OauthToken.Query().Where(oauthtoken.HasAccessGrantWith(accessgrant.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying oauthtoken ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := OauthTokenEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up oauthtoken edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).OauthToken.Query().Where((oauthtoken.HasAccessGrantWith(accessgrant.ID(id)))).Exist(ctx); err == nil && exists {
+		if oauthtokenCount, err := FromContext(ctx).OauthToken.Delete().Where(oauthtoken.HasAccessGrantWith(accessgrant.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", oauthtokenCount).Msg("error deleting oauthtoken")
+			return err
+		}
+	}
 
 	return nil
 }
@@ -366,9 +395,39 @@ func EmailVerificationTokenEdgeCleanup(ctx context.Context, id string) error {
 	return nil
 }
 
+func EnrichmentEdgeCleanup(ctx context.Context, id string) error {
+	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
+	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	return nil
+}
+
 func EntityEdgeCleanup(ctx context.Context, id string) error {
 	// every query below is pinned to the deleted object's id, the bypass keeps the caller's filters from hiding related rows
 	ctx = entfga.WithDeleteTuplesFirst(auth.WithInternalCrossOrgContext(ctx))
+
+	{
+		ids, err := FromContext(ctx).Enrichment.Query().Where(enrichment.HasEntityWith(entity.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying enrichment ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := EnrichmentEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up enrichment edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).Enrichment.Query().Where((enrichment.HasEntityWith(entity.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeEnrichmentHistory(ctx, enrichment.HasEntityWith(entity.ID(id))); err != nil {
+			return err
+		}
+		if enrichmentCount, err := FromContext(ctx).Enrichment.Delete().Where(enrichment.HasEntityWith(entity.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", enrichmentCount).Msg("error deleting enrichment")
+			return err
+		}
+	}
 
 	return nil
 }
@@ -2515,6 +2574,49 @@ func OrganizationEdgeCleanup(ctx context.Context, id string) error {
 		}
 	}
 
+	{
+		ids, err := FromContext(ctx).Enrichment.Query().Where(enrichment.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying enrichment ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := EnrichmentEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up enrichment edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).Enrichment.Query().Where((enrichment.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if err := PurgeEnrichmentHistory(ctx, enrichment.HasOwnerWith(organization.ID(id))); err != nil {
+			return err
+		}
+		if enrichmentCount, err := FromContext(ctx).Enrichment.Delete().Where(enrichment.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", enrichmentCount).Msg("error deleting enrichment")
+			return err
+		}
+	}
+
+	{
+		ids, err := FromContext(ctx).AccessEvent.Query().Where(accessevent.HasOwnerWith(organization.ID(id))).IDs(ctx)
+		if err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("error querying accessevent ids for cleanup")
+			return err
+		}
+		for _, edgeID := range ids {
+			if err := AccessEventEdgeCleanup(ctx, edgeID); err != nil {
+				logx.FromContext(ctx).Error().Err(err).Str("id", edgeID).Msg("error cleaning up accessevent edges")
+				return err
+			}
+		}
+	}
+	if exists, err := FromContext(ctx).AccessEvent.Query().Where((accessevent.HasOwnerWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
+		if accesseventCount, err := FromContext(ctx).AccessEvent.Delete().Where(accessevent.HasOwnerWith(organization.ID(id))).Exec(ctx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Int("count", accesseventCount).Msg("error deleting accessevent")
+			return err
+		}
+	}
+
 	if exists, err := FromContext(ctx).OrgMembership.Query().Where((orgmembership.HasOrganizationWith(organization.ID(id)))).Exist(ctx); err == nil && exists {
 		if err := PurgeOrgMembershipHistory(ctx, orgmembership.HasOrganizationWith(organization.ID(id))); err != nil {
 			return err
@@ -3549,6 +3651,7 @@ func WorkflowProposalEdgeCleanup(ctx context.Context, id string) error {
 // registers each schema's edge cleanup for EdgeCleanupFor, outside of code generation only
 func init() {
 	edgeCleanups["APIToken"] = APITokenEdgeCleanup
+	edgeCleanups["AccessEvent"] = AccessEventEdgeCleanup
 	edgeCleanups["AccessGrant"] = AccessGrantEdgeCleanup
 	edgeCleanups["AccessGrantDocument"] = AccessGrantDocumentEdgeCleanup
 	edgeCleanups["ActionPlan"] = ActionPlanEdgeCleanup
@@ -3573,6 +3676,7 @@ func init() {
 	edgeCleanups["DocumentData"] = DocumentDataEdgeCleanup
 	edgeCleanups["EmailTemplate"] = EmailTemplateEdgeCleanup
 	edgeCleanups["EmailVerificationToken"] = EmailVerificationTokenEdgeCleanup
+	edgeCleanups["Enrichment"] = EnrichmentEdgeCleanup
 	edgeCleanups["Entity"] = EntityEdgeCleanup
 	edgeCleanups["EntityType"] = EntityTypeEdgeCleanup
 	edgeCleanups["Event"] = EventEdgeCleanup

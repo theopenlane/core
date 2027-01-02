@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/discussion"
@@ -280,6 +282,86 @@ func (_u *NoteUpdate) SetNillableNotifySubscribers(v *bool) *NoteUpdate {
 // ClearNotifySubscribers clears the value of the "notify_subscribers" field.
 func (_u *NoteUpdate) ClearNotifySubscribers() *NoteUpdate {
 	_u.mutation.ClearNotifySubscribers()
+	return _u
+}
+
+// SetUpdateType sets the "update_type" field.
+func (_u *NoteUpdate) SetUpdateType(v enums.TrustCenterUpdateType) *NoteUpdate {
+	_u.mutation.SetUpdateType(v)
+	return _u
+}
+
+// SetNillableUpdateType sets the "update_type" field if the given value is not nil.
+func (_u *NoteUpdate) SetNillableUpdateType(v *enums.TrustCenterUpdateType) *NoteUpdate {
+	if v != nil {
+		_u.SetUpdateType(*v)
+	}
+	return _u
+}
+
+// ClearUpdateType clears the value of the "update_type" field.
+func (_u *NoteUpdate) ClearUpdateType() *NoteUpdate {
+	_u.mutation.ClearUpdateType()
+	return _u
+}
+
+// SetDisplayDate sets the "display_date" field.
+func (_u *NoteUpdate) SetDisplayDate(v models.DateTime) *NoteUpdate {
+	_u.mutation.SetDisplayDate(v)
+	return _u
+}
+
+// SetNillableDisplayDate sets the "display_date" field if the given value is not nil.
+func (_u *NoteUpdate) SetNillableDisplayDate(v *models.DateTime) *NoteUpdate {
+	if v != nil {
+		_u.SetDisplayDate(*v)
+	}
+	return _u
+}
+
+// ClearDisplayDate clears the value of the "display_date" field.
+func (_u *NoteUpdate) ClearDisplayDate() *NoteUpdate {
+	_u.mutation.ClearDisplayDate()
+	return _u
+}
+
+// SetIsPublic sets the "is_public" field.
+func (_u *NoteUpdate) SetIsPublic(v bool) *NoteUpdate {
+	_u.mutation.SetIsPublic(v)
+	return _u
+}
+
+// SetNillableIsPublic sets the "is_public" field if the given value is not nil.
+func (_u *NoteUpdate) SetNillableIsPublic(v *bool) *NoteUpdate {
+	if v != nil {
+		_u.SetIsPublic(*v)
+	}
+	return _u
+}
+
+// ClearIsPublic clears the value of the "is_public" field.
+func (_u *NoteUpdate) ClearIsPublic() *NoteUpdate {
+	_u.mutation.ClearIsPublic()
+	return _u
+}
+
+// SetChangeNotice sets the "change_notice" field.
+func (_u *NoteUpdate) SetChangeNotice(v models.ChangeNotice) *NoteUpdate {
+	_u.mutation.SetChangeNotice(v)
+	return _u
+}
+
+// SetNillableChangeNotice sets the "change_notice" field if the given value is not nil.
+func (_u *NoteUpdate) SetNillableChangeNotice(v *models.ChangeNotice) *NoteUpdate {
+	if v != nil {
+		_u.SetChangeNotice(*v)
+	}
+	return _u
+}
+
+// ClearChangeNotice clears the value of the "change_notice" field.
+func (_u *NoteUpdate) ClearChangeNotice() *NoteUpdate {
+	_u.mutation.ClearChangeNotice()
 	return _u
 }
 
@@ -726,6 +808,11 @@ func (_u *NoteUpdate) check() error {
 			return &ValidationError{Name: "text", err: fmt.Errorf(`generated: validator failed for field "Note.text": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.UpdateType(); ok {
+		if err := note.UpdateTypeValidator(v); err != nil {
+			return &ValidationError{Name: "update_type", err: fmt.Errorf(`generated: validator failed for field "Note.update_type": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -817,6 +904,30 @@ func (_u *NoteUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.NotifySubscribersCleared() {
 		_spec.ClearField(note.FieldNotifySubscribers, field.TypeBool)
+	}
+	if value, ok := _u.mutation.UpdateType(); ok {
+		_spec.SetField(note.FieldUpdateType, field.TypeEnum, value)
+	}
+	if _u.mutation.UpdateTypeCleared() {
+		_spec.ClearField(note.FieldUpdateType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.DisplayDate(); ok {
+		_spec.SetField(note.FieldDisplayDate, field.TypeTime, value)
+	}
+	if _u.mutation.DisplayDateCleared() {
+		_spec.ClearField(note.FieldDisplayDate, field.TypeTime)
+	}
+	if value, ok := _u.mutation.IsPublic(); ok {
+		_spec.SetField(note.FieldIsPublic, field.TypeBool, value)
+	}
+	if _u.mutation.IsPublicCleared() {
+		_spec.ClearField(note.FieldIsPublic, field.TypeBool)
+	}
+	if value, ok := _u.mutation.ChangeNotice(); ok {
+		_spec.SetField(note.FieldChangeNotice, field.TypeJSON, value)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(note.FieldChangeNotice, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.NotifiedAt(); ok {
 		_spec.SetField(note.FieldNotifiedAt, field.TypeTime, value)
@@ -1551,6 +1662,86 @@ func (_u *NoteUpdateOne) ClearNotifySubscribers() *NoteUpdateOne {
 	return _u
 }
 
+// SetUpdateType sets the "update_type" field.
+func (_u *NoteUpdateOne) SetUpdateType(v enums.TrustCenterUpdateType) *NoteUpdateOne {
+	_u.mutation.SetUpdateType(v)
+	return _u
+}
+
+// SetNillableUpdateType sets the "update_type" field if the given value is not nil.
+func (_u *NoteUpdateOne) SetNillableUpdateType(v *enums.TrustCenterUpdateType) *NoteUpdateOne {
+	if v != nil {
+		_u.SetUpdateType(*v)
+	}
+	return _u
+}
+
+// ClearUpdateType clears the value of the "update_type" field.
+func (_u *NoteUpdateOne) ClearUpdateType() *NoteUpdateOne {
+	_u.mutation.ClearUpdateType()
+	return _u
+}
+
+// SetDisplayDate sets the "display_date" field.
+func (_u *NoteUpdateOne) SetDisplayDate(v models.DateTime) *NoteUpdateOne {
+	_u.mutation.SetDisplayDate(v)
+	return _u
+}
+
+// SetNillableDisplayDate sets the "display_date" field if the given value is not nil.
+func (_u *NoteUpdateOne) SetNillableDisplayDate(v *models.DateTime) *NoteUpdateOne {
+	if v != nil {
+		_u.SetDisplayDate(*v)
+	}
+	return _u
+}
+
+// ClearDisplayDate clears the value of the "display_date" field.
+func (_u *NoteUpdateOne) ClearDisplayDate() *NoteUpdateOne {
+	_u.mutation.ClearDisplayDate()
+	return _u
+}
+
+// SetIsPublic sets the "is_public" field.
+func (_u *NoteUpdateOne) SetIsPublic(v bool) *NoteUpdateOne {
+	_u.mutation.SetIsPublic(v)
+	return _u
+}
+
+// SetNillableIsPublic sets the "is_public" field if the given value is not nil.
+func (_u *NoteUpdateOne) SetNillableIsPublic(v *bool) *NoteUpdateOne {
+	if v != nil {
+		_u.SetIsPublic(*v)
+	}
+	return _u
+}
+
+// ClearIsPublic clears the value of the "is_public" field.
+func (_u *NoteUpdateOne) ClearIsPublic() *NoteUpdateOne {
+	_u.mutation.ClearIsPublic()
+	return _u
+}
+
+// SetChangeNotice sets the "change_notice" field.
+func (_u *NoteUpdateOne) SetChangeNotice(v models.ChangeNotice) *NoteUpdateOne {
+	_u.mutation.SetChangeNotice(v)
+	return _u
+}
+
+// SetNillableChangeNotice sets the "change_notice" field if the given value is not nil.
+func (_u *NoteUpdateOne) SetNillableChangeNotice(v *models.ChangeNotice) *NoteUpdateOne {
+	if v != nil {
+		_u.SetChangeNotice(*v)
+	}
+	return _u
+}
+
+// ClearChangeNotice clears the value of the "change_notice" field.
+func (_u *NoteUpdateOne) ClearChangeNotice() *NoteUpdateOne {
+	_u.mutation.ClearChangeNotice()
+	return _u
+}
+
 // SetNotifiedAt sets the "notified_at" field.
 func (_u *NoteUpdateOne) SetNotifiedAt(v time.Time) *NoteUpdateOne {
 	_u.mutation.SetNotifiedAt(v)
@@ -2007,6 +2198,11 @@ func (_u *NoteUpdateOne) check() error {
 			return &ValidationError{Name: "text", err: fmt.Errorf(`generated: validator failed for field "Note.text": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.UpdateType(); ok {
+		if err := note.UpdateTypeValidator(v); err != nil {
+			return &ValidationError{Name: "update_type", err: fmt.Errorf(`generated: validator failed for field "Note.update_type": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -2115,6 +2311,30 @@ func (_u *NoteUpdateOne) sqlSave(ctx context.Context) (_node *Note, err error) {
 	}
 	if _u.mutation.NotifySubscribersCleared() {
 		_spec.ClearField(note.FieldNotifySubscribers, field.TypeBool)
+	}
+	if value, ok := _u.mutation.UpdateType(); ok {
+		_spec.SetField(note.FieldUpdateType, field.TypeEnum, value)
+	}
+	if _u.mutation.UpdateTypeCleared() {
+		_spec.ClearField(note.FieldUpdateType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.DisplayDate(); ok {
+		_spec.SetField(note.FieldDisplayDate, field.TypeTime, value)
+	}
+	if _u.mutation.DisplayDateCleared() {
+		_spec.ClearField(note.FieldDisplayDate, field.TypeTime)
+	}
+	if value, ok := _u.mutation.IsPublic(); ok {
+		_spec.SetField(note.FieldIsPublic, field.TypeBool, value)
+	}
+	if _u.mutation.IsPublicCleared() {
+		_spec.ClearField(note.FieldIsPublic, field.TypeBool)
+	}
+	if value, ok := _u.mutation.ChangeNotice(); ok {
+		_spec.SetField(note.FieldChangeNotice, field.TypeJSON, value)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(note.FieldChangeNotice, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.NotifiedAt(); ok {
 		_spec.SetField(note.FieldNotifiedAt, field.TypeTime, value)

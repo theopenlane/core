@@ -12,6 +12,8 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/notehistory"
 	"github.com/theopenlane/entx/history"
 )
@@ -61,6 +63,14 @@ type NoteHistory struct {
 	TrustCenterID string `json:"trust_center_id,omitempty"`
 	// when set on a trust center post, sends the published update to the trust center's subscribers
 	NotifySubscribers bool `json:"notify_subscribers,omitempty"`
+	// kind of update a trust center post is
+	UpdateType enums.TrustCenterUpdateType `json:"update_type,omitempty"`
+	// date shown with a trust center post, required for a compliance progress update as the date it was accomplished
+	DisplayDate *models.DateTime `json:"display_date,omitempty"`
+	// whether a trust center post is shown to everyone, when false it is shown only to holders of an access grant
+	IsPublic bool `json:"is_public,omitempty"`
+	// details of the change a trust center post announces
+	ChangeNotice models.ChangeNotice `json:"change_notice,omitempty"`
 	// when subscribers were notified about this post
 	NotifiedAt   *time.Time `json:"notified_at,omitempty"`
 	selectValues sql.SelectValues
@@ -71,13 +81,15 @@ func (*NoteHistory) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case notehistory.FieldTextJSON:
+		case notehistory.FieldDisplayDate:
+			values[i] = &sql.NullScanner{S: new(models.DateTime)}
+		case notehistory.FieldTextJSON, notehistory.FieldChangeNotice:
 			values[i] = new([]byte)
 		case notehistory.FieldOperation:
 			values[i] = new(history.OpType)
-		case notehistory.FieldIsEdited, notehistory.FieldNotifySubscribers:
+		case notehistory.FieldIsEdited, notehistory.FieldNotifySubscribers, notehistory.FieldIsPublic:
 			values[i] = new(sql.NullBool)
-		case notehistory.FieldID, notehistory.FieldRef, notehistory.FieldCreatedBy, notehistory.FieldUpdatedBy, notehistory.FieldUpdatedByImpersonator, notehistory.FieldDeletedBy, notehistory.FieldDisplayID, notehistory.FieldOwnerID, notehistory.FieldTitle, notehistory.FieldText, notehistory.FieldNoteRef, notehistory.FieldDiscussionID, notehistory.FieldTrustCenterID:
+		case notehistory.FieldID, notehistory.FieldRef, notehistory.FieldCreatedBy, notehistory.FieldUpdatedBy, notehistory.FieldUpdatedByImpersonator, notehistory.FieldDeletedBy, notehistory.FieldDisplayID, notehistory.FieldOwnerID, notehistory.FieldTitle, notehistory.FieldText, notehistory.FieldNoteRef, notehistory.FieldDiscussionID, notehistory.FieldTrustCenterID, notehistory.FieldUpdateType:
 			values[i] = new(sql.NullString)
 		case notehistory.FieldHistoryTime, notehistory.FieldCreatedAt, notehistory.FieldUpdatedAt, notehistory.FieldDeletedAt, notehistory.FieldNotifiedAt:
 			values[i] = new(sql.NullTime)
@@ -226,6 +238,33 @@ func (_m *NoteHistory) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.NotifySubscribers = value.Bool
 			}
+		case notehistory.FieldUpdateType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field update_type", values[i])
+			} else if value.Valid {
+				_m.UpdateType = enums.TrustCenterUpdateType(value.String)
+			}
+		case notehistory.FieldDisplayDate:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field display_date", values[i])
+			} else if value.Valid {
+				_m.DisplayDate = new(models.DateTime)
+				*_m.DisplayDate = *value.S.(*models.DateTime)
+			}
+		case notehistory.FieldIsPublic:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_public", values[i])
+			} else if value.Valid {
+				_m.IsPublic = value.Bool
+			}
+		case notehistory.FieldChangeNotice:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field change_notice", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.ChangeNotice); err != nil {
+					return fmt.Errorf("unmarshal field change_notice: %w", err)
+				}
+			}
 		case notehistory.FieldNotifiedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field notified_at", values[i])
@@ -332,6 +371,20 @@ func (_m *NoteHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("notify_subscribers=")
 	builder.WriteString(fmt.Sprintf("%v", _m.NotifySubscribers))
+	builder.WriteString(", ")
+	builder.WriteString("update_type=")
+	builder.WriteString(fmt.Sprintf("%v", _m.UpdateType))
+	builder.WriteString(", ")
+	if v := _m.DisplayDate; v != nil {
+		builder.WriteString("display_date=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("is_public=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsPublic))
+	builder.WriteString(", ")
+	builder.WriteString("change_notice=")
+	builder.WriteString(fmt.Sprintf("%v", _m.ChangeNotice))
 	builder.WriteString(", ")
 	if v := _m.NotifiedAt; v != nil {
 		builder.WriteString("notified_at=")

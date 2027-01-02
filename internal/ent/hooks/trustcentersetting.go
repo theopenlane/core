@@ -7,6 +7,7 @@ import (
 
 	"entgo.io/ent"
 	"github.com/microcosm-cc/bluemonday"
+	"github.com/samber/lo"
 
 	"github.com/theopenlane/iam/auth"
 
@@ -45,6 +46,8 @@ type TrustCenterConfig struct {
 	CacheRefreshSecret string
 	// AllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
 	AllowlistBucket string
+	// AccessEventsQueueID is the cloudflare access events queue id
+	AccessEventsQueueID string
 }
 
 // trustCenterOverviewPolicy is the HTML sanitization policy applied to the trust center overview,
@@ -83,9 +86,23 @@ func HookTrustCenterSetting() ent.Hook {
 
 			initializeSubprocessorWatermark(ctx, m)
 
+			stampServiceOverviewUpdated(m)
+
 			return next.Mutate(ctx, m)
 		})
 	}, ent.OpCreate|ent.OpUpdateOne)
+}
+
+// stampServiceOverviewUpdated records when the service overview was written
+func stampServiceOverviewUpdated(m *generated.TrustCenterSettingMutation) {
+	overview, ok := m.ServiceOverview()
+	if !ok {
+		return
+	}
+
+	overview.LastUpdated = lo.ToPtr(time.Now().UTC())
+
+	m.SetServiceOverview(overview)
 }
 
 // initializeSubprocessorWatermark stamps the subprocessor notification watermark when the

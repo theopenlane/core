@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/trustcenterdochistory"
 	"github.com/theopenlane/entx/history"
 )
@@ -322,6 +323,20 @@ func (_c *TrustCenterDocHistoryCreate) SetNillableStandardID(v *string) *TrustCe
 	return _c
 }
 
+// SetLastUpdated sets the "last_updated" field.
+func (_c *TrustCenterDocHistoryCreate) SetLastUpdated(v models.DateTime) *TrustCenterDocHistoryCreate {
+	_c.mutation.SetLastUpdated(v)
+	return _c
+}
+
+// SetNillableLastUpdated sets the "last_updated" field if the given value is not nil.
+func (_c *TrustCenterDocHistoryCreate) SetNillableLastUpdated(v *models.DateTime) *TrustCenterDocHistoryCreate {
+	if v != nil {
+		_c.SetLastUpdated(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *TrustCenterDocHistoryCreate) SetID(v string) *TrustCenterDocHistoryCreate {
 	_c.mutation.SetID(v)
@@ -587,6 +602,10 @@ func (_c *TrustCenterDocHistoryCreate) createSpec() (*TrustCenterDocHistory, *sq
 	if value, ok := _c.mutation.StandardID(); ok {
 		_spec.SetField(trustcenterdochistory.FieldStandardID, field.TypeString, value)
 		_node.StandardID = value
+	}
+	if value, ok := _c.mutation.LastUpdated(); ok {
+		_spec.SetField(trustcenterdochistory.FieldLastUpdated, field.TypeTime, value)
+		_node.LastUpdated = &value
 	}
 	return _node, _spec
 }

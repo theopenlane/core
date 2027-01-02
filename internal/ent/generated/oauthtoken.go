@@ -10,6 +10,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/iam/oauthserver"
@@ -56,6 +57,8 @@ type OauthToken struct {
 	UserID string `json:"user_id,omitempty"`
 	// the grant the token was issued under, empty for pending requests
 	OauthGrantID string `json:"oauth_grant_id,omitempty"`
+	// the access grant the token was issued for, set instead of oauth_grant_id for a credential held by a person outside the organization
+	AccessGrantID string `json:"access_grant_id,omitempty"`
 	// the access token this one was exchanged from, so revoking the parent revokes it too
 	ParentTokenID string `json:"parent_token_id,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -68,11 +71,13 @@ type OauthToken struct {
 type OauthTokenEdges struct {
 	// OauthGrant holds the value of the oauth_grant edge.
 	OauthGrant *OauthGrant `json:"oauth_grant,omitempty"`
+	// AccessGrant holds the value of the access_grant edge.
+	AccessGrant *AccessGrant `json:"access_grant,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [1]bool
+	loadedTypes [2]bool
 	// totalCount holds the count of the edges above.
-	totalCount [1]map[string]int
+	totalCount [2]map[string]int
 }
 
 // OauthGrantOrErr returns the OauthGrant value or an error if the edge
@@ -86,6 +91,17 @@ func (e OauthTokenEdges) OauthGrantOrErr() (*OauthGrant, error) {
 	return nil, &NotLoadedError{edge: "oauth_grant"}
 }
 
+// AccessGrantOrErr returns the AccessGrant value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e OauthTokenEdges) AccessGrantOrErr() (*AccessGrant, error) {
+	if e.AccessGrant != nil {
+		return e.AccessGrant, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: accessgrant.Label}
+	}
+	return nil, &NotLoadedError{edge: "access_grant"}
+}
+
 // scanValues returns the types for scanning values from sql.Rows.
 func (*OauthToken) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
@@ -93,7 +109,7 @@ func (*OauthToken) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case oauthtoken.FieldScopes:
 			values[i] = new([]byte)
-		case oauthtoken.FieldID, oauthtoken.FieldCreatedBy, oauthtoken.FieldUpdatedBy, oauthtoken.FieldUpdatedByImpersonator, oauthtoken.FieldKind, oauthtoken.FieldTokenHash, oauthtoken.FieldKeyVersion, oauthtoken.FieldClientID, oauthtoken.FieldRedirectURI, oauthtoken.FieldCodeChallenge, oauthtoken.FieldState, oauthtoken.FieldResource, oauthtoken.FieldUserID, oauthtoken.FieldOauthGrantID, oauthtoken.FieldParentTokenID:
+		case oauthtoken.FieldID, oauthtoken.FieldCreatedBy, oauthtoken.FieldUpdatedBy, oauthtoken.FieldUpdatedByImpersonator, oauthtoken.FieldKind, oauthtoken.FieldTokenHash, oauthtoken.FieldKeyVersion, oauthtoken.FieldClientID, oauthtoken.FieldRedirectURI, oauthtoken.FieldCodeChallenge, oauthtoken.FieldState, oauthtoken.FieldResource, oauthtoken.FieldUserID, oauthtoken.FieldOauthGrantID, oauthtoken.FieldAccessGrantID, oauthtoken.FieldParentTokenID:
 			values[i] = new(sql.NullString)
 		case oauthtoken.FieldCreatedAt, oauthtoken.FieldUpdatedAt, oauthtoken.FieldExpiresAt, oauthtoken.FieldConsumedAt:
 			values[i] = new(sql.NullTime)
@@ -230,6 +246,12 @@ func (_m *OauthToken) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.OauthGrantID = value.String
 			}
+		case oauthtoken.FieldAccessGrantID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field access_grant_id", values[i])
+			} else if value.Valid {
+				_m.AccessGrantID = value.String
+			}
 		case oauthtoken.FieldParentTokenID:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field parent_token_id", values[i])
@@ -252,6 +274,11 @@ func (_m *OauthToken) Value(name string) (ent.Value, error) {
 // QueryOauthGrant queries the "oauth_grant" edge of the OauthToken entity.
 func (_m *OauthToken) QueryOauthGrant() *OauthGrantQuery {
 	return NewOauthTokenClient(_m.config).QueryOauthGrant(_m)
+}
+
+// QueryAccessGrant queries the "access_grant" edge of the OauthToken entity.
+func (_m *OauthToken) QueryAccessGrant() *AccessGrantQuery {
+	return NewOauthTokenClient(_m.config).QueryAccessGrant(_m)
 }
 
 // Update returns a builder for updating this OauthToken.
@@ -333,6 +360,9 @@ func (_m *OauthToken) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("oauth_grant_id=")
 	builder.WriteString(_m.OauthGrantID)
+	builder.WriteString(", ")
+	builder.WriteString("access_grant_id=")
+	builder.WriteString(_m.AccessGrantID)
 	builder.WriteString(", ")
 	builder.WriteString("parent_token_id=")
 	builder.WriteString(_m.ParentTokenID)

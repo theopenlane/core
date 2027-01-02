@@ -47,6 +47,9 @@ type TrustCenterNDARequestSetting struct {
 	// This is only enabled if UseDomainAllowlist is set to true
 	DomainAllowlist []string `json:"domainAllowlist,omitempty"`
 
+	// ApproveFederalDomains approves requests from fedramp.gov and gsa.gov email addresses
+	ApproveFederalDomains bool `json:"approveFederalDomains"`
+
 	// ManualApprovalOnFailure is used to set requests that do not
 	// match the rules to a review
 	ManualApprovalOnFailure bool `json:"manualApprovalOnFailure"`

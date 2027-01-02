@@ -10,7 +10,11 @@ import (
 
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/hooks"
+	"github.com/theopenlane/core/v2/internal/graphapi/common"
 	"github.com/theopenlane/core/v2/internal/graphapi/model"
+	"github.com/theopenlane/iam/auth"
+	"github.com/theopenlane/utils/rout"
 )
 
 // ApproveAccessGrant is the resolver for the approveAccessGrant field.
@@ -21,6 +25,36 @@ func (r *mutationResolver) ApproveAccessGrant(ctx context.Context, id string) (*
 // RevokeAccessGrant is the resolver for the revokeAccessGrant field.
 func (r *mutationResolver) RevokeAccessGrant(ctx context.Context, id string) (*model.AccessGrantUpdatePayload, error) {
 	return r.setAccessGrantStatus(ctx, id, enums.AccessGrantStatusRevoked)
+}
+
+// ApproveAccessGrantDocuments is the resolver for the approveAccessGrantDocuments field.
+func (r *mutationResolver) ApproveAccessGrantDocuments(ctx context.Context, id string, trustCenterDocIDs []string) (*model.AccessGrantUpdatePayload, error) {
+	return r.updateAccessGrantDocuments(ctx, id, hooks.AccessGrantDocumentChange{Approve: trustCenterDocIDs})
+}
+
+// DeclineAccessGrantDocuments is the resolver for the declineAccessGrantDocuments field.
+func (r *mutationResolver) DeclineAccessGrantDocuments(ctx context.Context, id string, trustCenterDocIDs []string) (*model.AccessGrantUpdatePayload, error) {
+	return r.updateAccessGrantDocuments(ctx, id, hooks.AccessGrantDocumentChange{Decline: trustCenterDocIDs})
+}
+
+// ConfirmAccessRequest is the resolver for the confirmAccessRequest field.
+func (r *mutationResolver) ConfirmAccessRequest(ctx context.Context) (*model.AccessRequestConfirmPayload, error) {
+	// only a link sent to a request address carries an email
+	caller, trustCenterID, ok := auth.GetTrustCenterUserCaller(ctx)
+	if !ok {
+		return nil, rout.ErrPermissionDenied
+	}
+
+	state, err := hooks.ConfirmAccessRequest(ctx, withTransactionalMutation(ctx), caller.SubjectID, trustCenterID, caller.SubjectEmail)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionUpdate, Object: "trustcenterndarequest"})
+	}
+
+	return &model.AccessRequestConfirmPayload{
+		SignatureRequired: state.SignatureRequired,
+		AwaitingApproval:  state.AwaitingApproval,
+		AccessGranted:     state.AccessGranted,
+	}, nil
 }
 
 // TrustCenterDocIDs is the resolver for the trustCenterDocIDs field.

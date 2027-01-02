@@ -69,6 +69,8 @@ type SystemDetail struct {
 	LastReviewed *models.DateTime `json:"last_reviewed,omitempty"`
 	// structured revision history for OSCAL metadata
 	RevisionHistory []interface{} `json:"revision_history,omitempty"`
+	// ports and protocols the system uses
+	PortsAndProtocols []models.PortProtocol `json:"ports_and_protocols,omitempty"`
 	// optional escape hatch for additional OSCAL metadata fields
 	OscalMetadataJSON map[string]interface{} `json:"oscal_metadata_json,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
@@ -191,7 +193,7 @@ func (*SystemDetail) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case systemdetail.FieldLastReviewed:
 			values[i] = &sql.NullScanner{S: new(models.DateTime)}
-		case systemdetail.FieldTags, systemdetail.FieldRevisionHistory, systemdetail.FieldOscalMetadataJSON:
+		case systemdetail.FieldTags, systemdetail.FieldRevisionHistory, systemdetail.FieldPortsAndProtocols, systemdetail.FieldOscalMetadataJSON:
 			values[i] = new([]byte)
 		case systemdetail.FieldID, systemdetail.FieldCreatedBy, systemdetail.FieldUpdatedBy, systemdetail.FieldUpdatedByImpersonator, systemdetail.FieldDeletedBy, systemdetail.FieldDisplayID, systemdetail.FieldSourceDefinitionID, systemdetail.FieldSourceDefinitionVersion, systemdetail.FieldSourceInstanceID, systemdetail.FieldManagedBy, systemdetail.FieldIntegrationRunID, systemdetail.FieldSourceKey, systemdetail.FieldExternalID, systemdetail.FieldOwnerID, systemdetail.FieldSystemName, systemdetail.FieldVersion, systemdetail.FieldDescription, systemdetail.FieldAuthorizationBoundary, systemdetail.FieldSensitivityLevel:
 			values[i] = new(sql.NullString)
@@ -368,6 +370,14 @@ func (_m *SystemDetail) assignValues(columns []string, values []any) error {
 					return fmt.Errorf("unmarshal field revision_history: %w", err)
 				}
 			}
+		case systemdetail.FieldPortsAndProtocols:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field ports_and_protocols", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.PortsAndProtocols); err != nil {
+					return fmt.Errorf("unmarshal field ports_and_protocols: %w", err)
+				}
+			}
 		case systemdetail.FieldOscalMetadataJSON:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field oscal_metadata_json", values[i])
@@ -527,6 +537,9 @@ func (_m *SystemDetail) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("revision_history=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RevisionHistory))
+	builder.WriteString(", ")
+	builder.WriteString("ports_and_protocols=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PortsAndProtocols))
 	builder.WriteString(", ")
 	builder.WriteString("oscal_metadata_json=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OscalMetadataJSON))

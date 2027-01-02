@@ -70,6 +70,8 @@ const (
 	FieldStandardType = "standard_type"
 	// FieldVersion holds the string denoting the version field in the database.
 	FieldVersion = "version"
+	// FieldDefinitions holds the string denoting the definitions field in the database.
+	FieldDefinitions = "definitions"
 	// FieldLogoFileID holds the string denoting the logo_file_id field in the database.
 	FieldLogoFileID = "logo_file_id"
 	// EdgeOwner holds the string denoting the owner edge name in mutations.
@@ -157,6 +159,7 @@ var Columns = []string{
 	FieldFreeToUse,
 	FieldStandardType,
 	FieldVersion,
+	FieldDefinitions,
 	FieldLogoFileID,
 }
 

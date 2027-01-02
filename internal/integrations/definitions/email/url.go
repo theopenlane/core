@@ -15,9 +15,11 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
 	"github.com/theopenlane/core/v2/internal/integrations/types"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
 	"github.com/theopenlane/core/v2/pkg/shortlinks"
 	"github.com/theopenlane/core/v2/pkg/urlx"
 	"github.com/theopenlane/logx"
@@ -62,6 +64,14 @@ func trustCenterBaseURL(tc *generated.TrustCenter, defaultDomain string) url.URL
 func trustCenterNDAURL(tc *generated.TrustCenter, defaultDomain string) url.URL {
 	u := trustCenterBaseURL(tc, defaultDomain)
 	u.Path = "/" + tc.Slug + "/access/sign-nda"
+
+	return u
+}
+
+// trustCenterAPITokenURL builds the URL an access grant holder creates their API token at
+func trustCenterAPITokenURL(tc *generated.TrustCenter, defaultDomain string) url.URL {
+	u := trustCenterBaseURL(tc, defaultDomain)
+	u.Path += "/access/api-token"
 
 	return u
 }
@@ -128,7 +138,7 @@ func resolveTrustCenterAnonURL(ctx context.Context, req types.OperationRequest, 
 }
 
 // resolveAccessGrantURL generates the trust center URL carrying a credential for an active access grant
-func resolveAccessGrantURL(ctx context.Context, req types.OperationRequest, grantID, trustCenterID string, purpose shortlinks.Purpose) (trustCenterResolveResult, error) {
+func resolveAccessGrantURL(ctx context.Context, req types.OperationRequest, grantID, trustCenterID string, purpose shortlinks.Purpose, buildURL func(*generated.TrustCenter, string) url.URL) (trustCenterResolveResult, error) {
 	ownerID, err := req.DB.TrustCenter.Query().
 		Where(trustcenter.IDEQ(trustCenterID)).
 		Select(trustcenter.FieldOwnerID).
@@ -155,7 +165,7 @@ func resolveAccessGrantURL(ctx context.Context, req types.OperationRequest, gran
 
 	subject := anonSubject{Prefix: authmanager.AnonAccessGrantJWTPrefix, ID: grant.ID, Email: grant.Email, ExpiresAt: grant.ExpiresAt}
 
-	return resolveTrustCenterAnonURL(ctx, req, subject, trustCenterID, purpose, trustCenterBaseURL)
+	return resolveTrustCenterAnonURL(ctx, req, subject, trustCenterID, purpose, buildURL)
 }
 
 // resolveTrustCenterNDARequestFields populates NDAURL and OrgName on the input when empty
@@ -193,7 +203,7 @@ func resolveTrustCenterNDASignedFields(ctx context.Context, req types.OperationR
 		return ErrMissingURLResolutionFields
 	}
 
-	result, err := resolveAccessGrantURL(ctx, req, input.AccessGrantID, input.TrustCenterID, shortlinks.PurposeTrustCenterNDASigned)
+	result, err := resolveAccessGrantURL(ctx, req, input.AccessGrantID, input.TrustCenterID, shortlinks.PurposeTrustCenterNDASigned, trustCenterBaseURL)
 	if err != nil {
 		return err
 	}
@@ -217,7 +227,7 @@ func resolveTrustCenterAuthFields(ctx context.Context, req types.OperationReques
 		return fmt.Errorf("%w: AccessGrantID and TrustCenterID are required when AuthURL is empty", ErrMissingURLResolutionFields)
 	}
 
-	result, err := resolveAccessGrantURL(ctx, req, input.AccessGrantID, input.TrustCenterID, shortlinks.PurposeTrustCenterAuth)
+	result, err := resolveAccessGrantURL(ctx, req, input.AccessGrantID, input.TrustCenterID, shortlinks.PurposeTrustCenterAuth, trustCenterBaseURL)
 	if err != nil {
 		return err
 	}
@@ -226,6 +236,33 @@ func resolveTrustCenterAuthFields(ctx context.Context, req types.OperationReques
 	if input.OrgName == "" {
 		input.OrgName = result.OrgName
 	}
+
+	if !federaldomains.AccessEmail(input.Email) {
+		return nil
+	}
+
+	enabled, err := req.DB.AccessGrant.Query().
+		Where(
+			accessgrant.ID(input.AccessGrantID),
+			accessgrant.HasTrustCenterWith(trustcenter.HasSettingWith(trustcentersetting.APIAccessEnabled(true))),
+		).
+		Exist(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed checking api access of access grant for email")
+
+		return fmt.Errorf("%w: %w", ErrSendFailed, err)
+	}
+
+	if !enabled {
+		return nil
+	}
+
+	token, err := resolveAccessGrantURL(ctx, req, input.AccessGrantID, input.TrustCenterID, shortlinks.PurposeTrustCenterAuth, trustCenterAPITokenURL)
+	if err != nil {
+		return err
+	}
+
+	input.APITokenURL = token.URL
 
 	return nil
 }

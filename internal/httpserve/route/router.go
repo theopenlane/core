@@ -90,6 +90,8 @@ var (
 	authMW = []echo.MiddlewareFunc{}
 	// questionnaireMW is authMW that also accepts anonymous questionnaire respondents
 	questionnaireMW = []echo.MiddlewareFunc{}
+	// trustCenterMW is authMW that also accepts anonymous trust center visitors
+	trustCenterMW = []echo.MiddlewareFunc{}
 	// tfaEnrollmentMW is authMW that also accepts enrollment-only sessions
 	tfaEnrollmentMW = []echo.MiddlewareFunc{}
 )
@@ -100,6 +102,8 @@ var (
 	authenticatedEndpoint = &authMW
 	// questionnaireEndpoint for authenticated endpoints that also serve anonymous questionnaire respondents
 	questionnaireEndpoint = &questionnaireMW
+	// trustCenterEndpoint for authenticated endpoints that also serve anonymous trust center visitors
+	trustCenterEndpoint = &trustCenterMW
 	// tfaEnrollmentEndpoint for authenticated endpoints that also serve callers still enrolling in two factor authentication
 	tfaEnrollmentEndpoint = &tfaEnrollmentMW
 	// publicEndpoint for standard public endpoints
@@ -369,6 +373,7 @@ func RegisterRoutes(router *Router) error {
 	// Middleware for authenticated endpoints
 	authMW = authMiddleware(router)
 	questionnaireMW = authMiddleware(router, auth.CapQuestionnaireAnonymous)
+	trustCenterMW = authMiddleware(router, auth.CapTrustCenterAnonymous)
 	tfaEnrollmentMW = tfaEnrollmentMiddleware(router)
 	// Default middleware for other routes which includes additional middleware
 	mw = defaultMiddleware(router)
@@ -447,6 +452,9 @@ func RegisterRoutes(router *Router) error {
 		registerCLIAuthorizeDecisionHandler,
 		registerCLITokenHandler,
 		registerTrustCenterAnonymousJWTHandler,
+		registerAccessGrantTokenHandler,
+		registerAccessRecordRequestHandler,
+		registerAccessRecordDownloadHandler,
 		registerQuestionnaireHandler,
 		registerQuestionnaireSubmitHandler,
 		registerResendQuestionnaireHandler,

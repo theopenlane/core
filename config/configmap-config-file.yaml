@@ -205,8 +205,14 @@ data:
       {{- if .Values.openlane.coreConfiguration.server.trustcenterpreviewdomain }}
       trustcenterpreviewdomain: {{ .Values.openlane.coreConfiguration.server.trustcenterpreviewdomain | quote }}
       {{- end }}
+      {{- if not (kindIs "invalid" .Values.openlane.coreConfiguration.server.trustcenterworkertrustenabled) }}
+      trustcenterworkertrustenabled: {{ .Values.openlane.coreConfiguration.server.trustcenterworkertrustenabled }}
+      {{- end }}
       {{- if .Values.openlane.coreConfiguration.server.trustcenterallowlistbucket }}
       trustcenterallowlistbucket: {{ .Values.openlane.coreConfiguration.server.trustcenterallowlistbucket | quote }}
+      {{- end }}
+      {{- if .Values.openlane.coreConfiguration.server.trustcenteraccesseventsqueueid }}
+      trustcenteraccesseventsqueueid: {{ .Values.openlane.coreConfiguration.server.trustcenteraccesseventsqueueid | quote }}
       {{- end }}
       {{- if .Values.openlane.coreConfiguration.server.notificationlookbackdays }}
       notificationlookbackdays: {{ .Values.openlane.coreConfiguration.server.notificationlookbackdays }}

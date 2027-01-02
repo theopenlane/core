@@ -13,8 +13,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
 	"github.com/theopenlane/core/v2/internal/ent/generated/organization"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
@@ -34,12 +36,16 @@ type AccessGrantQuery struct {
 	withOwner                     *OrganizationQuery
 	withTrustCenter               *TrustCenterQuery
 	withTrustCenterDocs           *TrustCenterDocQuery
+	withAccessEvents              *AccessEventQuery
+	withOauthTokens               *OauthTokenQuery
 	withGrantedByUser             *UserQuery
 	withRevokedByUser             *UserQuery
 	withAccessGrantDocuments      *AccessGrantDocumentQuery
 	loadTotal                     []func(context.Context, []*AccessGrant) error
 	modifiers                     []func(*sql.Selector)
 	withNamedTrustCenterDocs      map[string]*TrustCenterDocQuery
+	withNamedAccessEvents         map[string]*AccessEventQuery
+	withNamedOauthTokens          map[string]*OauthTokenQuery
 	withNamedAccessGrantDocuments map[string]*AccessGrantDocumentQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -136,6 +142,50 @@ func (_q *AccessGrantQuery) QueryTrustCenterDocs() *TrustCenterDocQuery {
 			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, selector),
 			sqlgraph.To(trustcenterdoc.Table, trustcenterdoc.FieldID),
 			sqlgraph.Edge(sqlgraph.M2M, false, accessgrant.TrustCenterDocsTable, accessgrant.TrustCenterDocsPrimaryKey...),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAccessEvents chains the current query on the "access_events" edge.
+func (_q *AccessGrantQuery) QueryAccessEvents() *AccessEventQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, selector),
+			sqlgraph.To(accessevent.Table, accessevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, accessgrant.AccessEventsTable, accessgrant.AccessEventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryOauthTokens chains the current query on the "oauth_tokens" edge.
+func (_q *AccessGrantQuery) QueryOauthTokens() *OauthTokenQuery {
+	query := (&OauthTokenClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(accessgrant.Table, accessgrant.FieldID, selector),
+			sqlgraph.To(oauthtoken.Table, oauthtoken.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, accessgrant.OauthTokensTable, accessgrant.OauthTokensColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -404,6 +454,8 @@ func (_q *AccessGrantQuery) Clone() *AccessGrantQuery {
 		withOwner:                _q.withOwner.Clone(),
 		withTrustCenter:          _q.withTrustCenter.Clone(),
 		withTrustCenterDocs:      _q.withTrustCenterDocs.Clone(),
+		withAccessEvents:         _q.withAccessEvents.Clone(),
+		withOauthTokens:          _q.withOauthTokens.Clone(),
 		withGrantedByUser:        _q.withGrantedByUser.Clone(),
 		withRevokedByUser:        _q.withRevokedByUser.Clone(),
 		withAccessGrantDocuments: _q.withAccessGrantDocuments.Clone(),
@@ -444,6 +496,28 @@ func (_q *AccessGrantQuery) WithTrustCenterDocs(opts ...func(*TrustCenterDocQuer
 		opt(query)
 	}
 	_q.withTrustCenterDocs = query
+	return _q
+}
+
+// WithAccessEvents tells the query-builder to eager-load the nodes that are connected to
+// the "access_events" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccessGrantQuery) WithAccessEvents(opts ...func(*AccessEventQuery)) *AccessGrantQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessEvents = query
+	return _q
+}
+
+// WithOauthTokens tells the query-builder to eager-load the nodes that are connected to
+// the "oauth_tokens" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccessGrantQuery) WithOauthTokens(opts ...func(*OauthTokenQuery)) *AccessGrantQuery {
+	query := (&OauthTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withOauthTokens = query
 	return _q
 }
 
@@ -564,10 +638,12 @@ func (_q *AccessGrantQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 	var (
 		nodes       = []*AccessGrant{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [8]bool{
 			_q.withOwner != nil,
 			_q.withTrustCenter != nil,
 			_q.withTrustCenterDocs != nil,
+			_q.withAccessEvents != nil,
+			_q.withOauthTokens != nil,
 			_q.withGrantedByUser != nil,
 			_q.withRevokedByUser != nil,
 			_q.withAccessGrantDocuments != nil,
@@ -613,6 +689,20 @@ func (_q *AccessGrantQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 			return nil, err
 		}
 	}
+	if query := _q.withAccessEvents; query != nil {
+		if err := _q.loadAccessEvents(ctx, query, nodes,
+			func(n *AccessGrant) { n.Edges.AccessEvents = []*AccessEvent{} },
+			func(n *AccessGrant, e *AccessEvent) { n.Edges.AccessEvents = append(n.Edges.AccessEvents, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withOauthTokens; query != nil {
+		if err := _q.loadOauthTokens(ctx, query, nodes,
+			func(n *AccessGrant) { n.Edges.OauthTokens = []*OauthToken{} },
+			func(n *AccessGrant, e *OauthToken) { n.Edges.OauthTokens = append(n.Edges.OauthTokens, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withGrantedByUser; query != nil {
 		if err := _q.loadGrantedByUser(ctx, query, nodes, nil,
 			func(n *AccessGrant, e *User) { n.Edges.GrantedByUser = e }); err != nil {
@@ -638,6 +728,20 @@ func (_q *AccessGrantQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*
 		if err := _q.loadTrustCenterDocs(ctx, query, nodes,
 			func(n *AccessGrant) { n.appendNamedTrustCenterDocs(name) },
 			func(n *AccessGrant, e *TrustCenterDoc) { n.appendNamedTrustCenterDocs(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessEvents {
+		if err := _q.loadAccessEvents(ctx, query, nodes,
+			func(n *AccessGrant) { n.appendNamedAccessEvents(name) },
+			func(n *AccessGrant, e *AccessEvent) { n.appendNamedAccessEvents(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedOauthTokens {
+		if err := _q.loadOauthTokens(ctx, query, nodes,
+			func(n *AccessGrant) { n.appendNamedOauthTokens(name) },
+			func(n *AccessGrant, e *OauthToken) { n.appendNamedOauthTokens(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -772,6 +876,66 @@ func (_q *AccessGrantQuery) loadTrustCenterDocs(ctx context.Context, query *Trus
 		for kn := range nodes {
 			assign(kn, n)
 		}
+	}
+	return nil
+}
+func (_q *AccessGrantQuery) loadAccessEvents(ctx context.Context, query *AccessEventQuery, nodes []*AccessGrant, init func(*AccessGrant), assign func(*AccessGrant, *AccessEvent)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*AccessGrant)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessevent.FieldAccessGrantID)
+	}
+	query.Where(predicate.AccessEvent(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(accessgrant.AccessEventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccessGrantID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "access_grant_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *AccessGrantQuery) loadOauthTokens(ctx context.Context, query *OauthTokenQuery, nodes []*AccessGrant, init func(*AccessGrant), assign func(*AccessGrant, *OauthToken)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*AccessGrant)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(oauthtoken.FieldAccessGrantID)
+	}
+	query.Where(predicate.OauthToken(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(accessgrant.OauthTokensColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AccessGrantID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "access_grant_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }
@@ -987,6 +1151,34 @@ func (_q *AccessGrantQuery) WithNamedTrustCenterDocs(name string, opts ...func(*
 		_q.withNamedTrustCenterDocs = make(map[string]*TrustCenterDocQuery)
 	}
 	_q.withNamedTrustCenterDocs[name] = query
+	return _q
+}
+
+// WithNamedAccessEvents tells the query-builder to eager-load the nodes that are connected to the "access_events"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccessGrantQuery) WithNamedAccessEvents(name string, opts ...func(*AccessEventQuery)) *AccessGrantQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessEvents == nil {
+		_q.withNamedAccessEvents = make(map[string]*AccessEventQuery)
+	}
+	_q.withNamedAccessEvents[name] = query
+	return _q
+}
+
+// WithNamedOauthTokens tells the query-builder to eager-load the nodes that are connected to the "oauth_tokens"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *AccessGrantQuery) WithNamedOauthTokens(name string, opts ...func(*OauthTokenQuery)) *AccessGrantQuery {
+	query := (&OauthTokenClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedOauthTokens == nil {
+		_q.withNamedOauthTokens = make(map[string]*OauthTokenQuery)
+	}
+	_q.withNamedOauthTokens[name] = query
 	return _q
 }
 

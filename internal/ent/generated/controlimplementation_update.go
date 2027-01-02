@@ -532,6 +532,26 @@ func (_u *ControlImplementationUpdate) ClearStatus() *ControlImplementationUpdat
 	return _u
 }
 
+// SetStatementType sets the "statement_type" field.
+func (_u *ControlImplementationUpdate) SetStatementType(v enums.ControlStatementType) *ControlImplementationUpdate {
+	_u.mutation.SetStatementType(v)
+	return _u
+}
+
+// SetNillableStatementType sets the "statement_type" field if the given value is not nil.
+func (_u *ControlImplementationUpdate) SetNillableStatementType(v *enums.ControlStatementType) *ControlImplementationUpdate {
+	if v != nil {
+		_u.SetStatementType(*v)
+	}
+	return _u
+}
+
+// ClearStatementType clears the value of the "statement_type" field.
+func (_u *ControlImplementationUpdate) ClearStatementType() *ControlImplementationUpdate {
+	_u.mutation.ClearStatementType()
+	return _u
+}
+
 // SetImplementationDate sets the "implementation_date" field.
 func (_u *ControlImplementationUpdate) SetImplementationDate(v time.Time) *ControlImplementationUpdate {
 	_u.mutation.SetImplementationDate(v)
@@ -1146,6 +1166,11 @@ func (_u *ControlImplementationUpdate) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`generated: validator failed for field "ControlImplementation.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.StatementType(); ok {
+		if err := controlimplementation.StatementTypeValidator(v); err != nil {
+			return &ValidationError{Name: "statement_type", err: fmt.Errorf(`generated: validator failed for field "ControlImplementation.statement_type": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -1294,6 +1319,12 @@ func (_u *ControlImplementationUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(controlimplementation.FieldStatus, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.StatementType(); ok {
+		_spec.SetField(controlimplementation.FieldStatementType, field.TypeEnum, value)
+	}
+	if _u.mutation.StatementTypeCleared() {
+		_spec.ClearField(controlimplementation.FieldStatementType, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.ImplementationDate(); ok {
 		_spec.SetField(controlimplementation.FieldImplementationDate, field.TypeTime, value)
@@ -2511,6 +2542,26 @@ func (_u *ControlImplementationUpdateOne) ClearStatus() *ControlImplementationUp
 	return _u
 }
 
+// SetStatementType sets the "statement_type" field.
+func (_u *ControlImplementationUpdateOne) SetStatementType(v enums.ControlStatementType) *ControlImplementationUpdateOne {
+	_u.mutation.SetStatementType(v)
+	return _u
+}
+
+// SetNillableStatementType sets the "statement_type" field if the given value is not nil.
+func (_u *ControlImplementationUpdateOne) SetNillableStatementType(v *enums.ControlStatementType) *ControlImplementationUpdateOne {
+	if v != nil {
+		_u.SetStatementType(*v)
+	}
+	return _u
+}
+
+// ClearStatementType clears the value of the "statement_type" field.
+func (_u *ControlImplementationUpdateOne) ClearStatementType() *ControlImplementationUpdateOne {
+	_u.mutation.ClearStatementType()
+	return _u
+}
+
 // SetImplementationDate sets the "implementation_date" field.
 func (_u *ControlImplementationUpdateOne) SetImplementationDate(v time.Time) *ControlImplementationUpdateOne {
 	_u.mutation.SetImplementationDate(v)
@@ -3138,6 +3189,11 @@ func (_u *ControlImplementationUpdateOne) check() error {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`generated: validator failed for field "ControlImplementation.status": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.StatementType(); ok {
+		if err := controlimplementation.StatementTypeValidator(v); err != nil {
+			return &ValidationError{Name: "statement_type", err: fmt.Errorf(`generated: validator failed for field "ControlImplementation.statement_type": %w`, err)}
+		}
+	}
 	return nil
 }
 
@@ -3303,6 +3359,12 @@ func (_u *ControlImplementationUpdateOne) sqlSave(ctx context.Context) (_node *C
 	}
 	if _u.mutation.StatusCleared() {
 		_spec.ClearField(controlimplementation.FieldStatus, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.StatementType(); ok {
+		_spec.SetField(controlimplementation.FieldStatementType, field.TypeEnum, value)
+	}
+	if _u.mutation.StatementTypeCleared() {
+		_spec.ClearField(controlimplementation.FieldStatementType, field.TypeEnum)
 	}
 	if value, ok := _u.mutation.ImplementationDate(); ok {
 		_spec.SetField(controlimplementation.FieldImplementationDate, field.TypeTime, value)

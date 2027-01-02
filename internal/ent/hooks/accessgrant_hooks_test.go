@@ -16,10 +16,13 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	enttx "github.com/theopenlane/core/v2/internal/ent/tx"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
@@ -127,6 +130,16 @@ func (s *HookTestSuite) seedAccessGrantFixture() accessGrantFixture {
 	}
 }
 
+// requesterCtx is a trust center credential running as a resolver
+func (f accessGrantFixture) requesterCtx(subjectID, subjectEmail string) context.Context {
+	caller := auth.NewTrustCenterCaller(f.orgID, subjectID, "Anonymous User", subjectEmail)
+	ctx := auth.ActiveTrustCenterIDKey.Set(auth.WithCaller(f.ctx, caller), f.trustCenterID)
+	ctx = graphql.WithResponseContext(ctx, graphql.DefaultErrorPresenter, graphql.DefaultRecover)
+	ctx = graphql.WithOperationContext(ctx, &graphql.OperationContext{Operation: &ast.OperationDefinition{Operation: ast.Mutation}})
+
+	return auth.WithCallerCapabilities(ctx, hookTestCapabilities)
+}
+
 // isGrantee reports whether the credential of the grant is a grantee of the document
 func (s *HookTestSuite) isGrantee(grantID, docID string) bool {
 	t := s.T()
@@ -211,6 +224,23 @@ func TestHookAccessGrantLifecycle(t *testing.T) {
 		assert.Check(t, is.DeepEqual([]string{f.manualDocID}, s.activeGrantDocIDs(f.ctx, grant.ID)))
 		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
 		assert.Check(t, !s.isGrantee(grant.ID, f.autoDocID))
+	})
+
+	t.Run("documents added together are each named by the grant", func(t *testing.T) {
+		s := s.withT(t)
+
+		together, err := s.client.AccessGrant.Create().
+			SetOwnerID(f.orgID).
+			SetTrustCenterID(f.trustCenterID).
+			SetEmail(gofakeit.Email()).
+			SetScope(enums.AccessGrantScopeSelected).
+			SetStatus(enums.AccessGrantStatusActive).
+			AddTrustCenterDocIDs(f.manualDocID, f.autoDocID).
+			Save(f.ctx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Len(s.activeGrantDocIDs(f.ctx, together.ID), 2))
+		assert.Check(t, s.isGrantee(together.ID, f.manualDocID))
+		assert.Check(t, s.isGrantee(together.ID, f.autoDocID))
 	})
 
 	t.Run("a document added to an active grant is active at once", func(t *testing.T) {
@@ -470,12 +500,14 @@ func TestHookTrustCenterNDARequestApproval(t *testing.T) {
 	})
 
 	t.Run("a repeat request keeps a grant that still gives access", func(t *testing.T) {
-		repeat, err := s.client.TrustCenterNDARequest.Create().
-			SetTrustCenterID(f.trustCenterID).
-			SetFirstName(gofakeit.FirstName()).
-			SetLastName(gofakeit.LastName()).
-			SetEmail(email).
-			Save(f.ctx)
+		repeat, err := enttx.WithTx(f.ctx, s.client, func(ctx context.Context, tx *generated.Tx) (*generated.TrustCenterNDARequest, error) {
+			return tx.TrustCenterNDARequest.Create().
+				SetTrustCenterID(f.trustCenterID).
+				SetFirstName(gofakeit.FirstName()).
+				SetLastName(gofakeit.LastName()).
+				SetEmail(email).
+				Save(ctx)
+		})
 		assert.NilError(t, err)
 		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusSigned, repeat.Status))
 	})
@@ -541,17 +573,6 @@ func TestHookDocumentDataTrustCenterNDASigningLink(t *testing.T) {
 		Save(f.ctx)
 	assert.NilError(t, err)
 
-	// signerCtx is a trust center credential for the subject and email, running as the resolver runs the signing;
-	// anonymous callers only read nda requests back inside a mutation
-	signerCtx := func(subjectID, subjectEmail string) context.Context {
-		caller := auth.NewTrustCenterCaller(f.orgID, subjectID, "Anonymous User", subjectEmail)
-		ctx := auth.ActiveTrustCenterIDKey.Set(auth.WithCaller(f.ctx, caller), f.trustCenterID)
-		ctx = graphql.WithResponseContext(ctx, graphql.DefaultErrorPresenter, graphql.DefaultRecover)
-		ctx = graphql.WithOperationContext(ctx, &graphql.OperationContext{Operation: &ast.OperationDefinition{Operation: ast.Mutation}})
-
-		return auth.WithCallerCapabilities(ctx, hookTestCapabilities)
-	}
-
 	sign := func(subjectID, subjectEmail string) error {
 		return s.client.DocumentData.Create().
 			SetTemplateID(f.templateID).
@@ -576,7 +597,7 @@ func TestHookDocumentDataTrustCenterNDASigningLink(t *testing.T) {
 					"user_id":    subjectID,
 				},
 			}).
-			Exec(signerCtx(subjectID, subjectEmail))
+			Exec(f.requesterCtx(subjectID, subjectEmail))
 	}
 
 	signingLink := authmanager.AnonTrustCenterJWTPrefix + request.ID
@@ -743,5 +764,328 @@ func TestHookAccessGrantDocuments(t *testing.T) {
 		assert.Check(t, is.Len(grantRows(t, grant.ID), 0))
 		assert.Check(t, !s.isGrantee(grant.ID, f.autoDocID))
 		assert.Check(t, !s.isGrantee(grant.ID, f.manualDocID))
+	})
+
+}
+
+func TestConfirmAccessRequest(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	assert.NilError(t, s.client.TrustCenterDoc.UpdateOneID(f.autoDocID).SetAgreementRequired(false).Exec(f.ctx))
+
+	openDocID := f.autoDocID
+
+	email := gofakeit.Email()
+
+	request, err := s.client.TrustCenterNDARequest.Create().
+		SetTrustCenterID(f.trustCenterID).
+		SetFirstName(gofakeit.FirstName()).
+		SetLastName(gofakeit.LastName()).
+		SetEmail(email).
+		SetAccessLevel(enums.TrustCenterNDARequestAccessLevelLimited).
+		AddTrustCenterDocIDs(openDocID).
+		Save(f.ctx)
+	assert.NilError(t, err)
+
+	link := authmanager.AnonTrustCenterJWTPrefix + request.ID
+
+	confirm := func(subjectID, subjectEmail string) (*hooks.AccessRequestState, error) {
+		return hooks.ConfirmAccessRequest(f.requesterCtx(subjectID, subjectEmail), s.client, subjectID, f.trustCenterID, subjectEmail)
+	}
+
+	repeat := func(t *testing.T, docIDs ...string) {
+		t.Helper()
+
+		repeated, err := enttx.WithTx(f.ctx, s.client, func(ctx context.Context, tx *generated.Tx) (*generated.TrustCenterNDARequest, error) {
+			return tx.TrustCenterNDARequest.Create().
+				SetTrustCenterID(f.trustCenterID).
+				SetFirstName(gofakeit.FirstName()).
+				SetLastName(gofakeit.LastName()).
+				SetEmail(email).
+				SetAccessLevel(enums.TrustCenterNDARequestAccessLevelLimited).
+				AddTrustCenterDocIDs(docIDs...).
+				Save(ctx)
+		})
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(request.ID, repeated.ID))
+	}
+
+	grantID := func(t *testing.T) string {
+		t.Helper()
+
+		confirmed, err := s.client.TrustCenterNDARequest.Get(f.ctx, request.ID)
+		assert.NilError(t, err)
+		assert.Assert(t, confirmed.AccessGrantID != nil)
+
+		return *confirmed.AccessGrantID
+	}
+
+	t.Run("a link for another request or another email cannot confirm", func(t *testing.T) {
+		_, err := confirm(authmanager.AnonTrustCenterJWTPrefix+ulids.New().String(), email)
+		assert.Check(t, is.ErrorIs(err, hooks.ErrAccessRequestLinkRequired))
+
+		_, err = confirm(link, gofakeit.Email())
+		assert.Check(t, is.ErrorIs(err, hooks.ErrAccessRequestLinkRequired))
+	})
+
+	t.Run("a document that needs no user and no agreement gives access once the address is confirmed", func(t *testing.T) {
+		s := s.withT(t)
+
+		state, err := confirm(link, email)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
+
+		grant, err := s.client.AccessGrant.Get(f.ctx, grantID(t))
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
+		assert.Check(t, is.Equal(enums.AccessGrantScopeSelected, grant.Scope))
+		assert.Check(t, grant.EmailVerifiedAt != nil)
+		assert.Check(t, grant.AgreementSignedAt == nil)
+		assert.Assert(t, grant.ApprovalMethod != nil)
+		assert.Check(t, is.Equal(enums.AccessGrantApprovalMethodAutomatic, *grant.ApprovalMethod))
+		assert.Check(t, s.isGrantee(grant.ID, openDocID))
+
+		confirmed, err := s.client.TrustCenterNDARequest.Get(f.ctx, request.ID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusRequested, confirmed.Status))
+	})
+
+	t.Run("confirming again changes nothing", func(t *testing.T) {
+		s := s.withT(t)
+
+		state, err := confirm(link, email)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
+		assert.Check(t, is.DeepEqual([]string{openDocID}, s.activeGrantDocIDs(f.ctx, grantID(t))))
+	})
+
+	t.Run("a repeat request adds a document that waits for a user and for the signature", func(t *testing.T) {
+		s := s.withT(t)
+
+		repeat(t, f.manualDocID)
+
+		assert.Check(t, is.DeepEqual([]string{openDocID}, s.activeGrantDocIDs(f.ctx, grantID(t))))
+
+		state, err := confirm(link, email)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true, AccessGranted: true}, *state))
+		assert.Check(t, !s.isGrantee(grantID(t), f.manualDocID))
+	})
+
+	t.Run("an approved document still waits for the signature", func(t *testing.T) {
+		s := s.withT(t)
+
+		grant, err := s.client.AccessGrant.Get(f.ctx, grantID(t))
+		assert.NilError(t, err)
+
+		_, err = hooks.UpdateAccessGrantDocuments(f.ctx, s.client, grant, hooks.AccessGrantDocumentChange{Approve: []string{f.publicDocID}})
+		assert.Check(t, is.ErrorIs(err, hooks.ErrAccessGrantDocumentNotFound))
+
+		_, err = hooks.UpdateAccessGrantDocuments(f.ctx, s.client, grant, hooks.AccessGrantDocumentChange{Approve: []string{f.manualDocID}})
+		assert.NilError(t, err)
+		assert.Check(t, !s.isGrantee(grant.ID, f.manualDocID))
+
+		row, err := s.client.AccessGrantDocument.Query().
+			Where(accessgrantdocument.AccessGrantID(grant.ID), accessgrantdocument.TrustCenterDocID(f.manualDocID)).
+			Only(f.ctx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, row.Status))
+		assert.Check(t, row.ApprovedAt != nil)
+		assert.Assert(t, row.GrantedByUserID != nil)
+		assert.Check(t, is.Equal(f.userID, *row.GrantedByUserID))
+	})
+
+	t.Run("signing releases the approved document", func(t *testing.T) {
+		s := s.withT(t)
+
+		assert.NilError(t, s.client.TrustCenterNDARequest.UpdateOneID(request.ID).SetStatus(enums.TrustCenterNDARequestStatusSigned).Exec(f.ctx))
+
+		grant, err := s.client.AccessGrant.Get(f.ctx, grantID(t))
+		assert.NilError(t, err)
+		assert.Check(t, grant.AgreementSignedAt != nil)
+		assert.Check(t, is.Equal(enums.AccessGrantScopeSelected, grant.Scope))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+		assert.Check(t, s.isGrantee(grant.ID, openDocID))
+	})
+
+	t.Run("a declined document loses access and stays declined when the link is opened again", func(t *testing.T) {
+		s := s.withT(t)
+
+		grant, err := s.client.AccessGrant.Get(f.ctx, grantID(t))
+		assert.NilError(t, err)
+
+		_, err = hooks.UpdateAccessGrantDocuments(f.ctx, s.client, grant, hooks.AccessGrantDocumentChange{Decline: []string{openDocID}})
+		assert.NilError(t, err)
+		assert.Check(t, !s.isGrantee(grant.ID, openDocID))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+
+		state, err := confirm(link, email)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
+		assert.Check(t, !s.isGrantee(grant.ID, openDocID))
+
+		_, err = hooks.UpdateAccessGrantDocuments(f.ctx, s.client, grant, hooks.AccessGrantDocumentChange{Approve: []string{openDocID}})
+		assert.NilError(t, err)
+		assert.Check(t, s.isGrantee(grant.ID, openDocID))
+	})
+
+	t.Run("a link sent after signing confirms as the access grant", func(t *testing.T) {
+		state, err := confirm(hooks.AccessGrantSubject(grantID(t)), email)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
+	})
+}
+
+func TestConfirmAccessRequestAgreement(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	email := gofakeit.Email()
+
+	request, err := s.client.TrustCenterNDARequest.Create().
+		SetTrustCenterID(f.trustCenterID).
+		SetFirstName(gofakeit.FirstName()).
+		SetLastName(gofakeit.LastName()).
+		SetEmail(email).
+		AddTrustCenterDocIDs(f.manualDocID).
+		Save(f.ctx)
+	assert.NilError(t, err)
+
+	link := authmanager.AnonTrustCenterJWTPrefix + request.ID
+
+	state, err := hooks.ConfirmAccessRequest(f.requesterCtx(link, email), s.client, link, f.trustCenterID, email)
+	assert.NilError(t, err)
+	assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+
+	confirmed, err := s.client.TrustCenterNDARequest.Get(f.ctx, request.ID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusApproved, confirmed.Status))
+	assert.Assert(t, confirmed.AccessGrantID != nil)
+
+	grantID := *confirmed.AccessGrantID
+
+	grant, err := s.client.AccessGrant.Get(f.ctx, grantID)
+	assert.NilError(t, err)
+	assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
+	assert.Check(t, is.Len(s.activeGrantDocIDs(f.ctx, grantID), 0))
+
+	t.Run("signing releases the automatically approved document and activates the grant", func(t *testing.T) {
+		s := s.withT(t)
+
+		assert.NilError(t, s.client.TrustCenterNDARequest.UpdateOneID(request.ID).SetStatus(enums.TrustCenterNDARequestStatusSigned).Exec(f.ctx))
+
+		grant, err := s.client.AccessGrant.Get(f.ctx, grantID)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
+		assert.Check(t, is.DeepEqual([]string{f.autoDocID}, s.activeGrantDocIDs(f.ctx, grantID)))
+		assert.Check(t, s.isGrantee(grantID, f.autoDocID))
+		assert.Check(t, !s.isGrantee(grantID, f.manualDocID))
+	})
+
+	t.Run("approving the grant approves the document that waited for a user", func(t *testing.T) {
+		s := s.withT(t)
+
+		assert.NilError(t, s.client.AccessGrant.UpdateOneID(grantID).SetStatus(enums.AccessGrantStatusActive).Exec(f.ctx))
+		assert.Check(t, s.isGrantee(grantID, f.manualDocID))
+	})
+
+	t.Run("a revoked person is given nothing when the link is opened again", func(t *testing.T) {
+		s := s.withT(t)
+
+		assert.NilError(t, s.client.AccessGrant.UpdateOneID(grantID).SetStatus(enums.AccessGrantStatusRevoked).Exec(f.ctx))
+
+		grant, err := s.client.AccessGrant.Get(f.ctx, grantID)
+		assert.NilError(t, err)
+
+		_, err = hooks.UpdateAccessGrantDocuments(f.ctx, s.client, grant, hooks.AccessGrantDocumentChange{Decline: []string{f.autoDocID}})
+		assert.NilError(t, err)
+
+		state, err := hooks.ConfirmAccessRequest(f.requesterCtx(link, email), s.client, link, f.trustCenterID, email)
+		assert.NilError(t, err)
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{}, *state))
+		assert.Check(t, !s.isGrantee(grantID, f.autoDocID))
+	})
+}
+
+func TestConfirmAccessRequestFederalDomain(t *testing.T) {
+	s := suite.setupTest(t)
+	f := s.seedAccessGrantFixture()
+
+	confirm := func(email string) (*hooks.AccessRequestState, *generated.AccessGrant) {
+		request, err := s.client.TrustCenterNDARequest.Create().
+			SetTrustCenterID(f.trustCenterID).
+			SetFirstName(gofakeit.FirstName()).
+			SetLastName(gofakeit.LastName()).
+			SetEmail(email).
+			AddTrustCenterDocIDs(f.manualDocID).
+			Save(f.ctx)
+		assert.NilError(t, err)
+
+		link := authmanager.AnonTrustCenterJWTPrefix + request.ID
+
+		state, err := hooks.ConfirmAccessRequest(f.requesterCtx(link, email), s.client, link, f.trustCenterID, email)
+		assert.NilError(t, err)
+
+		grant, err := s.client.AccessGrant.Query().
+			Where(accessgrant.TrustCenterID(f.trustCenterID), accessgrant.EmailEqualFold(email)).
+			Only(f.ctx)
+		assert.NilError(t, err)
+
+		return state, grant
+	}
+
+	t.Run("a federal address follows the documents until federal domains are approved", func(t *testing.T) {
+		state, grant := confirm(gofakeit.Username() + "@fedramp.gov")
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+		assert.Check(t, is.Equal("General Services Administration", grant.Agency))
+		assert.Check(t, is.Equal("Federal Acquisition Service", grant.SubAgency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
+	})
+
+	assert.NilError(t, s.client.TrustCenterSetting.Update().
+		Where(
+			trustcentersetting.TrustCenterID(f.trustCenterID),
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+		).
+		SetAccessApprovalRules(models.TrustCenterNDARequestSetting{ApproveFederalDomains: true}).
+		Exec(f.ctx))
+
+	t.Run("a federal address needs no approval and no agreement", func(t *testing.T) {
+		s := s.withT(t)
+
+		state, grant := confirm(gofakeit.Username() + "@mail.gsa.gov")
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{AccessGranted: true}, *state))
+		assert.Check(t, is.Equal("General Services Administration", grant.Agency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusActive, grant.Status))
+		assert.Check(t, grant.AgreementSignedAt == nil)
+		assert.Check(t, s.isGrantee(grant.ID, f.autoDocID))
+		assert.Check(t, s.isGrantee(grant.ID, f.manualDocID))
+
+		request, err := s.client.TrustCenterNDARequest.Query().
+			Where(trustcenterndarequest.AccessGrantID(grant.ID)).
+			Only(f.ctx)
+		assert.NilError(t, err)
+		assert.Check(t, is.Equal(enums.TrustCenterNDARequestStatusApproved, request.Status))
+		assert.Check(t, request.AutoApproved)
+	})
+
+	t.Run("a federal address outside the access domains still follows the documents", func(t *testing.T) {
+		state, grant := confirm(gofakeit.Username() + "@cisa.gov")
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+		assert.Check(t, is.Equal("Department of Homeland Security", grant.Agency))
+		assert.Check(t, is.Equal("Cybersecurity and Infrastructure Security Agency", grant.SubAgency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
+	})
+
+	t.Run("any other address still follows the documents", func(t *testing.T) {
+		state, grant := confirm(gofakeit.Email())
+
+		assert.Check(t, is.DeepEqual(hooks.AccessRequestState{SignatureRequired: true, AwaitingApproval: true}, *state))
+		assert.Check(t, is.Equal("", grant.Agency))
+		assert.Check(t, is.Equal(enums.AccessGrantStatusPending, grant.Status))
 	})
 }

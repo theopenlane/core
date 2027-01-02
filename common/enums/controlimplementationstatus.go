@@ -19,6 +19,10 @@ var (
 	ControlImplementationStatusInherited ControlImplementationStatus = "INHERITED"
 	// ControlImplementationStatusNotApplicable indicates the control does not apply in context.
 	ControlImplementationStatusNotApplicable ControlImplementationStatus = "NOT_APPLICABLE"
+	// ControlImplementationStatusAlternative indicates an alternative implementation is in place.
+	ControlImplementationStatusAlternative ControlImplementationStatus = "ALTERNATIVE"
+	// ControlImplementationStatusNotImplemented indicates the control is not implemented.
+	ControlImplementationStatusNotImplemented ControlImplementationStatus = "NOT_IMPLEMENTED"
 	// ControlImplementationStatusInvalid indicates the status is invalid or unknown.
 	ControlImplementationStatusInvalid ControlImplementationStatus = "CONTROL_IMPLEMENTATION_STATUS_INVALID"
 )
@@ -29,6 +33,8 @@ var controlImplementationStatusValues = []ControlImplementationStatus{
 	ControlImplementationStatusPartiallyImplemented,
 	ControlImplementationStatusInherited,
 	ControlImplementationStatusNotApplicable,
+	ControlImplementationStatusAlternative,
+	ControlImplementationStatusNotImplemented,
 }
 
 // Values returns all valid ControlImplementationStatus values.

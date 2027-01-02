@@ -48,6 +48,8 @@ type Tx struct {
 	DocumentDataHistory *DocumentDataHistoryClient
 	// EmailTemplateHistory is the client for interacting with the EmailTemplateHistory builders.
 	EmailTemplateHistory *EmailTemplateHistoryClient
+	// EnrichmentHistory is the client for interacting with the EnrichmentHistory builders.
+	EnrichmentHistory *EnrichmentHistoryClient
 	// EntityHistory is the client for interacting with the EntityHistory builders.
 	EntityHistory *EntityHistoryClient
 	// EntityTypeHistory is the client for interacting with the EntityTypeHistory builders.
@@ -306,6 +308,7 @@ func (tx *Tx) init() {
 	tx.DiscussionHistory = NewDiscussionHistoryClient(tx.config)
 	tx.DocumentDataHistory = NewDocumentDataHistoryClient(tx.config)
 	tx.EmailTemplateHistory = NewEmailTemplateHistoryClient(tx.config)
+	tx.EnrichmentHistory = NewEnrichmentHistoryClient(tx.config)
 	tx.EntityHistory = NewEntityHistoryClient(tx.config)
 	tx.EntityTypeHistory = NewEntityTypeHistoryClient(tx.config)
 	tx.EvidenceHistory = NewEvidenceHistoryClient(tx.config)

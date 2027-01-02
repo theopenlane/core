@@ -37,6 +37,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -136,6 +137,8 @@ type Client struct {
 	DocumentDataHistory *DocumentDataHistoryClient
 	// EmailTemplateHistory is the client for interacting with the EmailTemplateHistory builders.
 	EmailTemplateHistory *EmailTemplateHistoryClient
+	// EnrichmentHistory is the client for interacting with the EnrichmentHistory builders.
+	EnrichmentHistory *EnrichmentHistoryClient
 	// EntityHistory is the client for interacting with the EntityHistory builders.
 	EntityHistory *EntityHistoryClient
 	// EntityTypeHistory is the client for interacting with the EntityTypeHistory builders.
@@ -280,6 +283,7 @@ func (c *Client) init() {
 	c.DiscussionHistory = NewDiscussionHistoryClient(c.config)
 	c.DocumentDataHistory = NewDocumentDataHistoryClient(c.config)
 	c.EmailTemplateHistory = NewEmailTemplateHistoryClient(c.config)
+	c.EnrichmentHistory = NewEnrichmentHistoryClient(c.config)
 	c.EntityHistory = NewEntityHistoryClient(c.config)
 	c.EntityTypeHistory = NewEntityTypeHistoryClient(c.config)
 	c.EvidenceHistory = NewEvidenceHistoryClient(c.config)
@@ -462,6 +466,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		DiscussionHistory:                  NewDiscussionHistoryClient(cfg),
 		DocumentDataHistory:                NewDocumentDataHistoryClient(cfg),
 		EmailTemplateHistory:               NewEmailTemplateHistoryClient(cfg),
+		EnrichmentHistory:                  NewEnrichmentHistoryClient(cfg),
 		EntityHistory:                      NewEntityHistoryClient(cfg),
 		EntityTypeHistory:                  NewEntityTypeHistoryClient(cfg),
 		EvidenceHistory:                    NewEvidenceHistoryClient(cfg),
@@ -553,6 +558,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		DiscussionHistory:                  NewDiscussionHistoryClient(cfg),
 		DocumentDataHistory:                NewDocumentDataHistoryClient(cfg),
 		EmailTemplateHistory:               NewEmailTemplateHistoryClient(cfg),
+		EnrichmentHistory:                  NewEnrichmentHistoryClient(cfg),
 		EntityHistory:                      NewEntityHistoryClient(cfg),
 		EntityTypeHistory:                  NewEntityTypeHistoryClient(cfg),
 		EvidenceHistory:                    NewEvidenceHistoryClient(cfg),
@@ -642,24 +648,25 @@ func (c *Client) Use(hooks ...Hook) {
 		c.AssetHistory, c.CampaignHistory, c.CampaignTargetHistory, c.ContactHistory,
 		c.ControlHistory, c.ControlImplementationHistory, c.ControlObjectiveHistory,
 		c.CustomDomainHistory, c.DiscussionHistory, c.DocumentDataHistory,
-		c.EmailTemplateHistory, c.EntityHistory, c.EntityTypeHistory,
-		c.EvidenceHistory, c.FileHistory, c.FindingControlHistory, c.FindingHistory,
-		c.GroupHistory, c.GroupMembershipHistory, c.GroupSettingHistory, c.HushHistory,
-		c.IdentityHolderHistory, c.InternalPolicyHistory, c.MappableDomainHistory,
-		c.MappedControlHistory, c.NarrativeHistory, c.NoteHistory,
-		c.NotificationPreferenceHistory, c.NotificationTemplateHistory,
-		c.OrgMembershipHistory, c.OrganizationBrandingSettingHistory,
-		c.OrganizationHistory, c.OrganizationSettingHistory, c.PlatformHistory,
-		c.ProcedureHistory, c.ProgramHistory, c.ProgramMembershipHistory,
-		c.RemediationHistory, c.ReportHistory, c.ReportMembershipHistory,
-		c.ReviewHistory, c.RiskHistory, c.SLADefinitionHistory, c.StandardHistory,
-		c.SubcontrolHistory, c.SubprocessorHistory, c.SystemDetailHistory,
-		c.TaskHistory, c.TemplateHistory, c.TrustCenterComplianceHistory,
-		c.TrustCenterDocHistory, c.TrustCenterEntityHistory, c.TrustCenterFAQHistory,
-		c.TrustCenterHistory, c.TrustCenterNDARequestHistory,
-		c.TrustCenterSettingHistory, c.TrustCenterSubprocessorHistory,
-		c.TrustCenterWatermarkConfigHistory, c.UserHistory, c.UserSettingHistory,
-		c.VendorRiskScoreHistory, c.VendorScoringConfigHistory, c.VulnerabilityHistory,
+		c.EmailTemplateHistory, c.EnrichmentHistory, c.EntityHistory,
+		c.EntityTypeHistory, c.EvidenceHistory, c.FileHistory, c.FindingControlHistory,
+		c.FindingHistory, c.GroupHistory, c.GroupMembershipHistory,
+		c.GroupSettingHistory, c.HushHistory, c.IdentityHolderHistory,
+		c.InternalPolicyHistory, c.MappableDomainHistory, c.MappedControlHistory,
+		c.NarrativeHistory, c.NoteHistory, c.NotificationPreferenceHistory,
+		c.NotificationTemplateHistory, c.OrgMembershipHistory,
+		c.OrganizationBrandingSettingHistory, c.OrganizationHistory,
+		c.OrganizationSettingHistory, c.PlatformHistory, c.ProcedureHistory,
+		c.ProgramHistory, c.ProgramMembershipHistory, c.RemediationHistory,
+		c.ReportHistory, c.ReportMembershipHistory, c.ReviewHistory, c.RiskHistory,
+		c.SLADefinitionHistory, c.StandardHistory, c.SubcontrolHistory,
+		c.SubprocessorHistory, c.SystemDetailHistory, c.TaskHistory, c.TemplateHistory,
+		c.TrustCenterComplianceHistory, c.TrustCenterDocHistory,
+		c.TrustCenterEntityHistory, c.TrustCenterFAQHistory, c.TrustCenterHistory,
+		c.TrustCenterNDARequestHistory, c.TrustCenterSettingHistory,
+		c.TrustCenterSubprocessorHistory, c.TrustCenterWatermarkConfigHistory,
+		c.UserHistory, c.UserSettingHistory, c.VendorRiskScoreHistory,
+		c.VendorScoringConfigHistory, c.VulnerabilityHistory,
 		c.WorkflowAssignmentHistory, c.WorkflowAssignmentTargetHistory,
 		c.WorkflowDefinitionHistory,
 	} {
@@ -676,24 +683,25 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.AssetHistory, c.CampaignHistory, c.CampaignTargetHistory, c.ContactHistory,
 		c.ControlHistory, c.ControlImplementationHistory, c.ControlObjectiveHistory,
 		c.CustomDomainHistory, c.DiscussionHistory, c.DocumentDataHistory,
-		c.EmailTemplateHistory, c.EntityHistory, c.EntityTypeHistory,
-		c.EvidenceHistory, c.FileHistory, c.FindingControlHistory, c.FindingHistory,
-		c.GroupHistory, c.GroupMembershipHistory, c.GroupSettingHistory, c.HushHistory,
-		c.IdentityHolderHistory, c.InternalPolicyHistory, c.MappableDomainHistory,
-		c.MappedControlHistory, c.NarrativeHistory, c.NoteHistory,
-		c.NotificationPreferenceHistory, c.NotificationTemplateHistory,
-		c.OrgMembershipHistory, c.OrganizationBrandingSettingHistory,
-		c.OrganizationHistory, c.OrganizationSettingHistory, c.PlatformHistory,
-		c.ProcedureHistory, c.ProgramHistory, c.ProgramMembershipHistory,
-		c.RemediationHistory, c.ReportHistory, c.ReportMembershipHistory,
-		c.ReviewHistory, c.RiskHistory, c.SLADefinitionHistory, c.StandardHistory,
-		c.SubcontrolHistory, c.SubprocessorHistory, c.SystemDetailHistory,
-		c.TaskHistory, c.TemplateHistory, c.TrustCenterComplianceHistory,
-		c.TrustCenterDocHistory, c.TrustCenterEntityHistory, c.TrustCenterFAQHistory,
-		c.TrustCenterHistory, c.TrustCenterNDARequestHistory,
-		c.TrustCenterSettingHistory, c.TrustCenterSubprocessorHistory,
-		c.TrustCenterWatermarkConfigHistory, c.UserHistory, c.UserSettingHistory,
-		c.VendorRiskScoreHistory, c.VendorScoringConfigHistory, c.VulnerabilityHistory,
+		c.EmailTemplateHistory, c.EnrichmentHistory, c.EntityHistory,
+		c.EntityTypeHistory, c.EvidenceHistory, c.FileHistory, c.FindingControlHistory,
+		c.FindingHistory, c.GroupHistory, c.GroupMembershipHistory,
+		c.GroupSettingHistory, c.HushHistory, c.IdentityHolderHistory,
+		c.InternalPolicyHistory, c.MappableDomainHistory, c.MappedControlHistory,
+		c.NarrativeHistory, c.NoteHistory, c.NotificationPreferenceHistory,
+		c.NotificationTemplateHistory, c.OrgMembershipHistory,
+		c.OrganizationBrandingSettingHistory, c.OrganizationHistory,
+		c.OrganizationSettingHistory, c.PlatformHistory, c.ProcedureHistory,
+		c.ProgramHistory, c.ProgramMembershipHistory, c.RemediationHistory,
+		c.ReportHistory, c.ReportMembershipHistory, c.ReviewHistory, c.RiskHistory,
+		c.SLADefinitionHistory, c.StandardHistory, c.SubcontrolHistory,
+		c.SubprocessorHistory, c.SystemDetailHistory, c.TaskHistory, c.TemplateHistory,
+		c.TrustCenterComplianceHistory, c.TrustCenterDocHistory,
+		c.TrustCenterEntityHistory, c.TrustCenterFAQHistory, c.TrustCenterHistory,
+		c.TrustCenterNDARequestHistory, c.TrustCenterSettingHistory,
+		c.TrustCenterSubprocessorHistory, c.TrustCenterWatermarkConfigHistory,
+		c.UserHistory, c.UserSettingHistory, c.VendorRiskScoreHistory,
+		c.VendorScoringConfigHistory, c.VulnerabilityHistory,
 		c.WorkflowAssignmentHistory, c.WorkflowAssignmentTargetHistory,
 		c.WorkflowDefinitionHistory,
 	} {
@@ -790,6 +798,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.DocumentDataHistory.mutate(ctx, m)
 	case *EmailTemplateHistoryMutation:
 		return c.EmailTemplateHistory.mutate(ctx, m)
+	case *EnrichmentHistoryMutation:
+		return c.EnrichmentHistory.mutate(ctx, m)
 	case *EntityHistoryMutation:
 		return c.EntityHistory.mutate(ctx, m)
 	case *EntityTypeHistoryMutation:
@@ -3197,6 +3207,141 @@ func (c *EmailTemplateHistoryClient) mutate(ctx context.Context, m *EmailTemplat
 		return (&EmailTemplateHistoryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("historygenerated: unknown EmailTemplateHistory mutation op: %q", m.Op())
+	}
+}
+
+// EnrichmentHistoryClient is a client for the EnrichmentHistory schema.
+type EnrichmentHistoryClient struct {
+	config
+}
+
+// NewEnrichmentHistoryClient returns a client for the EnrichmentHistory from the given config.
+func NewEnrichmentHistoryClient(c config) *EnrichmentHistoryClient {
+	return &EnrichmentHistoryClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `enrichmenthistory.Hooks(f(g(h())))`.
+func (c *EnrichmentHistoryClient) Use(hooks ...Hook) {
+	c.hooks.EnrichmentHistory = append(c.hooks.EnrichmentHistory, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `enrichmenthistory.Intercept(f(g(h())))`.
+func (c *EnrichmentHistoryClient) Intercept(interceptors ...Interceptor) {
+	c.inters.EnrichmentHistory = append(c.inters.EnrichmentHistory, interceptors...)
+}
+
+// Create returns a builder for creating a EnrichmentHistory entity.
+func (c *EnrichmentHistoryClient) Create() *EnrichmentHistoryCreate {
+	mutation := newEnrichmentHistoryMutation(c.config, OpCreate)
+	return &EnrichmentHistoryCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of EnrichmentHistory entities.
+func (c *EnrichmentHistoryClient) CreateBulk(builders ...*EnrichmentHistoryCreate) *EnrichmentHistoryCreateBulk {
+	return &EnrichmentHistoryCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *EnrichmentHistoryClient) MapCreateBulk(slice any, setFunc func(*EnrichmentHistoryCreate, int)) *EnrichmentHistoryCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &EnrichmentHistoryCreateBulk{err: fmt.Errorf("calling to EnrichmentHistoryClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*EnrichmentHistoryCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &EnrichmentHistoryCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for EnrichmentHistory.
+func (c *EnrichmentHistoryClient) Update() *EnrichmentHistoryUpdate {
+	mutation := newEnrichmentHistoryMutation(c.config, OpUpdate)
+	return &EnrichmentHistoryUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *EnrichmentHistoryClient) UpdateOne(_m *EnrichmentHistory) *EnrichmentHistoryUpdateOne {
+	mutation := newEnrichmentHistoryMutation(c.config, OpUpdateOne, withEnrichmentHistory(_m))
+	return &EnrichmentHistoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *EnrichmentHistoryClient) UpdateOneID(id string) *EnrichmentHistoryUpdateOne {
+	mutation := newEnrichmentHistoryMutation(c.config, OpUpdateOne, withEnrichmentHistoryID(id))
+	return &EnrichmentHistoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for EnrichmentHistory.
+func (c *EnrichmentHistoryClient) Delete() *EnrichmentHistoryDelete {
+	mutation := newEnrichmentHistoryMutation(c.config, OpDelete)
+	return &EnrichmentHistoryDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *EnrichmentHistoryClient) DeleteOne(_m *EnrichmentHistory) *EnrichmentHistoryDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *EnrichmentHistoryClient) DeleteOneID(id string) *EnrichmentHistoryDeleteOne {
+	builder := c.Delete().Where(enrichmenthistory.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &EnrichmentHistoryDeleteOne{builder}
+}
+
+// Query returns a query builder for EnrichmentHistory.
+func (c *EnrichmentHistoryClient) Query() *EnrichmentHistoryQuery {
+	return &EnrichmentHistoryQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeEnrichmentHistory},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a EnrichmentHistory entity by its id.
+func (c *EnrichmentHistoryClient) Get(ctx context.Context, id string) (*EnrichmentHistory, error) {
+	return c.Query().Where(enrichmenthistory.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *EnrichmentHistoryClient) GetX(ctx context.Context, id string) *EnrichmentHistory {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *EnrichmentHistoryClient) Hooks() []Hook {
+	hooks := c.hooks.EnrichmentHistory
+	return append(hooks[:len(hooks):len(hooks)], enrichmenthistory.Hooks[:]...)
+}
+
+// Interceptors returns the client interceptors.
+func (c *EnrichmentHistoryClient) Interceptors() []Interceptor {
+	inters := c.inters.EnrichmentHistory
+	return append(inters[:len(inters):len(inters)], enrichmenthistory.Interceptors[:]...)
+}
+
+func (c *EnrichmentHistoryClient) mutate(ctx context.Context, m *EnrichmentHistoryMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&EnrichmentHistoryCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&EnrichmentHistoryUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&EnrichmentHistoryUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&EnrichmentHistoryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("historygenerated: unknown EnrichmentHistory mutation op: %q", m.Op())
 	}
 }
 
@@ -10633,9 +10778,9 @@ type (
 		AssetHistory, CampaignHistory, CampaignTargetHistory, ContactHistory,
 		ControlHistory, ControlImplementationHistory, ControlObjectiveHistory,
 		CustomDomainHistory, DiscussionHistory, DocumentDataHistory,
-		EmailTemplateHistory, EntityHistory, EntityTypeHistory, EvidenceHistory,
-		FileHistory, FindingControlHistory, FindingHistory, GroupHistory,
-		GroupMembershipHistory, GroupSettingHistory, HushHistory,
+		EmailTemplateHistory, EnrichmentHistory, EntityHistory, EntityTypeHistory,
+		EvidenceHistory, FileHistory, FindingControlHistory, FindingHistory,
+		GroupHistory, GroupMembershipHistory, GroupSettingHistory, HushHistory,
 		IdentityHolderHistory, InternalPolicyHistory, MappableDomainHistory,
 		MappedControlHistory, NarrativeHistory, NoteHistory,
 		NotificationPreferenceHistory, NotificationTemplateHistory,
@@ -10658,9 +10803,9 @@ type (
 		AssetHistory, CampaignHistory, CampaignTargetHistory, ContactHistory,
 		ControlHistory, ControlImplementationHistory, ControlObjectiveHistory,
 		CustomDomainHistory, DiscussionHistory, DocumentDataHistory,
-		EmailTemplateHistory, EntityHistory, EntityTypeHistory, EvidenceHistory,
-		FileHistory, FindingControlHistory, FindingHistory, GroupHistory,
-		GroupMembershipHistory, GroupSettingHistory, HushHistory,
+		EmailTemplateHistory, EnrichmentHistory, EntityHistory, EntityTypeHistory,
+		EvidenceHistory, FileHistory, FindingControlHistory, FindingHistory,
+		GroupHistory, GroupMembershipHistory, GroupSettingHistory, HushHistory,
 		IdentityHolderHistory, InternalPolicyHistory, MappableDomainHistory,
 		MappedControlHistory, NarrativeHistory, NoteHistory,
 		NotificationPreferenceHistory, NotificationTemplateHistory,

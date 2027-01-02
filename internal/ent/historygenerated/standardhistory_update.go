@@ -148,6 +148,9 @@ func (_u *StandardHistoryUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.VersionCleared() {
 		_spec.ClearField(standardhistory.FieldVersion, field.TypeString)
 	}
+	if _u.mutation.DefinitionsCleared() {
+		_spec.ClearField(standardhistory.FieldDefinitions, field.TypeJSON)
+	}
 	if _u.mutation.LogoFileIDCleared() {
 		_spec.ClearField(standardhistory.FieldLogoFileID, field.TypeString)
 	}
@@ -319,6 +322,9 @@ func (_u *StandardHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Standar
 	}
 	if _u.mutation.VersionCleared() {
 		_spec.ClearField(standardhistory.FieldVersion, field.TypeString)
+	}
+	if _u.mutation.DefinitionsCleared() {
+		_spec.ClearField(standardhistory.FieldDefinitions, field.TypeJSON)
 	}
 	if _u.mutation.LogoFileIDCleared() {
 		_spec.ClearField(standardhistory.FieldLogoFileID, field.TypeString)

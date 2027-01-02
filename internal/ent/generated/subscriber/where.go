@@ -1145,6 +1145,16 @@ func SendAttemptsLTE(v int) predicate.Subscriber {
 	return predicate.Subscriber(sql.FieldLTE(FieldSendAttempts, v))
 }
 
+// SubscriptionTypesIsNil applies the IsNil predicate on the "subscription_types" field.
+func SubscriptionTypesIsNil() predicate.Subscriber {
+	return predicate.Subscriber(sql.FieldIsNull(FieldSubscriptionTypes))
+}
+
+// SubscriptionTypesNotNil applies the NotNil predicate on the "subscription_types" field.
+func SubscriptionTypesNotNil() predicate.Subscriber {
+	return predicate.Subscriber(sql.FieldNotNull(FieldSubscriptionTypes))
+}
+
 // ContactIDEQ applies the EQ predicate on the "contact_id" field.
 func ContactIDEQ(v string) predicate.Subscriber {
 	return predicate.Subscriber(sql.FieldEQ(FieldContactID, v))

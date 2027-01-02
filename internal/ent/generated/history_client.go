@@ -61,6 +61,9 @@ func (c *Client) WithHistory() {
 	for _, hook := range history.Hooks[*EmailTemplateMutation]() {
 		c.EmailTemplate.Use(hook)
 	}
+	for _, hook := range history.Hooks[*EnrichmentMutation]() {
+		c.Enrichment.Use(hook)
+	}
 	for _, hook := range history.Hooks[*EntityMutation]() {
 		c.Entity.Use(hook)
 	}

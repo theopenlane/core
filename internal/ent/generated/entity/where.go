@@ -5731,6 +5731,29 @@ func HasVendorRiskScoresWith(preds ...predicate.VendorRiskScore) predicate.Entit
 	})
 }
 
+// HasEnrichments applies the HasEdge predicate on the "enrichments" edge.
+func HasEnrichments() predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EnrichmentsTable, EnrichmentsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEnrichmentsWith applies the HasEdge predicate on the "enrichments" edge with a given conditions (other predicates).
+func HasEnrichmentsWith(preds ...predicate.Enrichment) predicate.Entity {
+	return predicate.Entity(func(s *sql.Selector) {
+		step := newEnrichmentsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasIntegrations applies the HasEdge predicate on the "integrations" edge.
 func HasIntegrations() predicate.Entity {
 	return predicate.Entity(func(s *sql.Selector) {

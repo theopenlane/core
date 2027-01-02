@@ -146,6 +146,11 @@ func OauthGrantID(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldOauthGrantID, v))
 }
 
+// AccessGrantID applies equality check predicate on the "access_grant_id" field. It's identical to AccessGrantIDEQ.
+func AccessGrantID(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldAccessGrantID, v))
+}
+
 // ParentTokenID applies equality check predicate on the "parent_token_id" field. It's identical to ParentTokenIDEQ.
 func ParentTokenID(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldParentTokenID, v))
@@ -1251,6 +1256,81 @@ func OauthGrantIDContainsFold(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldContainsFold(FieldOauthGrantID, v))
 }
 
+// AccessGrantIDEQ applies the EQ predicate on the "access_grant_id" field.
+func AccessGrantIDEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEQ(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDNEQ applies the NEQ predicate on the "access_grant_id" field.
+func AccessGrantIDNEQ(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNEQ(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDIn applies the In predicate on the "access_grant_id" field.
+func AccessGrantIDIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIn(FieldAccessGrantID, vs...))
+}
+
+// AccessGrantIDNotIn applies the NotIn predicate on the "access_grant_id" field.
+func AccessGrantIDNotIn(vs ...string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotIn(FieldAccessGrantID, vs...))
+}
+
+// AccessGrantIDGT applies the GT predicate on the "access_grant_id" field.
+func AccessGrantIDGT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGT(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDGTE applies the GTE predicate on the "access_grant_id" field.
+func AccessGrantIDGTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldGTE(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDLT applies the LT predicate on the "access_grant_id" field.
+func AccessGrantIDLT(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLT(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDLTE applies the LTE predicate on the "access_grant_id" field.
+func AccessGrantIDLTE(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldLTE(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDContains applies the Contains predicate on the "access_grant_id" field.
+func AccessGrantIDContains(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContains(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDHasPrefix applies the HasPrefix predicate on the "access_grant_id" field.
+func AccessGrantIDHasPrefix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasPrefix(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDHasSuffix applies the HasSuffix predicate on the "access_grant_id" field.
+func AccessGrantIDHasSuffix(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldHasSuffix(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDIsNil applies the IsNil predicate on the "access_grant_id" field.
+func AccessGrantIDIsNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldIsNull(FieldAccessGrantID))
+}
+
+// AccessGrantIDNotNil applies the NotNil predicate on the "access_grant_id" field.
+func AccessGrantIDNotNil() predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldNotNull(FieldAccessGrantID))
+}
+
+// AccessGrantIDEqualFold applies the EqualFold predicate on the "access_grant_id" field.
+func AccessGrantIDEqualFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldEqualFold(FieldAccessGrantID, v))
+}
+
+// AccessGrantIDContainsFold applies the ContainsFold predicate on the "access_grant_id" field.
+func AccessGrantIDContainsFold(v string) predicate.OauthToken {
+	return predicate.OauthToken(sql.FieldContainsFold(FieldAccessGrantID, v))
+}
+
 // ParentTokenIDEQ applies the EQ predicate on the "parent_token_id" field.
 func ParentTokenIDEQ(v string) predicate.OauthToken {
 	return predicate.OauthToken(sql.FieldEQ(FieldParentTokenID, v))
@@ -1341,6 +1421,29 @@ func HasOauthGrant() predicate.OauthToken {
 func HasOauthGrantWith(preds ...predicate.OauthGrant) predicate.OauthToken {
 	return predicate.OauthToken(func(s *sql.Selector) {
 		step := newOauthGrantStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessGrant applies the HasEdge predicate on the "access_grant" edge.
+func HasAccessGrant() predicate.OauthToken {
+	return predicate.OauthToken(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, AccessGrantTable, AccessGrantColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessGrantWith applies the HasEdge predicate on the "access_grant" edge with a given conditions (other predicates).
+func HasAccessGrantWith(preds ...predicate.AccessGrant) predicate.OauthToken {
+	return predicate.OauthToken(func(s *sql.Selector) {
+		step := newAccessGrantStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

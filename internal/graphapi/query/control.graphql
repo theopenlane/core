@@ -1,12 +1,15 @@
 mutation CreateBulkCSVControl ($input: Upload!) {
 	createBulkCSVControl(input: $input) {
 		controls {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -41,6 +44,9 @@ mutation CreateBulkCSVControl ($input: Upload!) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -68,12 +74,15 @@ mutation CreateBulkCSVControl ($input: Upload!) {
 mutation CreateBulkControl ($input: [CreateControlInput!]) {
 	createBulkControl(input: $input) {
 		controls {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -108,6 +117,9 @@ mutation CreateBulkControl ($input: [CreateControlInput!]) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -135,12 +147,15 @@ mutation CreateBulkControl ($input: [CreateControlInput!]) {
 mutation CreateControl ($input: CreateControlInput!) {
 	createControl(input: $input) {
 		control {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -175,6 +190,9 @@ mutation CreateControl ($input: CreateControlInput!) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -356,12 +374,15 @@ query GetAllControls {
 }
 query GetControlByID ($controlId: ID!) {
 	control(id: $controlId) {
+		affectedParties
 		aliases
+		applicableClasses
 		assessmentMethods
 		assessmentObjectives
 		auditorReferenceID
 		category
 		categoryID
+		classRequirements
 		controlKindID
 		controlKindName
 		controlOriginID
@@ -396,6 +417,9 @@ query GetControlByID ($controlId: ID!) {
 		referenceFrameworkRevision
 		referenceID
 		references
+		requiredClasses
+		requirementDetails
+		requirementLevel
 		responsiblePartyID
 		scopeID
 		scopeName
@@ -496,12 +520,15 @@ query GetControls ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 		}
 		edges {
 			node {
+				affectedParties
 				aliases
+				applicableClasses
 				assessmentMethods
 				assessmentObjectives
 				auditorReferenceID
 				category
 				categoryID
+				classRequirements
 				controlKindID
 				controlKindName
 				controlOriginID
@@ -536,6 +563,9 @@ query GetControls ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $or
 				referenceFrameworkRevision
 				referenceID
 				references
+				requiredClasses
+				requirementDetails
+				requirementLevel
 				responsiblePartyID
 				scopeID
 				scopeName
@@ -658,12 +688,15 @@ query GetTrustCenterControls {
 mutation UpdateBulkControl ($ids: [ID!]!, $input: UpdateControlInput!) {
 	updateBulkControl(ids: $ids, input: $input) {
 		controls {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -698,6 +731,9 @@ mutation UpdateBulkControl ($ids: [ID!]!, $input: UpdateControlInput!) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -770,12 +806,15 @@ mutation UpdateBulkControl ($ids: [ID!]!, $input: UpdateControlInput!) {
 mutation UpdateControl ($updateControlId: ID!, $input: UpdateControlInput!) {
 	updateControl(id: $updateControlId, input: $input) {
 		control {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -810,6 +849,9 @@ mutation UpdateControl ($updateControlId: ID!, $input: UpdateControlInput!) {
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName

@@ -50,6 +50,10 @@ const (
 	FieldName = "name"
 	// FieldCompanyName holds the string denoting the company_name field in the database.
 	FieldCompanyName = "company_name"
+	// FieldAgency holds the string denoting the agency field in the database.
+	FieldAgency = "agency"
+	// FieldSubAgency holds the string denoting the sub_agency field in the database.
+	FieldSubAgency = "sub_agency"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
 	// FieldScope holds the string denoting the scope field in the database.
@@ -92,6 +96,8 @@ var Columns = []string{
 	FieldEmail,
 	FieldName,
 	FieldCompanyName,
+	FieldAgency,
+	FieldSubAgency,
 	FieldStatus,
 	FieldScope,
 	FieldApprovalMethod,
@@ -258,6 +264,16 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByCompanyName orders the results by the company_name field.
 func ByCompanyName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCompanyName, opts...).ToFunc()
+}
+
+// ByAgency orders the results by the agency field.
+func ByAgency(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgency, opts...).ToFunc()
+}
+
+// BySubAgency orders the results by the sub_agency field.
+func BySubAgency(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldSubAgency, opts...).ToFunc()
 }
 
 // ByStatus orders the results by the status field.

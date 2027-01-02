@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
 	"github.com/theopenlane/core/v2/internal/ent/generated/platform"
@@ -458,6 +459,24 @@ func (_u *StandardUpdate) ClearVersion() *StandardUpdate {
 	return _u
 }
 
+// SetDefinitions sets the "definitions" field.
+func (_u *StandardUpdate) SetDefinitions(v []models.StandardDefinition) *StandardUpdate {
+	_u.mutation.SetDefinitions(v)
+	return _u
+}
+
+// AppendDefinitions appends value to the "definitions" field.
+func (_u *StandardUpdate) AppendDefinitions(v []models.StandardDefinition) *StandardUpdate {
+	_u.mutation.AppendDefinitions(v)
+	return _u
+}
+
+// ClearDefinitions clears the value of the "definitions" field.
+func (_u *StandardUpdate) ClearDefinitions() *StandardUpdate {
+	_u.mutation.ClearDefinitions()
+	return _u
+}
+
 // SetLogoFileID sets the "logo_file_id" field.
 func (_u *StandardUpdate) SetLogoFileID(v string) *StandardUpdate {
 	_u.mutation.SetLogoFileID(v)
@@ -875,6 +894,17 @@ func (_u *StandardUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.VersionCleared() {
 		_spec.ClearField(standard.FieldVersion, field.TypeString)
+	}
+	if value, ok := _u.mutation.Definitions(); ok {
+		_spec.SetField(standard.FieldDefinitions, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedDefinitions(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, standard.FieldDefinitions, value)
+		})
+	}
+	if _u.mutation.DefinitionsCleared() {
+		_spec.ClearField(standard.FieldDefinitions, field.TypeJSON)
 	}
 	if _u.mutation.ControlsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1529,6 +1559,24 @@ func (_u *StandardUpdateOne) ClearVersion() *StandardUpdateOne {
 	return _u
 }
 
+// SetDefinitions sets the "definitions" field.
+func (_u *StandardUpdateOne) SetDefinitions(v []models.StandardDefinition) *StandardUpdateOne {
+	_u.mutation.SetDefinitions(v)
+	return _u
+}
+
+// AppendDefinitions appends value to the "definitions" field.
+func (_u *StandardUpdateOne) AppendDefinitions(v []models.StandardDefinition) *StandardUpdateOne {
+	_u.mutation.AppendDefinitions(v)
+	return _u
+}
+
+// ClearDefinitions clears the value of the "definitions" field.
+func (_u *StandardUpdateOne) ClearDefinitions() *StandardUpdateOne {
+	_u.mutation.ClearDefinitions()
+	return _u
+}
+
 // SetLogoFileID sets the "logo_file_id" field.
 func (_u *StandardUpdateOne) SetLogoFileID(v string) *StandardUpdateOne {
 	_u.mutation.SetLogoFileID(v)
@@ -1976,6 +2024,17 @@ func (_u *StandardUpdateOne) sqlSave(ctx context.Context) (_node *Standard, err 
 	}
 	if _u.mutation.VersionCleared() {
 		_spec.ClearField(standard.FieldVersion, field.TypeString)
+	}
+	if value, ok := _u.mutation.Definitions(); ok {
+		_spec.SetField(standard.FieldDefinitions, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedDefinitions(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, standard.FieldDefinitions, value)
+		})
+	}
+	if _u.mutation.DefinitionsCleared() {
+		_spec.ClearField(standard.FieldDefinitions, field.TypeJSON)
 	}
 	if _u.mutation.ControlsCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -100,6 +100,9 @@ func (_u *TrustCenterComplianceHistoryUpdate) sqlSave(ctx context.Context) (_nod
 	if _u.mutation.TrustCenterIDCleared() {
 		_spec.ClearField(trustcentercompliancehistory.FieldTrustCenterID, field.TypeString)
 	}
+	if _u.mutation.DateAttainedCleared() {
+		_spec.ClearField(trustcentercompliancehistory.FieldDateAttained, field.TypeTime)
+	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{trustcentercompliancehistory.Label}
@@ -220,6 +223,9 @@ func (_u *TrustCenterComplianceHistoryUpdateOne) sqlSave(ctx context.Context) (_
 	}
 	if _u.mutation.TrustCenterIDCleared() {
 		_spec.ClearField(trustcentercompliancehistory.FieldTrustCenterID, field.TypeString)
+	}
+	if _u.mutation.DateAttainedCleared() {
+		_spec.ClearField(trustcentercompliancehistory.FieldDateAttained, field.TypeTime)
 	}
 	_node = &TrustCenterComplianceHistory{config: _u.config}
 	_spec.Assign = _node.assignValues

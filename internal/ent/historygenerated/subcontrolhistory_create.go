@@ -557,6 +557,58 @@ func (_c *SubcontrolHistoryCreate) SetEvidenceRequests(v []models.EvidenceReques
 	return _c
 }
 
+// SetRequirementLevel sets the "requirement_level" field.
+func (_c *SubcontrolHistoryCreate) SetRequirementLevel(v enums.RequirementLevel) *SubcontrolHistoryCreate {
+	_c.mutation.SetRequirementLevel(v)
+	return _c
+}
+
+// SetNillableRequirementLevel sets the "requirement_level" field if the given value is not nil.
+func (_c *SubcontrolHistoryCreate) SetNillableRequirementLevel(v *enums.RequirementLevel) *SubcontrolHistoryCreate {
+	if v != nil {
+		_c.SetRequirementLevel(*v)
+	}
+	return _c
+}
+
+// SetAffectedParties sets the "affected_parties" field.
+func (_c *SubcontrolHistoryCreate) SetAffectedParties(v []string) *SubcontrolHistoryCreate {
+	_c.mutation.SetAffectedParties(v)
+	return _c
+}
+
+// SetApplicableClasses sets the "applicable_classes" field.
+func (_c *SubcontrolHistoryCreate) SetApplicableClasses(v []string) *SubcontrolHistoryCreate {
+	_c.mutation.SetApplicableClasses(v)
+	return _c
+}
+
+// SetRequiredClasses sets the "required_classes" field.
+func (_c *SubcontrolHistoryCreate) SetRequiredClasses(v []string) *SubcontrolHistoryCreate {
+	_c.mutation.SetRequiredClasses(v)
+	return _c
+}
+
+// SetClassRequirements sets the "class_requirements" field.
+func (_c *SubcontrolHistoryCreate) SetClassRequirements(v []models.ControlClassRequirement) *SubcontrolHistoryCreate {
+	_c.mutation.SetClassRequirements(v)
+	return _c
+}
+
+// SetRequirementDetails sets the "requirement_details" field.
+func (_c *SubcontrolHistoryCreate) SetRequirementDetails(v models.ControlRequirementDetails) *SubcontrolHistoryCreate {
+	_c.mutation.SetRequirementDetails(v)
+	return _c
+}
+
+// SetNillableRequirementDetails sets the "requirement_details" field if the given value is not nil.
+func (_c *SubcontrolHistoryCreate) SetNillableRequirementDetails(v *models.ControlRequirementDetails) *SubcontrolHistoryCreate {
+	if v != nil {
+		_c.SetRequirementDetails(*v)
+	}
+	return _c
+}
+
 // SetControlOwnerID sets the "control_owner_id" field.
 func (_c *SubcontrolHistoryCreate) SetControlOwnerID(v string) *SubcontrolHistoryCreate {
 	_c.mutation.SetControlOwnerID(v)
@@ -860,6 +912,11 @@ func (_c *SubcontrolHistoryCreate) check() error {
 			return &ValidationError{Name: "source", err: fmt.Errorf(`historygenerated: validator failed for field "SubcontrolHistory.source": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.RequirementLevel(); ok {
+		if err := subcontrolhistory.RequirementLevelValidator(v); err != nil {
+			return &ValidationError{Name: "requirement_level", err: fmt.Errorf(`historygenerated: validator failed for field "SubcontrolHistory.requirement_level": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.RefCode(); !ok {
 		return &ValidationError{Name: "ref_code", err: errors.New(`historygenerated: missing required field "SubcontrolHistory.ref_code"`)}
 	}
@@ -1084,6 +1141,30 @@ func (_c *SubcontrolHistoryCreate) createSpec() (*SubcontrolHistory, *sqlgraph.C
 	if value, ok := _c.mutation.EvidenceRequests(); ok {
 		_spec.SetField(subcontrolhistory.FieldEvidenceRequests, field.TypeJSON, value)
 		_node.EvidenceRequests = value
+	}
+	if value, ok := _c.mutation.RequirementLevel(); ok {
+		_spec.SetField(subcontrolhistory.FieldRequirementLevel, field.TypeEnum, value)
+		_node.RequirementLevel = &value
+	}
+	if value, ok := _c.mutation.AffectedParties(); ok {
+		_spec.SetField(subcontrolhistory.FieldAffectedParties, field.TypeJSON, value)
+		_node.AffectedParties = value
+	}
+	if value, ok := _c.mutation.ApplicableClasses(); ok {
+		_spec.SetField(subcontrolhistory.FieldApplicableClasses, field.TypeJSON, value)
+		_node.ApplicableClasses = value
+	}
+	if value, ok := _c.mutation.RequiredClasses(); ok {
+		_spec.SetField(subcontrolhistory.FieldRequiredClasses, field.TypeJSON, value)
+		_node.RequiredClasses = value
+	}
+	if value, ok := _c.mutation.ClassRequirements(); ok {
+		_spec.SetField(subcontrolhistory.FieldClassRequirements, field.TypeJSON, value)
+		_node.ClassRequirements = value
+	}
+	if value, ok := _c.mutation.RequirementDetails(); ok {
+		_spec.SetField(subcontrolhistory.FieldRequirementDetails, field.TypeJSON, value)
+		_node.RequirementDetails = value
 	}
 	if value, ok := _c.mutation.ControlOwnerID(); ok {
 		_spec.SetField(subcontrolhistory.FieldControlOwnerID, field.TypeString, value)

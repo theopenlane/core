@@ -6,6 +6,10 @@ import "io"
 type ExportType string
 
 var (
+	// ExportTypeAccessEvent indicates the accessevent.
+	ExportTypeAccessEvent ExportType = "ACCESS_EVENT"
+	// ExportTypeAccessGrant indicates the accessgrant.
+	ExportTypeAccessGrant ExportType = "ACCESS_GRANT"
 	// ExportTypeAssessment indicates the assessment.
 	ExportTypeAssessment ExportType = "ASSESSMENT"
 	// ExportTypeAsset indicates the asset.
@@ -61,6 +65,8 @@ var (
 )
 
 var exportTypeValues = []ExportType{
+	ExportTypeAccessEvent,
+	ExportTypeAccessGrant,
 	ExportTypeAssessment,
 	ExportTypeAsset,
 	ExportTypeCampaign,

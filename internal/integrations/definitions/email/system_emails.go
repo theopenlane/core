@@ -238,6 +238,19 @@ type TrustCenterAuthEmail struct {
 	TrustCenterID string `json:"trustCenterId,omitempty" jsonschema:"description=Trust center ID for URL construction"`
 	// AuthURL is the authentication URL for trust center access; when empty the operation constructs it from AccessGrantID and TrustCenterID
 	AuthURL string `json:"authUrl,omitempty" jsonschema:"description=Trust center auth URL"`
+	// APITokenURL is where a federal agency grant holder creates their API token; set by the operation
+	APITokenURL string `json:"apiTokenUrl,omitempty" jsonschema:"description=Trust center API token URL"`
+}
+
+// TrustCenterAccessRecordEmail is the input for the access record download link
+type TrustCenterAccessRecordEmail struct {
+	RecipientInfo
+	// OrgName is the organization name
+	OrgName string `json:"org_name,omitempty" jsonschema:"description=Organization name"`
+	// RecordURL is the record download link
+	RecordURL string `json:"record_url" jsonschema:"required,description=Access record download URL"`
+	// ExpiresInMinutes is the link lifetime
+	ExpiresInMinutes int `json:"expires_in_minutes" jsonschema:"required,description=Minutes until the link expires"`
 }
 
 // QuestionnaireAuthEmail is the input for questionnaire access authentication
@@ -329,6 +342,7 @@ var (
 	TCNDARequestOp         = types.OperationPayloadOf[TrustCenterNDARequestEmail]()         //nolint:revive
 	TCNDASignedOp          = types.OperationPayloadOf[TrustCenterNDASignedEmail]()          //nolint:revive
 	TCAuthOp               = types.OperationPayloadOf[TrustCenterAuthEmail]()               //nolint:revive
+	TCAccessRecordOp       = types.OperationPayloadOf[TrustCenterAccessRecordEmail]()       //nolint:revive
 	QuestionnaireAuthOp    = types.OperationPayloadOf[QuestionnaireAuthEmail]()             //nolint:revive
 	BillingEmailChangedOp  = types.OperationPayloadOf[BillingEmailChangedEmail]()           //nolint:revive
 	OrgDeletionNoticeOp    = types.OperationPayloadOf[OrgDeletionNoticeEmail]()             //nolint:revive
@@ -661,23 +675,23 @@ var _ = RegisterEmailOperation(Operation[VerifyBillingRequest]{
 
 var _ = RegisterEmailOperation(Operation[TrustCenterNDARequestEmail]{
 	Op: TCNDARequestOp, Theme: baseTheme,
-	Description: "System email requesting an NDA signature before granting trust center access",
+	Description: "System email sending a requester the link that confirms their trust center access request and, when an agreement is required, opens it to sign",
 	PreHook:     resolveTrustCenterNDARequestFields,
 	Subject: func(_ RuntimeEmailConfig, req TrustCenterNDARequestEmail) string {
-		return req.OrgName + " Trust Center NDA Request"
+		return req.OrgName + " Trust Center Access Request"
 	},
 	Build: func(cfg RuntimeEmailConfig, req TrustCenterNDARequestEmail) render.ContentBody {
 		return render.ContentBody{
-			Preheader: "Review and sign the NDA to access " + req.OrgName + "'s Trust Center",
+			Preheader: "Confirm your request to access " + req.OrgName + "'s Trust Center",
 			Header:    defaultHeader(cfg),
 			Title:     "You requested access to " + req.OrgName + "'s Trust Center",
 			Intros: render.IntrosBlock{
 				Paragraphs: []string{
-					"Once you've signed the Non-Disclosure Agreement (NDA), you'll have access to protected Trust Center documents.",
+					"Confirm your email address to continue your request. If a document you requested requires a signed agreement, you can review and sign it on the next page.",
 				},
 			},
 			Actions: []render.Action{{
-				Button: render.Button{Text: "Sign NDA", Link: req.NDAURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
+				Button: render.Button{Text: "Continue Request", Link: req.NDAURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
 			}},
 		}
 	},
@@ -724,7 +738,7 @@ var _ = RegisterEmailOperation(Operation[TrustCenterAuthEmail]{
 		return "Access " + req.OrgName + "'s Trust Center"
 	},
 	Build: func(cfg RuntimeEmailConfig, req TrustCenterAuthEmail) render.ContentBody {
-		return render.ContentBody{
+		body := render.ContentBody{
 			Preheader: "Your secure link to " + req.OrgName + "'s Trust Center",
 			Header:    defaultHeader(cfg),
 			Title:     "Access " + req.OrgName + "'s Trust Center",
@@ -735,6 +749,39 @@ var _ = RegisterEmailOperation(Operation[TrustCenterAuthEmail]{
 			},
 			Actions: []render.Action{{
 				Button: render.Button{Text: "Access Trust Center", Link: req.AuthURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
+			}},
+		}
+
+		if req.APITokenURL != "" {
+			body.Actions = append(body.Actions, render.Action{
+				Instructions: "To read the same documents and your access record from your own systems, create your API token.",
+				Button:       render.Button{Text: "Get API Token", Link: req.APITokenURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
+			})
+		}
+
+		return body
+	},
+})
+
+var _ = RegisterEmailOperation(Operation[TrustCenterAccessRecordEmail]{
+	Op: TCAccessRecordOp, Theme: baseTheme,
+	Description: "System email delivering a time-limited link to download the record of the recipient's own access to a trust center",
+	Subject: func(_ RuntimeEmailConfig, req TrustCenterAccessRecordEmail) string {
+		return "Your record of access to " + req.OrgName + "'s Trust Center"
+	},
+	Build: func(cfg RuntimeEmailConfig, req TrustCenterAccessRecordEmail) render.ContentBody {
+		return render.ContentBody{
+			Preheader: "Download the record of your access to " + req.OrgName + "'s Trust Center",
+			Header:    defaultHeader(cfg),
+			Title:     "Your record of access to " + req.OrgName + "'s Trust Center",
+			Intros: render.IntrosBlock{
+				Paragraphs: []string{
+					"A record of the access this email address had to " + req.OrgName + "'s Trust Center was requested. Use this link to download it.",
+				},
+			},
+			Actions: []render.Action{{
+				Instructions: "This link expires in " + strconv.Itoa(req.ExpiresInMinutes) + " minutes. If you did not request it, you can ignore this email.",
+				Button:       render.Button{Text: "Download Access Record", Link: req.RecordURL, Color: tcButtonColor, TextColor: tcButtonTextColor},
 			}},
 		}
 	},

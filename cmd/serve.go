@@ -155,6 +155,7 @@ func serve(ctx context.Context) error {
 		DefaultTrustCenterDomain: so.Config.Settings.Server.DefaultTrustCenterDomain,
 		CacheRefreshSecret:       so.Config.Settings.Server.TrustCenterCacheRefreshSecret,
 		AllowlistBucket:          so.Config.Settings.Server.TrustCenterAllowlistBucket,
+		AccessEventsQueueID:      so.Config.Settings.Server.TrustCenterAccessEventsQueueID,
 	})
 
 	email.SetDefaultTrustCenterDomain(so.Config.Settings.Server.DefaultTrustCenterDomain)

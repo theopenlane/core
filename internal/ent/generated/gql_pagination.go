@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/99designs/gqlgen/graphql/errcode"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
@@ -38,6 +39,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -669,6 +671,431 @@ func (_m *APIToken) ToEdge(order *APITokenOrder) *APITokenEdge {
 	}
 }
 
+// AccessEventEdge is the edge representation of AccessEvent.
+type AccessEventEdge struct {
+	Node   *AccessEvent `json:"node"`
+	Cursor Cursor       `json:"cursor"`
+}
+
+// AccessEventConnection is the connection containing edges to AccessEvent.
+type AccessEventConnection struct {
+	Edges      []*AccessEventEdge `json:"edges"`
+	PageInfo   PageInfo           `json:"pageInfo"`
+	TotalCount int                `json:"totalCount"`
+}
+
+func (c *AccessEventConnection) build(nodes []*AccessEvent, pager *accesseventPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *AccessEvent
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *AccessEvent {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *AccessEvent {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*AccessEventEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &AccessEventEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// AccessEventPaginateOption enables pagination customization.
+type AccessEventPaginateOption func(*accesseventPager) error
+
+// WithAccessEventOrder configures pagination ordering.
+func WithAccessEventOrder(order []*AccessEventOrder) AccessEventPaginateOption {
+	return func(pager *accesseventPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithAccessEventFilter configures pagination filter.
+func WithAccessEventFilter(filter func(*AccessEventQuery) (*AccessEventQuery, error)) AccessEventPaginateOption {
+	return func(pager *accesseventPager) error {
+		if filter == nil {
+			return errors.New("AccessEventQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type accesseventPager struct {
+	reverse bool
+	order   []*AccessEventOrder
+	filter  func(*AccessEventQuery) (*AccessEventQuery, error)
+}
+
+func newAccessEventPager(opts []AccessEventPaginateOption, reverse bool) (*accesseventPager, error) {
+	pager := &accesseventPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *accesseventPager) applyFilter(query *AccessEventQuery) (*AccessEventQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *accesseventPager) toCursor(_m *AccessEvent) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *accesseventPager) applyCursors(query *AccessEventQuery, after, before *Cursor) (*AccessEventQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultAccessEventOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *accesseventPager) applyOrder(query *AccessEventQuery) *AccessEventQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultAccessEventOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultAccessEventOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *accesseventPager) orderExpr(query *AccessEventQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultAccessEventOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to AccessEvent.
+func (_m *AccessEventQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...AccessEventPaginateOption,
+) (*AccessEventConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newAccessEventPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &AccessEventConnection{Edges: []*AccessEventEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	if limit != 0 {
+		_m.Limit(limit)
+	}
+	nodes, err := _m.All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// AccessEventOrderFieldCreatedAt orders AccessEvent by created_at.
+	AccessEventOrderFieldCreatedAt = &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: accessevent.FieldCreatedAt,
+		toTerm: accessevent.ByCreatedAt,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// AccessEventOrderFieldUpdatedAt orders AccessEvent by updated_at.
+	AccessEventOrderFieldUpdatedAt = &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: accessevent.FieldUpdatedAt,
+		toTerm: accessevent.ByUpdatedAt,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// AccessEventOrderFieldOccurredAt orders AccessEvent by occurred_at.
+	AccessEventOrderFieldOccurredAt = &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.OccurredAt, nil
+		},
+		column: accessevent.FieldOccurredAt,
+		toTerm: accessevent.ByOccurredAt,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.OccurredAt,
+			}
+		},
+	}
+	// AccessEventOrderFieldAction orders AccessEvent by action.
+	AccessEventOrderFieldAction = &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.Action, nil
+		},
+		column: accessevent.FieldAction,
+		toTerm: accessevent.ByAction,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Action,
+			}
+		},
+	}
+	// AccessEventOrderFieldResourceType orders AccessEvent by resource_type.
+	AccessEventOrderFieldResourceType = &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.ResourceType, nil
+		},
+		column: accessevent.FieldResourceType,
+		toTerm: accessevent.ByResourceType,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ResourceType,
+			}
+		},
+	}
+	// AccessEventOrderFieldSubjectEmail orders AccessEvent by subject_email.
+	AccessEventOrderFieldSubjectEmail = &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.SubjectEmail, nil
+		},
+		column: accessevent.FieldSubjectEmail,
+		toTerm: accessevent.BySubjectEmail,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.SubjectEmail,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f AccessEventOrderField) String() string {
+	var str string
+	switch f.column {
+	case AccessEventOrderFieldCreatedAt.column:
+		str = "created_at"
+	case AccessEventOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case AccessEventOrderFieldOccurredAt.column:
+		str = "occurred_at"
+	case AccessEventOrderFieldAction.column:
+		str = "action"
+	case AccessEventOrderFieldResourceType.column:
+		str = "resource_type"
+	case AccessEventOrderFieldSubjectEmail.column:
+		str = "subject_email"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f AccessEventOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *AccessEventOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("AccessEventOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *AccessEventOrderFieldCreatedAt
+	case "updated_at":
+		*f = *AccessEventOrderFieldUpdatedAt
+	case "occurred_at":
+		*f = *AccessEventOrderFieldOccurredAt
+	case "action":
+		*f = *AccessEventOrderFieldAction
+	case "resource_type":
+		*f = *AccessEventOrderFieldResourceType
+	case "subject_email":
+		*f = *AccessEventOrderFieldSubjectEmail
+	default:
+		return fmt.Errorf("%s is not a valid AccessEventOrderField", str)
+	}
+	return nil
+}
+
+// AccessEventOrderField defines the ordering field of AccessEvent.
+type AccessEventOrderField struct {
+	// Value extracts the ordering value from the given AccessEvent.
+	Value    func(*AccessEvent) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) accessevent.OrderOption
+	toCursor func(*AccessEvent) Cursor
+}
+
+// AccessEventOrder defines the ordering of AccessEvent.
+type AccessEventOrder struct {
+	Direction OrderDirection         `json:"direction"`
+	Field     *AccessEventOrderField `json:"field"`
+}
+
+// DefaultAccessEventOrder is the default ordering of AccessEvent.
+var DefaultAccessEventOrder = &AccessEventOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &AccessEventOrderField{
+		Value: func(_m *AccessEvent) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: accessevent.FieldID,
+		toTerm: accessevent.ByID,
+		toCursor: func(_m *AccessEvent) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts AccessEvent into AccessEventEdge.
+func (_m *AccessEvent) ToEdge(order *AccessEventOrder) *AccessEventEdge {
+	if order == nil {
+		order = DefaultAccessEventOrder
+	}
+	return &AccessEventEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
 // AccessGrantEdge is the edge representation of AccessGrant.
 type AccessGrantEdge struct {
 	Node   *AccessGrant `json:"node"`
@@ -973,6 +1400,20 @@ var (
 			}
 		},
 	}
+	// AccessGrantOrderFieldAgency orders AccessGrant by agency.
+	AccessGrantOrderFieldAgency = &AccessGrantOrderField{
+		Value: func(_m *AccessGrant) (ent.Value, error) {
+			return _m.Agency, nil
+		},
+		column: accessgrant.FieldAgency,
+		toTerm: accessgrant.ByAgency,
+		toCursor: func(_m *AccessGrant) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Agency,
+			}
+		},
+	}
 	// AccessGrantOrderFieldStatus orders AccessGrant by status.
 	AccessGrantOrderFieldStatus = &AccessGrantOrderField{
 		Value: func(_m *AccessGrant) (ent.Value, error) {
@@ -1053,6 +1494,8 @@ func (f AccessGrantOrderField) String() string {
 		str = "updated_at"
 	case AccessGrantOrderFieldEmail.column:
 		str = "email"
+	case AccessGrantOrderFieldAgency.column:
+		str = "agency"
 	case AccessGrantOrderFieldStatus.column:
 		str = "status"
 	case AccessGrantOrderFieldGrantedAt.column:
@@ -1081,6 +1524,8 @@ func (f *AccessGrantOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *AccessGrantOrderFieldUpdatedAt
 	case "email":
 		*f = *AccessGrantOrderFieldEmail
+	case "agency":
+		*f = *AccessGrantOrderFieldAgency
 	case "status":
 		*f = *AccessGrantOrderFieldStatus
 	case "granted_at":
@@ -6847,6 +7292,33 @@ var (
 			}
 		},
 	}
+	// ControlOrderFieldRequirementLevel orders Control by requirement_level.
+	ControlOrderFieldRequirementLevel = &ControlOrderField{
+		Value: func(_m *Control) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.RequirementLevel == nil {
+				return nil, nil
+			}
+			return _m.RequirementLevel, nil
+		},
+		column: control.FieldRequirementLevel,
+		toTerm: func(opts ...sql.OrderTermOption) control.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return control.ByRequirementLevel(opts...)
+		},
+		toCursor: func(_m *Control) Cursor {
+			if _m.RequirementLevel == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.RequirementLevel,
+			}
+		},
+	}
 	// ControlOrderFieldRefCode orders Control by ref_code.
 	ControlOrderFieldRefCode = &ControlOrderField{
 		Value: func(_m *Control) (ent.Value, error) {
@@ -6945,6 +7417,8 @@ func (f ControlOrderField) String() string {
 		str = "category"
 	case ControlOrderFieldSubcategory.column:
 		str = "subcategory"
+	case ControlOrderFieldRequirementLevel.column:
+		str = "REQUIREMENT_LEVEL"
 	case ControlOrderFieldRefCode.column:
 		str = "ref_code"
 	case ControlOrderFieldControlOwnerName.column:
@@ -6987,6 +7461,8 @@ func (f *ControlOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *ControlOrderFieldCategory
 	case "subcategory":
 		*f = *ControlOrderFieldSubcategory
+	case "REQUIREMENT_LEVEL":
+		*f = *ControlOrderFieldRequirementLevel
 	case "ref_code":
 		*f = *ControlOrderFieldRefCode
 	case "CONTROL_OWNER_name":
@@ -11771,6 +12247,422 @@ func (_m *EmailTemplate) ToEdge(order *EmailTemplateOrder) *EmailTemplateEdge {
 		order = DefaultEmailTemplateOrder
 	}
 	return &EmailTemplateEdge{
+		Node:   _m,
+		Cursor: order.Field.toCursor(_m),
+	}
+}
+
+// EnrichmentEdge is the edge representation of Enrichment.
+type EnrichmentEdge struct {
+	Node   *Enrichment `json:"node"`
+	Cursor Cursor      `json:"cursor"`
+}
+
+// EnrichmentConnection is the connection containing edges to Enrichment.
+type EnrichmentConnection struct {
+	Edges      []*EnrichmentEdge `json:"edges"`
+	PageInfo   PageInfo          `json:"pageInfo"`
+	TotalCount int               `json:"totalCount"`
+}
+
+func (c *EnrichmentConnection) build(nodes []*Enrichment, pager *enrichmentPager, after *Cursor, first *int, before *Cursor, last *int) {
+	c.PageInfo.HasNextPage = before != nil
+	c.PageInfo.HasPreviousPage = after != nil
+	if first != nil && len(nodes) >= *first+1 {
+		c.PageInfo.HasNextPage = true
+		nodes = nodes[:*first]
+	} else if last != nil && len(nodes) >= *last+1 {
+		c.PageInfo.HasPreviousPage = true
+		nodes = nodes[:*last]
+	}
+	var nodeAt func(int) *Enrichment
+	if last != nil {
+		n := len(nodes) - 1
+		nodeAt = func(i int) *Enrichment {
+			return nodes[n-i]
+		}
+	} else {
+		nodeAt = func(i int) *Enrichment {
+			return nodes[i]
+		}
+	}
+	c.Edges = make([]*EnrichmentEdge, len(nodes))
+	for i := range nodes {
+		node := nodeAt(i)
+		c.Edges[i] = &EnrichmentEdge{
+			Node:   node,
+			Cursor: pager.toCursor(node),
+		}
+	}
+	if l := len(c.Edges); l > 0 {
+		c.PageInfo.StartCursor = &c.Edges[0].Cursor
+		c.PageInfo.EndCursor = &c.Edges[l-1].Cursor
+	}
+	if c.TotalCount == 0 {
+		c.TotalCount = len(nodes)
+	}
+}
+
+// EnrichmentPaginateOption enables pagination customization.
+type EnrichmentPaginateOption func(*enrichmentPager) error
+
+// WithEnrichmentOrder configures pagination ordering.
+func WithEnrichmentOrder(order []*EnrichmentOrder) EnrichmentPaginateOption {
+	return func(pager *enrichmentPager) error {
+		for _, o := range order {
+			if err := o.Direction.Validate(); err != nil {
+				return err
+			}
+		}
+		pager.order = append(pager.order, order...)
+		return nil
+	}
+}
+
+// WithEnrichmentFilter configures pagination filter.
+func WithEnrichmentFilter(filter func(*EnrichmentQuery) (*EnrichmentQuery, error)) EnrichmentPaginateOption {
+	return func(pager *enrichmentPager) error {
+		if filter == nil {
+			return errors.New("EnrichmentQuery filter cannot be nil")
+		}
+		pager.filter = filter
+		return nil
+	}
+}
+
+type enrichmentPager struct {
+	reverse bool
+	order   []*EnrichmentOrder
+	filter  func(*EnrichmentQuery) (*EnrichmentQuery, error)
+}
+
+func newEnrichmentPager(opts []EnrichmentPaginateOption, reverse bool) (*enrichmentPager, error) {
+	pager := &enrichmentPager{reverse: reverse}
+	for _, opt := range opts {
+		if err := opt(pager); err != nil {
+			return nil, err
+		}
+	}
+	for i, o := range pager.order {
+		if i > 0 && o.Field == pager.order[i-1].Field {
+			return nil, fmt.Errorf("duplicate order direction %q", o.Direction)
+		}
+	}
+	return pager, nil
+}
+
+func (p *enrichmentPager) applyFilter(query *EnrichmentQuery) (*EnrichmentQuery, error) {
+	if p.filter != nil {
+		return p.filter(query)
+	}
+	return query, nil
+}
+
+func (p *enrichmentPager) toCursor(_m *Enrichment) Cursor {
+	cs_ := make([]any, 0, len(p.order))
+	for _, o_ := range p.order {
+		cs_ = append(cs_, o_.Field.toCursor(_m).Value)
+	}
+	return Cursor{ID: _m.ID, Value: cs_}
+}
+
+func (p *enrichmentPager) applyCursors(query *EnrichmentQuery, after, before *Cursor) (*EnrichmentQuery, error) {
+	idDirection := entgql.OrderDirectionAsc
+	if p.reverse {
+		idDirection = entgql.OrderDirectionDesc
+	}
+	fields, directions := make([]string, 0, len(p.order)), make([]OrderDirection, 0, len(p.order))
+	for _, o := range p.order {
+		fields = append(fields, o.Field.column)
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		directions = append(directions, direction)
+	}
+	predicates, err := entgql.MultiCursorsPredicate(after, before, &entgql.MultiCursorsOptions{
+		FieldID:     DefaultEnrichmentOrder.Field.column,
+		DirectionID: idDirection,
+		Fields:      fields,
+		Directions:  directions,
+	})
+	if err != nil {
+		return nil, err
+	}
+	for i, predicate := range predicates {
+		query = query.Where(func(s *sql.Selector) {
+			predicate(s)
+			if i < len(fields) {
+				s.Or().Where(sql.IsNull(fields[i]))
+			}
+		})
+	}
+	return query, nil
+}
+
+func (p *enrichmentPager) applyOrder(query *EnrichmentQuery) *EnrichmentQuery {
+	var defaultOrdered bool
+	for _, o := range p.order {
+		direction := o.Direction
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(o.Field.toTerm(direction.OrderTermOption()))
+		if o.Field.column == DefaultEnrichmentOrder.Field.column {
+			defaultOrdered = true
+		}
+		if len(query.ctx.Fields) > 0 {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	if !defaultOrdered {
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		query = query.Order(DefaultEnrichmentOrder.Field.toTerm(direction.OrderTermOption()))
+	}
+	return query
+}
+
+func (p *enrichmentPager) orderExpr(query *EnrichmentQuery) sql.Querier {
+	if len(query.ctx.Fields) > 0 {
+		for _, o := range p.order {
+			query.ctx.AppendFieldOnce(o.Field.column)
+		}
+	}
+	return sql.ExprFunc(func(b *sql.Builder) {
+		for _, o := range p.order {
+			direction := o.Direction
+			if p.reverse {
+				direction = direction.Reverse()
+			}
+			b.Ident(o.Field.column).Pad().WriteString(string(direction))
+			b.Comma()
+		}
+		direction := entgql.OrderDirectionAsc
+		if p.reverse {
+			direction = direction.Reverse()
+		}
+		b.Ident(DefaultEnrichmentOrder.Field.column).Pad().WriteString(string(direction))
+	})
+}
+
+// Paginate executes the query and returns a relay based cursor connection to Enrichment.
+func (_m *EnrichmentQuery) Paginate(
+	ctx context.Context, after *Cursor, first *int,
+	before *Cursor, last *int, opts ...EnrichmentPaginateOption,
+) (*EnrichmentConnection, error) {
+	if err := validateFirstLast(first, last); err != nil {
+		return nil, err
+	}
+	pager, err := newEnrichmentPager(opts, last != nil)
+	if err != nil {
+		return nil, err
+	}
+	if _m, err = pager.applyFilter(_m); err != nil {
+		return nil, err
+	}
+	conn := &EnrichmentConnection{Edges: []*EnrichmentEdge{}}
+	ignoredEdges := !hasCollectedField(ctx, edgesField)
+	if hasCollectedField(ctx, totalCountField) {
+		hasPagination := after != nil || first != nil || before != nil || last != nil
+		if hasPagination || ignoredEdges {
+			c := _m.Clone()
+			c.ctx.Fields = nil
+			if conn.TotalCount, err = c.CountIDs(ctx); err != nil {
+				return nil, err
+			}
+		}
+	}
+	if (first != nil && *first == 0) || (last != nil && *last == 0) {
+		return conn, nil
+	}
+	if _m, err = pager.applyCursors(_m, after, before); err != nil {
+		return nil, err
+	}
+	limit := paginateLimitSingle(first, last)
+	if field := collectedField(ctx, edgesField, nodeField); field != nil {
+		if err := _m.collectField(ctx, limit == 1, graphql.GetOperationContext(ctx), *field, []string{edgesField, nodeField}); err != nil {
+			return nil, err
+		}
+	}
+	_m = pager.applyOrder(_m)
+	var nodes []*Enrichment
+	if limit == 0 {
+		if nodes, err = _m.All(ctx); err != nil {
+			return nil, err
+		}
+	} else {
+		window, offset := limit, 0
+		for len(nodes) < limit {
+			fetchCtx, rawCount := contextx.WithRawCount(ctx)
+			batch, err := _m.clonePage().Limit(window).Offset(offset).All(fetchCtx)
+			if err != nil {
+				return nil, err
+			}
+			nodes = append(nodes, batch...)
+			if rawCount.Value(len(batch)) < window {
+				break
+			}
+			offset += window
+			window *= 2
+		}
+	}
+	conn.build(nodes, pager, after, first, before, last)
+	return conn, nil
+}
+
+var (
+	// EnrichmentOrderFieldCreatedAt orders Enrichment by created_at.
+	EnrichmentOrderFieldCreatedAt = &EnrichmentOrderField{
+		Value: func(_m *Enrichment) (ent.Value, error) {
+			return _m.CreatedAt, nil
+		},
+		column: enrichment.FieldCreatedAt,
+		toTerm: enrichment.ByCreatedAt,
+		toCursor: func(_m *Enrichment) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.CreatedAt,
+			}
+		},
+	}
+	// EnrichmentOrderFieldUpdatedAt orders Enrichment by updated_at.
+	EnrichmentOrderFieldUpdatedAt = &EnrichmentOrderField{
+		Value: func(_m *Enrichment) (ent.Value, error) {
+			return _m.UpdatedAt, nil
+		},
+		column: enrichment.FieldUpdatedAt,
+		toTerm: enrichment.ByUpdatedAt,
+		toCursor: func(_m *Enrichment) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.UpdatedAt,
+			}
+		},
+	}
+	// EnrichmentOrderFieldSource orders Enrichment by source.
+	EnrichmentOrderFieldSource = &EnrichmentOrderField{
+		Value: func(_m *Enrichment) (ent.Value, error) {
+			return _m.Source, nil
+		},
+		column: enrichment.FieldSource,
+		toTerm: enrichment.BySource,
+		toCursor: func(_m *Enrichment) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.Source,
+			}
+		},
+	}
+	// EnrichmentOrderFieldObservedAt orders Enrichment by observed_at.
+	EnrichmentOrderFieldObservedAt = &EnrichmentOrderField{
+		Value: func(_m *Enrichment) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.ObservedAt == nil {
+				return nil, nil
+			}
+			return _m.ObservedAt, nil
+		},
+		column: enrichment.FieldObservedAt,
+		toTerm: func(opts ...sql.OrderTermOption) enrichment.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return enrichment.ByObservedAt(opts...)
+		},
+		toCursor: func(_m *Enrichment) Cursor {
+			if _m.ObservedAt == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.ObservedAt,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f EnrichmentOrderField) String() string {
+	var str string
+	switch f.column {
+	case EnrichmentOrderFieldCreatedAt.column:
+		str = "created_at"
+	case EnrichmentOrderFieldUpdatedAt.column:
+		str = "updated_at"
+	case EnrichmentOrderFieldSource.column:
+		str = "source"
+	case EnrichmentOrderFieldObservedAt.column:
+		str = "observed_at"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f EnrichmentOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *EnrichmentOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("EnrichmentOrderField %T must be a string", v)
+	}
+	switch str {
+	case "created_at":
+		*f = *EnrichmentOrderFieldCreatedAt
+	case "updated_at":
+		*f = *EnrichmentOrderFieldUpdatedAt
+	case "source":
+		*f = *EnrichmentOrderFieldSource
+	case "observed_at":
+		*f = *EnrichmentOrderFieldObservedAt
+	default:
+		return fmt.Errorf("%s is not a valid EnrichmentOrderField", str)
+	}
+	return nil
+}
+
+// EnrichmentOrderField defines the ordering field of Enrichment.
+type EnrichmentOrderField struct {
+	// Value extracts the ordering value from the given Enrichment.
+	Value    func(*Enrichment) (ent.Value, error)
+	column   string // field or computed.
+	toTerm   func(...sql.OrderTermOption) enrichment.OrderOption
+	toCursor func(*Enrichment) Cursor
+}
+
+// EnrichmentOrder defines the ordering of Enrichment.
+type EnrichmentOrder struct {
+	Direction OrderDirection        `json:"direction"`
+	Field     *EnrichmentOrderField `json:"field"`
+}
+
+// DefaultEnrichmentOrder is the default ordering of Enrichment.
+var DefaultEnrichmentOrder = &EnrichmentOrder{
+	Direction: entgql.OrderDirectionAsc,
+	Field: &EnrichmentOrderField{
+		Value: func(_m *Enrichment) (ent.Value, error) {
+			return _m.ID, nil
+		},
+		column: enrichment.FieldID,
+		toTerm: enrichment.ByID,
+		toCursor: func(_m *Enrichment) Cursor {
+			return Cursor{ID: _m.ID}
+		},
+	},
+}
+
+// ToEdge converts Enrichment into EnrichmentEdge.
+func (_m *Enrichment) ToEdge(order *EnrichmentOrder) *EnrichmentEdge {
+	if order == nil {
+		order = DefaultEnrichmentOrder
+	}
+	return &EnrichmentEdge{
 		Node:   _m,
 		Cursor: order.Field.toCursor(_m),
 	}
@@ -32940,6 +33832,33 @@ var (
 			}
 		},
 	}
+	// SubcontrolOrderFieldRequirementLevel orders Subcontrol by requirement_level.
+	SubcontrolOrderFieldRequirementLevel = &SubcontrolOrderField{
+		Value: func(_m *Subcontrol) (ent.Value, error) {
+			// allow for nil values for fields
+			if _m.RequirementLevel == nil {
+				return nil, nil
+			}
+			return _m.RequirementLevel, nil
+		},
+		column: subcontrol.FieldRequirementLevel,
+		toTerm: func(opts ...sql.OrderTermOption) subcontrol.OrderOption {
+			opts = append(opts, sql.OrderNullsLast())
+			return subcontrol.ByRequirementLevel(opts...)
+		},
+		toCursor: func(_m *Subcontrol) Cursor {
+			if _m.RequirementLevel == nil {
+				return Cursor{
+					ID:    _m.ID,
+					Value: nil, // handle nil values for fields
+				}
+			}
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.RequirementLevel,
+			}
+		},
+	}
 	// SubcontrolOrderFieldRefCode orders Subcontrol by ref_code.
 	SubcontrolOrderFieldRefCode = &SubcontrolOrderField{
 		Value: func(_m *Subcontrol) (ent.Value, error) {
@@ -33038,6 +33957,8 @@ func (f SubcontrolOrderField) String() string {
 		str = "category"
 	case SubcontrolOrderFieldSubcategory.column:
 		str = "subcategory"
+	case SubcontrolOrderFieldRequirementLevel.column:
+		str = "REQUIREMENT_LEVEL"
 	case SubcontrolOrderFieldRefCode.column:
 		str = "ref_code"
 	case SubcontrolOrderFieldControlOwnerName.column:
@@ -33080,6 +34001,8 @@ func (f *SubcontrolOrderField) UnmarshalGQL(v interface{}) error {
 		*f = *SubcontrolOrderFieldCategory
 	case "subcategory":
 		*f = *SubcontrolOrderFieldSubcategory
+	case "REQUIREMENT_LEVEL":
+		*f = *SubcontrolOrderFieldRequirementLevel
 	case "ref_code":
 		*f = *SubcontrolOrderFieldRefCode
 	case "CONTROL_OWNER_name":
@@ -44471,6 +45394,26 @@ func (_q *APITokenQuery) clonePage() *APITokenQuery {
 }
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *AccessEventQuery) clonePage() *AccessEventQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withIntegrationRuns = _q.withIntegrationRuns.clonePage()
+	if _q.withNamedIntegrationRuns != nil {
+		c.withNamedIntegrationRuns = make(map[string]*IntegrationRunQuery, len(_q.withNamedIntegrationRuns))
+		for name, q := range _q.withNamedIntegrationRuns {
+			c.withNamedIntegrationRuns[name] = q.clonePage()
+		}
+	}
+	c.withOwner = _q.withOwner.clonePage()
+	c.withTrustCenter = _q.withTrustCenter.clonePage()
+	c.withAccessGrant = _q.withAccessGrant.clonePage()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
 func (_q *AccessGrantQuery) clonePage() *AccessGrantQuery {
 	if _q == nil {
 		return nil
@@ -44483,6 +45426,20 @@ func (_q *AccessGrantQuery) clonePage() *AccessGrantQuery {
 		c.withNamedTrustCenterDocs = make(map[string]*TrustCenterDocQuery, len(_q.withNamedTrustCenterDocs))
 		for name, q := range _q.withNamedTrustCenterDocs {
 			c.withNamedTrustCenterDocs[name] = q.clonePage()
+		}
+	}
+	c.withAccessEvents = _q.withAccessEvents.clonePage()
+	if _q.withNamedAccessEvents != nil {
+		c.withNamedAccessEvents = make(map[string]*AccessEventQuery, len(_q.withNamedAccessEvents))
+		for name, q := range _q.withNamedAccessEvents {
+			c.withNamedAccessEvents[name] = q.clonePage()
+		}
+	}
+	c.withOauthTokens = _q.withOauthTokens.clonePage()
+	if _q.withNamedOauthTokens != nil {
+		c.withNamedOauthTokens = make(map[string]*OauthTokenQuery, len(_q.withNamedOauthTokens))
+		for name, q := range _q.withNamedOauthTokens {
+			c.withNamedOauthTokens[name] = q.clonePage()
 		}
 	}
 	c.withGrantedByUser = _q.withGrantedByUser.clonePage()
@@ -45976,6 +46933,18 @@ func (_q *EmailVerificationTokenQuery) clonePage() *EmailVerificationTokenQuery 
 }
 
 // clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
+func (_q *EnrichmentQuery) clonePage() *EnrichmentQuery {
+	if _q == nil {
+		return nil
+	}
+	c := _q.Clone()
+	c.withOwner = _q.withOwner.clonePage()
+	c.withEntity = _q.withEntity.clonePage()
+	c.loadTotal = _q.loadTotal
+	return c
+}
+
+// clonePage clones the query for a pagination batch, keeping the eager loads collected from the request at every depth
 func (_q *EntityQuery) clonePage() *EntityQuery {
 	if _q == nil {
 		return nil
@@ -46091,6 +47060,13 @@ func (_q *EntityQuery) clonePage() *EntityQuery {
 		c.withNamedVendorRiskScores = make(map[string]*VendorRiskScoreQuery, len(_q.withNamedVendorRiskScores))
 		for name, q := range _q.withNamedVendorRiskScores {
 			c.withNamedVendorRiskScores[name] = q.clonePage()
+		}
+	}
+	c.withEnrichments = _q.withEnrichments.clonePage()
+	if _q.withNamedEnrichments != nil {
+		c.withNamedEnrichments = make(map[string]*EnrichmentQuery, len(_q.withNamedEnrichments))
+		for name, q := range _q.withNamedEnrichments {
+			c.withNamedEnrichments[name] = q.clonePage()
 		}
 	}
 	c.withIntegrations = _q.withIntegrations.clonePage()
@@ -48221,6 +49197,7 @@ func (_q *OauthTokenQuery) clonePage() *OauthTokenQuery {
 	}
 	c := _q.Clone()
 	c.withOauthGrant = _q.withOauthGrant.clonePage()
+	c.withAccessGrant = _q.withAccessGrant.clonePage()
 	c.loadTotal = _q.loadTotal
 	return c
 }
@@ -48523,6 +49500,13 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 		c.withNamedEmailTemplateCreators = make(map[string]*GroupQuery, len(_q.withNamedEmailTemplateCreators))
 		for name, q := range _q.withNamedEmailTemplateCreators {
 			c.withNamedEmailTemplateCreators[name] = q.clonePage()
+		}
+	}
+	c.withEnrichmentCreators = _q.withEnrichmentCreators.clonePage()
+	if _q.withNamedEnrichmentCreators != nil {
+		c.withNamedEnrichmentCreators = make(map[string]*GroupQuery, len(_q.withNamedEnrichmentCreators))
+		for name, q := range _q.withNamedEnrichmentCreators {
+			c.withNamedEnrichmentCreators[name] = q.clonePage()
 		}
 	}
 	c.withEntityCreators = _q.withEntityCreators.clonePage()
@@ -49549,6 +50533,20 @@ func (_q *OrganizationQuery) clonePage() *OrganizationQuery {
 		c.withNamedAccessGrants = make(map[string]*AccessGrantQuery, len(_q.withNamedAccessGrants))
 		for name, q := range _q.withNamedAccessGrants {
 			c.withNamedAccessGrants[name] = q.clonePage()
+		}
+	}
+	c.withEnrichments = _q.withEnrichments.clonePage()
+	if _q.withNamedEnrichments != nil {
+		c.withNamedEnrichments = make(map[string]*EnrichmentQuery, len(_q.withNamedEnrichments))
+		for name, q := range _q.withNamedEnrichments {
+			c.withNamedEnrichments[name] = q.clonePage()
+		}
+	}
+	c.withAccessEvents = _q.withAccessEvents.clonePage()
+	if _q.withNamedAccessEvents != nil {
+		c.withNamedAccessEvents = make(map[string]*AccessEventQuery, len(_q.withNamedAccessEvents))
+		for name, q := range _q.withNamedAccessEvents {
+			c.withNamedAccessEvents[name] = q.clonePage()
 		}
 	}
 	c.withMembers = _q.withMembers.clonePage()
@@ -51589,6 +52587,13 @@ func (_q *TrustCenterQuery) clonePage() *TrustCenterQuery {
 		c.withNamedCampaigns = make(map[string]*CampaignQuery, len(_q.withNamedCampaigns))
 		for name, q := range _q.withNamedCampaigns {
 			c.withNamedCampaigns[name] = q.clonePage()
+		}
+	}
+	c.withAccessEvents = _q.withAccessEvents.clonePage()
+	if _q.withNamedAccessEvents != nil {
+		c.withNamedAccessEvents = make(map[string]*AccessEventQuery, len(_q.withNamedAccessEvents))
+		for name, q := range _q.withNamedAccessEvents {
+			c.withNamedAccessEvents[name] = q.clonePage()
 		}
 	}
 	c.loadTotal = _q.loadTotal

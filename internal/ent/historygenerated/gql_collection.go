@@ -26,6 +26,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -342,6 +343,16 @@ func (_q *AccessGrantHistoryQuery) collectField(ctx context.Context, oneNode boo
 			if _, ok := fieldSeen[accessgranthistory.FieldCompanyName]; !ok {
 				selectedFields = append(selectedFields, accessgranthistory.FieldCompanyName)
 				fieldSeen[accessgranthistory.FieldCompanyName] = struct{}{}
+			}
+		case "agency":
+			if _, ok := fieldSeen[accessgranthistory.FieldAgency]; !ok {
+				selectedFields = append(selectedFields, accessgranthistory.FieldAgency)
+				fieldSeen[accessgranthistory.FieldAgency] = struct{}{}
+			}
+		case "subAgency":
+			if _, ok := fieldSeen[accessgranthistory.FieldSubAgency]; !ok {
+				selectedFields = append(selectedFields, accessgranthistory.FieldSubAgency)
+				fieldSeen[accessgranthistory.FieldSubAgency] = struct{}{}
 			}
 		case "status":
 			if _, ok := fieldSeen[accessgranthistory.FieldStatus]; !ok {
@@ -2844,6 +2855,36 @@ func (_q *ControlHistoryQuery) collectField(ctx context.Context, oneNode bool, o
 				selectedFields = append(selectedFields, controlhistory.FieldEvidenceRequests)
 				fieldSeen[controlhistory.FieldEvidenceRequests] = struct{}{}
 			}
+		case "requirementLevel":
+			if _, ok := fieldSeen[controlhistory.FieldRequirementLevel]; !ok {
+				selectedFields = append(selectedFields, controlhistory.FieldRequirementLevel)
+				fieldSeen[controlhistory.FieldRequirementLevel] = struct{}{}
+			}
+		case "affectedParties":
+			if _, ok := fieldSeen[controlhistory.FieldAffectedParties]; !ok {
+				selectedFields = append(selectedFields, controlhistory.FieldAffectedParties)
+				fieldSeen[controlhistory.FieldAffectedParties] = struct{}{}
+			}
+		case "applicableClasses":
+			if _, ok := fieldSeen[controlhistory.FieldApplicableClasses]; !ok {
+				selectedFields = append(selectedFields, controlhistory.FieldApplicableClasses)
+				fieldSeen[controlhistory.FieldApplicableClasses] = struct{}{}
+			}
+		case "requiredClasses":
+			if _, ok := fieldSeen[controlhistory.FieldRequiredClasses]; !ok {
+				selectedFields = append(selectedFields, controlhistory.FieldRequiredClasses)
+				fieldSeen[controlhistory.FieldRequiredClasses] = struct{}{}
+			}
+		case "classRequirements":
+			if _, ok := fieldSeen[controlhistory.FieldClassRequirements]; !ok {
+				selectedFields = append(selectedFields, controlhistory.FieldClassRequirements)
+				fieldSeen[controlhistory.FieldClassRequirements] = struct{}{}
+			}
+		case "requirementDetails":
+			if _, ok := fieldSeen[controlhistory.FieldRequirementDetails]; !ok {
+				selectedFields = append(selectedFields, controlhistory.FieldRequirementDetails)
+				fieldSeen[controlhistory.FieldRequirementDetails] = struct{}{}
+			}
 		case "controlOwnerID":
 			if _, ok := fieldSeen[controlhistory.FieldControlOwnerID]; !ok {
 				selectedFields = append(selectedFields, controlhistory.FieldControlOwnerID)
@@ -3172,6 +3213,11 @@ func (_q *ControlImplementationHistoryQuery) collectField(ctx context.Context, o
 			if _, ok := fieldSeen[controlimplementationhistory.FieldStatus]; !ok {
 				selectedFields = append(selectedFields, controlimplementationhistory.FieldStatus)
 				fieldSeen[controlimplementationhistory.FieldStatus] = struct{}{}
+			}
+		case "statementType":
+			if _, ok := fieldSeen[controlimplementationhistory.FieldStatementType]; !ok {
+				selectedFields = append(selectedFields, controlimplementationhistory.FieldStatementType)
+				fieldSeen[controlimplementationhistory.FieldStatementType] = struct{}{}
 			}
 		case "implementationDate":
 			if _, ok := fieldSeen[controlimplementationhistory.FieldImplementationDate]; !ok {
@@ -4232,6 +4278,205 @@ func newEmailTemplateHistoryPaginateArgs(rv map[string]any) *emailtemplatehistor
 }
 
 // CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
+func (_q *EnrichmentHistoryQuery) CollectFields(ctx context.Context, satisfies ...string) (*EnrichmentHistoryQuery, error) {
+	fc := graphql.GetFieldContext(ctx)
+	if fc == nil {
+		return _q, nil
+	}
+	if err := _q.collectField(ctx, false, graphql.GetOperationContext(ctx), fc.Field, nil, satisfies...); err != nil {
+		return nil, err
+	}
+	return _q, nil
+}
+
+func (_q *EnrichmentHistoryQuery) collectField(ctx context.Context, oneNode bool, opCtx *graphql.OperationContext, collected graphql.CollectedField, path []string, satisfies ...string) error {
+	path = append([]string(nil), path...)
+	var (
+		unknownSeen    bool
+		fieldSeen      = make(map[string]struct{}, len(enrichmenthistory.Columns))
+		selectedFields = []string{enrichmenthistory.FieldID}
+	)
+	for _, field := range graphql.CollectFields(opCtx, collected.Selections, satisfies) {
+		switch field.Name {
+		case "historyTime":
+			if _, ok := fieldSeen[enrichmenthistory.FieldHistoryTime]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldHistoryTime)
+				fieldSeen[enrichmenthistory.FieldHistoryTime] = struct{}{}
+			}
+		case "ref":
+			if _, ok := fieldSeen[enrichmenthistory.FieldRef]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldRef)
+				fieldSeen[enrichmenthistory.FieldRef] = struct{}{}
+			}
+		case "operation":
+			if _, ok := fieldSeen[enrichmenthistory.FieldOperation]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldOperation)
+				fieldSeen[enrichmenthistory.FieldOperation] = struct{}{}
+			}
+		case "createdAt":
+			if _, ok := fieldSeen[enrichmenthistory.FieldCreatedAt]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldCreatedAt)
+				fieldSeen[enrichmenthistory.FieldCreatedAt] = struct{}{}
+			}
+		case "updatedAt":
+			if _, ok := fieldSeen[enrichmenthistory.FieldUpdatedAt]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldUpdatedAt)
+				fieldSeen[enrichmenthistory.FieldUpdatedAt] = struct{}{}
+			}
+		case "createdBy":
+			if _, ok := fieldSeen[enrichmenthistory.FieldCreatedBy]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldCreatedBy)
+				fieldSeen[enrichmenthistory.FieldCreatedBy] = struct{}{}
+			}
+		case "updatedBy":
+			if _, ok := fieldSeen[enrichmenthistory.FieldUpdatedBy]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldUpdatedBy)
+				fieldSeen[enrichmenthistory.FieldUpdatedBy] = struct{}{}
+			}
+		case "updatedByImpersonator":
+			if _, ok := fieldSeen[enrichmenthistory.FieldUpdatedByImpersonator]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldUpdatedByImpersonator)
+				fieldSeen[enrichmenthistory.FieldUpdatedByImpersonator] = struct{}{}
+			}
+		case "tags":
+			if _, ok := fieldSeen[enrichmenthistory.FieldTags]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldTags)
+				fieldSeen[enrichmenthistory.FieldTags] = struct{}{}
+			}
+		case "ownerID":
+			if _, ok := fieldSeen[enrichmenthistory.FieldOwnerID]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldOwnerID)
+				fieldSeen[enrichmenthistory.FieldOwnerID] = struct{}{}
+			}
+		case "source":
+			if _, ok := fieldSeen[enrichmenthistory.FieldSource]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldSource)
+				fieldSeen[enrichmenthistory.FieldSource] = struct{}{}
+			}
+		case "sourceURL":
+			if _, ok := fieldSeen[enrichmenthistory.FieldSourceURL]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldSourceURL)
+				fieldSeen[enrichmenthistory.FieldSourceURL] = struct{}{}
+			}
+		case "observedAt":
+			if _, ok := fieldSeen[enrichmenthistory.FieldObservedAt]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldObservedAt)
+				fieldSeen[enrichmenthistory.FieldObservedAt] = struct{}{}
+			}
+		case "entityID":
+			if _, ok := fieldSeen[enrichmenthistory.FieldEntityID]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldEntityID)
+				fieldSeen[enrichmenthistory.FieldEntityID] = struct{}{}
+			}
+		case "company":
+			if _, ok := fieldSeen[enrichmenthistory.FieldCompany]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldCompany)
+				fieldSeen[enrichmenthistory.FieldCompany] = struct{}{}
+			}
+		case "contract":
+			if _, ok := fieldSeen[enrichmenthistory.FieldContract]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldContract)
+				fieldSeen[enrichmenthistory.FieldContract] = struct{}{}
+			}
+		case "security":
+			if _, ok := fieldSeen[enrichmenthistory.FieldSecurity]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldSecurity)
+				fieldSeen[enrichmenthistory.FieldSecurity] = struct{}{}
+			}
+		case "contacts":
+			if _, ok := fieldSeen[enrichmenthistory.FieldContacts]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldContacts)
+				fieldSeen[enrichmenthistory.FieldContacts] = struct{}{}
+			}
+		case "products":
+			if _, ok := fieldSeen[enrichmenthistory.FieldProducts]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldProducts)
+				fieldSeen[enrichmenthistory.FieldProducts] = struct{}{}
+			}
+		case "compliance":
+			if _, ok := fieldSeen[enrichmenthistory.FieldCompliance]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldCompliance)
+				fieldSeen[enrichmenthistory.FieldCompliance] = struct{}{}
+			}
+		case "documents":
+			if _, ok := fieldSeen[enrichmenthistory.FieldDocuments]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldDocuments)
+				fieldSeen[enrichmenthistory.FieldDocuments] = struct{}{}
+			}
+		case "links":
+			if _, ok := fieldSeen[enrichmenthistory.FieldLinks]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldLinks)
+				fieldSeen[enrichmenthistory.FieldLinks] = struct{}{}
+			}
+		case "dependencies":
+			if _, ok := fieldSeen[enrichmenthistory.FieldDependencies]; !ok {
+				selectedFields = append(selectedFields, enrichmenthistory.FieldDependencies)
+				fieldSeen[enrichmenthistory.FieldDependencies] = struct{}{}
+			}
+		case "id":
+		case "__typename":
+		default:
+			unknownSeen = true
+		}
+	}
+	if !unknownSeen {
+		_q.Select(selectedFields...)
+	}
+	return nil
+}
+
+type enrichmenthistoryPaginateArgs struct {
+	first, last   *int
+	after, before *Cursor
+	opts          []EnrichmentHistoryPaginateOption
+}
+
+func newEnrichmentHistoryPaginateArgs(rv map[string]any) *enrichmenthistoryPaginateArgs {
+	args := &enrichmenthistoryPaginateArgs{}
+	if rv == nil {
+		return args
+	}
+	if v := rv[firstField]; v != nil {
+		args.first = v.(*int)
+	}
+	if v := rv[lastField]; v != nil {
+		args.last = v.(*int)
+	}
+	if v := rv[afterField]; v != nil {
+		args.after = v.(*Cursor)
+	}
+	if v := rv[beforeField]; v != nil {
+		args.before = v.(*Cursor)
+	}
+	if v, ok := rv[orderByField]; ok {
+		switch v := v.(type) {
+		case map[string]any:
+			var (
+				err1, err2 error
+				order      = &EnrichmentHistoryOrder{Field: &EnrichmentHistoryOrderField{}, Direction: entgql.OrderDirectionAsc}
+			)
+			if d, ok := v[directionField]; ok {
+				err1 = order.Direction.UnmarshalGQL(d)
+			}
+			if f, ok := v[fieldField]; ok {
+				err2 = order.Field.UnmarshalGQL(f)
+			}
+			if err1 == nil && err2 == nil {
+				args.opts = append(args.opts, WithEnrichmentHistoryOrder(order))
+			}
+		case *EnrichmentHistoryOrder:
+			if v != nil {
+				args.opts = append(args.opts, WithEnrichmentHistoryOrder(v))
+			}
+		}
+	}
+	if v, ok := rv[whereField].(*EnrichmentHistoryWhereInput); ok {
+		args.opts = append(args.opts, WithEnrichmentHistoryFilter(v.Filter))
+	}
+	return args
+}
+
+// CollectFields tells the query-builder to eagerly load connected nodes by resolver context.
 func (_q *EntityHistoryQuery) CollectFields(ctx context.Context, satisfies ...string) (*EntityHistoryQuery, error) {
 	fc := graphql.GetFieldContext(ctx)
 	if fc == nil {
@@ -5039,6 +5284,16 @@ func (_q *EvidenceHistoryQuery) collectField(ctx context.Context, oneNode bool, 
 			if _, ok := fieldSeen[evidencehistory.FieldCollectionProcedure]; !ok {
 				selectedFields = append(selectedFields, evidencehistory.FieldCollectionProcedure)
 				fieldSeen[evidencehistory.FieldCollectionProcedure] = struct{}{}
+			}
+		case "evidenceType":
+			if _, ok := fieldSeen[evidencehistory.FieldEvidenceType]; !ok {
+				selectedFields = append(selectedFields, evidencehistory.FieldEvidenceType)
+				fieldSeen[evidencehistory.FieldEvidenceType] = struct{}{}
+			}
+		case "contentText":
+			if _, ok := fieldSeen[evidencehistory.FieldContentText]; !ok {
+				selectedFields = append(selectedFields, evidencehistory.FieldContentText)
+				fieldSeen[evidencehistory.FieldContentText] = struct{}{}
 			}
 		case "creationDate":
 			if _, ok := fieldSeen[evidencehistory.FieldCreationDate]; !ok {
@@ -8066,6 +8321,26 @@ func (_q *NoteHistoryQuery) collectField(ctx context.Context, oneNode bool, opCt
 			if _, ok := fieldSeen[notehistory.FieldNotifySubscribers]; !ok {
 				selectedFields = append(selectedFields, notehistory.FieldNotifySubscribers)
 				fieldSeen[notehistory.FieldNotifySubscribers] = struct{}{}
+			}
+		case "updateType":
+			if _, ok := fieldSeen[notehistory.FieldUpdateType]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldUpdateType)
+				fieldSeen[notehistory.FieldUpdateType] = struct{}{}
+			}
+		case "displayDate":
+			if _, ok := fieldSeen[notehistory.FieldDisplayDate]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldDisplayDate)
+				fieldSeen[notehistory.FieldDisplayDate] = struct{}{}
+			}
+		case "isPublic":
+			if _, ok := fieldSeen[notehistory.FieldIsPublic]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldIsPublic)
+				fieldSeen[notehistory.FieldIsPublic] = struct{}{}
+			}
+		case "changeNotice":
+			if _, ok := fieldSeen[notehistory.FieldChangeNotice]; !ok {
+				selectedFields = append(selectedFields, notehistory.FieldChangeNotice)
+				fieldSeen[notehistory.FieldChangeNotice] = struct{}{}
 			}
 		case "notifiedAt":
 			if _, ok := fieldSeen[notehistory.FieldNotifiedAt]; !ok {
@@ -12280,6 +12555,11 @@ func (_q *StandardHistoryQuery) collectField(ctx context.Context, oneNode bool, 
 				selectedFields = append(selectedFields, standardhistory.FieldVersion)
 				fieldSeen[standardhistory.FieldVersion] = struct{}{}
 			}
+		case "definitions":
+			if _, ok := fieldSeen[standardhistory.FieldDefinitions]; !ok {
+				selectedFields = append(selectedFields, standardhistory.FieldDefinitions)
+				fieldSeen[standardhistory.FieldDefinitions] = struct{}{}
+			}
 		case "logoFileID":
 			if _, ok := fieldSeen[standardhistory.FieldLogoFileID]; !ok {
 				selectedFields = append(selectedFields, standardhistory.FieldLogoFileID)
@@ -12588,6 +12868,36 @@ func (_q *SubcontrolHistoryQuery) collectField(ctx context.Context, oneNode bool
 			if _, ok := fieldSeen[subcontrolhistory.FieldEvidenceRequests]; !ok {
 				selectedFields = append(selectedFields, subcontrolhistory.FieldEvidenceRequests)
 				fieldSeen[subcontrolhistory.FieldEvidenceRequests] = struct{}{}
+			}
+		case "requirementLevel":
+			if _, ok := fieldSeen[subcontrolhistory.FieldRequirementLevel]; !ok {
+				selectedFields = append(selectedFields, subcontrolhistory.FieldRequirementLevel)
+				fieldSeen[subcontrolhistory.FieldRequirementLevel] = struct{}{}
+			}
+		case "affectedParties":
+			if _, ok := fieldSeen[subcontrolhistory.FieldAffectedParties]; !ok {
+				selectedFields = append(selectedFields, subcontrolhistory.FieldAffectedParties)
+				fieldSeen[subcontrolhistory.FieldAffectedParties] = struct{}{}
+			}
+		case "applicableClasses":
+			if _, ok := fieldSeen[subcontrolhistory.FieldApplicableClasses]; !ok {
+				selectedFields = append(selectedFields, subcontrolhistory.FieldApplicableClasses)
+				fieldSeen[subcontrolhistory.FieldApplicableClasses] = struct{}{}
+			}
+		case "requiredClasses":
+			if _, ok := fieldSeen[subcontrolhistory.FieldRequiredClasses]; !ok {
+				selectedFields = append(selectedFields, subcontrolhistory.FieldRequiredClasses)
+				fieldSeen[subcontrolhistory.FieldRequiredClasses] = struct{}{}
+			}
+		case "classRequirements":
+			if _, ok := fieldSeen[subcontrolhistory.FieldClassRequirements]; !ok {
+				selectedFields = append(selectedFields, subcontrolhistory.FieldClassRequirements)
+				fieldSeen[subcontrolhistory.FieldClassRequirements] = struct{}{}
+			}
+		case "requirementDetails":
+			if _, ok := fieldSeen[subcontrolhistory.FieldRequirementDetails]; !ok {
+				selectedFields = append(selectedFields, subcontrolhistory.FieldRequirementDetails)
+				fieldSeen[subcontrolhistory.FieldRequirementDetails] = struct{}{}
 			}
 		case "controlOwnerID":
 			if _, ok := fieldSeen[subcontrolhistory.FieldControlOwnerID]; !ok {
@@ -13031,6 +13341,11 @@ func (_q *SystemDetailHistoryQuery) collectField(ctx context.Context, oneNode bo
 			if _, ok := fieldSeen[systemdetailhistory.FieldRevisionHistory]; !ok {
 				selectedFields = append(selectedFields, systemdetailhistory.FieldRevisionHistory)
 				fieldSeen[systemdetailhistory.FieldRevisionHistory] = struct{}{}
+			}
+		case "portsAndProtocols":
+			if _, ok := fieldSeen[systemdetailhistory.FieldPortsAndProtocols]; !ok {
+				selectedFields = append(selectedFields, systemdetailhistory.FieldPortsAndProtocols)
+				fieldSeen[systemdetailhistory.FieldPortsAndProtocols] = struct{}{}
 			}
 		case "oscalMetadataJSON":
 			if _, ok := fieldSeen[systemdetailhistory.FieldOscalMetadataJSON]; !ok {
@@ -13719,6 +14034,11 @@ func (_q *TrustCenterComplianceHistoryQuery) collectField(ctx context.Context, o
 				selectedFields = append(selectedFields, trustcentercompliancehistory.FieldTrustCenterID)
 				fieldSeen[trustcentercompliancehistory.FieldTrustCenterID] = struct{}{}
 			}
+		case "dateAttained":
+			if _, ok := fieldSeen[trustcentercompliancehistory.FieldDateAttained]; !ok {
+				selectedFields = append(selectedFields, trustcentercompliancehistory.FieldDateAttained)
+				fieldSeen[trustcentercompliancehistory.FieldDateAttained] = struct{}{}
+			}
 		case "id":
 		case "__typename":
 		default:
@@ -13907,6 +14227,11 @@ func (_q *TrustCenterDocHistoryQuery) collectField(ctx context.Context, oneNode 
 			if _, ok := fieldSeen[trustcenterdochistory.FieldStandardID]; !ok {
 				selectedFields = append(selectedFields, trustcenterdochistory.FieldStandardID)
 				fieldSeen[trustcenterdochistory.FieldStandardID] = struct{}{}
+			}
+		case "lastUpdated":
+			if _, ok := fieldSeen[trustcenterdochistory.FieldLastUpdated]; !ok {
+				selectedFields = append(selectedFields, trustcenterdochistory.FieldLastUpdated)
+				fieldSeen[trustcenterdochistory.FieldLastUpdated] = struct{}{}
 			}
 		case "id":
 		case "__typename":
@@ -14738,6 +15063,11 @@ func (_q *TrustCenterSettingHistoryQuery) collectField(ctx context.Context, oneN
 				selectedFields = append(selectedFields, trustcentersettinghistory.FieldOverview)
 				fieldSeen[trustcentersettinghistory.FieldOverview] = struct{}{}
 			}
+		case "overviewRichTextEnabled":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldOverviewRichTextEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldOverviewRichTextEnabled)
+				fieldSeen[trustcentersettinghistory.FieldOverviewRichTextEnabled] = struct{}{}
+			}
 		case "logoRemoteURL":
 			if _, ok := fieldSeen[trustcentersettinghistory.FieldLogoRemoteURL]; !ok {
 				selectedFields = append(selectedFields, trustcentersettinghistory.FieldLogoRemoteURL)
@@ -14877,6 +15207,76 @@ func (_q *TrustCenterSettingHistoryQuery) collectField(ctx context.Context, oneN
 			if _, ok := fieldSeen[trustcentersettinghistory.FieldAutoApprovalRules]; !ok {
 				selectedFields = append(selectedFields, trustcentersettinghistory.FieldAutoApprovalRules)
 				fieldSeen[trustcentersettinghistory.FieldAutoApprovalRules] = struct{}{}
+			}
+		case "productURL":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldProductURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldProductURL)
+				fieldSeen[trustcentersettinghistory.FieldProductURL] = struct{}{}
+			}
+		case "secureConfigurationURL":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldSecureConfigurationURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldSecureConfigurationURL)
+				fieldSeen[trustcentersettinghistory.FieldSecureConfigurationURL] = struct{}{}
+			}
+		case "programmaticAccessURL":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldProgrammaticAccessURL]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldProgrammaticAccessURL)
+				fieldSeen[trustcentersettinghistory.FieldProgrammaticAccessURL] = struct{}{}
+			}
+		case "contacts":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldContacts]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldContacts)
+				fieldSeen[trustcentersettinghistory.FieldContacts] = struct{}{}
+			}
+		case "serviceOverview":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldServiceOverview]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldServiceOverview)
+				fieldSeen[trustcentersettinghistory.FieldServiceOverview] = struct{}{}
+			}
+		case "serviceModel":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldServiceModel]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldServiceModel)
+				fieldSeen[trustcentersettinghistory.FieldServiceModel] = struct{}{}
+			}
+		case "deploymentModel":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldDeploymentModel]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldDeploymentModel)
+				fieldSeen[trustcentersettinghistory.FieldDeploymentModel] = struct{}{}
+			}
+		case "businessCategory":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldBusinessCategory]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldBusinessCategory)
+				fieldSeen[trustcentersettinghistory.FieldBusinessCategory] = struct{}{}
+			}
+		case "certificationType":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldCertificationType]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldCertificationType)
+				fieldSeen[trustcentersettinghistory.FieldCertificationType] = struct{}{}
+			}
+		case "certificationPath":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldCertificationPath]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldCertificationPath)
+				fieldSeen[trustcentersettinghistory.FieldCertificationPath] = struct{}{}
+			}
+		case "certificationClass":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldCertificationClass]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldCertificationClass)
+				fieldSeen[trustcentersettinghistory.FieldCertificationClass] = struct{}{}
+			}
+		case "services":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldServices]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldServices)
+				fieldSeen[trustcentersettinghistory.FieldServices] = struct{}{}
+			}
+		case "apiAccessEnabled":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldAPIAccessEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldAPIAccessEnabled)
+				fieldSeen[trustcentersettinghistory.FieldAPIAccessEnabled] = struct{}{}
+			}
+		case "fedrampChecksEnabled":
+			if _, ok := fieldSeen[trustcentersettinghistory.FieldFedrampChecksEnabled]; !ok {
+				selectedFields = append(selectedFields, trustcentersettinghistory.FieldFedrampChecksEnabled)
+				fieldSeen[trustcentersettinghistory.FieldFedrampChecksEnabled] = struct{}{}
 			}
 		case "disableDefaultDomain":
 			if _, ok := fieldSeen[trustcentersettinghistory.FieldDisableDefaultDomain]; !ok {
@@ -16450,6 +16850,41 @@ func (_q *VulnerabilityHistoryQuery) collectField(ctx context.Context, oneNode b
 			if _, ok := fieldSeen[vulnerabilityhistory.FieldDismissedComment]; !ok {
 				selectedFields = append(selectedFields, vulnerabilityhistory.FieldDismissedComment)
 				fieldSeen[vulnerabilityhistory.FieldDismissedComment] = struct{}{}
+			}
+		case "internetReachable":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldInternetReachable]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldInternetReachable)
+				fieldSeen[vulnerabilityhistory.FieldInternetReachable] = struct{}{}
+			}
+		case "likelyExploitable":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldLikelyExploitable]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldLikelyExploitable)
+				fieldSeen[vulnerabilityhistory.FieldLikelyExploitable] = struct{}{}
+			}
+		case "evaluatedAt":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldEvaluatedAt]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldEvaluatedAt)
+				fieldSeen[vulnerabilityhistory.FieldEvaluatedAt] = struct{}{}
+			}
+		case "dueAt":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldDueAt]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldDueAt)
+				fieldSeen[vulnerabilityhistory.FieldDueAt] = struct{}{}
+			}
+		case "disposition":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldDisposition]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldDisposition)
+				fieldSeen[vulnerabilityhistory.FieldDisposition] = struct{}{}
+			}
+		case "acceptanceRationale":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldAcceptanceRationale]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldAcceptanceRationale)
+				fieldSeen[vulnerabilityhistory.FieldAcceptanceRationale] = struct{}{}
+			}
+		case "impactAssessment":
+			if _, ok := fieldSeen[vulnerabilityhistory.FieldImpactAssessment]; !ok {
+				selectedFields = append(selectedFields, vulnerabilityhistory.FieldImpactAssessment)
+				fieldSeen[vulnerabilityhistory.FieldImpactAssessment] = struct{}{}
 			}
 		case "fixedAt":
 			if _, ok := fieldSeen[vulnerabilityhistory.FieldFixedAt]; !ok {

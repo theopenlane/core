@@ -28,6 +28,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -174,6 +175,11 @@ var emailtemplatehistoryImplementors = []string{"EmailTemplateHistory", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*EmailTemplateHistory) IsNode() {}
+
+var enrichmenthistoryImplementors = []string{"EnrichmentHistory", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*EnrichmentHistory) IsNode() {}
 
 var entityhistoryImplementors = []string{"EntityHistory", "Node"}
 
@@ -657,6 +663,15 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			Where(emailtemplatehistory.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, emailtemplatehistoryImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case enrichmenthistory.Table:
+		query := c.EnrichmentHistory.Query().
+			Where(enrichmenthistory.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, enrichmenthistoryImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -1489,6 +1504,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		query := c.EmailTemplateHistory.Query().
 			Where(emailtemplatehistory.IDIn(ids...))
 		query, err := query.CollectFields(ctx, emailtemplatehistoryImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case enrichmenthistory.Table:
+		query := c.EnrichmentHistory.Query().
+			Where(enrichmenthistory.IDIn(ids...))
+		query, err := query.CollectFields(ctx, enrichmenthistoryImplementors...)
 		if err != nil {
 			return nil, err
 		}

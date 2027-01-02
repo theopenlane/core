@@ -108,6 +108,14 @@ func (m *AccessGrantMutation) CreateHistoryFromCreate(ctx context.Context) error
 		create = create.SetNillableCompanyName(&companyName)
 	}
 
+	if agency, exists := m.Agency(); exists {
+		create = create.SetAgency(agency)
+	}
+
+	if subAgency, exists := m.SubAgency(); exists {
+		create = create.SetSubAgency(subAgency)
+	}
+
 	if status, exists := m.Status(); exists {
 		create = create.SetStatus(status)
 	}
@@ -254,6 +262,18 @@ func (m *AccessGrantMutation) CreateHistoryFromUpdate(ctx context.Context) error
 			create = create.SetNillableCompanyName(accessgrant.CompanyName)
 		}
 
+		if agency, exists := m.Agency(); exists {
+			create = create.SetAgency(agency)
+		} else {
+			create = create.SetAgency(accessgrant.Agency)
+		}
+
+		if subAgency, exists := m.SubAgency(); exists {
+			create = create.SetSubAgency(subAgency)
+		} else {
+			create = create.SetSubAgency(accessgrant.SubAgency)
+		}
+
 		if status, exists := m.Status(); exists {
 			create = create.SetStatus(status)
 		} else {
@@ -364,6 +384,8 @@ func (m *AccessGrantMutation) CreateHistoryFromDelete(ctx context.Context) error
 			SetEmail(accessgrant.Email).
 			SetName(accessgrant.Name).
 			SetNillableCompanyName(accessgrant.CompanyName).
+			SetAgency(accessgrant.Agency).
+			SetSubAgency(accessgrant.SubAgency).
 			SetStatus(accessgrant.Status).
 			SetScope(accessgrant.Scope).
 			SetNillableApprovalMethod(accessgrant.ApprovalMethod).
@@ -4874,6 +4896,30 @@ func (m *ControlMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetEvidenceRequests(evidenceRequests)
 	}
 
+	if requirementLevel, exists := m.RequirementLevel(); exists {
+		create = create.SetNillableRequirementLevel(&requirementLevel)
+	}
+
+	if affectedParties, exists := m.AffectedParties(); exists {
+		create = create.SetAffectedParties(affectedParties)
+	}
+
+	if applicableClasses, exists := m.ApplicableClasses(); exists {
+		create = create.SetApplicableClasses(applicableClasses)
+	}
+
+	if requiredClasses, exists := m.RequiredClasses(); exists {
+		create = create.SetRequiredClasses(requiredClasses)
+	}
+
+	if classRequirements, exists := m.ClassRequirements(); exists {
+		create = create.SetClassRequirements(classRequirements)
+	}
+
+	if requirementDetails, exists := m.RequirementDetails(); exists {
+		create = create.SetRequirementDetails(requirementDetails)
+	}
+
 	if controlOwnerID, exists := m.ControlOwnerID(); exists {
 		create = create.SetNillableControlOwnerID(&controlOwnerID)
 	}
@@ -5242,6 +5288,42 @@ func (m *ControlMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetEvidenceRequests(control.EvidenceRequests)
 		}
 
+		if requirementLevel, exists := m.RequirementLevel(); exists {
+			create = create.SetNillableRequirementLevel(&requirementLevel)
+		} else {
+			create = create.SetNillableRequirementLevel(control.RequirementLevel)
+		}
+
+		if affectedParties, exists := m.AffectedParties(); exists {
+			create = create.SetAffectedParties(affectedParties)
+		} else {
+			create = create.SetAffectedParties(control.AffectedParties)
+		}
+
+		if applicableClasses, exists := m.ApplicableClasses(); exists {
+			create = create.SetApplicableClasses(applicableClasses)
+		} else {
+			create = create.SetApplicableClasses(control.ApplicableClasses)
+		}
+
+		if requiredClasses, exists := m.RequiredClasses(); exists {
+			create = create.SetRequiredClasses(requiredClasses)
+		} else {
+			create = create.SetRequiredClasses(control.RequiredClasses)
+		}
+
+		if classRequirements, exists := m.ClassRequirements(); exists {
+			create = create.SetClassRequirements(classRequirements)
+		} else {
+			create = create.SetClassRequirements(control.ClassRequirements)
+		}
+
+		if requirementDetails, exists := m.RequirementDetails(); exists {
+			create = create.SetRequirementDetails(requirementDetails)
+		} else {
+			create = create.SetRequirementDetails(control.RequirementDetails)
+		}
+
 		if controlOwnerID, exists := m.ControlOwnerID(); exists {
 			create = create.SetNillableControlOwnerID(&controlOwnerID)
 		} else {
@@ -5437,6 +5519,12 @@ func (m *ControlMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetReferences(control.References).
 			SetTestingProcedures(control.TestingProcedures).
 			SetEvidenceRequests(control.EvidenceRequests).
+			SetNillableRequirementLevel(control.RequirementLevel).
+			SetAffectedParties(control.AffectedParties).
+			SetApplicableClasses(control.ApplicableClasses).
+			SetRequiredClasses(control.RequiredClasses).
+			SetClassRequirements(control.ClassRequirements).
+			SetRequirementDetails(control.RequirementDetails).
 			SetNillableControlOwnerID(control.ControlOwnerID).
 			SetDelegateID(control.DelegateID).
 			SetOwnerID(control.OwnerID).
@@ -5608,6 +5696,10 @@ func (m *ControlImplementationMutation) CreateHistoryFromCreate(ctx context.Cont
 
 	if status, exists := m.Status(); exists {
 		create = create.SetStatus(status)
+	}
+
+	if statementType, exists := m.StatementType(); exists {
+		create = create.SetStatementType(statementType)
 	}
 
 	if implementationDate, exists := m.ImplementationDate(); exists {
@@ -5838,6 +5930,12 @@ func (m *ControlImplementationMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetStatus(controlimplementation.Status)
 		}
 
+		if statementType, exists := m.StatementType(); exists {
+			create = create.SetStatementType(statementType)
+		} else {
+			create = create.SetStatementType(controlimplementation.StatementType)
+		}
+
 		if implementationDate, exists := m.ImplementationDate(); exists {
 			create = create.SetImplementationDate(implementationDate)
 		} else {
@@ -5935,6 +6033,7 @@ func (m *ControlImplementationMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetNillableSystemInternalID(controlimplementation.SystemInternalID).
 			SetTitle(controlimplementation.Title).
 			SetStatus(controlimplementation.Status).
+			SetStatementType(controlimplementation.StatementType).
 			SetImplementationDate(controlimplementation.ImplementationDate).
 			SetVerified(controlimplementation.Verified).
 			SetVerificationDate(controlimplementation.VerificationDate).
@@ -7720,6 +7819,358 @@ func (m *EmailTemplateMutation) CreateHistoryFromDelete(ctx context.Context) err
 	return nil
 }
 
+func (m *EnrichmentMutation) skipper(ctx context.Context) bool {
+
+	if PurgeHistoryEnabled(ctx) {
+		return true
+	}
+
+	return auth.HasInLineageContextCaller(ctx, auth.CapBypassAuditLog)
+
+}
+
+func (m *EnrichmentMutation) CreateHistoryFromCreate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	client := m.Client()
+
+	id, ok := m.ID()
+	if !ok {
+		return idNotFoundError
+	}
+
+	create := client.HistoryClient.EnrichmentHistory.Create()
+
+	create = create.
+		SetOperation(EntOpToHistoryOp(m.Op())).
+		SetHistoryTime(time.Now()).
+		SetRef(id)
+
+	if createdAt, exists := m.CreatedAt(); exists {
+		create = create.SetCreatedAt(createdAt)
+	}
+
+	if updatedAt, exists := m.UpdatedAt(); exists {
+		create = create.SetUpdatedAt(updatedAt)
+	}
+
+	if createdBy, exists := m.CreatedBy(); exists {
+		create = create.SetCreatedBy(createdBy)
+	}
+
+	if updatedBy, exists := m.UpdatedBy(); exists {
+		create = create.SetUpdatedBy(updatedBy)
+	}
+
+	if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+		create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+	}
+
+	if deletedAt, exists := m.DeletedAt(); exists {
+		create = create.SetDeletedAt(deletedAt)
+	}
+
+	if deletedBy, exists := m.DeletedBy(); exists {
+		create = create.SetDeletedBy(deletedBy)
+	}
+
+	if tags, exists := m.Tags(); exists {
+		create = create.SetTags(tags)
+	}
+
+	if ownerID, exists := m.OwnerID(); exists {
+		create = create.SetOwnerID(ownerID)
+	}
+
+	if source, exists := m.Source(); exists {
+		create = create.SetSource(source)
+	}
+
+	if sourceURL, exists := m.SourceURL(); exists {
+		create = create.SetSourceURL(sourceURL)
+	}
+
+	if observedAt, exists := m.ObservedAt(); exists {
+		create = create.SetNillableObservedAt(&observedAt)
+	}
+
+	if entityID, exists := m.EntityID(); exists {
+		create = create.SetEntityID(entityID)
+	}
+
+	if company, exists := m.Company(); exists {
+		create = create.SetCompany(company)
+	}
+
+	if contract, exists := m.Contract(); exists {
+		create = create.SetContract(contract)
+	}
+
+	if security, exists := m.Security(); exists {
+		create = create.SetSecurity(security)
+	}
+
+	if contacts, exists := m.Contacts(); exists {
+		create = create.SetContacts(contacts)
+	}
+
+	if products, exists := m.Products(); exists {
+		create = create.SetProducts(products)
+	}
+
+	if compliance, exists := m.Compliance(); exists {
+		create = create.SetCompliance(compliance)
+	}
+
+	if documents, exists := m.Documents(); exists {
+		create = create.SetDocuments(documents)
+	}
+
+	if links, exists := m.Links(); exists {
+		create = create.SetLinks(links)
+	}
+
+	if dependencies, exists := m.Dependencies(); exists {
+		create = create.SetDependencies(dependencies)
+	}
+
+	_, err := create.Save(ctx)
+
+	return err
+}
+
+func (m *EnrichmentMutation) CreateHistoryFromUpdate(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+	// check for soft delete operation and delete instead
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return m.CreateHistoryFromDelete(ctx)
+	}
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		enrichment, err := client.Enrichment.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.EnrichmentHistory.Create()
+
+		create = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id)
+
+		if createdAt, exists := m.CreatedAt(); exists {
+			create = create.SetCreatedAt(createdAt)
+		} else {
+			create = create.SetCreatedAt(enrichment.CreatedAt)
+		}
+
+		if updatedAt, exists := m.UpdatedAt(); exists {
+			create = create.SetUpdatedAt(updatedAt)
+		} else {
+			create = create.SetUpdatedAt(enrichment.UpdatedAt)
+		}
+
+		if createdBy, exists := m.CreatedBy(); exists {
+			create = create.SetCreatedBy(createdBy)
+		} else {
+			create = create.SetCreatedBy(enrichment.CreatedBy)
+		}
+
+		if updatedBy, exists := m.UpdatedBy(); exists {
+			create = create.SetUpdatedBy(updatedBy)
+		} else {
+			create = create.SetUpdatedBy(enrichment.UpdatedBy)
+		}
+
+		if updatedByImpersonator, exists := m.UpdatedByImpersonator(); exists {
+			create = create.SetNillableUpdatedByImpersonator(&updatedByImpersonator)
+		} else {
+			create = create.SetNillableUpdatedByImpersonator(enrichment.UpdatedByImpersonator)
+		}
+
+		if deletedAt, exists := m.DeletedAt(); exists {
+			create = create.SetDeletedAt(deletedAt)
+		} else {
+			create = create.SetDeletedAt(enrichment.DeletedAt)
+		}
+
+		if deletedBy, exists := m.DeletedBy(); exists {
+			create = create.SetDeletedBy(deletedBy)
+		} else {
+			create = create.SetDeletedBy(enrichment.DeletedBy)
+		}
+
+		if tags, exists := m.Tags(); exists {
+			create = create.SetTags(tags)
+		} else {
+			create = create.SetTags(enrichment.Tags)
+		}
+
+		if ownerID, exists := m.OwnerID(); exists {
+			create = create.SetOwnerID(ownerID)
+		} else {
+			create = create.SetOwnerID(enrichment.OwnerID)
+		}
+
+		if source, exists := m.Source(); exists {
+			create = create.SetSource(source)
+		} else {
+			create = create.SetSource(enrichment.Source)
+		}
+
+		if sourceURL, exists := m.SourceURL(); exists {
+			create = create.SetSourceURL(sourceURL)
+		} else {
+			create = create.SetSourceURL(enrichment.SourceURL)
+		}
+
+		if observedAt, exists := m.ObservedAt(); exists {
+			create = create.SetNillableObservedAt(&observedAt)
+		} else {
+			create = create.SetNillableObservedAt(enrichment.ObservedAt)
+		}
+
+		if entityID, exists := m.EntityID(); exists {
+			create = create.SetEntityID(entityID)
+		} else {
+			create = create.SetEntityID(enrichment.EntityID)
+		}
+
+		if company, exists := m.Company(); exists {
+			create = create.SetCompany(company)
+		} else {
+			create = create.SetCompany(enrichment.Company)
+		}
+
+		if contract, exists := m.Contract(); exists {
+			create = create.SetContract(contract)
+		} else {
+			create = create.SetContract(enrichment.Contract)
+		}
+
+		if security, exists := m.Security(); exists {
+			create = create.SetSecurity(security)
+		} else {
+			create = create.SetSecurity(enrichment.Security)
+		}
+
+		if contacts, exists := m.Contacts(); exists {
+			create = create.SetContacts(contacts)
+		} else {
+			create = create.SetContacts(enrichment.Contacts)
+		}
+
+		if products, exists := m.Products(); exists {
+			create = create.SetProducts(products)
+		} else {
+			create = create.SetProducts(enrichment.Products)
+		}
+
+		if compliance, exists := m.Compliance(); exists {
+			create = create.SetCompliance(compliance)
+		} else {
+			create = create.SetCompliance(enrichment.Compliance)
+		}
+
+		if documents, exists := m.Documents(); exists {
+			create = create.SetDocuments(documents)
+		} else {
+			create = create.SetDocuments(enrichment.Documents)
+		}
+
+		if links, exists := m.Links(); exists {
+			create = create.SetLinks(links)
+		} else {
+			create = create.SetLinks(enrichment.Links)
+		}
+
+		if dependencies, exists := m.Dependencies(); exists {
+			create = create.SetDependencies(dependencies)
+		} else {
+			create = create.SetDependencies(enrichment.Dependencies)
+		}
+
+		if _, err := create.Save(ctx); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func (m *EnrichmentMutation) CreateHistoryFromDelete(ctx context.Context) error {
+	ctx = history.WithContext(ctx)
+	if m.skipper(ctx) {
+		return nil
+	}
+
+	// check for soft delete operation and skip so it happens on update
+	if entx.CheckIsSoftDeleteType(ctx, m.Type()) {
+		return nil
+	}
+
+	client := m.Client()
+
+	ids, err := m.IDs(ctx)
+	if err != nil {
+		return fmt.Errorf("getting ids: %w", err)
+	}
+
+	for _, id := range ids {
+		enrichment, err := client.Enrichment.Get(ctx, id)
+		if err != nil {
+			return err
+		}
+
+		create := client.HistoryClient.EnrichmentHistory.Create()
+
+		_, err = create.
+			SetOperation(EntOpToHistoryOp(m.Op())).
+			SetHistoryTime(time.Now()).
+			SetRef(id).
+			SetCreatedAt(enrichment.CreatedAt).
+			SetUpdatedAt(enrichment.UpdatedAt).
+			SetCreatedBy(enrichment.CreatedBy).
+			SetUpdatedBy(enrichment.UpdatedBy).
+			SetNillableUpdatedByImpersonator(enrichment.UpdatedByImpersonator).
+			SetDeletedAt(enrichment.DeletedAt).
+			SetDeletedBy(enrichment.DeletedBy).
+			SetTags(enrichment.Tags).
+			SetOwnerID(enrichment.OwnerID).
+			SetSource(enrichment.Source).
+			SetSourceURL(enrichment.SourceURL).
+			SetNillableObservedAt(enrichment.ObservedAt).
+			SetEntityID(enrichment.EntityID).
+			SetCompany(enrichment.Company).
+			SetContract(enrichment.Contract).
+			SetSecurity(enrichment.Security).
+			SetContacts(enrichment.Contacts).
+			SetProducts(enrichment.Products).
+			SetCompliance(enrichment.Compliance).
+			SetDocuments(enrichment.Documents).
+			SetLinks(enrichment.Links).
+			SetDependencies(enrichment.Dependencies).
+			Save(ctx)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
 func (m *EntityMutation) skipper(ctx context.Context) bool {
 
 	if PurgeHistoryEnabled(ctx) {
@@ -9118,6 +9569,14 @@ func (m *EvidenceMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetCollectionProcedure(collectionProcedure)
 	}
 
+	if evidenceType, exists := m.EvidenceType(); exists {
+		create = create.SetNillableEvidenceType(&evidenceType)
+	}
+
+	if contentText, exists := m.ContentText(); exists {
+		create = create.SetContentText(contentText)
+	}
+
 	if creationDate, exists := m.CreationDate(); exists {
 		create = create.SetNillableCreationDate(&creationDate)
 	}
@@ -9340,6 +9799,18 @@ func (m *EvidenceMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetCollectionProcedure(evidence.CollectionProcedure)
 		}
 
+		if evidenceType, exists := m.EvidenceType(); exists {
+			create = create.SetNillableEvidenceType(&evidenceType)
+		} else {
+			create = create.SetNillableEvidenceType(evidence.EvidenceType)
+		}
+
+		if contentText, exists := m.ContentText(); exists {
+			create = create.SetContentText(contentText)
+		} else {
+			create = create.SetContentText(evidence.ContentText)
+		}
+
 		if creationDate, exists := m.CreationDate(); exists {
 			create = create.SetNillableCreationDate(&creationDate)
 		} else {
@@ -9452,6 +9923,8 @@ func (m *EvidenceMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetName(evidence.Name).
 			SetDescription(evidence.Description).
 			SetCollectionProcedure(evidence.CollectionProcedure).
+			SetNillableEvidenceType(evidence.EvidenceType).
+			SetContentText(evidence.ContentText).
 			SetNillableCreationDate(evidence.CreationDate).
 			SetNillableRenewalDate(evidence.RenewalDate).
 			SetSource(evidence.Source).
@@ -14725,6 +15198,22 @@ func (m *NoteMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetNotifySubscribers(notifySubscribers)
 	}
 
+	if updateType, exists := m.UpdateType(); exists {
+		create = create.SetUpdateType(updateType)
+	}
+
+	if displayDate, exists := m.DisplayDate(); exists {
+		create = create.SetNillableDisplayDate(&displayDate)
+	}
+
+	if isPublic, exists := m.IsPublic(); exists {
+		create = create.SetIsPublic(isPublic)
+	}
+
+	if changeNotice, exists := m.ChangeNotice(); exists {
+		create = create.SetChangeNotice(changeNotice)
+	}
+
 	if notifiedAt, exists := m.NotifiedAt(); exists {
 		create = create.SetNillableNotifiedAt(&notifiedAt)
 	}
@@ -14865,6 +15354,30 @@ func (m *NoteMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetNotifySubscribers(note.NotifySubscribers)
 		}
 
+		if updateType, exists := m.UpdateType(); exists {
+			create = create.SetUpdateType(updateType)
+		} else {
+			create = create.SetUpdateType(note.UpdateType)
+		}
+
+		if displayDate, exists := m.DisplayDate(); exists {
+			create = create.SetNillableDisplayDate(&displayDate)
+		} else {
+			create = create.SetNillableDisplayDate(note.DisplayDate)
+		}
+
+		if isPublic, exists := m.IsPublic(); exists {
+			create = create.SetIsPublic(isPublic)
+		} else {
+			create = create.SetIsPublic(note.IsPublic)
+		}
+
+		if changeNotice, exists := m.ChangeNotice(); exists {
+			create = create.SetChangeNotice(changeNotice)
+		} else {
+			create = create.SetChangeNotice(note.ChangeNotice)
+		}
+
 		if notifiedAt, exists := m.NotifiedAt(); exists {
 			create = create.SetNillableNotifiedAt(&notifiedAt)
 		} else {
@@ -14926,6 +15439,10 @@ func (m *NoteMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetIsEdited(note.IsEdited).
 			SetTrustCenterID(note.TrustCenterID).
 			SetNotifySubscribers(note.NotifySubscribers).
+			SetUpdateType(note.UpdateType).
+			SetNillableDisplayDate(note.DisplayDate).
+			SetIsPublic(note.IsPublic).
+			SetChangeNotice(note.ChangeNotice).
 			SetNillableNotifiedAt(note.NotifiedAt).
 			Save(ctx)
 		if err != nil {
@@ -22428,6 +22945,10 @@ func (m *StandardMutation) CreateHistoryFromCreate(ctx context.Context) error {
 		create = create.SetVersion(version)
 	}
 
+	if definitions, exists := m.Definitions(); exists {
+		create = create.SetDefinitions(definitions)
+	}
+
 	if logoFileID, exists := m.LogoFileID(); exists {
 		create = create.SetNillableLogoFileID(&logoFileID)
 	}
@@ -22622,6 +23143,12 @@ func (m *StandardMutation) CreateHistoryFromUpdate(ctx context.Context) error {
 			create = create.SetVersion(standard.Version)
 		}
 
+		if definitions, exists := m.Definitions(); exists {
+			create = create.SetDefinitions(definitions)
+		} else {
+			create = create.SetDefinitions(standard.Definitions)
+		}
+
 		if logoFileID, exists := m.LogoFileID(); exists {
 			create = create.SetNillableLogoFileID(&logoFileID)
 		} else {
@@ -22692,6 +23219,7 @@ func (m *StandardMutation) CreateHistoryFromDelete(ctx context.Context) error {
 			SetFreeToUse(standard.FreeToUse).
 			SetStandardType(standard.StandardType).
 			SetVersion(standard.Version).
+			SetDefinitions(standard.Definitions).
 			SetNillableLogoFileID(standard.LogoFileID).
 			Save(ctx)
 		if err != nil {
@@ -22901,6 +23429,30 @@ func (m *SubcontrolMutation) CreateHistoryFromCreate(ctx context.Context) error 
 
 	if evidenceRequests, exists := m.EvidenceRequests(); exists {
 		create = create.SetEvidenceRequests(evidenceRequests)
+	}
+
+	if requirementLevel, exists := m.RequirementLevel(); exists {
+		create = create.SetNillableRequirementLevel(&requirementLevel)
+	}
+
+	if affectedParties, exists := m.AffectedParties(); exists {
+		create = create.SetAffectedParties(affectedParties)
+	}
+
+	if applicableClasses, exists := m.ApplicableClasses(); exists {
+		create = create.SetApplicableClasses(applicableClasses)
+	}
+
+	if requiredClasses, exists := m.RequiredClasses(); exists {
+		create = create.SetRequiredClasses(requiredClasses)
+	}
+
+	if classRequirements, exists := m.ClassRequirements(); exists {
+		create = create.SetClassRequirements(classRequirements)
+	}
+
+	if requirementDetails, exists := m.RequirementDetails(); exists {
+		create = create.SetRequirementDetails(requirementDetails)
 	}
 
 	if controlOwnerID, exists := m.ControlOwnerID(); exists {
@@ -23247,6 +23799,42 @@ func (m *SubcontrolMutation) CreateHistoryFromUpdate(ctx context.Context) error 
 			create = create.SetEvidenceRequests(subcontrol.EvidenceRequests)
 		}
 
+		if requirementLevel, exists := m.RequirementLevel(); exists {
+			create = create.SetNillableRequirementLevel(&requirementLevel)
+		} else {
+			create = create.SetNillableRequirementLevel(subcontrol.RequirementLevel)
+		}
+
+		if affectedParties, exists := m.AffectedParties(); exists {
+			create = create.SetAffectedParties(affectedParties)
+		} else {
+			create = create.SetAffectedParties(subcontrol.AffectedParties)
+		}
+
+		if applicableClasses, exists := m.ApplicableClasses(); exists {
+			create = create.SetApplicableClasses(applicableClasses)
+		} else {
+			create = create.SetApplicableClasses(subcontrol.ApplicableClasses)
+		}
+
+		if requiredClasses, exists := m.RequiredClasses(); exists {
+			create = create.SetRequiredClasses(requiredClasses)
+		} else {
+			create = create.SetRequiredClasses(subcontrol.RequiredClasses)
+		}
+
+		if classRequirements, exists := m.ClassRequirements(); exists {
+			create = create.SetClassRequirements(classRequirements)
+		} else {
+			create = create.SetClassRequirements(subcontrol.ClassRequirements)
+		}
+
+		if requirementDetails, exists := m.RequirementDetails(); exists {
+			create = create.SetRequirementDetails(requirementDetails)
+		} else {
+			create = create.SetRequirementDetails(subcontrol.RequirementDetails)
+		}
+
 		if controlOwnerID, exists := m.ControlOwnerID(); exists {
 			create = create.SetNillableControlOwnerID(&controlOwnerID)
 		} else {
@@ -23406,6 +23994,12 @@ func (m *SubcontrolMutation) CreateHistoryFromDelete(ctx context.Context) error 
 			SetReferences(subcontrol.References).
 			SetTestingProcedures(subcontrol.TestingProcedures).
 			SetEvidenceRequests(subcontrol.EvidenceRequests).
+			SetNillableRequirementLevel(subcontrol.RequirementLevel).
+			SetAffectedParties(subcontrol.AffectedParties).
+			SetApplicableClasses(subcontrol.ApplicableClasses).
+			SetRequiredClasses(subcontrol.RequiredClasses).
+			SetClassRequirements(subcontrol.ClassRequirements).
+			SetRequirementDetails(subcontrol.RequirementDetails).
 			SetNillableControlOwnerID(subcontrol.ControlOwnerID).
 			SetDelegateID(subcontrol.DelegateID).
 			SetOwnerID(subcontrol.OwnerID).
@@ -23839,6 +24433,10 @@ func (m *SystemDetailMutation) CreateHistoryFromCreate(ctx context.Context) erro
 		create = create.SetRevisionHistory(revisionHistory)
 	}
 
+	if portsAndProtocols, exists := m.PortsAndProtocols(); exists {
+		create = create.SetPortsAndProtocols(portsAndProtocols)
+	}
+
 	if oscalMetadataJSON, exists := m.OscalMetadataJSON(); exists {
 		create = create.SetOscalMetadataJSON(oscalMetadataJSON)
 	}
@@ -24021,6 +24619,12 @@ func (m *SystemDetailMutation) CreateHistoryFromUpdate(ctx context.Context) erro
 			create = create.SetRevisionHistory(systemdetail.RevisionHistory)
 		}
 
+		if portsAndProtocols, exists := m.PortsAndProtocols(); exists {
+			create = create.SetPortsAndProtocols(portsAndProtocols)
+		} else {
+			create = create.SetPortsAndProtocols(systemdetail.PortsAndProtocols)
+		}
+
 		if oscalMetadataJSON, exists := m.OscalMetadataJSON(); exists {
 			create = create.SetOscalMetadataJSON(oscalMetadataJSON)
 		} else {
@@ -24089,6 +24693,7 @@ func (m *SystemDetailMutation) CreateHistoryFromDelete(ctx context.Context) erro
 			SetSensitivityLevel(systemdetail.SensitivityLevel).
 			SetNillableLastReviewed(systemdetail.LastReviewed).
 			SetRevisionHistory(systemdetail.RevisionHistory).
+			SetPortsAndProtocols(systemdetail.PortsAndProtocols).
 			SetOscalMetadataJSON(systemdetail.OscalMetadataJSON).
 			Save(ctx)
 		if err != nil {
@@ -25488,6 +26093,10 @@ func (m *TrustCenterComplianceMutation) CreateHistoryFromCreate(ctx context.Cont
 		create = create.SetTrustCenterID(trustCenterID)
 	}
 
+	if dateAttained, exists := m.DateAttained(); exists {
+		create = create.SetNillableDateAttained(&dateAttained)
+	}
+
 	_, err := create.Save(ctx)
 
 	return err
@@ -25582,6 +26191,12 @@ func (m *TrustCenterComplianceMutation) CreateHistoryFromUpdate(ctx context.Cont
 			create = create.SetTrustCenterID(trustcentercompliance.TrustCenterID)
 		}
 
+		if dateAttained, exists := m.DateAttained(); exists {
+			create = create.SetNillableDateAttained(&dateAttained)
+		} else {
+			create = create.SetNillableDateAttained(trustcentercompliance.DateAttained)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -25630,6 +26245,7 @@ func (m *TrustCenterComplianceMutation) CreateHistoryFromDelete(ctx context.Cont
 			SetTags(trustcentercompliance.Tags).
 			SetStandardID(trustcentercompliance.StandardID).
 			SetTrustCenterID(trustcentercompliance.TrustCenterID).
+			SetNillableDateAttained(trustcentercompliance.DateAttained).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -25746,6 +26362,10 @@ func (m *TrustCenterDocMutation) CreateHistoryFromCreate(ctx context.Context) er
 
 	if standardID, exists := m.StandardID(); exists {
 		create = create.SetStandardID(standardID)
+	}
+
+	if lastUpdated, exists := m.LastUpdated(); exists {
+		create = create.SetNillableLastUpdated(&lastUpdated)
 	}
 
 	_, err := create.Save(ctx)
@@ -25902,6 +26522,12 @@ func (m *TrustCenterDocMutation) CreateHistoryFromUpdate(ctx context.Context) er
 			create = create.SetStandardID(trustcenterdoc.StandardID)
 		}
 
+		if lastUpdated, exists := m.LastUpdated(); exists {
+			create = create.SetNillableLastUpdated(&lastUpdated)
+		} else {
+			create = create.SetNillableLastUpdated(trustcenterdoc.LastUpdated)
+		}
+
 		if _, err := create.Save(ctx); err != nil {
 			return err
 		}
@@ -25960,6 +26586,7 @@ func (m *TrustCenterDocMutation) CreateHistoryFromDelete(ctx context.Context) er
 			SetAgreementRequired(trustcenterdoc.AgreementRequired).
 			SetApprovalMethod(trustcenterdoc.ApprovalMethod).
 			SetStandardID(trustcenterdoc.StandardID).
+			SetNillableLastUpdated(trustcenterdoc.LastUpdated).
 			Save(ctx)
 		if err != nil {
 			return err
@@ -26904,6 +27531,10 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetOverview(overview)
 	}
 
+	if overviewRichTextEnabled, exists := m.OverviewRichTextEnabled(); exists {
+		create = create.SetOverviewRichTextEnabled(overviewRichTextEnabled)
+	}
+
 	if logoRemoteURL, exists := m.LogoRemoteURL(); exists {
 		create = create.SetNillableLogoRemoteURL(&logoRemoteURL)
 	}
@@ -27016,6 +27647,62 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromCreate(ctx context.Context
 		create = create.SetAutoApprovalRules(autoApprovalRules)
 	}
 
+	if productURL, exists := m.ProductURL(); exists {
+		create = create.SetNillableProductURL(&productURL)
+	}
+
+	if secureConfigurationURL, exists := m.SecureConfigurationURL(); exists {
+		create = create.SetNillableSecureConfigurationURL(&secureConfigurationURL)
+	}
+
+	if programmaticAccessURL, exists := m.ProgrammaticAccessURL(); exists {
+		create = create.SetNillableProgrammaticAccessURL(&programmaticAccessURL)
+	}
+
+	if contacts, exists := m.Contacts(); exists {
+		create = create.SetContacts(contacts)
+	}
+
+	if serviceOverview, exists := m.ServiceOverview(); exists {
+		create = create.SetServiceOverview(serviceOverview)
+	}
+
+	if serviceModel, exists := m.ServiceModel(); exists {
+		create = create.SetNillableServiceModel(&serviceModel)
+	}
+
+	if deploymentModel, exists := m.DeploymentModel(); exists {
+		create = create.SetNillableDeploymentModel(&deploymentModel)
+	}
+
+	if businessCategory, exists := m.BusinessCategory(); exists {
+		create = create.SetNillableBusinessCategory(&businessCategory)
+	}
+
+	if certificationType, exists := m.CertificationType(); exists {
+		create = create.SetNillableCertificationType(&certificationType)
+	}
+
+	if certificationPath, exists := m.CertificationPath(); exists {
+		create = create.SetNillableCertificationPath(&certificationPath)
+	}
+
+	if certificationClass, exists := m.CertificationClass(); exists {
+		create = create.SetNillableCertificationClass(&certificationClass)
+	}
+
+	if services, exists := m.Services(); exists {
+		create = create.SetServices(services)
+	}
+
+	if apiAccessEnabled, exists := m.APIAccessEnabled(); exists {
+		create = create.SetAPIAccessEnabled(apiAccessEnabled)
+	}
+
+	if fedrampChecksEnabled, exists := m.FedrampChecksEnabled(); exists {
+		create = create.SetFedrampChecksEnabled(fedrampChecksEnabled)
+	}
+
 	if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
 		create = create.SetDisableDefaultDomain(disableDefaultDomain)
 	}
@@ -27124,6 +27811,12 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetOverview(overview)
 		} else {
 			create = create.SetOverview(trustcentersetting.Overview)
+		}
+
+		if overviewRichTextEnabled, exists := m.OverviewRichTextEnabled(); exists {
+			create = create.SetOverviewRichTextEnabled(overviewRichTextEnabled)
+		} else {
+			create = create.SetOverviewRichTextEnabled(trustcentersetting.OverviewRichTextEnabled)
 		}
 
 		if logoRemoteURL, exists := m.LogoRemoteURL(); exists {
@@ -27294,6 +27987,90 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromUpdate(ctx context.Context
 			create = create.SetAutoApprovalRules(trustcentersetting.AutoApprovalRules)
 		}
 
+		if productURL, exists := m.ProductURL(); exists {
+			create = create.SetNillableProductURL(&productURL)
+		} else {
+			create = create.SetNillableProductURL(trustcentersetting.ProductURL)
+		}
+
+		if secureConfigurationURL, exists := m.SecureConfigurationURL(); exists {
+			create = create.SetNillableSecureConfigurationURL(&secureConfigurationURL)
+		} else {
+			create = create.SetNillableSecureConfigurationURL(trustcentersetting.SecureConfigurationURL)
+		}
+
+		if programmaticAccessURL, exists := m.ProgrammaticAccessURL(); exists {
+			create = create.SetNillableProgrammaticAccessURL(&programmaticAccessURL)
+		} else {
+			create = create.SetNillableProgrammaticAccessURL(trustcentersetting.ProgrammaticAccessURL)
+		}
+
+		if contacts, exists := m.Contacts(); exists {
+			create = create.SetContacts(contacts)
+		} else {
+			create = create.SetContacts(trustcentersetting.Contacts)
+		}
+
+		if serviceOverview, exists := m.ServiceOverview(); exists {
+			create = create.SetServiceOverview(serviceOverview)
+		} else {
+			create = create.SetServiceOverview(trustcentersetting.ServiceOverview)
+		}
+
+		if serviceModel, exists := m.ServiceModel(); exists {
+			create = create.SetNillableServiceModel(&serviceModel)
+		} else {
+			create = create.SetNillableServiceModel(trustcentersetting.ServiceModel)
+		}
+
+		if deploymentModel, exists := m.DeploymentModel(); exists {
+			create = create.SetNillableDeploymentModel(&deploymentModel)
+		} else {
+			create = create.SetNillableDeploymentModel(trustcentersetting.DeploymentModel)
+		}
+
+		if businessCategory, exists := m.BusinessCategory(); exists {
+			create = create.SetNillableBusinessCategory(&businessCategory)
+		} else {
+			create = create.SetNillableBusinessCategory(trustcentersetting.BusinessCategory)
+		}
+
+		if certificationType, exists := m.CertificationType(); exists {
+			create = create.SetNillableCertificationType(&certificationType)
+		} else {
+			create = create.SetNillableCertificationType(trustcentersetting.CertificationType)
+		}
+
+		if certificationPath, exists := m.CertificationPath(); exists {
+			create = create.SetNillableCertificationPath(&certificationPath)
+		} else {
+			create = create.SetNillableCertificationPath(trustcentersetting.CertificationPath)
+		}
+
+		if certificationClass, exists := m.CertificationClass(); exists {
+			create = create.SetNillableCertificationClass(&certificationClass)
+		} else {
+			create = create.SetNillableCertificationClass(trustcentersetting.CertificationClass)
+		}
+
+		if services, exists := m.Services(); exists {
+			create = create.SetServices(services)
+		} else {
+			create = create.SetServices(trustcentersetting.Services)
+		}
+
+		if apiAccessEnabled, exists := m.APIAccessEnabled(); exists {
+			create = create.SetAPIAccessEnabled(apiAccessEnabled)
+		} else {
+			create = create.SetAPIAccessEnabled(trustcentersetting.APIAccessEnabled)
+		}
+
+		if fedrampChecksEnabled, exists := m.FedrampChecksEnabled(); exists {
+			create = create.SetFedrampChecksEnabled(fedrampChecksEnabled)
+		} else {
+			create = create.SetFedrampChecksEnabled(trustcentersetting.FedrampChecksEnabled)
+		}
+
 		if disableDefaultDomain, exists := m.DisableDefaultDomain(); exists {
 			create = create.SetDisableDefaultDomain(disableDefaultDomain)
 		} else {
@@ -27350,6 +28127,7 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetCompanyName(trustcentersetting.CompanyName).
 			SetCompanyDescription(trustcentersetting.CompanyDescription).
 			SetOverview(trustcentersetting.Overview).
+			SetOverviewRichTextEnabled(trustcentersetting.OverviewRichTextEnabled).
 			SetNillableLogoRemoteURL(trustcentersetting.LogoRemoteURL).
 			SetNillableLogoLocalFileID(trustcentersetting.LogoLocalFileID).
 			SetNillableFaviconRemoteURL(trustcentersetting.FaviconRemoteURL).
@@ -27378,6 +28156,20 @@ func (m *TrustCenterSettingMutation) CreateHistoryFromDelete(ctx context.Context
 			SetNoindexDefaultDomain(trustcentersetting.NoindexDefaultDomain).
 			SetEnableAutoApproval(trustcentersetting.EnableAutoApproval).
 			SetAutoApprovalRules(trustcentersetting.AutoApprovalRules).
+			SetNillableProductURL(trustcentersetting.ProductURL).
+			SetNillableSecureConfigurationURL(trustcentersetting.SecureConfigurationURL).
+			SetNillableProgrammaticAccessURL(trustcentersetting.ProgrammaticAccessURL).
+			SetContacts(trustcentersetting.Contacts).
+			SetServiceOverview(trustcentersetting.ServiceOverview).
+			SetNillableServiceModel(trustcentersetting.ServiceModel).
+			SetNillableDeploymentModel(trustcentersetting.DeploymentModel).
+			SetNillableBusinessCategory(trustcentersetting.BusinessCategory).
+			SetNillableCertificationType(trustcentersetting.CertificationType).
+			SetNillableCertificationPath(trustcentersetting.CertificationPath).
+			SetNillableCertificationClass(trustcentersetting.CertificationClass).
+			SetServices(trustcentersetting.Services).
+			SetAPIAccessEnabled(trustcentersetting.APIAccessEnabled).
+			SetFedrampChecksEnabled(trustcentersetting.FedrampChecksEnabled).
 			SetDisableDefaultDomain(trustcentersetting.DisableDefaultDomain).
 			Save(ctx)
 		if err != nil {
@@ -29675,6 +30467,34 @@ func (m *VulnerabilityMutation) CreateHistoryFromCreate(ctx context.Context) err
 		create = create.SetDismissedComment(dismissedComment)
 	}
 
+	if internetReachable, exists := m.InternetReachable(); exists {
+		create = create.SetInternetReachable(internetReachable)
+	}
+
+	if likelyExploitable, exists := m.LikelyExploitable(); exists {
+		create = create.SetLikelyExploitable(likelyExploitable)
+	}
+
+	if evaluatedAt, exists := m.EvaluatedAt(); exists {
+		create = create.SetNillableEvaluatedAt(&evaluatedAt)
+	}
+
+	if dueAt, exists := m.DueAt(); exists {
+		create = create.SetNillableDueAt(&dueAt)
+	}
+
+	if disposition, exists := m.Disposition(); exists {
+		create = create.SetNillableDisposition(&disposition)
+	}
+
+	if acceptanceRationale, exists := m.AcceptanceRationale(); exists {
+		create = create.SetAcceptanceRationale(acceptanceRationale)
+	}
+
+	if impactAssessment, exists := m.ImpactAssessment(); exists {
+		create = create.SetImpactAssessment(impactAssessment)
+	}
+
 	if fixedAt, exists := m.FixedAt(); exists {
 		create = create.SetNillableFixedAt(&fixedAt)
 	}
@@ -30179,6 +30999,48 @@ func (m *VulnerabilityMutation) CreateHistoryFromUpdate(ctx context.Context) err
 			create = create.SetDismissedComment(vulnerability.DismissedComment)
 		}
 
+		if internetReachable, exists := m.InternetReachable(); exists {
+			create = create.SetInternetReachable(internetReachable)
+		} else {
+			create = create.SetInternetReachable(vulnerability.InternetReachable)
+		}
+
+		if likelyExploitable, exists := m.LikelyExploitable(); exists {
+			create = create.SetLikelyExploitable(likelyExploitable)
+		} else {
+			create = create.SetLikelyExploitable(vulnerability.LikelyExploitable)
+		}
+
+		if evaluatedAt, exists := m.EvaluatedAt(); exists {
+			create = create.SetNillableEvaluatedAt(&evaluatedAt)
+		} else {
+			create = create.SetNillableEvaluatedAt(vulnerability.EvaluatedAt)
+		}
+
+		if dueAt, exists := m.DueAt(); exists {
+			create = create.SetNillableDueAt(&dueAt)
+		} else {
+			create = create.SetNillableDueAt(vulnerability.DueAt)
+		}
+
+		if disposition, exists := m.Disposition(); exists {
+			create = create.SetNillableDisposition(&disposition)
+		} else {
+			create = create.SetNillableDisposition(vulnerability.Disposition)
+		}
+
+		if acceptanceRationale, exists := m.AcceptanceRationale(); exists {
+			create = create.SetAcceptanceRationale(acceptanceRationale)
+		} else {
+			create = create.SetAcceptanceRationale(vulnerability.AcceptanceRationale)
+		}
+
+		if impactAssessment, exists := m.ImpactAssessment(); exists {
+			create = create.SetImpactAssessment(impactAssessment)
+		} else {
+			create = create.SetImpactAssessment(vulnerability.ImpactAssessment)
+		}
+
 		if fixedAt, exists := m.FixedAt(); exists {
 			create = create.SetNillableFixedAt(&fixedAt)
 		} else {
@@ -30322,6 +31184,13 @@ func (m *VulnerabilityMutation) CreateHistoryFromDelete(ctx context.Context) err
 			SetNillableDismissedAt(vulnerability.DismissedAt).
 			SetDismissedReason(vulnerability.DismissedReason).
 			SetDismissedComment(vulnerability.DismissedComment).
+			SetInternetReachable(vulnerability.InternetReachable).
+			SetLikelyExploitable(vulnerability.LikelyExploitable).
+			SetNillableEvaluatedAt(vulnerability.EvaluatedAt).
+			SetNillableDueAt(vulnerability.DueAt).
+			SetNillableDisposition(vulnerability.Disposition).
+			SetAcceptanceRationale(vulnerability.AcceptanceRationale).
+			SetImpactAssessment(vulnerability.ImpactAssessment).
 			SetNillableFixedAt(vulnerability.FixedAt).
 			SetNillableAutoDismissedAt(vulnerability.AutoDismissedAt).
 			SetExternalURI(vulnerability.ExternalURI).

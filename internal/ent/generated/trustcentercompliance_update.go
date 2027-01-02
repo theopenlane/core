@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/group"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/standard"
@@ -153,6 +154,26 @@ func (_u *TrustCenterComplianceUpdate) SetNillableStandardID(v *string) *TrustCe
 	if v != nil {
 		_u.SetStandardID(*v)
 	}
+	return _u
+}
+
+// SetDateAttained sets the "date_attained" field.
+func (_u *TrustCenterComplianceUpdate) SetDateAttained(v models.DateTime) *TrustCenterComplianceUpdate {
+	_u.mutation.SetDateAttained(v)
+	return _u
+}
+
+// SetNillableDateAttained sets the "date_attained" field if the given value is not nil.
+func (_u *TrustCenterComplianceUpdate) SetNillableDateAttained(v *models.DateTime) *TrustCenterComplianceUpdate {
+	if v != nil {
+		_u.SetDateAttained(*v)
+	}
+	return _u
+}
+
+// ClearDateAttained clears the value of the "date_attained" field.
+func (_u *TrustCenterComplianceUpdate) ClearDateAttained() *TrustCenterComplianceUpdate {
+	_u.mutation.ClearDateAttained()
 	return _u
 }
 
@@ -363,6 +384,12 @@ func (_u *TrustCenterComplianceUpdate) sqlSave(ctx context.Context) (_node int, 
 	}
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(trustcentercompliance.FieldTags, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.DateAttained(); ok {
+		_spec.SetField(trustcentercompliance.FieldDateAttained, field.TypeTime, value)
+	}
+	if _u.mutation.DateAttainedCleared() {
+		_spec.ClearField(trustcentercompliance.FieldDateAttained, field.TypeTime)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -629,6 +656,26 @@ func (_u *TrustCenterComplianceUpdateOne) SetNillableStandardID(v *string) *Trus
 	return _u
 }
 
+// SetDateAttained sets the "date_attained" field.
+func (_u *TrustCenterComplianceUpdateOne) SetDateAttained(v models.DateTime) *TrustCenterComplianceUpdateOne {
+	_u.mutation.SetDateAttained(v)
+	return _u
+}
+
+// SetNillableDateAttained sets the "date_attained" field if the given value is not nil.
+func (_u *TrustCenterComplianceUpdateOne) SetNillableDateAttained(v *models.DateTime) *TrustCenterComplianceUpdateOne {
+	if v != nil {
+		_u.SetDateAttained(*v)
+	}
+	return _u
+}
+
+// ClearDateAttained clears the value of the "date_attained" field.
+func (_u *TrustCenterComplianceUpdateOne) ClearDateAttained() *TrustCenterComplianceUpdateOne {
+	_u.mutation.ClearDateAttained()
+	return _u
+}
+
 // AddBlockedGroupIDs adds the "blocked_groups" edge to the Group entity by IDs.
 func (_u *TrustCenterComplianceUpdateOne) AddBlockedGroupIDs(ids ...string) *TrustCenterComplianceUpdateOne {
 	_u.mutation.AddBlockedGroupIDs(ids...)
@@ -866,6 +913,12 @@ func (_u *TrustCenterComplianceUpdateOne) sqlSave(ctx context.Context) (_node *T
 	}
 	if _u.mutation.TagsCleared() {
 		_spec.ClearField(trustcentercompliance.FieldTags, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.DateAttained(); ok {
+		_spec.SetField(trustcentercompliance.FieldDateAttained, field.TypeTime, value)
+	}
+	if _u.mutation.DateAttainedCleared() {
+		_spec.ClearField(trustcentercompliance.FieldDateAttained, field.TypeTime)
 	}
 	if _u.mutation.BlockedGroupsCleared() {
 		edge := &sqlgraph.EdgeSpec{

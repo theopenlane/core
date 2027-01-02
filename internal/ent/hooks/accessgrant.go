@@ -2,6 +2,7 @@ package hooks
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 
@@ -13,13 +14,20 @@ import (
 	"github.com/theopenlane/utils/contextx"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
+	"github.com/theopenlane/core/v2/internal/ent/generated/oauthtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenter"
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterdoc"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
 	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
+	"github.com/theopenlane/core/v2/pkg/ssoutils"
 )
 
 const (
@@ -48,13 +56,16 @@ func AccessGrantSubject(grantID string) string {
 	return authmanager.AnonAccessGrantJWTPrefix + grantID
 }
 
-// HookAccessGrant validates the documents of an access grant, records status changes and syncs its tuples
+// HookAccessGrant validates access grant documents and syncs their tuples
 func HookAccessGrant() ent.Hook {
 	return hook.On(func(next ent.Mutator) ent.Mutator {
 		return hook.AccessGrantFunc(func(ctx context.Context, m *generated.AccessGrantMutation) (generated.Value, error) {
 			if m.Op().Is(ent.OpCreate) {
 				if email, ok := m.Email(); ok {
-					m.SetEmail(strings.ToLower(email))
+					email = strings.ToLower(email)
+					m.SetEmail(email)
+
+					setAccessGrantAgency(m, email)
 				}
 			}
 
@@ -69,6 +80,8 @@ func HookAccessGrant() ent.Hook {
 				}
 			}
 
+			added := detachAddedAccessGrantDocuments(m)
+
 			v, err := next.Mutate(ctx, m)
 			if err != nil {
 				return nil, err
@@ -82,6 +95,14 @@ func HookAccessGrant() ent.Hook {
 			var after []*generated.AccessGrant
 
 			if !isDeleteOp(ctx, m) {
+				if err := addAccessGrantDocuments(ctx, m.Client(), ids, added); err != nil {
+					return nil, err
+				}
+
+				if err := applyAccessGrantDocumentChanges(ctx, m, ids, added); err != nil {
+					return nil, err
+				}
+
 				if err := settleAccessGrantDocuments(ctx, m.Client(), ids); err != nil {
 					return nil, err
 				}
@@ -89,6 +110,12 @@ func HookAccessGrant() ent.Hook {
 				after, err = loadAccessGrants(ctx, m.Client(), ids)
 				if err != nil {
 					return nil, err
+				}
+
+				if status, ok := m.Status(); ok && status == enums.AccessGrantStatusRevoked {
+					if err := revokeAccessGrantTokens(ctx, m.Client(), ids); err != nil {
+						return nil, err
+					}
 				}
 			}
 
@@ -99,6 +126,56 @@ func HookAccessGrant() ent.Hook {
 			return v, nil
 		})
 	}, ent.OpCreate|ent.OpUpdate|ent.OpUpdateOne|ent.OpDelete|ent.OpDeleteOne)
+}
+
+// setAccessGrantAgency records the federal agency of a new grant's email domain
+func setAccessGrantAgency(m *generated.AccessGrantMutation, email string) {
+	agency, federal := federaldomains.Lookup(ssoutils.EmailDomain(email))
+	if !federal {
+		return
+	}
+
+	m.SetAgency(agency.Name)
+
+	if agency.SubAgency != "" {
+		m.SetSubAgency(agency.SubAgency)
+	}
+}
+
+// federalAccessApproved reports whether a FedRAMP access email skips manual approval
+func federalAccessApproved(grant *generated.AccessGrant, rules models.TrustCenterNDARequestSetting) bool {
+	return federaldomains.AccessEmail(grant.Email) && rules.ApproveFederalDomains
+}
+
+// federalAccessGrantIDs returns the grants held by FedRAMP access emails
+func federalAccessGrantIDs(ctx context.Context, client *generated.Client, grants []*generated.AccessGrant) ([]string, error) {
+	federal := lo.Filter(grants, func(g *generated.AccessGrant, _ int) bool { return federaldomains.AccessEmail(g.Email) })
+	if len(federal) == 0 {
+		return nil, nil
+	}
+
+	trustCenterIDs := lo.Uniq(lo.Map(federal, func(g *generated.AccessGrant, _ int) string { return g.TrustCenterID }))
+
+	settings, err := client.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.TrustCenterIDIn(trustCenterIDs...),
+		).
+		Select(trustcentersetting.FieldTrustCenterID, trustcentersetting.FieldAccessApprovalRules).
+		All(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access approval rules of federal access grants")
+
+		return nil, err
+	}
+
+	rules := lo.SliceToMap(settings, func(s *generated.TrustCenterSetting) (string, models.TrustCenterNDARequestSetting) {
+		return s.TrustCenterID, s.AccessApprovalRules
+	})
+
+	return lo.FilterMap(federal, func(g *generated.AccessGrant, _ int) (string, bool) {
+		return g.ID, federalAccessApproved(g, rules[g.TrustCenterID])
+	}), nil
 }
 
 // accessGrantsFromMutation loads the grants an update or delete targets before the mutation runs
@@ -145,36 +222,280 @@ type AccessGrantDocumentApproval struct {
 	UserID *string
 }
 
-// settleAccessGrantDocuments activates the pending documents of active grants and records their approval
+// AccessGrantDocumentChange is the document decisions of one access grant update
+type AccessGrantDocumentChange struct {
+	// Request lists the documents asked for
+	Request []string
+	// Approve lists the approved documents
+	Approve []string
+	// Decline lists the declined or revoked documents
+	Decline []string
+}
+
+// accessGrantPromotion marks the update that activates a grant
+type accessGrantPromotion struct{}
+
+// accessGrantDocumentApproval returns how approved documents are recorded
+func accessGrantDocumentApproval(ctx context.Context) AccessGrantDocumentApproval {
+	if approval, ok := contextx.From[AccessGrantDocumentApproval](ctx); ok {
+		return approval
+	}
+
+	if userID, isUser := approvingUserID(ctx); isUser {
+		return AccessGrantDocumentApproval{Method: enums.AccessGrantApprovalMethodManual, UserID: &userID}
+	}
+
+	return AccessGrantDocumentApproval{Method: enums.AccessGrantApprovalMethodAutomatic}
+}
+
+// detachAddedAccessGrantDocuments returns added documents, which the edge would write with one shared id
+func detachAddedAccessGrantDocuments(m *generated.AccessGrantMutation) []string {
+	added := m.TrustCenterDocsIDs()
+	if len(added) == 0 {
+		return nil
+	}
+
+	removed, cleared := m.RemovedTrustCenterDocsIDs(), m.TrustCenterDocsCleared()
+
+	m.ResetTrustCenterDocs()
+	m.RemoveTrustCenterDocIDs(removed...)
+
+	if cleared {
+		m.ClearTrustCenterDocs()
+	}
+
+	return added
+}
+
+// addAccessGrantDocuments adds each document as its own row
+func addAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs, docIDs []string) error {
+	if len(grantIDs) == 0 || len(docIDs) == 0 {
+		return nil
+	}
+
+	rows := lo.FlatMap(grantIDs, func(grantID string, _ int) []*generated.AccessGrantDocumentCreate {
+		return lo.Map(docIDs, func(docID string, _ int) *generated.AccessGrantDocumentCreate {
+			return client.AccessGrantDocument.Create().SetAccessGrantID(grantID).SetTrustCenterDocID(docID)
+		})
+	})
+
+	if err := client.AccessGrantDocument.CreateBulk(rows...).Exec(auth.WithInternalOperationContext(ctx)); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to add documents to access grant")
+
+		return err
+	}
+
+	return nil
+}
+
+// applyAccessGrantDocumentChanges records the document decisions of a grant mutation
+func applyAccessGrantDocumentChanges(ctx context.Context, m *generated.AccessGrantMutation, grantIDs, added []string) error {
+	if _, promoted := contextx.From[accessGrantPromotion](ctx); promoted || len(grantIDs) == 0 {
+		return nil
+	}
+
+	if change, ok := contextx.From[AccessGrantDocumentChange](ctx); ok {
+		return decideAccessGrantDocuments(ctx, m.Client(), grantIDs, change)
+	}
+
+	status, statusSet := m.Status()
+	approved := statusSet && status == enums.AccessGrantStatusActive
+
+	if !approved && len(added) == 0 {
+		return nil
+	}
+
+	waiting := []predicate.AccessGrantDocument{
+		accessgrantdocument.AccessGrantIDIn(grantIDs...),
+		accessgrantdocument.HasAccessGrantWith(accessgrant.StatusEQ(enums.AccessGrantStatusActive)),
+	}
+
+	if !approved {
+		waiting = append(waiting, accessgrantdocument.TrustCenterDocIDIn(added...))
+	}
+
+	return approveAccessGrantDocuments(ctx, m.Client(), waiting...)
+}
+
+// decideAccessGrantDocuments resets re-requested documents, then approves and declines
+func decideAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs []string, change AccessGrantDocumentChange) error {
+	internalCtx := auth.WithInternalOperationContext(ctx)
+
+	if reopened := lo.Uniq(slices.Concat(change.Request, change.Approve)); len(reopened) > 0 {
+		if err := client.AccessGrantDocument.Update().
+			Where(
+				accessgrantdocument.AccessGrantIDIn(grantIDs...),
+				accessgrantdocument.TrustCenterDocIDIn(reopened...),
+				accessgrantdocument.StatusEQ(enums.AccessGrantStatusRevoked),
+			).
+			SetStatus(enums.AccessGrantStatusPending).
+			ClearApprovedAt().
+			ClearApprovalMethod().
+			ClearGrantedByUserID().
+			ClearGrantedAt().
+			ClearRevokedAt().
+			ClearRevokedByUserID().
+			Exec(internalCtx); err != nil {
+			logx.FromContext(ctx).Error().Err(err).Msg("failed to return access grant documents to pending")
+
+			return err
+		}
+	}
+
+	if len(change.Approve) > 0 {
+		if err := approveAccessGrantDocuments(ctx, client,
+			accessgrantdocument.AccessGrantIDIn(grantIDs...),
+			accessgrantdocument.TrustCenterDocIDIn(change.Approve...),
+		); err != nil {
+			return err
+		}
+	}
+
+	if len(change.Decline) == 0 {
+		return nil
+	}
+
+	decline := client.AccessGrantDocument.Update().
+		Where(
+			accessgrantdocument.AccessGrantIDIn(grantIDs...),
+			accessgrantdocument.TrustCenterDocIDIn(change.Decline...),
+			accessgrantdocument.StatusNEQ(enums.AccessGrantStatusRevoked),
+		).
+		SetStatus(enums.AccessGrantStatusRevoked).
+		SetRevokedAt(time.Now())
+
+	if userID, isUser := approvingUserID(ctx); isUser {
+		decline.SetRevokedByUserID(userID)
+	}
+
+	if err := decline.Exec(internalCtx); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to decline access grant documents")
+
+		return err
+	}
+
+	return nil
+}
+
+// approveAccessGrantDocuments approves matching documents that still wait
+func approveAccessGrantDocuments(ctx context.Context, client *generated.Client, waiting ...predicate.AccessGrantDocument) error {
+	approval := accessGrantDocumentApproval(ctx)
+
+	waiting = append(waiting,
+		accessgrantdocument.StatusEQ(enums.AccessGrantStatusPending),
+		accessgrantdocument.ApprovedAtIsNil(),
+	)
+
+	if err := client.AccessGrantDocument.Update().
+		Where(waiting...).
+		SetApprovedAt(time.Now()).
+		SetApprovalMethod(approval.Method).
+		SetNillableGrantedByUserID(approval.UserID).
+		Exec(auth.WithInternalOperationContext(ctx)); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to approve access grant documents")
+
+		return err
+	}
+
+	return nil
+}
+
+// settleAccessGrantDocuments activates grant documents, signing or waiving the agreement
 func settleAccessGrantDocuments(ctx context.Context, client *generated.Client, grantIDs []string) error {
 	if len(grantIDs) == 0 {
 		return nil
 	}
 
-	approval, ok := contextx.From[AccessGrantDocumentApproval](ctx)
-	if !ok {
-		approval = AccessGrantDocumentApproval{Method: enums.AccessGrantApprovalMethodAutomatic}
+	readCtx := auth.WithInternalReadContext(ctx)
 
-		if userID, isUser := approvingUserID(ctx); isUser {
-			approval = AccessGrantDocumentApproval{Method: enums.AccessGrantApprovalMethodManual, UserID: &userID}
-		}
+	grants, err := client.AccessGrant.Query().
+		Where(accessgrant.IDIn(grantIDs...)).
+		Select(accessgrant.FieldID, accessgrant.FieldStatus, accessgrant.FieldAgreementSignedAt, accessgrant.FieldEmail, accessgrant.FieldTrustCenterID).
+		All(readCtx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access grants to settle")
+
+		return err
 	}
 
-	now := time.Now()
+	requested, err := client.TrustCenterNDARequest.Query().
+		Where(trustcenterndarequest.AccessGrantIDIn(grantIDs...)).
+		Select(trustcenterndarequest.FieldAccessGrantID).
+		Strings(readCtx)
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load access requests of access grants to settle")
+
+		return err
+	}
+
+	federal, err := federalAccessGrantIDs(ctx, client, grants)
+	if err != nil {
+		return err
+	}
+
+	agreed := lo.FilterMap(grants, func(g *generated.AccessGrant, _ int) (string, bool) {
+		return g.ID, g.AgreementSignedAt != nil || !lo.Contains(requested, g.ID) || lo.Contains(federal, g.ID)
+	})
+
+	agreementMet := accessgrantdocument.HasTrustCenterDocWith(trustcenterdoc.AgreementRequired(false))
+	if len(agreed) > 0 {
+		agreementMet = accessgrantdocument.Or(agreementMet, accessgrantdocument.AccessGrantIDIn(agreed...))
+	}
 
 	if err := client.AccessGrantDocument.Update().
 		Where(
 			accessgrantdocument.AccessGrantIDIn(grantIDs...),
 			accessgrantdocument.StatusEQ(enums.AccessGrantStatusPending),
-			accessgrantdocument.HasAccessGrantWith(accessgrant.StatusEQ(enums.AccessGrantStatusActive)),
+			accessgrantdocument.ApprovedAtNotNil(),
+			accessgrantdocument.HasTrustCenterDocWith(trustcenterdoc.VisibilityEQ(enums.TrustCenterDocumentVisibilityProtected)),
+			agreementMet,
 		).
 		SetStatus(enums.AccessGrantStatusActive).
-		SetApprovedAt(now).
-		SetGrantedAt(now).
-		SetApprovalMethod(approval.Method).
-		SetNillableGrantedByUserID(approval.UserID).
+		SetGrantedAt(time.Now()).
 		Exec(auth.WithInternalOperationContext(ctx)); err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to activate access grant documents")
+
+		return err
+	}
+
+	for _, grant := range grants {
+		if grant.Status != enums.AccessGrantStatusPending {
+			continue
+		}
+
+		if err := promoteAccessGrant(ctx, client, grant.ID); err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+// promoteAccessGrant activates a pending grant that has an active document
+func promoteAccessGrant(ctx context.Context, client *generated.Client, grantID string) error {
+	first, err := client.AccessGrantDocument.Query().
+		Where(
+			accessgrantdocument.AccessGrantID(grantID),
+			accessgrantdocument.StatusEQ(enums.AccessGrantStatusActive),
+		).
+		Order(accessgrantdocument.ByApprovedAt()).
+		First(auth.WithInternalReadContext(ctx))
+
+	switch {
+	case generated.IsNotFound(err):
+		return nil
+	case err != nil:
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to load active access grant documents")
+
+		return err
+	}
+
+	if err := client.AccessGrant.UpdateOneID(grantID).
+		SetStatus(enums.AccessGrantStatusActive).
+		SetApprovalMethod(lo.FromPtrOr(first.ApprovalMethod, enums.AccessGrantApprovalMethodAutomatic)).
+		SetNillableGrantedByUserID(first.GrantedByUserID).
+		Exec(contextx.With(ctx, accessGrantPromotion{})); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to activate access grant for its first active document")
 
 		return err
 	}
@@ -265,6 +586,23 @@ func applyAccessGrantStatus(ctx context.Context, m *generated.AccessGrantMutatio
 
 		m.ClearRevokedAt()
 		m.ClearRevokedByUserID()
+	}
+
+	return nil
+}
+
+// revokeAccessGrantTokens consumes outstanding tokens of the grants
+func revokeAccessGrantTokens(ctx context.Context, client *generated.Client, grantIDs []string) error {
+	if err := client.OauthToken.Update().
+		Where(
+			oauthtoken.AccessGrantIDIn(grantIDs...),
+			oauthtoken.ConsumedAtIsNil(),
+		).
+		SetConsumedAt(time.Now()).
+		Exec(auth.WithInternalOperationContext(ctx)); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to revoke access grant tokens")
+
+		return ErrInternalServerError
 	}
 
 	return nil

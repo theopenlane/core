@@ -151,9 +151,18 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 
 	switch getTokenType(bearerToken) {
 	case oauthAccessTokenAuthentication:
+		token, held, err := redeemOAuthAccessToken(reqCtx, conf, bearerToken)
+		if err != nil {
+			return err
+		}
+
+		if held {
+			return authenticateAccessGrantToken(c, conf, token)
+		}
+
 		var grant oauthserver.CallerGrant
 
-		caller, grant, err = checkOAuthAccessToken(reqCtx, conf, bearerToken)
+		caller, grant, err = checkOAuthAccessToken(reqCtx, conf, token)
 		if err != nil {
 			return err
 		}
@@ -185,6 +194,10 @@ func AuthenticateRequest(c echo.Context, conf *Options, validator tokens.Validat
 			// token carries exactly one of a trust center id or an assessment id
 			switch {
 			case claims.TrustCenterID != "" && claims.AssessmentID == "":
+				if !WorkerTrustSecretPresented(c.Request(), conf.trustCenterWorkerTrustEnabled, conf.trustCenterWorkerTrustSecret) {
+					return ErrTrustCenterWorkerRequired
+				}
+
 				subjectID := signedRequestGrantSubject(reqCtx, conf, claims)
 
 				if err := verifyAccessGrant(reqCtx, conf, claims); err != nil {
@@ -838,23 +851,34 @@ func verifyAccessGrant(ctx context.Context, conf *Options, claims *tokens.Claims
 		return nil
 	}
 
-	active, err := conf.DBClient.AccessGrant.Query().
+	grant, err := conf.DBClient.AccessGrant.Query().
 		Where(
 			accessgrant.ID(grantID),
 			activeAccessGrant(claims),
 		).
+		Select(accessgrant.FieldEmailVerifiedAt).
 		// choosing this to scope to the org but limit to read operations vs. using CapInternalOperation which carries mutation ability
-		Exist(utils.WithOrgInternalReadCaller(ctx, claims.OrgID))
-	if err != nil {
-		logx.FromContext(ctx).Error().Err(err).Msg("failed to query for active access grant")
+		Only(utils.WithOrgInternalReadCaller(ctx, claims.OrgID))
 
-		return err
-	}
-
-	if !active {
+	switch {
+	case ent.IsNotFound(err):
 		logx.FromContext(ctx).Error().Err(ErrAnonymousAccessNotAllowed).Msg("access grant is not active")
 
 		return ErrAnonymousAccessNotAllowed
+	case err != nil:
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to query for active access grant")
+
+		return err
+	case grant.EmailVerifiedAt != nil:
+		return nil
+	}
+
+	// the credential is only sent to the grant email, so its first use verifies the email
+	if err := conf.DBClient.AccessGrant.Update().
+		Where(accessgrant.ID(grantID), accessgrant.EmailVerifiedAtIsNil()).
+		SetEmailVerifiedAt(time.Now()).
+		Exec(auth.WithOrgInternalCaller(ctx, claims.OrgID)); err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to record verified email of access grant")
 	}
 
 	return nil

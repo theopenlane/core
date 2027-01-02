@@ -75,7 +75,7 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 
 	reqCleanupOrg1 := []string{}
 	reqCleanupOrg2 := []string{}
-	ndaEmail := "Trust Center NDA Request"
+	ndaEmail := "Trust Center Access Request"
 	authEmail := "Access"
 	approvalEmail := "Pending Approval"
 	testCases := []struct {
@@ -91,19 +91,19 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 		expectedSecondaryEmail string
 	}{
 		{
-			name:            "happy path - no approval required, status should be REQUESTED",
+			name:            "happy path - no approval required, status should be APPROVED",
 			input:           noApprovalRequiredRequest,
 			client:          suite.Client.API,
 			ctx:             tcOrg.Owner.UserCtx,
-			expectedStatus:  enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:  enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent: ndaEmail,
 		},
 		{
-			name:                   "happy path - resend request with no approval required, status should be REQUESTED",
+			name:                   "happy path - resend request with no approval required, status should be APPROVED",
 			input:                  noApprovalRequiredRequest,
 			client:                 suite.Client.API,
 			ctx:                    tcOrg.Owner.UserCtx,
-			expectedStatus:         enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:         enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent:        ndaEmail,
 			setStatus:              &enums.TrustCenterNDARequestStatusSigned,
 			expectedSecondaryEmail: authEmail,
@@ -159,7 +159,7 @@ func TestMutationCreateTrustCenterNDARequest(t *testing.T) {
 			},
 			client:          suite.Client.API,
 			ctx:             tcOrg.Owner.UserCtx,
-			expectedStatus:  enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:  enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent: ndaEmail,
 		},
 		{
@@ -345,6 +345,10 @@ func TestMutationUpdateTrustCenterNDARequest(t *testing.T) {
 
 	waitForEvents()
 
+	th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, trustCenter.ID, trustCenter.OwnerID, ndaRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.Email)
+
+	waitForEvents()
+
 	request, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, ndaRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
 	assert.NilError(t, err)
 	assert.Equal(t, enums.TrustCenterNDARequestStatusNeedsApproval, *request.TrustCenterNDARequest.Status)
@@ -480,6 +484,7 @@ func TestMutationTrustCenterNDARequestApprovalEmailsUseConfiguredGroup(t *testin
 	assert.NilError(t, err)
 	assert.Equal(t, enums.TrustCenterNDARequestStatusRequested, *req.CreateTrustCenterNDARequest.TrustCenterNDARequest.Status)
 
+	// approvers are notified when the request is made
 	waitForEvents()
 
 	request, err := suite.Client.API.GetTrustCenterNDARequestByID(trustcenterOrg.Owner.UserCtx, req.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
@@ -530,6 +535,7 @@ func TestMutationTrustCenterNDARequestApprovalEmailsFallBackToApproverRoles(t *t
 	assert.NilError(t, err)
 	assert.Equal(t, enums.TrustCenterNDARequestStatusRequested, *req.CreateTrustCenterNDARequest.TrustCenterNDARequest.Status)
 
+	// approvers are notified when the request is made
 	waitForEvents()
 
 	request, err := suite.Client.API.GetTrustCenterNDARequestByID(trustcenterOrg.Owner.UserCtx, req.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
@@ -649,7 +655,7 @@ func TestMutationCreateTrustCenterNDARequestAsAnonymousUser(t *testing.T) {
 			},
 			client:          suite.Client.API,
 			ctx:             anonCtx,
-			expectedStatus:  enums.TrustCenterNDARequestStatusRequested,
+			expectedStatus:  enums.TrustCenterNDARequestStatusApproved,
 			expectEmailSent: true,
 			testResponse:    true,
 		},
@@ -822,7 +828,7 @@ func TestMutationRequestNewTrustCenterToken(t *testing.T) {
 	anonCtxNeedsApproval, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, ndaNeedsApproval.Email)
 	anonCtxRandom, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, gofakeit.LetterN(12)+ndaRequestEmailDomain)
 
-	ndaEmail := "Trust Center NDA Request"
+	ndaEmail := "Trust Center Access Request"
 	authEmail := "Access"
 	approvalEmail := "Pending Approval"
 	testCases := []struct {

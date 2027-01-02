@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated/campaigntarget"
 	"github.com/theopenlane/core/v2/internal/ent/generated/contact"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -286,6 +287,24 @@ func (_u *SubscriberUpdate) SetNillableSendAttempts(v *int) *SubscriberUpdate {
 // AddSendAttempts adds value to the "send_attempts" field.
 func (_u *SubscriberUpdate) AddSendAttempts(v int) *SubscriberUpdate {
 	_u.mutation.AddSendAttempts(v)
+	return _u
+}
+
+// SetSubscriptionTypes sets the "subscription_types" field.
+func (_u *SubscriberUpdate) SetSubscriptionTypes(v []enums.TrustCenterUpdateType) *SubscriberUpdate {
+	_u.mutation.SetSubscriptionTypes(v)
+	return _u
+}
+
+// AppendSubscriptionTypes appends value to the "subscription_types" field.
+func (_u *SubscriberUpdate) AppendSubscriptionTypes(v []enums.TrustCenterUpdateType) *SubscriberUpdate {
+	_u.mutation.AppendSubscriptionTypes(v)
+	return _u
+}
+
+// ClearSubscriptionTypes clears the value of the "subscription_types" field.
+func (_u *SubscriberUpdate) ClearSubscriptionTypes() *SubscriberUpdate {
+	_u.mutation.ClearSubscriptionTypes()
 	return _u
 }
 
@@ -595,6 +614,17 @@ func (_u *SubscriberUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	}
 	if value, ok := _u.mutation.AddedSendAttempts(); ok {
 		_spec.AddField(subscriber.FieldSendAttempts, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SubscriptionTypes(); ok {
+		_spec.SetField(subscriber.FieldSubscriptionTypes, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSubscriptionTypes(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subscriber.FieldSubscriptionTypes, value)
+		})
+	}
+	if _u.mutation.SubscriptionTypesCleared() {
+		_spec.ClearField(subscriber.FieldSubscriptionTypes, field.TypeJSON)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1021,6 +1051,24 @@ func (_u *SubscriberUpdateOne) AddSendAttempts(v int) *SubscriberUpdateOne {
 	return _u
 }
 
+// SetSubscriptionTypes sets the "subscription_types" field.
+func (_u *SubscriberUpdateOne) SetSubscriptionTypes(v []enums.TrustCenterUpdateType) *SubscriberUpdateOne {
+	_u.mutation.SetSubscriptionTypes(v)
+	return _u
+}
+
+// AppendSubscriptionTypes appends value to the "subscription_types" field.
+func (_u *SubscriberUpdateOne) AppendSubscriptionTypes(v []enums.TrustCenterUpdateType) *SubscriberUpdateOne {
+	_u.mutation.AppendSubscriptionTypes(v)
+	return _u
+}
+
+// ClearSubscriptionTypes clears the value of the "subscription_types" field.
+func (_u *SubscriberUpdateOne) ClearSubscriptionTypes() *SubscriberUpdateOne {
+	_u.mutation.ClearSubscriptionTypes()
+	return _u
+}
+
 // SetContactID sets the "contact_id" field.
 func (_u *SubscriberUpdateOne) SetContactID(v string) *SubscriberUpdateOne {
 	_u.mutation.SetContactID(v)
@@ -1357,6 +1405,17 @@ func (_u *SubscriberUpdateOne) sqlSave(ctx context.Context) (_node *Subscriber, 
 	}
 	if value, ok := _u.mutation.AddedSendAttempts(); ok {
 		_spec.AddField(subscriber.FieldSendAttempts, field.TypeInt, value)
+	}
+	if value, ok := _u.mutation.SubscriptionTypes(); ok {
+		_spec.SetField(subscriber.FieldSubscriptionTypes, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSubscriptionTypes(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, subscriber.FieldSubscriptionTypes, value)
+		})
+	}
+	if _u.mutation.SubscriptionTypesCleared() {
+		_spec.ClearField(subscriber.FieldSubscriptionTypes, field.TypeJSON)
 	}
 	if _u.mutation.EventsCleared() {
 		edge := &sqlgraph.EdgeSpec{

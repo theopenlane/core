@@ -45,6 +45,8 @@ const (
 	FieldStandardID = "standard_id"
 	// FieldTrustCenterID holds the string denoting the trust_center_id field in the database.
 	FieldTrustCenterID = "trust_center_id"
+	// FieldDateAttained holds the string denoting the date_attained field in the database.
+	FieldDateAttained = "date_attained"
 	// Table holds the table name of the trustcentercompliancehistory in the database.
 	Table = "trust_center_compliance_history"
 )
@@ -65,6 +67,7 @@ var Columns = []string{
 	FieldTags,
 	FieldStandardID,
 	FieldTrustCenterID,
+	FieldDateAttained,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -174,6 +177,11 @@ func ByStandardID(opts ...sql.OrderTermOption) OrderOption {
 // ByTrustCenterID orders the results by the trust_center_id field.
 func ByTrustCenterID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldTrustCenterID, opts...).ToFunc()
+}
+
+// ByDateAttained orders the results by the date_attained field.
+func ByDateAttained(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDateAttained, opts...).ToFunc()
 }
 
 var (

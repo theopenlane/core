@@ -84,6 +84,8 @@ const (
 	FieldTitle = "title"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldStatementType holds the string denoting the statement_type field in the database.
+	FieldStatementType = "statement_type"
 	// FieldImplementationDate holds the string denoting the implementation_date field in the database.
 	FieldImplementationDate = "implementation_date"
 	// FieldVerified holds the string denoting the verified field in the database.
@@ -133,6 +135,7 @@ var Columns = []string{
 	FieldSystemInternalID,
 	FieldTitle,
 	FieldStatus,
+	FieldStatementType,
 	FieldImplementationDate,
 	FieldVerified,
 	FieldVerificationDate,
@@ -192,6 +195,18 @@ func StatusValidator(s enums.DocumentStatus) error {
 		return nil
 	default:
 		return fmt.Errorf("controlimplementationhistory: invalid enum value for status field: %q", s)
+	}
+}
+
+const DefaultStatementType enums.ControlStatementType = "IMPLEMENTATION"
+
+// StatementTypeValidator is a validator for the "statement_type" field enum values. It is called by the builders before save.
+func StatementTypeValidator(st enums.ControlStatementType) error {
+	switch st.String() {
+	case "IMPLEMENTATION", "VALIDATION", "ASSESSMENT":
+		return nil
+	default:
+		return fmt.Errorf("controlimplementationhistory: invalid enum value for statement_type field: %q", st)
 	}
 }
 
@@ -358,6 +373,11 @@ func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
 }
 
+// ByStatementType orders the results by the statement_type field.
+func ByStatementType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldStatementType, opts...).ToFunc()
+}
+
 // ByImplementationDate orders the results by the implementation_date field.
 func ByImplementationDate(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldImplementationDate, opts...).ToFunc()
@@ -390,4 +410,11 @@ var (
 	_ graphql.Marshaler = (*enums.DocumentStatus)(nil)
 	// enums.DocumentStatus must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*enums.DocumentStatus)(nil)
+)
+
+var (
+	// enums.ControlStatementType must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.ControlStatementType)(nil)
+	// enums.ControlStatementType must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.ControlStatementType)(nil)
 )

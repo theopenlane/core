@@ -69,6 +69,10 @@ func (TrustCenterSetting) Fields() []ent.Field {
 		field.Text("overview").
 			Comment("overview of the trust center").
 			Optional(),
+		field.Bool("overview_rich_text_enabled").
+			Comment("whether the trust center renders the overview with its headings, bulleted lists, links and other formatting; when false the overview renders as it did before formatting was supported").
+			Default(false).
+			Optional(),
 		field.String("logo_remote_url").
 			Comment("URL of the logo").
 			MaxLen(urlMaxLen).
@@ -223,6 +227,74 @@ func (TrustCenterSetting) Fields() []ent.Field {
 			}).
 			Optional().
 			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.String("product_url").
+			Comment("URL to the website of the product or service the trust center covers").
+			MaxLen(urlMaxLen).
+			Validate(validator.ValidateURL()).
+			Optional().
+			Nillable(),
+		field.String("secure_configuration_url").
+			Comment("URL to the guidance for configuring the product or service securely").
+			MaxLen(urlMaxLen).
+			Validate(validator.ValidateURL()).
+			Optional().
+			Nillable(),
+		field.String("programmatic_access_url").
+			Comment("URL to the programmatic access to the trust center").
+			MaxLen(urlMaxLen).
+			Validate(validator.ValidateURL()).
+			Optional().
+			Nillable(),
+		field.JSON("contacts", []models.TrustCenterContact{}).
+			Comment("points of contact shown on the trust center").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.JSON("service_overview", models.TrustCenterServiceOverview{}).
+			Comment("overview of the service offering the trust center represents").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.Enum("service_model").
+			Comment("how the service offering is delivered").
+			GoType(enums.TrustCenterServiceModel("")).
+			Optional().
+			Nillable(),
+		field.Enum("deployment_model").
+			Comment("where the service offering runs").
+			GoType(enums.TrustCenterDeploymentModel("")).
+			Optional().
+			Nillable(),
+		field.Enum("business_category").
+			Comment("business category the service offering falls in").
+			GoType(enums.TrustCenterBusinessCategory("")).
+			Optional().
+			Nillable(),
+		field.Enum("certification_type").
+			Comment("variant of the FedRAMP program the service offering is certified under").
+			GoType(enums.TrustCenterCertificationType("")).
+			Optional().
+			Nillable(),
+		field.Enum("certification_path").
+			Comment("route the service offering takes through the FedRAMP program").
+			GoType(enums.TrustCenterCertificationPath("")).
+			Optional().
+			Nillable(),
+		field.Enum("certification_class").
+			Comment("class of the FedRAMP certification of the service offering").
+			GoType(enums.TrustCenterCertificationClass("")).
+			Optional().
+			Nillable(),
+		field.JSON("services", []models.TrustCenterService{}).
+			Comment("named services within the offering the trust center represents").
+			Optional().
+			Annotations(entgql.Skip(entgql.SkipWhereInput, entgql.SkipOrderField)),
+		field.Bool("api_access_enabled").
+			Comment("whether holders of an access grant can create API tokens and read the trust center documents programmatically").
+			Default(false).
+			Optional(),
+		field.Bool("fedramp_checks_enabled").
+			Comment("whether the console shows FedRAMP compatibility checks for the trust center settings").
+			Default(false).
+			Optional(),
 		field.Bool("disable_default_domain").
 			Default(true).
 			Comment("if disabled, the default domain will not work and your trustcenter will not be viewable with the slug based routing").

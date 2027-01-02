@@ -326,6 +326,14 @@ func TestMutationCreateTrustCenterDomainMappableDomainNotExists(t *testing.T) {
 	testUser := suite.UserBuilder(t.Context(), t)
 	trustCenter := (&th.TrustCenterBuilder{Client: suite.Client}).MustNew(testUser.UserCtx, t)
 
+	// earlier tests leave the mappable domain of the trust center cname target behind
+	existing, err := suite.Client.DB.MappableDomain.Query().
+		Where(mappabledomain.Name(testutils.TrustCenterCnameTarget)).
+		IDs(th.SetInternalContext(testUser.UserCtx, suite.Client.DB))
+	assert.NilError(t, err)
+
+	(&th.Cleanup[*generated.MappableDomainDeleteOne]{Client: suite.Client.DB.MappableDomain, IDs: existing}).MustDelete(th.SharedSystemAdminUser.UserCtx, t)
+
 	t.Run("mappable domain does not exist", func(t *testing.T) {
 		_, err := suite.Client.API.CreateTrustCenterDomain(testUser.UserCtx, testclient.CreateTrustCenterDomainInput{
 			CnameRecord:   gofakeit.DomainName(),

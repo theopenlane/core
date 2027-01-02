@@ -21,6 +21,18 @@ func (f APITokenFunc) Mutate(ctx context.Context, m generated.Mutation) (generat
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.APITokenMutation", m)
 }
 
+// The AccessEventFunc type is an adapter to allow the use of ordinary
+// function as AccessEvent mutator.
+type AccessEventFunc func(context.Context, *generated.AccessEventMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f AccessEventFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.AccessEventMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.AccessEventMutation", m)
+}
+
 // The AccessGrantFunc type is an adapter to allow the use of ordinary
 // function as AccessGrant mutator.
 type AccessGrantFunc func(context.Context, *generated.AccessGrantMutation) (generated.Value, error)
@@ -307,6 +319,18 @@ func (f EmailVerificationTokenFunc) Mutate(ctx context.Context, m generated.Muta
 		return f(ctx, mv)
 	}
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.EmailVerificationTokenMutation", m)
+}
+
+// The EnrichmentFunc type is an adapter to allow the use of ordinary
+// function as Enrichment mutator.
+type EnrichmentFunc func(context.Context, *generated.EnrichmentMutation) (generated.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f EnrichmentFunc) Mutate(ctx context.Context, m generated.Mutation) (generated.Value, error) {
+	if mv, ok := m.(*generated.EnrichmentMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *generated.EnrichmentMutation", m)
 }
 
 // The EntityFunc type is an adapter to allow the use of ordinary

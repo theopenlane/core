@@ -64,6 +64,7 @@ type IntegrationRun struct {
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the IntegrationRunQuery when eager-loading is set.
 	Edges                                   IntegrationRunEdges `json:"edges"`
+	access_event_integration_runs           *string
 	assessment_integration_runs             *string
 	assessment_policy_integration_runs      *string
 	campaign_integration_runs               *string
@@ -307,51 +308,53 @@ func (*IntegrationRun) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullString)
 		case integrationrun.FieldCreatedAt, integrationrun.FieldUpdatedAt, integrationrun.FieldDeletedAt, integrationrun.FieldStartedAt, integrationrun.FieldFinishedAt:
 			values[i] = new(sql.NullTime)
-		case integrationrun.ForeignKeys[0]: // assessment_integration_runs
+		case integrationrun.ForeignKeys[0]: // access_event_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[1]: // assessment_policy_integration_runs
+		case integrationrun.ForeignKeys[1]: // assessment_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[2]: // campaign_integration_runs
+		case integrationrun.ForeignKeys[2]: // assessment_policy_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[3]: // control_integration_runs
+		case integrationrun.ForeignKeys[3]: // campaign_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[4]: // control_implementation_integration_runs
+		case integrationrun.ForeignKeys[4]: // control_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[5]: // control_objective_integration_runs
+		case integrationrun.ForeignKeys[5]: // control_implementation_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[6]: // custom_type_enum_integration_runs
+		case integrationrun.ForeignKeys[6]: // control_objective_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[7]: // email_template_integration_runs
+		case integrationrun.ForeignKeys[7]: // custom_type_enum_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[8]: // evidence_integration_runs
+		case integrationrun.ForeignKeys[8]: // email_template_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[9]: // group_integration_runs
+		case integrationrun.ForeignKeys[9]: // evidence_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[10]: // identity_holder_integration_runs
+		case integrationrun.ForeignKeys[10]: // group_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[11]: // mapped_control_integration_runs
+		case integrationrun.ForeignKeys[11]: // identity_holder_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[12]: // narrative_integration_runs
+		case integrationrun.ForeignKeys[12]: // mapped_control_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[13]: // platform_integration_runs
+		case integrationrun.ForeignKeys[13]: // narrative_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[14]: // program_integration_runs
+		case integrationrun.ForeignKeys[14]: // platform_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[15]: // review_integration_runs
+		case integrationrun.ForeignKeys[15]: // program_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[16]: // scan_integration_runs
+		case integrationrun.ForeignKeys[16]: // review_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[17]: // subcontrol_integration_runs
+		case integrationrun.ForeignKeys[17]: // scan_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[18]: // system_detail_integration_runs
+		case integrationrun.ForeignKeys[18]: // subcontrol_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[19]: // tag_definition_integration_runs
+		case integrationrun.ForeignKeys[19]: // system_detail_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[20]: // task_integration_runs
+		case integrationrun.ForeignKeys[20]: // tag_definition_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[21]: // template_integration_runs
+		case integrationrun.ForeignKeys[21]: // task_integration_runs
 			values[i] = new(sql.NullString)
-		case integrationrun.ForeignKeys[22]: // vendor_risk_score_integration_runs
+		case integrationrun.ForeignKeys[22]: // template_integration_runs
+			values[i] = new(sql.NullString)
+		case integrationrun.ForeignKeys[23]: // vendor_risk_score_integration_runs
 			values[i] = new(sql.NullString)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -502,159 +505,166 @@ func (_m *IntegrationRun) assignValues(columns []string, values []any) error {
 			}
 		case integrationrun.ForeignKeys[0]:
 			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field access_event_integration_runs", values[i])
+			} else if value.Valid {
+				_m.access_event_integration_runs = new(string)
+				*_m.access_event_integration_runs = value.String
+			}
+		case integrationrun.ForeignKeys[1]:
+			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field assessment_integration_runs", values[i])
 			} else if value.Valid {
 				_m.assessment_integration_runs = new(string)
 				*_m.assessment_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[1]:
+		case integrationrun.ForeignKeys[2]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field assessment_policy_integration_runs", values[i])
 			} else if value.Valid {
 				_m.assessment_policy_integration_runs = new(string)
 				*_m.assessment_policy_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[2]:
+		case integrationrun.ForeignKeys[3]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field campaign_integration_runs", values[i])
 			} else if value.Valid {
 				_m.campaign_integration_runs = new(string)
 				*_m.campaign_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[3]:
+		case integrationrun.ForeignKeys[4]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field control_integration_runs", values[i])
 			} else if value.Valid {
 				_m.control_integration_runs = new(string)
 				*_m.control_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[4]:
+		case integrationrun.ForeignKeys[5]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field control_implementation_integration_runs", values[i])
 			} else if value.Valid {
 				_m.control_implementation_integration_runs = new(string)
 				*_m.control_implementation_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[5]:
+		case integrationrun.ForeignKeys[6]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field control_objective_integration_runs", values[i])
 			} else if value.Valid {
 				_m.control_objective_integration_runs = new(string)
 				*_m.control_objective_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[6]:
+		case integrationrun.ForeignKeys[7]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field custom_type_enum_integration_runs", values[i])
 			} else if value.Valid {
 				_m.custom_type_enum_integration_runs = new(string)
 				*_m.custom_type_enum_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[7]:
+		case integrationrun.ForeignKeys[8]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field email_template_integration_runs", values[i])
 			} else if value.Valid {
 				_m.email_template_integration_runs = new(string)
 				*_m.email_template_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[8]:
+		case integrationrun.ForeignKeys[9]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field evidence_integration_runs", values[i])
 			} else if value.Valid {
 				_m.evidence_integration_runs = new(string)
 				*_m.evidence_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[9]:
+		case integrationrun.ForeignKeys[10]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field group_integration_runs", values[i])
 			} else if value.Valid {
 				_m.group_integration_runs = new(string)
 				*_m.group_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[10]:
+		case integrationrun.ForeignKeys[11]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field identity_holder_integration_runs", values[i])
 			} else if value.Valid {
 				_m.identity_holder_integration_runs = new(string)
 				*_m.identity_holder_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[11]:
+		case integrationrun.ForeignKeys[12]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field mapped_control_integration_runs", values[i])
 			} else if value.Valid {
 				_m.mapped_control_integration_runs = new(string)
 				*_m.mapped_control_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[12]:
+		case integrationrun.ForeignKeys[13]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field narrative_integration_runs", values[i])
 			} else if value.Valid {
 				_m.narrative_integration_runs = new(string)
 				*_m.narrative_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[13]:
+		case integrationrun.ForeignKeys[14]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field platform_integration_runs", values[i])
 			} else if value.Valid {
 				_m.platform_integration_runs = new(string)
 				*_m.platform_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[14]:
+		case integrationrun.ForeignKeys[15]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field program_integration_runs", values[i])
 			} else if value.Valid {
 				_m.program_integration_runs = new(string)
 				*_m.program_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[15]:
+		case integrationrun.ForeignKeys[16]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field review_integration_runs", values[i])
 			} else if value.Valid {
 				_m.review_integration_runs = new(string)
 				*_m.review_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[16]:
+		case integrationrun.ForeignKeys[17]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field scan_integration_runs", values[i])
 			} else if value.Valid {
 				_m.scan_integration_runs = new(string)
 				*_m.scan_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[17]:
+		case integrationrun.ForeignKeys[18]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field subcontrol_integration_runs", values[i])
 			} else if value.Valid {
 				_m.subcontrol_integration_runs = new(string)
 				*_m.subcontrol_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[18]:
+		case integrationrun.ForeignKeys[19]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field system_detail_integration_runs", values[i])
 			} else if value.Valid {
 				_m.system_detail_integration_runs = new(string)
 				*_m.system_detail_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[19]:
+		case integrationrun.ForeignKeys[20]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field tag_definition_integration_runs", values[i])
 			} else if value.Valid {
 				_m.tag_definition_integration_runs = new(string)
 				*_m.tag_definition_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[20]:
+		case integrationrun.ForeignKeys[21]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field task_integration_runs", values[i])
 			} else if value.Valid {
 				_m.task_integration_runs = new(string)
 				*_m.task_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[21]:
+		case integrationrun.ForeignKeys[22]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field template_integration_runs", values[i])
 			} else if value.Valid {
 				_m.template_integration_runs = new(string)
 				*_m.template_integration_runs = value.String
 			}
-		case integrationrun.ForeignKeys[22]:
+		case integrationrun.ForeignKeys[23]:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field vendor_risk_score_integration_runs", values[i])
 			} else if value.Valid {

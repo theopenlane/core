@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
@@ -347,6 +348,26 @@ func (_u *TrustCenterDocUpdate) SetNillableStandardID(v *string) *TrustCenterDoc
 // ClearStandardID clears the value of the "standard_id" field.
 func (_u *TrustCenterDocUpdate) ClearStandardID() *TrustCenterDocUpdate {
 	_u.mutation.ClearStandardID()
+	return _u
+}
+
+// SetLastUpdated sets the "last_updated" field.
+func (_u *TrustCenterDocUpdate) SetLastUpdated(v models.DateTime) *TrustCenterDocUpdate {
+	_u.mutation.SetLastUpdated(v)
+	return _u
+}
+
+// SetNillableLastUpdated sets the "last_updated" field if the given value is not nil.
+func (_u *TrustCenterDocUpdate) SetNillableLastUpdated(v *models.DateTime) *TrustCenterDocUpdate {
+	if v != nil {
+		_u.SetLastUpdated(*v)
+	}
+	return _u
+}
+
+// ClearLastUpdated clears the value of the "last_updated" field.
+func (_u *TrustCenterDocUpdate) ClearLastUpdated() *TrustCenterDocUpdate {
+	_u.mutation.ClearLastUpdated()
 	return _u
 }
 
@@ -743,6 +764,12 @@ func (_u *TrustCenterDocUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if value, ok := _u.mutation.ApprovalMethod(); ok {
 		_spec.SetField(trustcenterdoc.FieldApprovalMethod, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.LastUpdated(); ok {
+		_spec.SetField(trustcenterdoc.FieldLastUpdated, field.TypeTime, value)
+	}
+	if _u.mutation.LastUpdatedCleared() {
+		_spec.ClearField(trustcenterdoc.FieldLastUpdated, field.TypeTime)
 	}
 	if _u.mutation.TrustCenterDocKindCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -1440,6 +1467,26 @@ func (_u *TrustCenterDocUpdateOne) ClearStandardID() *TrustCenterDocUpdateOne {
 	return _u
 }
 
+// SetLastUpdated sets the "last_updated" field.
+func (_u *TrustCenterDocUpdateOne) SetLastUpdated(v models.DateTime) *TrustCenterDocUpdateOne {
+	_u.mutation.SetLastUpdated(v)
+	return _u
+}
+
+// SetNillableLastUpdated sets the "last_updated" field if the given value is not nil.
+func (_u *TrustCenterDocUpdateOne) SetNillableLastUpdated(v *models.DateTime) *TrustCenterDocUpdateOne {
+	if v != nil {
+		_u.SetLastUpdated(*v)
+	}
+	return _u
+}
+
+// ClearLastUpdated clears the value of the "last_updated" field.
+func (_u *TrustCenterDocUpdateOne) ClearLastUpdated() *TrustCenterDocUpdateOne {
+	_u.mutation.ClearLastUpdated()
+	return _u
+}
+
 // SetTrustCenterDocKind sets the "trust_center_doc_kind" edge to the CustomTypeEnum entity.
 func (_u *TrustCenterDocUpdateOne) SetTrustCenterDocKind(v *CustomTypeEnum) *TrustCenterDocUpdateOne {
 	return _u.SetTrustCenterDocKindID(v.ID)
@@ -1863,6 +1910,12 @@ func (_u *TrustCenterDocUpdateOne) sqlSave(ctx context.Context) (_node *TrustCen
 	}
 	if value, ok := _u.mutation.ApprovalMethod(); ok {
 		_spec.SetField(trustcenterdoc.FieldApprovalMethod, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.LastUpdated(); ok {
+		_spec.SetField(trustcenterdoc.FieldLastUpdated, field.TypeTime, value)
+	}
+	if _u.mutation.LastUpdatedCleared() {
+		_spec.ClearField(trustcenterdoc.FieldLastUpdated, field.TypeTime)
 	}
 	if _u.mutation.TrustCenterDocKindCleared() {
 		edge := &sqlgraph.EdgeSpec{

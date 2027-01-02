@@ -74,6 +74,10 @@ type Evidence struct {
 	Description string `json:"description,omitempty"`
 	// description of how the evidence was collected
 	CollectionProcedure string `json:"collection_procedure,omitempty"`
+	// the type of the evidence
+	EvidenceType *enums.EvidenceType `json:"evidence_type,omitempty"`
+	// the evidence content as text
+	ContentText string `json:"content_text,omitempty"`
 	// the date the evidence was retrieved
 	CreationDate *models.DateTime `json:"creation_date,omitempty"`
 	// the date the evidence should be renewed, defaults to a year from entry date
@@ -324,7 +328,7 @@ func (*Evidence) scanValues(columns []string) ([]any, error) {
 			values[i] = new([]byte)
 		case evidence.FieldWorkflowEligibleMarker, evidence.FieldIsAutomated:
 			values[i] = new(sql.NullBool)
-		case evidence.FieldID, evidence.FieldCreatedBy, evidence.FieldUpdatedBy, evidence.FieldUpdatedByImpersonator, evidence.FieldDeletedBy, evidence.FieldDisplayID, evidence.FieldSourceDefinitionID, evidence.FieldSourceDefinitionVersion, evidence.FieldSourceInstanceID, evidence.FieldManagedBy, evidence.FieldIntegrationRunID, evidence.FieldSourceKey, evidence.FieldExternalID, evidence.FieldOwnerID, evidence.FieldEnvironmentName, evidence.FieldEnvironmentID, evidence.FieldScopeName, evidence.FieldScopeID, evidence.FieldExternalUUID, evidence.FieldName, evidence.FieldDescription, evidence.FieldCollectionProcedure, evidence.FieldSource, evidence.FieldURL, evidence.FieldStatus, evidence.FieldReviewFrequency, evidence.FieldAuditorReferenceID:
+		case evidence.FieldID, evidence.FieldCreatedBy, evidence.FieldUpdatedBy, evidence.FieldUpdatedByImpersonator, evidence.FieldDeletedBy, evidence.FieldDisplayID, evidence.FieldSourceDefinitionID, evidence.FieldSourceDefinitionVersion, evidence.FieldSourceInstanceID, evidence.FieldManagedBy, evidence.FieldIntegrationRunID, evidence.FieldSourceKey, evidence.FieldExternalID, evidence.FieldOwnerID, evidence.FieldEnvironmentName, evidence.FieldEnvironmentID, evidence.FieldScopeName, evidence.FieldScopeID, evidence.FieldExternalUUID, evidence.FieldName, evidence.FieldDescription, evidence.FieldCollectionProcedure, evidence.FieldEvidenceType, evidence.FieldContentText, evidence.FieldSource, evidence.FieldURL, evidence.FieldStatus, evidence.FieldReviewFrequency, evidence.FieldAuditorReferenceID:
 			values[i] = new(sql.NullString)
 		case evidence.FieldCreatedAt, evidence.FieldUpdatedAt, evidence.FieldDeletedAt:
 			values[i] = new(sql.NullTime)
@@ -508,6 +512,19 @@ func (_m *Evidence) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field collection_procedure", values[i])
 			} else if value.Valid {
 				_m.CollectionProcedure = value.String
+			}
+		case evidence.FieldEvidenceType:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field evidence_type", values[i])
+			} else if value.Valid {
+				_m.EvidenceType = new(enums.EvidenceType)
+				*_m.EvidenceType = enums.EvidenceType(value.String)
+			}
+		case evidence.FieldContentText:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field content_text", values[i])
+			} else if value.Valid {
+				_m.ContentText = value.String
 			}
 		case evidence.FieldCreationDate:
 			if value, ok := values[i].(*sql.NullScanner); !ok {
@@ -761,6 +778,14 @@ func (_m *Evidence) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("collection_procedure=")
 	builder.WriteString(_m.CollectionProcedure)
+	builder.WriteString(", ")
+	if v := _m.EvidenceType; v != nil {
+		builder.WriteString("evidence_type=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("content_text=")
+	builder.WriteString(_m.ContentText)
 	builder.WriteString(", ")
 	if v := _m.CreationDate; v != nil {
 		builder.WriteString("creation_date=")

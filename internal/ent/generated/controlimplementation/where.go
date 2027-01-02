@@ -2166,6 +2166,46 @@ func StatusNotNil() predicate.ControlImplementation {
 	return predicate.ControlImplementation(sql.FieldNotNull(FieldStatus))
 }
 
+// StatementTypeEQ applies the EQ predicate on the "statement_type" field.
+func StatementTypeEQ(v enums.ControlStatementType) predicate.ControlImplementation {
+	vc := v
+	return predicate.ControlImplementation(sql.FieldEQ(FieldStatementType, vc))
+}
+
+// StatementTypeNEQ applies the NEQ predicate on the "statement_type" field.
+func StatementTypeNEQ(v enums.ControlStatementType) predicate.ControlImplementation {
+	vc := v
+	return predicate.ControlImplementation(sql.FieldNEQ(FieldStatementType, vc))
+}
+
+// StatementTypeIn applies the In predicate on the "statement_type" field.
+func StatementTypeIn(vs ...enums.ControlStatementType) predicate.ControlImplementation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ControlImplementation(sql.FieldIn(FieldStatementType, v...))
+}
+
+// StatementTypeNotIn applies the NotIn predicate on the "statement_type" field.
+func StatementTypeNotIn(vs ...enums.ControlStatementType) predicate.ControlImplementation {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.ControlImplementation(sql.FieldNotIn(FieldStatementType, v...))
+}
+
+// StatementTypeIsNil applies the IsNil predicate on the "statement_type" field.
+func StatementTypeIsNil() predicate.ControlImplementation {
+	return predicate.ControlImplementation(sql.FieldIsNull(FieldStatementType))
+}
+
+// StatementTypeNotNil applies the NotNil predicate on the "statement_type" field.
+func StatementTypeNotNil() predicate.ControlImplementation {
+	return predicate.ControlImplementation(sql.FieldNotNull(FieldStatementType))
+}
+
 // ImplementationDateEQ applies the EQ predicate on the "implementation_date" field.
 func ImplementationDateEQ(v time.Time) predicate.ControlImplementation {
 	return predicate.ControlImplementation(sql.FieldEQ(FieldImplementationDate, v))

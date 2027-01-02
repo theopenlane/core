@@ -109,6 +109,9 @@ func (_u *TrustCenterSettingHistoryUpdate) sqlSave(ctx context.Context) (_node i
 	if _u.mutation.OverviewCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldOverview, field.TypeString)
 	}
+	if _u.mutation.OverviewRichTextEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldOverviewRichTextEnabled, field.TypeBool)
+	}
 	if _u.mutation.LogoRemoteURLCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldLogoRemoteURL, field.TypeString)
 	}
@@ -192,6 +195,48 @@ func (_u *TrustCenterSettingHistoryUpdate) sqlSave(ctx context.Context) (_node i
 	}
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if _u.mutation.ProductURLCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldProductURL, field.TypeString)
+	}
+	if _u.mutation.SecureConfigurationURLCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldSecureConfigurationURL, field.TypeString)
+	}
+	if _u.mutation.ProgrammaticAccessURLCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldProgrammaticAccessURL, field.TypeString)
+	}
+	if _u.mutation.ContactsCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldContacts, field.TypeJSON)
+	}
+	if _u.mutation.ServiceOverviewCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldServiceOverview, field.TypeJSON)
+	}
+	if _u.mutation.ServiceModelCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldServiceModel, field.TypeEnum)
+	}
+	if _u.mutation.DeploymentModelCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldDeploymentModel, field.TypeEnum)
+	}
+	if _u.mutation.BusinessCategoryCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldBusinessCategory, field.TypeEnum)
+	}
+	if _u.mutation.CertificationTypeCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldCertificationType, field.TypeEnum)
+	}
+	if _u.mutation.CertificationPathCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldCertificationPath, field.TypeEnum)
+	}
+	if _u.mutation.CertificationClassCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldCertificationClass, field.TypeEnum)
+	}
+	if _u.mutation.ServicesCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldServices, field.TypeJSON)
+	}
+	if _u.mutation.APIAccessEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldAPIAccessEnabled, field.TypeBool)
+	}
+	if _u.mutation.FedrampChecksEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldFedrampChecksEnabled, field.TypeBool)
 	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool)
@@ -326,6 +371,9 @@ func (_u *TrustCenterSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_nod
 	if _u.mutation.OverviewCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldOverview, field.TypeString)
 	}
+	if _u.mutation.OverviewRichTextEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldOverviewRichTextEnabled, field.TypeBool)
+	}
 	if _u.mutation.LogoRemoteURLCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldLogoRemoteURL, field.TypeString)
 	}
@@ -409,6 +457,48 @@ func (_u *TrustCenterSettingHistoryUpdateOne) sqlSave(ctx context.Context) (_nod
 	}
 	if _u.mutation.AutoApprovalRulesCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldAutoApprovalRules, field.TypeJSON)
+	}
+	if _u.mutation.ProductURLCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldProductURL, field.TypeString)
+	}
+	if _u.mutation.SecureConfigurationURLCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldSecureConfigurationURL, field.TypeString)
+	}
+	if _u.mutation.ProgrammaticAccessURLCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldProgrammaticAccessURL, field.TypeString)
+	}
+	if _u.mutation.ContactsCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldContacts, field.TypeJSON)
+	}
+	if _u.mutation.ServiceOverviewCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldServiceOverview, field.TypeJSON)
+	}
+	if _u.mutation.ServiceModelCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldServiceModel, field.TypeEnum)
+	}
+	if _u.mutation.DeploymentModelCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldDeploymentModel, field.TypeEnum)
+	}
+	if _u.mutation.BusinessCategoryCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldBusinessCategory, field.TypeEnum)
+	}
+	if _u.mutation.CertificationTypeCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldCertificationType, field.TypeEnum)
+	}
+	if _u.mutation.CertificationPathCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldCertificationPath, field.TypeEnum)
+	}
+	if _u.mutation.CertificationClassCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldCertificationClass, field.TypeEnum)
+	}
+	if _u.mutation.ServicesCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldServices, field.TypeJSON)
+	}
+	if _u.mutation.APIAccessEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldAPIAccessEnabled, field.TypeBool)
+	}
+	if _u.mutation.FedrampChecksEnabledCleared() {
+		_spec.ClearField(trustcentersettinghistory.FieldFedrampChecksEnabled, field.TypeBool)
 	}
 	if _u.mutation.DisableDefaultDomainCleared() {
 		_spec.ClearField(trustcentersettinghistory.FieldDisableDefaultDomain, field.TypeBool)

@@ -631,10 +631,13 @@ server:
         certfile: server.crt
         certkey: server.key
         enabled: false
+    trustcenteraccesseventsqueueid: ""
     trustcenterallowlistbucket: ""
     trustcentercacherefreshsecret: ""
     trustcentercnametarget: cname.openlane-dns.com
     trustcenterpreviewdomain: ""
+    trustcenterworkertrustenabled: false
+    trustcenterworkertrustsecret: ""
     writetimeout: 0
 sessions:
     absolutetimeout: 86400000000000

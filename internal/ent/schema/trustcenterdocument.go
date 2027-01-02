@@ -96,6 +96,11 @@ func (TrustCenterDoc) Fields() []ent.Field {
 		field.String("standard_id").
 			Comment("ID of the standard").
 			Optional(),
+		field.Time("last_updated").
+			Comment("date the document was last updated, shown alongside the document on the trust center").
+			GoType(models.DateTime{}).
+			Optional().
+			Nillable(),
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 
 	"entgo.io/ent"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/discussion"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
@@ -64,4 +65,44 @@ func HookDeleteDiscussion() ent.Hook {
 			return v, nil
 		})
 	}, ent.OpDeleteOne|ent.OpDelete|ent.OpUpdateOne|ent.OpUpdate)
+}
+
+// HookNoteComplianceProgressDate requires a compliance progress date
+func HookNoteComplianceProgressDate() ent.Hook {
+	return hook.On(func(next ent.Mutator) ent.Mutator {
+		return hook.NoteFunc(func(ctx context.Context, m *generated.NoteMutation) (generated.Value, error) {
+			updateType, typeSet := m.UpdateType()
+			_, dateSet := m.DisplayDate()
+
+			if !typeSet && !dateSet && !m.DisplayDateCleared() {
+				return next.Mutate(ctx, m)
+			}
+
+			if m.Op().Is(ent.OpUpdateOne) {
+				if !typeSet {
+					oldType, err := m.OldUpdateType(ctx)
+					if err != nil {
+						return nil, err
+					}
+
+					updateType = oldType
+				}
+
+				if !dateSet && !m.DisplayDateCleared() {
+					oldDate, err := m.OldDisplayDate(ctx)
+					if err != nil {
+						return nil, err
+					}
+
+					dateSet = oldDate != nil
+				}
+			}
+
+			if updateType == enums.TrustCenterUpdateTypeComplianceProgress && !dateSet {
+				return nil, ErrDisplayDateRequired
+			}
+
+			return next.Mutate(ctx, m)
+		})
+	}, ent.OpCreate|ent.OpUpdateOne)
 }

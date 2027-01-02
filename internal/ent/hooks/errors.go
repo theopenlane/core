@@ -107,6 +107,10 @@ var (
 	ErrStatusApprovedNotAllowed = errors.New("you must be in the approver group to mark as approved")
 	// ErrInvalidChannel is returned when an invalid notification channel is provided
 	ErrInvalidChannel = errors.New("invalid channel")
+	// ErrInvalidEnumValue is returned when a list value is not in its enum
+	ErrInvalidEnumValue = errors.New("invalid value")
+	// ErrDisplayDateRequired is returned when a progress update has no date
+	ErrDisplayDateRequired = errors.New("a compliance progress update requires the date it was accomplished")
 	// ErrTemplateIDRequired is returned when an assessment is created without a template
 	ErrTemplateIDRequired = errors.New("template id required when creating an assessment")
 	// ErrTemplateNotFound is returned when an assessment is created with a non existing template
@@ -135,12 +139,20 @@ var (
 	ErrNDATemplateRequired = errors.New("you need a nda template before a request can be made")
 	// ErrDocumentNotGrantable is returned when a document cannot be named by an access grant or an access request
 	ErrDocumentNotGrantable = errors.New("one or more documents cannot be granted individually")
+	// ErrCompanyNameRequired is returned when an access request names no company
+	ErrCompanyNameRequired = errors.New("company name is required")
+	// ErrAccessGrantEmailInvalid is returned when the email of an access request cannot be parsed
+	ErrAccessGrantEmailInvalid = errors.New("email of the access request is not valid")
 	// ErrDocumentsRequired is returned when limited access is requested without naming any documents
 	ErrDocumentsRequired = errors.New("limited access requires at least one document")
 	// ErrNDARequestNotApproved is returned when signing a request that is not approved
 	ErrNDARequestNotApproved = errors.New("nda request has not been approved")
 	// ErrNDASigningLinkRequired is returned when an nda is signed with anything other than the signing link sent for its request
 	ErrNDASigningLinkRequired = errors.New("nda can only be signed with the signing link sent for the request")
+	// ErrAccessRequestLinkRequired is returned when confirming without a request link
+	ErrAccessRequestLinkRequired = errors.New("access request can only be confirmed with the link sent for the request")
+	// ErrAccessGrantDocumentNotFound is returned when a grant does not name the document
+	ErrAccessGrantDocumentNotFound = errors.New("one or more documents are not named by the access grant")
 	// ErrAccessGrantBulkStatus is returned when the status of more than one access grant is changed in one mutation
 	ErrAccessGrantBulkStatus = errors.New("access grant status must be changed one grant at a time")
 	// ErrNDARequestStatusNotAllowed is returned when an anonymous trust center requester tries to set
@@ -280,6 +292,10 @@ var (
 	ErrQuestionnaireTransformInvalid = errors.New("questionnaire transform invalid")
 	// ErrClientResolveFailed indicates the ent client could not be resolved from the context
 	ErrClientResolveFailed = errors.New("client resolve failed")
+	// ErrAccessEventInvalid indicates an invalid queued access event
+	ErrAccessEventInvalid = errors.New("access event invalid")
+	// ErrAccessEventVersionUnsupported indicates an unsupported access event version
+	ErrAccessEventVersionUnsupported = errors.New("access event version unsupported")
 	// ErrShareLinkExternalSharingDisabled is returned when a share link is created in an organization that has not enabled external sharing
 	ErrShareLinkExternalSharingDisabled = errors.New("external sharing is not enabled for the organization")
 	// ErrShareLinkExpiryRequired is returned when a share link is created without an expiry

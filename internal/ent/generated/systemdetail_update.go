@@ -421,6 +421,24 @@ func (_u *SystemDetailUpdate) ClearRevisionHistory() *SystemDetailUpdate {
 	return _u
 }
 
+// SetPortsAndProtocols sets the "ports_and_protocols" field.
+func (_u *SystemDetailUpdate) SetPortsAndProtocols(v []models.PortProtocol) *SystemDetailUpdate {
+	_u.mutation.SetPortsAndProtocols(v)
+	return _u
+}
+
+// AppendPortsAndProtocols appends value to the "ports_and_protocols" field.
+func (_u *SystemDetailUpdate) AppendPortsAndProtocols(v []models.PortProtocol) *SystemDetailUpdate {
+	_u.mutation.AppendPortsAndProtocols(v)
+	return _u
+}
+
+// ClearPortsAndProtocols clears the value of the "ports_and_protocols" field.
+func (_u *SystemDetailUpdate) ClearPortsAndProtocols() *SystemDetailUpdate {
+	_u.mutation.ClearPortsAndProtocols()
+	return _u
+}
+
 // SetOscalMetadataJSON sets the "oscal_metadata_json" field.
 func (_u *SystemDetailUpdate) SetOscalMetadataJSON(v map[string]interface{}) *SystemDetailUpdate {
 	_u.mutation.SetOscalMetadataJSON(v)
@@ -897,6 +915,17 @@ func (_u *SystemDetailUpdate) sqlSave(ctx context.Context) (_node int, err error
 	}
 	if _u.mutation.RevisionHistoryCleared() {
 		_spec.ClearField(systemdetail.FieldRevisionHistory, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PortsAndProtocols(); ok {
+		_spec.SetField(systemdetail.FieldPortsAndProtocols, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedPortsAndProtocols(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, systemdetail.FieldPortsAndProtocols, value)
+		})
+	}
+	if _u.mutation.PortsAndProtocolsCleared() {
+		_spec.ClearField(systemdetail.FieldPortsAndProtocols, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.OscalMetadataJSON(); ok {
 		_spec.SetField(systemdetail.FieldOscalMetadataJSON, field.TypeJSON, value)
@@ -1623,6 +1652,24 @@ func (_u *SystemDetailUpdateOne) ClearRevisionHistory() *SystemDetailUpdateOne {
 	return _u
 }
 
+// SetPortsAndProtocols sets the "ports_and_protocols" field.
+func (_u *SystemDetailUpdateOne) SetPortsAndProtocols(v []models.PortProtocol) *SystemDetailUpdateOne {
+	_u.mutation.SetPortsAndProtocols(v)
+	return _u
+}
+
+// AppendPortsAndProtocols appends value to the "ports_and_protocols" field.
+func (_u *SystemDetailUpdateOne) AppendPortsAndProtocols(v []models.PortProtocol) *SystemDetailUpdateOne {
+	_u.mutation.AppendPortsAndProtocols(v)
+	return _u
+}
+
+// ClearPortsAndProtocols clears the value of the "ports_and_protocols" field.
+func (_u *SystemDetailUpdateOne) ClearPortsAndProtocols() *SystemDetailUpdateOne {
+	_u.mutation.ClearPortsAndProtocols()
+	return _u
+}
+
 // SetOscalMetadataJSON sets the "oscal_metadata_json" field.
 func (_u *SystemDetailUpdateOne) SetOscalMetadataJSON(v map[string]interface{}) *SystemDetailUpdateOne {
 	_u.mutation.SetOscalMetadataJSON(v)
@@ -2129,6 +2176,17 @@ func (_u *SystemDetailUpdateOne) sqlSave(ctx context.Context) (_node *SystemDeta
 	}
 	if _u.mutation.RevisionHistoryCleared() {
 		_spec.ClearField(systemdetail.FieldRevisionHistory, field.TypeJSON)
+	}
+	if value, ok := _u.mutation.PortsAndProtocols(); ok {
+		_spec.SetField(systemdetail.FieldPortsAndProtocols, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedPortsAndProtocols(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, systemdetail.FieldPortsAndProtocols, value)
+		})
+	}
+	if _u.mutation.PortsAndProtocolsCleared() {
+		_spec.ClearField(systemdetail.FieldPortsAndProtocols, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.OscalMetadataJSON(); ok {
 		_spec.SetField(systemdetail.FieldOscalMetadataJSON, field.TypeJSON, value)

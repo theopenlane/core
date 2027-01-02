@@ -125,7 +125,7 @@ func (r *mutationResolver) UpdateSubscriber(ctx context.Context, email string, i
 	}
 
 	// setup update request
-	req := res.Update().SetInput(input).AppendTags(input.AppendTags)
+	req := res.Update().SetInput(input).AppendTags(input.AppendTags).AppendSubscriptionTypes(input.AppendSubscriptionTypes)
 
 	res, err = req.Save(ctx)
 	if err != nil {

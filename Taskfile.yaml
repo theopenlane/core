@@ -44,6 +44,8 @@ env:
   # CLI demo environment variables
   ADMIN_USER_EMAIL: "admin@admin.theopenlane.io"
   GO_INLINE_FLAG: "-gcflags=all=-l"
+  # packages the graphapi and events suites exercise, credited in their coverage profiles
+  COVER_PKGS: "github.com/theopenlane/core/v2/internal/graphapi,github.com/theopenlane/core/v2/internal/ent/hooks,github.com/theopenlane/core/v2/internal/ent/interceptors,github.com/theopenlane/core/v2/internal/ent/privacy/rule,github.com/theopenlane/core/v2/internal/httpserve/handlers,github.com/theopenlane/core/v2/internal/integrations/definitions/email,github.com/theopenlane/core/v2/pkg/middleware/auth"
 
 tasks:
   default:
@@ -210,6 +212,12 @@ tasks:
     method: checksum
     cmds:
       - go generate pkg/catalog/generate.go
+
+  federaldomains:refresh:
+    desc: Refresh the federal agency domain list from the FedRAMP agency list and the CISA .gov registry, run on demand only
+    dir: pkg/federaldomains
+    cmds:
+      - go run ./gendomains
 
   generate:onboarding:smart:
     desc: Generate onboarding code from YAML definitions
@@ -505,7 +513,12 @@ tasks:
         SHARDS="${BUILDKITE_PARALLEL_JOB_COUNT:-1}"
         TESTS=$(ls internal/graphapi/*_test.go | grep -v '/_' | xargs grep -hoE '^func Test[A-Za-z0-9_]+\(t \*testing\.T\)' | sed -E 's/^func (Test[^(]+).*/\1/' | sort | awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i' | paste -sd'|' -)
         echo "graphapi shard $SHARD of $SHARDS: $(echo "$TESTS" | tr '|' '\n' | grep -c .) tests"
-        go tool gotestsum --format standard-verbose --junitfile "junit-graph-${SHARD}.xml" --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -run "^(${TESTS})$" -timeout 20m -coverprofile="coverage-graph-${SHARD}.out" -tags test
+        COVDIR=$(mktemp -d)
+        STATUS=0
+        go tool gotestsum --format standard-verbose --junitfile "junit-graph-${SHARD}.xml" --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -run "^(${TESTS})$" -timeout 20m -cover -coverpkg="{{.COVER_PKGS}}" -tags test -args -test.gocoverdir="$COVDIR" || STATUS=$?
+        # reruns add files to the directory, a shared -coverprofile is overwritten by the last rerun
+        go tool covdata textfmt -i="$COVDIR" -o="coverage-graph-${SHARD}.out"
+        exit $STATUS
 
   go:testsum:ci:events:
     desc: runs only the event driven (listener + integrations) graphapi tests using gotestsum for CI
@@ -514,7 +527,13 @@ tasks:
       GOFLAGS: "{{.GO_INLINE_FLAG}}"
     aliases: ['testsum:ci:events']
     cmds:
-      - go tool gotestsum --format standard-verbose --junitfile junit-events.xml --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/eventstest" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-events.out -tags test
+      - |
+        COVDIR=$(mktemp -d)
+        STATUS=0
+        go tool gotestsum --format standard-verbose --junitfile junit-events.xml --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/graphapi/eventstest" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -cover -coverpkg="{{.COVER_PKGS}}" -tags test -args -test.gocoverdir="$COVDIR" || STATUS=$?
+        # reruns add files to the directory, a shared -coverprofile is overwritten by the last rerun
+        go tool covdata textfmt -i="$COVDIR" -o="coverage-events.out"
+        exit $STATUS
 
   go:testsum:ci:handlers:
     desc: runs only handlers tests using gotestsum for CI, sharded by BUILDKITE_PARALLEL_JOB / BUILDKITE_PARALLEL_JOB_COUNT
@@ -528,7 +547,12 @@ tasks:
         SHARDS="${BUILDKITE_PARALLEL_JOB_COUNT:-1}"
         TESTS=$(ls internal/httpserve/handlers/*_test.go | grep -v '/_' | xargs grep -hoE '^func Test[A-Za-z0-9_]+\(t \*testing\.T\)' | sed -E 's/^func (Test[^(]+).*/\1/' | sort | awk -v n="$SHARDS" -v i="$SHARD" 'NR % n == i' | paste -sd'|' -)
         echo "handlers shard $SHARD of $SHARDS: $(echo "$TESTS" | tr '|' '\n' | grep -c .) tests"
-        go tool gotestsum --format standard-verbose --junitfile "junit-handlers-${SHARD}.xml" --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/httpserve/handlers" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -run "^(${TESTS})$" -p 20 -timeout 20m -coverprofile="coverage-handlers-${SHARD}.out" -tags test
+        COVDIR=$(mktemp -d)
+        STATUS=0
+        go tool gotestsum --format standard-verbose --junitfile "junit-handlers-${SHARD}.xml" --junitfile-hide-empty-pkg --packages "github.com/theopenlane/core/v2/internal/httpserve/handlers" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -run "^(${TESTS})$" -p 20 -timeout 20m -cover -tags test -args -test.gocoverdir="$COVDIR" || STATUS=$?
+        # reruns add files to the directory, a shared -coverprofile is overwritten by the last rerun
+        go tool covdata textfmt -i="$COVDIR" -o="coverage-handlers-${SHARD}.out"
+        exit $STATUS
 
   go:testsum:ci:no-api:
     desc: runs tests using gotestsum for CI
@@ -538,13 +562,18 @@ tasks:
     aliases: ['testsum:ci:no-api', 'testsum:ci:no-graph', 'go:testsum:ci:no-graph']
     cmds:
       - |
-        # only packages with tests, -coverprofile would otherwise instrument every generated package
+        # only packages with tests, -cover would otherwise instrument every generated package
         PACKAGES=$(go list -tags test -f '{{ `{{if or .TestGoFiles .XTestGoFiles}}{{.ImportPath}}{{end}}` }}' ./... | grep . | grep -v /internal/graphapi | grep -v /internal/httpserve/handlers)
         if [ -z "$PACKAGES" ]; then
           echo "no test packages found"
           exit 1
         fi
-        go tool gotestsum --format standard-verbose --junitfile junit-no-api.xml --junitfile-hide-empty-pkg --packages "$PACKAGES" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=coverage-no-api.out -tags test
+        COVDIR=$(mktemp -d)
+        STATUS=0
+        go tool gotestsum --format standard-verbose --junitfile junit-no-api.xml --junitfile-hide-empty-pkg --packages "$PACKAGES" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -cover -tags test -args -test.gocoverdir="$COVDIR" || STATUS=$?
+        # reruns add files to the directory, a shared -coverprofile is overwritten by the last rerun
+        go tool covdata textfmt -i="$COVDIR" -o="coverage-no-api.out"
+        exit $STATUS
 
   go:testsum:ci:common:
     desc: runs the common module tests using gotestsum for CI, it is a separate module so the root tests do not cover it
@@ -559,7 +588,12 @@ tasks:
           echo "no test packages found"
           exit 1
         fi
-        go tool gotestsum --format standard-verbose --junitfile ../junit-common.xml --junitfile-hide-empty-pkg --packages "$PACKAGES" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -coverprofile=../coverage-common.out -tags test
+        COVDIR=$(mktemp -d)
+        STATUS=0
+        go tool gotestsum --format standard-verbose --junitfile ../junit-common.xml --junitfile-hide-empty-pkg --packages "$PACKAGES" --format-hide-empty-pkg --rerun-fails=3 --hide-summary output -- -p 20 -timeout 20m -cover -tags test -args -test.gocoverdir="$COVDIR" || STATUS=$?
+        # reruns add files to the directory, a shared -coverprofile is overwritten by the last rerun
+        go tool covdata textfmt -i="$COVDIR" -o="../coverage-common.out"
+        exit $STATUS
 
   go:testsum:ci:cover:
     desc: pushes test results to buildkite using gotestsum

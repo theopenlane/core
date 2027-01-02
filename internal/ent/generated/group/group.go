@@ -576,6 +576,7 @@ var ForeignKeys = []string{
 	"organization_discussion_creators",
 	"organization_document_data_creators",
 	"organization_email_template_creators",
+	"organization_enrichment_creators",
 	"organization_entity_creators",
 	"organization_entity_type_creators",
 	"organization_evidence_creators",

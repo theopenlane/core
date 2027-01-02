@@ -1238,6 +1238,10 @@ var CSVReferenceRegistry = map[string]CSVSchemaInfo{
 		SchemaName: "EmailTemplate",
 		Rules:      []CSVReferenceRule{},
 	},
+	"Enrichment": {
+		SchemaName: "Enrichment",
+		Rules:      []CSVReferenceRule{},
+	},
 	"Entity": {
 		SchemaName: "Entity",
 		Rules: []CSVReferenceRule{
@@ -2883,6 +2887,24 @@ type EmailTemplateCSVUpdateInput struct {
 
 // CSVInputWrapper marks EmailTemplateCSVUpdateInput for CSV header preprocessing.
 func (EmailTemplateCSVUpdateInput) CSVInputWrapper() {}
+
+// EnrichmentCSVInput wraps CreateEnrichmentInput with CSV reference columns.
+type EnrichmentCSVInput struct {
+	Input generated.CreateEnrichmentInput
+}
+
+// CSVInputWrapper marks EnrichmentCSVInput for CSV header preprocessing.
+func (EnrichmentCSVInput) CSVInputWrapper() {}
+
+// EnrichmentCSVUpdateInput wraps UpdateEnrichmentInput with CSV reference columns for bulk updates.
+type EnrichmentCSVUpdateInput struct {
+	// ID is the entity ID to update
+	ID    string `csv:"ID"`
+	Input generated.UpdateEnrichmentInput
+}
+
+// CSVInputWrapper marks EnrichmentCSVUpdateInput for CSV header preprocessing.
+func (EnrichmentCSVUpdateInput) CSVInputWrapper() {}
 
 // EntityCSVInput wraps CreateEntityInput with CSV reference columns.
 type EntityCSVInput struct {

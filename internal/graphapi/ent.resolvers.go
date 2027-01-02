@@ -9,6 +9,7 @@ import (
 	"context"
 
 	"entgo.io/contrib/entgql"
+	"github.com/samber/lo"
 	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/graphapi/common"
@@ -75,6 +76,39 @@ func (r *queryResolver) APITokens(ctx context.Context, after *entgql.Cursor[stri
 		generated.WithAPITokenFilter(where.Filter))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "apitoken"})
+	}
+
+	return res, err
+}
+
+// AccessEvents is the resolver for the accessEvents field.
+func (r *queryResolver) AccessEvents(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.AccessEventOrder, where *generated.AccessEventWhereInput) (*generated.AccessEventConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.AccessEventOrder{
+			{
+				Field:     generated.AccessEventOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).AccessEvent.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessevent"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithAccessEventOrder(orderBy),
+		generated.WithAccessEventFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "accessevent"})
 	}
 
 	return res, err
@@ -846,6 +880,39 @@ func (r *queryResolver) EmailTemplates(ctx context.Context, after *entgql.Cursor
 		generated.WithEmailTemplateFilter(where.Filter))
 	if err != nil {
 		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "emailtemplate"})
+	}
+
+	return res, err
+}
+
+// Enrichments is the resolver for the enrichments field.
+func (r *queryResolver) Enrichments(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*generated.EnrichmentOrder, where *generated.EnrichmentWhereInput) (*generated.EnrichmentConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = []*generated.EnrichmentOrder{
+			{
+				Field:     generated.EnrichmentOrderFieldCreatedAt,
+				Direction: entgql.OrderDirectionDesc,
+			},
+		}
+	}
+	query, err := withTransactionalMutation(ctx).Enrichment.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichment"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		generated.WithEnrichmentOrder(orderBy),
+		generated.WithEnrichmentFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichment"})
 	}
 
 	return res, err
@@ -3323,6 +3390,13 @@ func (r *queryResolver) WorkflowObjectRefs(ctx context.Context, after *entgql.Cu
 	return res, err
 }
 
+// SubscriptionTypes is the resolver for the subscriptionTypes field.
+func (r *subscriberResolver) SubscriptionTypes(ctx context.Context, obj *generated.Subscriber) ([]string, error) {
+	return lo.Map(obj.SubscriptionTypes, func(value enums.TrustCenterUpdateType, _ int) string {
+		return string(value)
+	}), nil
+}
+
 // Channels is the resolver for the channels field.
 func (r *createNotificationInputResolver) Channels(ctx context.Context, obj *generated.CreateNotificationInput, data []string) error {
 	channels := []enums.Channel{}
@@ -3332,6 +3406,33 @@ func (r *createNotificationInputResolver) Channels(ctx context.Context, obj *gen
 	}
 
 	obj.Channels = channels
+
+	return nil
+}
+
+// SubscriptionTypes is the resolver for the subscriptionTypes field.
+func (r *createSubscriberInputResolver) SubscriptionTypes(ctx context.Context, obj *generated.CreateSubscriberInput, data []string) error {
+	obj.SubscriptionTypes = lo.Map(data, func(value string, _ int) enums.TrustCenterUpdateType {
+		return enums.TrustCenterUpdateType(value)
+	})
+
+	return nil
+}
+
+// SubscriptionTypes is the resolver for the subscriptionTypes field.
+func (r *updateSubscriberInputResolver) SubscriptionTypes(ctx context.Context, obj *generated.UpdateSubscriberInput, data []string) error {
+	obj.SubscriptionTypes = lo.Map(data, func(value string, _ int) enums.TrustCenterUpdateType {
+		return enums.TrustCenterUpdateType(value)
+	})
+
+	return nil
+}
+
+// AppendSubscriptionTypes is the resolver for the appendSubscriptionTypes field.
+func (r *updateSubscriberInputResolver) AppendSubscriptionTypes(ctx context.Context, obj *generated.UpdateSubscriberInput, data []string) error {
+	obj.AppendSubscriptionTypes = lo.Map(data, func(value string, _ int) enums.TrustCenterUpdateType {
+		return enums.TrustCenterUpdateType(value)
+	})
 
 	return nil
 }
@@ -3401,6 +3502,9 @@ func (r *Resolver) Risk() gqlgenerated.RiskResolver { return &riskResolver{r} }
 // Subcontrol returns gqlgenerated.SubcontrolResolver implementation.
 func (r *Resolver) Subcontrol() gqlgenerated.SubcontrolResolver { return &subcontrolResolver{r} }
 
+// Subscriber returns gqlgenerated.SubscriberResolver implementation.
+func (r *Resolver) Subscriber() gqlgenerated.SubscriberResolver { return &subscriberResolver{r} }
+
 // Task returns gqlgenerated.TaskResolver implementation.
 func (r *Resolver) Task() gqlgenerated.TaskResolver { return &taskResolver{r} }
 
@@ -3452,6 +3556,11 @@ func (r *Resolver) CreateNotificationInput() gqlgenerated.CreateNotificationInpu
 // CreateOrganizationInput returns gqlgenerated.CreateOrganizationInputResolver implementation.
 func (r *Resolver) CreateOrganizationInput() gqlgenerated.CreateOrganizationInputResolver {
 	return &createOrganizationInputResolver{r}
+}
+
+// CreateSubscriberInput returns gqlgenerated.CreateSubscriberInputResolver implementation.
+func (r *Resolver) CreateSubscriberInput() gqlgenerated.CreateSubscriberInputResolver {
+	return &createSubscriberInputResolver{r}
 }
 
 // CreateTrustCenterFAQInput returns gqlgenerated.CreateTrustCenterFAQInputResolver implementation.
@@ -3549,6 +3658,11 @@ func (r *Resolver) UpdateSubcontrolInput() gqlgenerated.UpdateSubcontrolInputRes
 	return &updateSubcontrolInputResolver{r}
 }
 
+// UpdateSubscriberInput returns gqlgenerated.UpdateSubscriberInputResolver implementation.
+func (r *Resolver) UpdateSubscriberInput() gqlgenerated.UpdateSubscriberInputResolver {
+	return &updateSubscriberInputResolver{r}
+}
+
 // UpdateTFASettingInput returns gqlgenerated.UpdateTFASettingInputResolver implementation.
 func (r *Resolver) UpdateTFASettingInput() gqlgenerated.UpdateTFASettingInputResolver {
 	return &updateTFASettingInputResolver{r}
@@ -3594,6 +3708,7 @@ type (
 	remediationResolver                      struct{ *Resolver }
 	riskResolver                             struct{ *Resolver }
 	subcontrolResolver                       struct{ *Resolver }
+	subscriberResolver                       struct{ *Resolver }
 	taskResolver                             struct{ *Resolver }
 	vulnerabilityResolver                    struct{ *Resolver }
 	workflowInstanceResolver                 struct{ *Resolver }
@@ -3605,6 +3720,7 @@ type (
 	createMappedControlInputResolver         struct{ *Resolver }
 	createNotificationInputResolver          struct{ *Resolver }
 	createOrganizationInputResolver          struct{ *Resolver }
+	createSubscriberInputResolver            struct{ *Resolver }
 	createTrustCenterFAQInputResolver        struct{ *Resolver }
 	updateAccessGrantInputResolver           struct{ *Resolver }
 	updateActionPlanInputResolver            struct{ *Resolver }
@@ -3624,6 +3740,7 @@ type (
 	updateRiskInputResolver                  struct{ *Resolver }
 	updateStandardInputResolver              struct{ *Resolver }
 	updateSubcontrolInputResolver            struct{ *Resolver }
+	updateSubscriberInputResolver            struct{ *Resolver }
 	updateTFASettingInputResolver            struct{ *Resolver }
 	updateTaskInputResolver                  struct{ *Resolver }
 	updateTrustCenterFAQInputResolver        struct{ *Resolver }

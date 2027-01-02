@@ -10,6 +10,8 @@ import (
 
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/controlimplementation"
 	"github.com/theopenlane/core/v2/internal/ent/generated/discussion"
@@ -246,6 +248,62 @@ func (_c *NoteCreate) SetNotifySubscribers(v bool) *NoteCreate {
 func (_c *NoteCreate) SetNillableNotifySubscribers(v *bool) *NoteCreate {
 	if v != nil {
 		_c.SetNotifySubscribers(*v)
+	}
+	return _c
+}
+
+// SetUpdateType sets the "update_type" field.
+func (_c *NoteCreate) SetUpdateType(v enums.TrustCenterUpdateType) *NoteCreate {
+	_c.mutation.SetUpdateType(v)
+	return _c
+}
+
+// SetNillableUpdateType sets the "update_type" field if the given value is not nil.
+func (_c *NoteCreate) SetNillableUpdateType(v *enums.TrustCenterUpdateType) *NoteCreate {
+	if v != nil {
+		_c.SetUpdateType(*v)
+	}
+	return _c
+}
+
+// SetDisplayDate sets the "display_date" field.
+func (_c *NoteCreate) SetDisplayDate(v models.DateTime) *NoteCreate {
+	_c.mutation.SetDisplayDate(v)
+	return _c
+}
+
+// SetNillableDisplayDate sets the "display_date" field if the given value is not nil.
+func (_c *NoteCreate) SetNillableDisplayDate(v *models.DateTime) *NoteCreate {
+	if v != nil {
+		_c.SetDisplayDate(*v)
+	}
+	return _c
+}
+
+// SetIsPublic sets the "is_public" field.
+func (_c *NoteCreate) SetIsPublic(v bool) *NoteCreate {
+	_c.mutation.SetIsPublic(v)
+	return _c
+}
+
+// SetNillableIsPublic sets the "is_public" field if the given value is not nil.
+func (_c *NoteCreate) SetNillableIsPublic(v *bool) *NoteCreate {
+	if v != nil {
+		_c.SetIsPublic(*v)
+	}
+	return _c
+}
+
+// SetChangeNotice sets the "change_notice" field.
+func (_c *NoteCreate) SetChangeNotice(v models.ChangeNotice) *NoteCreate {
+	_c.mutation.SetChangeNotice(v)
+	return _c
+}
+
+// SetNillableChangeNotice sets the "change_notice" field if the given value is not nil.
+func (_c *NoteCreate) SetNillableChangeNotice(v *models.ChangeNotice) *NoteCreate {
+	if v != nil {
+		_c.SetChangeNotice(*v)
 	}
 	return _c
 }
@@ -591,6 +649,14 @@ func (_c *NoteCreate) defaults() error {
 		v := note.DefaultNotifySubscribers
 		_c.mutation.SetNotifySubscribers(v)
 	}
+	if _, ok := _c.mutation.UpdateType(); !ok {
+		v := note.DefaultUpdateType
+		_c.mutation.SetUpdateType(v)
+	}
+	if _, ok := _c.mutation.IsPublic(); !ok {
+		v := note.DefaultIsPublic
+		_c.mutation.SetIsPublic(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if note.DefaultID == nil {
 			return fmt.Errorf("generated: uninitialized note.DefaultID (forgotten import generated/runtime?)")
@@ -626,6 +692,11 @@ func (_c *NoteCreate) check() error {
 	}
 	if _, ok := _c.mutation.IsEdited(); !ok {
 		return &ValidationError{Name: "is_edited", err: errors.New(`generated: missing required field "Note.is_edited"`)}
+	}
+	if v, ok := _c.mutation.UpdateType(); ok {
+		if err := note.UpdateTypeValidator(v); err != nil {
+			return &ValidationError{Name: "update_type", err: fmt.Errorf(`generated: validator failed for field "Note.update_type": %w`, err)}
+		}
 	}
 	return nil
 }
@@ -717,6 +788,22 @@ func (_c *NoteCreate) createSpec() (*Note, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.NotifySubscribers(); ok {
 		_spec.SetField(note.FieldNotifySubscribers, field.TypeBool, value)
 		_node.NotifySubscribers = value
+	}
+	if value, ok := _c.mutation.UpdateType(); ok {
+		_spec.SetField(note.FieldUpdateType, field.TypeEnum, value)
+		_node.UpdateType = value
+	}
+	if value, ok := _c.mutation.DisplayDate(); ok {
+		_spec.SetField(note.FieldDisplayDate, field.TypeTime, value)
+		_node.DisplayDate = &value
+	}
+	if value, ok := _c.mutation.IsPublic(); ok {
+		_spec.SetField(note.FieldIsPublic, field.TypeBool, value)
+		_node.IsPublic = value
+	}
+	if value, ok := _c.mutation.ChangeNotice(); ok {
+		_spec.SetField(note.FieldChangeNotice, field.TypeJSON, value)
+		_node.ChangeNotice = value
 	}
 	if value, ok := _c.mutation.NotifiedAt(); ok {
 		_spec.SetField(note.FieldNotifiedAt, field.TypeTime, value)

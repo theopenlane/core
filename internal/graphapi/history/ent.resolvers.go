@@ -577,6 +577,37 @@ func (r *queryResolver) EmailTemplateHistories(ctx context.Context, after *entgq
 	return res, err
 }
 
+// EnrichmentHistories is the resolver for the enrichmentHistories field.
+func (r *queryResolver) EnrichmentHistories(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EnrichmentHistoryOrder, where *historygenerated.EnrichmentHistoryWhereInput) (*historygenerated.EnrichmentHistoryConnection, error) {
+	// set page limit if nothing was set
+	first, last = graphutils.SetFirstLastDefaults(first, last, r.maxResultLimit)
+
+	if orderBy == nil {
+		orderBy = &historygenerated.EnrichmentHistoryOrder{
+			Field:     historygenerated.EnrichmentHistoryOrderFieldCreatedAt,
+			Direction: entgql.OrderDirectionDesc,
+		}
+	}
+	query, err := withTransactionalMutation(ctx).EnrichmentHistory.Query().CollectFields(ctx)
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichmenthistory"})
+	}
+
+	res, err := query.Paginate(
+		ctx,
+		after,
+		first,
+		before,
+		last,
+		historygenerated.WithEnrichmentHistoryOrder(orderBy),
+		historygenerated.WithEnrichmentHistoryFilter(where.Filter))
+	if err != nil {
+		return nil, parseRequestError(ctx, err, common.Action{Action: common.ActionGet, Object: "enrichmenthistory"})
+	}
+
+	return res, err
+}
+
 // EntityHistories is the resolver for the entityHistories field.
 func (r *queryResolver) EntityHistories(ctx context.Context, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *historygenerated.EntityHistoryOrder, where *historygenerated.EntityHistoryWhereInput) (*historygenerated.EntityHistoryConnection, error) {
 	// set page limit if nothing was set

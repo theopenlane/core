@@ -77,6 +77,8 @@ type SystemDetailHistory struct {
 	LastReviewed *models.DateTime `json:"last_reviewed,omitempty"`
 	// structured revision history for OSCAL metadata
 	RevisionHistory []interface{} `json:"revision_history,omitempty"`
+	// ports and protocols the system uses
+	PortsAndProtocols []models.PortProtocol `json:"ports_and_protocols,omitempty"`
 	// optional escape hatch for additional OSCAL metadata fields
 	OscalMetadataJSON map[string]interface{} `json:"oscal_metadata_json,omitempty"`
 	selectValues      sql.SelectValues
@@ -89,7 +91,7 @@ func (*SystemDetailHistory) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case systemdetailhistory.FieldLastReviewed:
 			values[i] = &sql.NullScanner{S: new(models.DateTime)}
-		case systemdetailhistory.FieldTags, systemdetailhistory.FieldRevisionHistory, systemdetailhistory.FieldOscalMetadataJSON:
+		case systemdetailhistory.FieldTags, systemdetailhistory.FieldRevisionHistory, systemdetailhistory.FieldPortsAndProtocols, systemdetailhistory.FieldOscalMetadataJSON:
 			values[i] = new([]byte)
 		case systemdetailhistory.FieldOperation:
 			values[i] = new(history.OpType)
@@ -286,6 +288,14 @@ func (_m *SystemDetailHistory) assignValues(columns []string, values []any) erro
 					return fmt.Errorf("unmarshal field revision_history: %w", err)
 				}
 			}
+		case systemdetailhistory.FieldPortsAndProtocols:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field ports_and_protocols", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.PortsAndProtocols); err != nil {
+					return fmt.Errorf("unmarshal field ports_and_protocols: %w", err)
+				}
+			}
 		case systemdetailhistory.FieldOscalMetadataJSON:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field oscal_metadata_json", values[i])
@@ -414,6 +424,9 @@ func (_m *SystemDetailHistory) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("revision_history=")
 	builder.WriteString(fmt.Sprintf("%v", _m.RevisionHistory))
+	builder.WriteString(", ")
+	builder.WriteString("ports_and_protocols=")
+	builder.WriteString(fmt.Sprintf("%v", _m.PortsAndProtocols))
 	builder.WriteString(", ")
 	builder.WriteString("oscal_metadata_json=")
 	builder.WriteString(fmt.Sprintf("%v", _m.OscalMetadataJSON))

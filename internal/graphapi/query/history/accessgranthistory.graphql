@@ -9,6 +9,7 @@ query GetAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $before:
 		}
 		edges {
 			node {
+				agency
 				agreementSignedAt
 				approvalMethod
 				companyName
@@ -29,6 +30,7 @@ query GetAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $before:
 				revokedByUserID
 				scope
 				status
+				subAgency
 				trustCenterID
 				updatedAt
 				updatedBy
@@ -48,6 +50,7 @@ query GetAllAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $befo
 		}
 		edges {
 			node {
+				agency
 				agreementSignedAt
 				approvalMethod
 				companyName
@@ -68,6 +71,7 @@ query GetAllAccessGrantHistories ($first: Int, $last: Int, $after: Cursor, $befo
 				revokedByUserID
 				scope
 				status
+				subAgency
 				trustCenterID
 				updatedAt
 				updatedBy

@@ -19,11 +19,13 @@ var (
 	ErrTokenConsumed = errors.New("oauth token already used or revoked")
 	// ErrTokenExpired is returned when a token is past its expiry
 	ErrTokenExpired = errors.New("oauth token expired")
+	// ErrAccessGrantToken is returned for a token issued for an access grant
+	ErrAccessGrantToken = errors.New("oauth token was issued for an access grant")
 )
 
 // Rejected reports whether a Load or Redeem error means the token itself is unusable, rather than the lookup failing
 func Rejected(err error) bool {
-	return errors.Is(err, iamoauth.ErrTokenInvalid) || errors.Is(err, ErrTokenConsumed) || errors.Is(err, ErrTokenExpired) || errors.Is(err, ErrGrantRevoked)
+	return errors.Is(err, iamoauth.ErrTokenInvalid) || errors.Is(err, ErrTokenConsumed) || errors.Is(err, ErrTokenExpired) || errors.Is(err, ErrGrantRevoked) || errors.Is(err, ErrAccessGrantToken)
 }
 
 // Load returns the row for a presented token of the given kind, verified against the stored hash
@@ -63,7 +65,9 @@ func Redeem(ctx context.Context, client *ent.Client, issuer *iamoauth.TokenIssue
 	case token.ConsumedAt != nil:
 		return token, ErrTokenConsumed
 	case time.Now().After(token.ExpiresAt):
-		return nil, ErrTokenExpired
+		return token, ErrTokenExpired
+	case token.AccessGrantID != "":
+		return token, ErrAccessGrantToken
 	case !GrantActive(token.Edges.OauthGrant):
 		return nil, ErrGrantRevoked
 	}

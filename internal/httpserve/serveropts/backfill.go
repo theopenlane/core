@@ -67,19 +67,11 @@ type backfillRoutine struct {
 // backfillRoutines are the registered backfill routines
 var backfillRoutines = []backfillRoutine{
 	{
-		Name:    accessGrantBackfillName,
-		Version: accessGrantBackfillVersion,
+		Name:    vulnerabilityDueAtBackfillName,
+		Version: vulnerabilityDueAtBackfillVersion,
 		Enabled: true,
 		Run: func(ctx context.Context, deps backfillDeps) error {
-			return BackfillAccessGrants(ctx, deps.Client)
-		},
-	},
-	{
-		Name:    joinRequestOptInBackfillName,
-		Version: joinRequestOptInBackfillVersion,
-		Enabled: true,
-		Run: func(ctx context.Context, deps backfillDeps) error {
-			return BackfillJoinRequestOptIn(ctx, deps.Client)
+			return BackfillVulnerabilityDueAt(ctx, deps.Client)
 		},
 	},
 }

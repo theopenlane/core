@@ -108,11 +108,13 @@ type TrustCenterEdges struct {
 	EmailTemplates []*EmailTemplate `json:"email_templates,omitempty"`
 	// Campaigns holds the value of the campaigns edge.
 	Campaigns []*Campaign `json:"campaigns,omitempty"`
+	// access events
+	AccessEvents []*AccessEvent `json:"access_events,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [20]bool
+	loadedTypes [21]bool
 	// totalCount holds the count of the edges above.
-	totalCount [20]map[string]int
+	totalCount [21]map[string]int
 
 	namedBlockedGroups            map[string][]*Group
 	namedEditors                  map[string][]*Group
@@ -128,6 +130,7 @@ type TrustCenterEdges struct {
 	namedSubscribers              map[string][]*Subscriber
 	namedEmailTemplates           map[string][]*EmailTemplate
 	namedCampaigns                map[string][]*Campaign
+	namedAccessEvents             map[string][]*AccessEvent
 }
 
 // OwnerOrErr returns the Owner value or an error if the edge
@@ -320,6 +323,15 @@ func (e TrustCenterEdges) CampaignsOrErr() ([]*Campaign, error) {
 		return e.Campaigns, nil
 	}
 	return nil, &NotLoadedError{edge: "campaigns"}
+}
+
+// AccessEventsOrErr returns the AccessEvents value or an error if the edge
+// was not loaded in eager-loading.
+func (e TrustCenterEdges) AccessEventsOrErr() ([]*AccessEvent, error) {
+	if e.loadedTypes[20] {
+		return e.AccessEvents, nil
+	}
+	return nil, &NotLoadedError{edge: "access_events"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -598,6 +610,11 @@ func (_m *TrustCenter) QueryEmailTemplates() *EmailTemplateQuery {
 // QueryCampaigns queries the "campaigns" edge of the TrustCenter entity.
 func (_m *TrustCenter) QueryCampaigns() *CampaignQuery {
 	return NewTrustCenterClient(_m.config).QueryCampaigns(_m)
+}
+
+// QueryAccessEvents queries the "access_events" edge of the TrustCenter entity.
+func (_m *TrustCenter) QueryAccessEvents() *AccessEventQuery {
+	return NewTrustCenterClient(_m.config).QueryAccessEvents(_m)
 }
 
 // Update returns a builder for updating this TrustCenter.
@@ -1014,6 +1031,30 @@ func (_m *TrustCenter) appendNamedCampaigns(name string, edges ...*Campaign) {
 		_m.Edges.namedCampaigns[name] = []*Campaign{}
 	} else {
 		_m.Edges.namedCampaigns[name] = append(_m.Edges.namedCampaigns[name], edges...)
+	}
+}
+
+// NamedAccessEvents returns the AccessEvents named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *TrustCenter) NamedAccessEvents(name string) ([]*AccessEvent, error) {
+	if _m.Edges.namedAccessEvents == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedAccessEvents[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *TrustCenter) appendNamedAccessEvents(name string, edges ...*AccessEvent) {
+	if _m.Edges.namedAccessEvents == nil {
+		_m.Edges.namedAccessEvents = make(map[string][]*AccessEvent)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedAccessEvents[name] = []*AccessEvent{}
+	} else {
+		_m.Edges.namedAccessEvents[name] = append(_m.Edges.namedAccessEvents[name], edges...)
 	}
 }
 

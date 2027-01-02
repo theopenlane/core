@@ -63,6 +63,11 @@ func (ControlImplementation) Fields() []ent.Field {
 				entgql.OrderField("STATUS"),
 			).
 			Comment("status of the %s, e.g. draft, published, archived, etc."),
+		field.Enum("statement_type").
+			GoType(enums.ControlStatementType("")).
+			Default(enums.ControlStatementTypeImplementation.String()).
+			Optional().
+			Comment("what the statement describes, how the control is implemented, validated or assessed"),
 		field.Time("implementation_date").
 			Optional().
 			Annotations(

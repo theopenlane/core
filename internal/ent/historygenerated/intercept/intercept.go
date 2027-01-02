@@ -27,6 +27,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -598,6 +599,33 @@ func (f TraverseEmailTemplateHistory) Traverse(ctx context.Context, q historygen
 		return f(ctx, q)
 	}
 	return fmt.Errorf("unexpected query type %T. expect *historygenerated.EmailTemplateHistoryQuery", q)
+}
+
+// The EnrichmentHistoryFunc type is an adapter to allow the use of ordinary function as a Querier.
+type EnrichmentHistoryFunc func(context.Context, *historygenerated.EnrichmentHistoryQuery) (historygenerated.Value, error)
+
+// Query calls f(ctx, q).
+func (f EnrichmentHistoryFunc) Query(ctx context.Context, q historygenerated.Query) (historygenerated.Value, error) {
+	if q, ok := q.(*historygenerated.EnrichmentHistoryQuery); ok {
+		return f(ctx, q)
+	}
+	return nil, fmt.Errorf("unexpected query type %T. expect *historygenerated.EnrichmentHistoryQuery", q)
+}
+
+// The TraverseEnrichmentHistory type is an adapter to allow the use of ordinary function as Traverser.
+type TraverseEnrichmentHistory func(context.Context, *historygenerated.EnrichmentHistoryQuery) error
+
+// Intercept is a dummy implementation of Intercept that returns the next Querier in the pipeline.
+func (f TraverseEnrichmentHistory) Intercept(next historygenerated.Querier) historygenerated.Querier {
+	return next
+}
+
+// Traverse calls f(ctx, q).
+func (f TraverseEnrichmentHistory) Traverse(ctx context.Context, q historygenerated.Query) error {
+	if q, ok := q.(*historygenerated.EnrichmentHistoryQuery); ok {
+		return f(ctx, q)
+	}
+	return fmt.Errorf("unexpected query type %T. expect *historygenerated.EnrichmentHistoryQuery", q)
 }
 
 // The EntityHistoryFunc type is an adapter to allow the use of ordinary function as a Querier.
@@ -2122,6 +2150,8 @@ func NewQuery(q historygenerated.Query) (Query, error) {
 		return &query[*historygenerated.DocumentDataHistoryQuery, predicate.DocumentDataHistory, documentdatahistory.OrderOption]{typ: historygenerated.TypeDocumentDataHistory, tq: q}, nil
 	case *historygenerated.EmailTemplateHistoryQuery:
 		return &query[*historygenerated.EmailTemplateHistoryQuery, predicate.EmailTemplateHistory, emailtemplatehistory.OrderOption]{typ: historygenerated.TypeEmailTemplateHistory, tq: q}, nil
+	case *historygenerated.EnrichmentHistoryQuery:
+		return &query[*historygenerated.EnrichmentHistoryQuery, predicate.EnrichmentHistory, enrichmenthistory.OrderOption]{typ: historygenerated.TypeEnrichmentHistory, tq: q}, nil
 	case *historygenerated.EntityHistoryQuery:
 		return &query[*historygenerated.EntityHistoryQuery, predicate.EntityHistory, entityhistory.OrderOption]{typ: historygenerated.TypeEntityHistory, tq: q}, nil
 	case *historygenerated.EntityTypeHistoryQuery:

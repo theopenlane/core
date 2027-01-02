@@ -430,6 +430,20 @@ func (_c *ControlImplementationCreate) SetNillableStatus(v *enums.DocumentStatus
 	return _c
 }
 
+// SetStatementType sets the "statement_type" field.
+func (_c *ControlImplementationCreate) SetStatementType(v enums.ControlStatementType) *ControlImplementationCreate {
+	_c.mutation.SetStatementType(v)
+	return _c
+}
+
+// SetNillableStatementType sets the "statement_type" field if the given value is not nil.
+func (_c *ControlImplementationCreate) SetNillableStatementType(v *enums.ControlStatementType) *ControlImplementationCreate {
+	if v != nil {
+		_c.SetStatementType(*v)
+	}
+	return _c
+}
+
 // SetImplementationDate sets the "implementation_date" field.
 func (_c *ControlImplementationCreate) SetImplementationDate(v time.Time) *ControlImplementationCreate {
 	_c.mutation.SetImplementationDate(v)
@@ -769,6 +783,10 @@ func (_c *ControlImplementationCreate) defaults() error {
 		v := controlimplementation.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.StatementType(); !ok {
+		v := controlimplementation.DefaultStatementType
+		_c.mutation.SetStatementType(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		if controlimplementation.DefaultID == nil {
 			return fmt.Errorf("generated: uninitialized controlimplementation.DefaultID (forgotten import generated/runtime?)")
@@ -789,6 +807,11 @@ func (_c *ControlImplementationCreate) check() error {
 	if v, ok := _c.mutation.Status(); ok {
 		if err := controlimplementation.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`generated: validator failed for field "ControlImplementation.status": %w`, err)}
+		}
+	}
+	if v, ok := _c.mutation.StatementType(); ok {
+		if err := controlimplementation.StatementTypeValidator(v); err != nil {
+			return &ValidationError{Name: "statement_type", err: fmt.Errorf(`generated: validator failed for field "ControlImplementation.statement_type": %w`, err)}
 		}
 	}
 	return nil
@@ -913,6 +936,10 @@ func (_c *ControlImplementationCreate) createSpec() (*ControlImplementation, *sq
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(controlimplementation.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.StatementType(); ok {
+		_spec.SetField(controlimplementation.FieldStatementType, field.TypeEnum, value)
+		_node.StatementType = value
 	}
 	if value, ok := _c.mutation.ImplementationDate(); ok {
 		_spec.SetField(controlimplementation.FieldImplementationDate, field.TypeTime, value)

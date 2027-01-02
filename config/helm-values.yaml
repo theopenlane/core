@@ -131,8 +131,12 @@ coreConfiguration:
     sharelinkcnametarget: "cname.openlane-dns.com"  # @schema type:string; default:cname.openlane-dns.com
     # -- TrustCenterPreviewDomain is the domain trust center preview hostnames are created under
     trustcenterpreviewdomain: ""  # @schema type:string
+    # -- TrustCenterWorkerTrustEnabled requires the trust center worker secret alongside trust center credentials
+    trustcenterworkertrustenabled: false  # @schema type:boolean; default:false
     # -- TrustCenterAllowlistBucket is the cloudflare R2 bucket the trust center allowlist is written to; not written when empty
     trustcenterallowlistbucket: ""  # @schema type:string
+    # -- TrustCenterAccessEventsQueueID is the cloudflare queue id for access events, unset disables recording
+    trustcenteraccesseventsqueueid: ""  # @schema type:string
     # -- NotificationLookbackDays is the number of days of read notifications to pull when starting a notification subscription
     # Unread notifications are always pulled regardless of this setting
     notificationlookbackdays: 30  # @schema type:integer; default:30
@@ -1128,6 +1132,14 @@ externalSecrets:
       secretKey: "CORE_SERVER_TRUSTCENTERCACHEREFRESHSECRET"  # @schema type:string
       # -- Remote key in GCP Secret Manager
       remoteKey: "core-server-trustcentercacherefreshsecret"  # @schema type:string
+    # -- core-server-trustcenterworkertrustsecret secret configuration
+    core-server-trustcenterworkertrustsecret:
+      # -- Enable this external secret
+      enabled: true  # @schema type:boolean; default:true
+      # -- Environment variable key for server.trustcenterworkertrustsecret
+      secretKey: "CORE_SERVER_TRUSTCENTERWORKERTRUSTSECRET"  # @schema type:string
+      # -- Remote key in GCP Secret Manager
+      remoteKey: "core-server-trustcenterworkertrustsecret"  # @schema type:string
     # -- core-auth-providers-github-clientsecret secret configuration
     core-auth-providers-github-clientsecret:
       # -- Enable this external secret

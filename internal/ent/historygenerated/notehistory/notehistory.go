@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/99designs/gqlgen/graphql"
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/entx/history"
 )
 
@@ -59,6 +60,14 @@ const (
 	FieldTrustCenterID = "trust_center_id"
 	// FieldNotifySubscribers holds the string denoting the notify_subscribers field in the database.
 	FieldNotifySubscribers = "notify_subscribers"
+	// FieldUpdateType holds the string denoting the update_type field in the database.
+	FieldUpdateType = "update_type"
+	// FieldDisplayDate holds the string denoting the display_date field in the database.
+	FieldDisplayDate = "display_date"
+	// FieldIsPublic holds the string denoting the is_public field in the database.
+	FieldIsPublic = "is_public"
+	// FieldChangeNotice holds the string denoting the change_notice field in the database.
+	FieldChangeNotice = "change_notice"
 	// FieldNotifiedAt holds the string denoting the notified_at field in the database.
 	FieldNotifiedAt = "notified_at"
 	// Table holds the table name of the notehistory in the database.
@@ -88,6 +97,10 @@ var Columns = []string{
 	FieldIsEdited,
 	FieldTrustCenterID,
 	FieldNotifySubscribers,
+	FieldUpdateType,
+	FieldDisplayDate,
+	FieldIsPublic,
+	FieldChangeNotice,
 	FieldNotifiedAt,
 }
 
@@ -120,6 +133,8 @@ var (
 	DefaultIsEdited bool
 	// DefaultNotifySubscribers holds the default value on creation for the "notify_subscribers" field.
 	DefaultNotifySubscribers bool
+	// DefaultIsPublic holds the default value on creation for the "is_public" field.
+	DefaultIsPublic bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() string
 )
@@ -131,6 +146,18 @@ func OperationValidator(o history.OpType) error {
 		return nil
 	default:
 		return fmt.Errorf("notehistory: invalid enum value for operation field: %q", o)
+	}
+}
+
+const DefaultUpdateType enums.TrustCenterUpdateType = "GENERAL"
+
+// UpdateTypeValidator is a validator for the "update_type" field enum values. It is called by the builders before save.
+func UpdateTypeValidator(ut enums.TrustCenterUpdateType) error {
+	switch ut.String() {
+	case "GENERAL", "COMPLIANCE_PROGRESS", "SECURITY", "CHANGE", "SUBPROCESSOR", "PLANNED_CHANGE", "RECOMMENDATION":
+		return nil
+	default:
+		return fmt.Errorf("notehistory: invalid enum value for update_type field: %q", ut)
 	}
 }
 
@@ -237,6 +264,21 @@ func ByNotifySubscribers(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNotifySubscribers, opts...).ToFunc()
 }
 
+// ByUpdateType orders the results by the update_type field.
+func ByUpdateType(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUpdateType, opts...).ToFunc()
+}
+
+// ByDisplayDate orders the results by the display_date field.
+func ByDisplayDate(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldDisplayDate, opts...).ToFunc()
+}
+
+// ByIsPublic orders the results by the is_public field.
+func ByIsPublic(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldIsPublic, opts...).ToFunc()
+}
+
 // ByNotifiedAt orders the results by the notified_at field.
 func ByNotifiedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNotifiedAt, opts...).ToFunc()
@@ -247,4 +289,11 @@ var (
 	_ graphql.Marshaler = (*history.OpType)(nil)
 	// history.OpType must implement graphql.Unmarshaler.
 	_ graphql.Unmarshaler = (*history.OpType)(nil)
+)
+
+var (
+	// enums.TrustCenterUpdateType must implement graphql.Marshaler.
+	_ graphql.Marshaler = (*enums.TrustCenterUpdateType)(nil)
+	// enums.TrustCenterUpdateType must implement graphql.Unmarshaler.
+	_ graphql.Unmarshaler = (*enums.TrustCenterUpdateType)(nil)
 )

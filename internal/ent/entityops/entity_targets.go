@@ -11,6 +11,7 @@ import (
 	"github.com/samber/lo"
 	enums "github.com/theopenlane/core/common/enums"
 	generated "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
@@ -36,6 +37,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailverificationtoken"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -417,6 +419,61 @@ func init() {
 				}
 
 				return client.APIToken.Query().Where(apitoken.OwnerIDIn(orgIDs...)).IDs(ctx)
+			},
+		},
+	}
+	SchemaAccessEvent.targets = []objectTarget{
+		{
+			key:   "CREATED_BY",
+			label: "CreatedBy",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				row, err := client.AccessEvent.Query().Where(accessevent.IDEQ(id)).Select(accessevent.FieldCreatedBy).Only(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return lo.Compact([]string{row.CreatedBy}), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.AccessEvent.Query().Where(accessevent.CreatedByEQ(userID)).IDs(ctx)
+			},
+		},
+		{
+			key:   "OWNER",
+			label: "Owner",
+			edge:  "owner",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.AccessEvent.Query().Where(accessevent.IDEQ(id)).QueryOwner().IDs(ctx)
+			},
+			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
+				orgIDs, err := client.AccessEvent.Query().Where(accessevent.IDEQ(id)).QueryOwner().IDs(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				var userIDs []string
+
+				for _, orgID := range orgIDs {
+					owners, err := OrgUserIDsByRole(ctx, client, orgID, enums.RoleOwner)
+					if err != nil {
+						return nil, err
+					}
+
+					userIDs = append(userIDs, owners...)
+				}
+
+				return userPeople(lo.Uniq(userIDs)), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				orgIDs, err := client.OrgMembership.Query().
+					Where(orgmembership.UserIDEQ(userID), orgmembership.RoleEQ(enums.RoleOwner)).
+					Select(orgmembership.FieldOrganizationID).
+					Strings(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return client.AccessEvent.Query().Where(accessevent.OwnerIDIn(orgIDs...)).IDs(ctx)
 			},
 		},
 	}
@@ -2509,6 +2566,80 @@ func init() {
 			},
 			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
 				return client.EmailVerificationToken.Query().Where(emailverificationtoken.CreatedByEQ(userID)).IDs(ctx)
+			},
+		},
+	}
+	SchemaEnrichment.targets = []objectTarget{
+		{
+			key:   "CREATED_BY",
+			label: "CreatedBy",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				row, err := client.Enrichment.Query().Where(enrichment.IDEQ(id)).Select(enrichment.FieldCreatedBy).Only(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return lo.Compact([]string{row.CreatedBy}), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.Enrichment.Query().Where(enrichment.CreatedByEQ(userID)).IDs(ctx)
+			},
+		},
+		{
+			key:   "ENTITY",
+			label: "Entity",
+			edge:  "entity",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.Enrichment.Query().Where(enrichment.IDEQ(id)).QueryEntity().IDs(ctx)
+			},
+			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
+				rows, err := client.Enrichment.Query().Where(enrichment.IDEQ(id)).QueryEntity().QueryContacts().All(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return rowPeople(rows, "email", "")
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return nil, nil
+			},
+		},
+		{
+			key:   "OWNER",
+			label: "Owner",
+			edge:  "owner",
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.Enrichment.Query().Where(enrichment.IDEQ(id)).QueryOwner().IDs(ctx)
+			},
+			people: func(ctx context.Context, client *generated.Client, id string) ([]Person, error) {
+				orgIDs, err := client.Enrichment.Query().Where(enrichment.IDEQ(id)).QueryOwner().IDs(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				var userIDs []string
+
+				for _, orgID := range orgIDs {
+					owners, err := OrgUserIDsByRole(ctx, client, orgID, enums.RoleOwner)
+					if err != nil {
+						return nil, err
+					}
+
+					userIDs = append(userIDs, owners...)
+				}
+
+				return userPeople(lo.Uniq(userIDs)), nil
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				orgIDs, err := client.OrgMembership.Query().
+					Where(orgmembership.UserIDEQ(userID), orgmembership.RoleEQ(enums.RoleOwner)).
+					Select(orgmembership.FieldOrganizationID).
+					Strings(ctx)
+				if err != nil {
+					return nil, err
+				}
+
+				return client.Enrichment.Query().Where(enrichment.OwnerIDIn(orgIDs...)).IDs(ctx)
 			},
 		},
 	}
@@ -5237,6 +5368,18 @@ func init() {
 			},
 			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
 				return client.Organization.Query().Where(organization.HasEmailTemplateCreatorsWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
+			},
+		},
+		{
+			key:      "ENRICHMENT_CREATORS",
+			label:    "EnrichmentCreators",
+			edge:     "enrichment_creators",
+			viaGroup: true,
+			holders: func(ctx context.Context, client *generated.Client, id string) ([]string, error) {
+				return client.Organization.Query().Where(organization.IDEQ(id)).QueryEnrichmentCreators().IDs(ctx)
+			},
+			objects: func(ctx context.Context, client *generated.Client, userID string) ([]string, error) {
+				return client.Organization.Query().Where(organization.HasEnrichmentCreatorsWith(group.HasUsersWith(user.IDEQ(userID)))).IDs(ctx)
 			},
 		},
 		{

@@ -8,6 +8,7 @@ import (
 	"crypto/md5"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -116,9 +117,13 @@ func ExpectUpload(t *testing.T, mockProvider *mock_shared.MockProvider, expected
 	for _, upload := range expectedUploads {
 		mockProvider.On("GetScheme").Return(&mockScheme).Once()
 		mockProvider.On("ProviderType").Return(storage.DiskProvider).Maybe()
-		mockProvider.On("Upload", mock.Anything, mock.Anything, mock.Anything).Return(&storage.UploadedMetadata{
-			FileMetadata: getMockDiskFileMetadata(upload),
-		}, nil).Once()
+		// parallel tests share the provider, so the content type comes from the call and not the expectation
+		mockProvider.On("Upload", mock.Anything, mock.Anything, mock.Anything).Return(func(_ context.Context, _ io.Reader, opts *storage.UploadOptions) (*storage.UploadedMetadata, error) {
+			metadata := getMockDiskFileMetadata(upload)
+			metadata.ContentType = opts.ContentType
+
+			return &storage.UploadedMetadata{FileMetadata: metadata}, nil
+		}).Once()
 
 		// Allow document hooks to download the just-uploaded content for parsing
 		mockProvider.On("Download", mock.Anything, mock.Anything, mock.Anything).Return(&storage.DownloadedMetadata{

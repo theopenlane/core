@@ -59,6 +59,9 @@ type DocumentDataHistory func(*sql.Selector)
 // EmailTemplateHistory is the predicate function for emailtemplatehistory builders.
 type EmailTemplateHistory func(*sql.Selector)
 
+// EnrichmentHistory is the predicate function for enrichmenthistory builders.
+type EnrichmentHistory func(*sql.Selector)
+
 // EntityHistory is the predicate function for entityhistory builders.
 type EntityHistory func(*sql.Selector)
 

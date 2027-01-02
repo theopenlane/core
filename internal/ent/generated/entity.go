@@ -256,6 +256,8 @@ type EntityEdges struct {
 	AssessmentResponses []*AssessmentResponse `json:"assessment_responses,omitempty"`
 	// VendorRiskScores holds the value of the vendor_risk_scores edge.
 	VendorRiskScores []*VendorRiskScore `json:"vendor_risk_scores,omitempty"`
+	// enrichments
+	Enrichments []*Enrichment `json:"enrichments,omitempty"`
 	// Integrations holds the value of the integrations edge.
 	Integrations []*Integration `json:"integrations,omitempty"`
 	// Subprocessors holds the value of the subprocessors edge.
@@ -294,9 +296,9 @@ type EntityEdges struct {
 	InternalPolicies []*InternalPolicy `json:"internal_policies,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [46]bool
+	loadedTypes [47]bool
 	// totalCount holds the count of the edges above.
-	totalCount [46]map[string]int
+	totalCount [47]map[string]int
 
 	namedIntegrationRuns         map[string][]*IntegrationRun
 	namedBlockedGroups           map[string][]*Group
@@ -312,6 +314,7 @@ type EntityEdges struct {
 	namedCampaigns               map[string][]*Campaign
 	namedAssessmentResponses     map[string][]*AssessmentResponse
 	namedVendorRiskScores        map[string][]*VendorRiskScore
+	namedEnrichments             map[string][]*Enrichment
 	namedIntegrations            map[string][]*Integration
 	namedSubprocessors           map[string][]*Subprocessor
 	namedAuthMethods             map[string][]*CustomTypeEnum
@@ -610,10 +613,19 @@ func (e EntityEdges) VendorRiskScoresOrErr() ([]*VendorRiskScore, error) {
 	return nil, &NotLoadedError{edge: "vendor_risk_scores"}
 }
 
+// EnrichmentsOrErr returns the Enrichments value or an error if the edge
+// was not loaded in eager-loading.
+func (e EntityEdges) EnrichmentsOrErr() ([]*Enrichment, error) {
+	if e.loadedTypes[28] {
+		return e.Enrichments, nil
+	}
+	return nil, &NotLoadedError{edge: "enrichments"}
+}
+
 // IntegrationsOrErr returns the Integrations value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) IntegrationsOrErr() ([]*Integration, error) {
-	if e.loadedTypes[28] {
+	if e.loadedTypes[29] {
 		return e.Integrations, nil
 	}
 	return nil, &NotLoadedError{edge: "integrations"}
@@ -622,7 +634,7 @@ func (e EntityEdges) IntegrationsOrErr() ([]*Integration, error) {
 // SubprocessorsOrErr returns the Subprocessors value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) SubprocessorsOrErr() ([]*Subprocessor, error) {
-	if e.loadedTypes[29] {
+	if e.loadedTypes[30] {
 		return e.Subprocessors, nil
 	}
 	return nil, &NotLoadedError{edge: "subprocessors"}
@@ -631,7 +643,7 @@ func (e EntityEdges) SubprocessorsOrErr() ([]*Subprocessor, error) {
 // AuthMethodsOrErr returns the AuthMethods value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) AuthMethodsOrErr() ([]*CustomTypeEnum, error) {
-	if e.loadedTypes[30] {
+	if e.loadedTypes[31] {
 		return e.AuthMethods, nil
 	}
 	return nil, &NotLoadedError{edge: "auth_methods"}
@@ -640,7 +652,7 @@ func (e EntityEdges) AuthMethodsOrErr() ([]*CustomTypeEnum, error) {
 // EmployerIdentityHoldersOrErr returns the EmployerIdentityHolders value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) EmployerIdentityHoldersOrErr() ([]*IdentityHolder, error) {
-	if e.loadedTypes[31] {
+	if e.loadedTypes[32] {
 		return e.EmployerIdentityHolders, nil
 	}
 	return nil, &NotLoadedError{edge: "employer_identity_holders"}
@@ -649,7 +661,7 @@ func (e EntityEdges) EmployerIdentityHoldersOrErr() ([]*IdentityHolder, error) {
 // IdentityHoldersOrErr returns the IdentityHolders value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) IdentityHoldersOrErr() ([]*IdentityHolder, error) {
-	if e.loadedTypes[32] {
+	if e.loadedTypes[33] {
 		return e.IdentityHolders, nil
 	}
 	return nil, &NotLoadedError{edge: "identity_holders"}
@@ -658,7 +670,7 @@ func (e EntityEdges) IdentityHoldersOrErr() ([]*IdentityHolder, error) {
 // ControlsOrErr returns the Controls value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) ControlsOrErr() ([]*Control, error) {
-	if e.loadedTypes[33] {
+	if e.loadedTypes[34] {
 		return e.Controls, nil
 	}
 	return nil, &NotLoadedError{edge: "controls"}
@@ -667,7 +679,7 @@ func (e EntityEdges) ControlsOrErr() ([]*Control, error) {
 // SubcontrolsOrErr returns the Subcontrols value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) SubcontrolsOrErr() ([]*Subcontrol, error) {
-	if e.loadedTypes[34] {
+	if e.loadedTypes[35] {
 		return e.Subcontrols, nil
 	}
 	return nil, &NotLoadedError{edge: "subcontrols"}
@@ -676,7 +688,7 @@ func (e EntityEdges) SubcontrolsOrErr() ([]*Subcontrol, error) {
 // FindingsOrErr returns the Findings value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) FindingsOrErr() ([]*Finding, error) {
-	if e.loadedTypes[35] {
+	if e.loadedTypes[36] {
 		return e.Findings, nil
 	}
 	return nil, &NotLoadedError{edge: "findings"}
@@ -685,7 +697,7 @@ func (e EntityEdges) FindingsOrErr() ([]*Finding, error) {
 // RisksOrErr returns the Risks value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) RisksOrErr() ([]*Risk, error) {
-	if e.loadedTypes[36] {
+	if e.loadedTypes[37] {
 		return e.Risks, nil
 	}
 	return nil, &NotLoadedError{edge: "risks"}
@@ -694,7 +706,7 @@ func (e EntityEdges) RisksOrErr() ([]*Risk, error) {
 // VulnerabilitiesOrErr returns the Vulnerabilities value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) VulnerabilitiesOrErr() ([]*Vulnerability, error) {
-	if e.loadedTypes[37] {
+	if e.loadedTypes[38] {
 		return e.Vulnerabilities, nil
 	}
 	return nil, &NotLoadedError{edge: "vulnerabilities"}
@@ -703,7 +715,7 @@ func (e EntityEdges) VulnerabilitiesOrErr() ([]*Vulnerability, error) {
 // ReviewsOrErr returns the Reviews value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) ReviewsOrErr() ([]*Review, error) {
-	if e.loadedTypes[38] {
+	if e.loadedTypes[39] {
 		return e.Reviews, nil
 	}
 	return nil, &NotLoadedError{edge: "reviews"}
@@ -712,7 +724,7 @@ func (e EntityEdges) ReviewsOrErr() ([]*Review, error) {
 // RemediationsOrErr returns the Remediations value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) RemediationsOrErr() ([]*Remediation, error) {
-	if e.loadedTypes[39] {
+	if e.loadedTypes[40] {
 		return e.Remediations, nil
 	}
 	return nil, &NotLoadedError{edge: "remediations"}
@@ -721,7 +733,7 @@ func (e EntityEdges) RemediationsOrErr() ([]*Remediation, error) {
 // PlatformsOrErr returns the Platforms value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) PlatformsOrErr() ([]*Platform, error) {
-	if e.loadedTypes[40] {
+	if e.loadedTypes[41] {
 		return e.Platforms, nil
 	}
 	return nil, &NotLoadedError{edge: "platforms"}
@@ -730,7 +742,7 @@ func (e EntityEdges) PlatformsOrErr() ([]*Platform, error) {
 // OutOfScopePlatformsOrErr returns the OutOfScopePlatforms value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) OutOfScopePlatformsOrErr() ([]*Platform, error) {
-	if e.loadedTypes[41] {
+	if e.loadedTypes[42] {
 		return e.OutOfScopePlatforms, nil
 	}
 	return nil, &NotLoadedError{edge: "out_of_scope_platforms"}
@@ -739,7 +751,7 @@ func (e EntityEdges) OutOfScopePlatformsOrErr() ([]*Platform, error) {
 // SourcePlatformsOrErr returns the SourcePlatforms value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) SourcePlatformsOrErr() ([]*Platform, error) {
-	if e.loadedTypes[42] {
+	if e.loadedTypes[43] {
 		return e.SourcePlatforms, nil
 	}
 	return nil, &NotLoadedError{edge: "source_platforms"}
@@ -750,7 +762,7 @@ func (e EntityEdges) SourcePlatformsOrErr() ([]*Platform, error) {
 func (e EntityEdges) EntityTypeOrErr() (*EntityType, error) {
 	if e.EntityType != nil {
 		return e.EntityType, nil
-	} else if e.loadedTypes[43] {
+	} else if e.loadedTypes[44] {
 		return nil, &NotFoundError{label: entitytype.Label}
 	}
 	return nil, &NotLoadedError{edge: "entity_type"}
@@ -761,7 +773,7 @@ func (e EntityEdges) EntityTypeOrErr() (*EntityType, error) {
 func (e EntityEdges) LogoFileOrErr() (*File, error) {
 	if e.LogoFile != nil {
 		return e.LogoFile, nil
-	} else if e.loadedTypes[44] {
+	} else if e.loadedTypes[45] {
 		return nil, &NotFoundError{label: file.Label}
 	}
 	return nil, &NotLoadedError{edge: "logo_file"}
@@ -770,7 +782,7 @@ func (e EntityEdges) LogoFileOrErr() (*File, error) {
 // InternalPoliciesOrErr returns the InternalPolicies value or an error if the edge
 // was not loaded in eager-loading.
 func (e EntityEdges) InternalPoliciesOrErr() ([]*InternalPolicy, error) {
-	if e.loadedTypes[45] {
+	if e.loadedTypes[46] {
 		return e.InternalPolicies, nil
 	}
 	return nil, &NotLoadedError{edge: "internal_policies"}
@@ -1500,6 +1512,11 @@ func (_m *Entity) QueryVendorRiskScores() *VendorRiskScoreQuery {
 	return NewEntityClient(_m.config).QueryVendorRiskScores(_m)
 }
 
+// QueryEnrichments queries the "enrichments" edge of the Entity entity.
+func (_m *Entity) QueryEnrichments() *EnrichmentQuery {
+	return NewEntityClient(_m.config).QueryEnrichments(_m)
+}
+
 // QueryIntegrations queries the "integrations" edge of the Entity entity.
 func (_m *Entity) QueryIntegrations() *IntegrationQuery {
 	return NewEntityClient(_m.config).QueryIntegrations(_m)
@@ -2219,6 +2236,30 @@ func (_m *Entity) appendNamedVendorRiskScores(name string, edges ...*VendorRiskS
 		_m.Edges.namedVendorRiskScores[name] = []*VendorRiskScore{}
 	} else {
 		_m.Edges.namedVendorRiskScores[name] = append(_m.Edges.namedVendorRiskScores[name], edges...)
+	}
+}
+
+// NamedEnrichments returns the Enrichments named value or an error if the edge was not
+// loaded in eager-loading with this name.
+func (_m *Entity) NamedEnrichments(name string) ([]*Enrichment, error) {
+	if _m.Edges.namedEnrichments == nil {
+		return nil, &NotLoadedError{edge: name}
+	}
+	nodes, ok := _m.Edges.namedEnrichments[name]
+	if !ok {
+		return nil, &NotLoadedError{edge: name}
+	}
+	return nodes, nil
+}
+
+func (_m *Entity) appendNamedEnrichments(name string, edges ...*Enrichment) {
+	if _m.Edges.namedEnrichments == nil {
+		_m.Edges.namedEnrichments = make(map[string][]*Enrichment)
+	}
+	if len(edges) == 0 {
+		_m.Edges.namedEnrichments[name] = []*Enrichment{}
+	} else {
+		_m.Edges.namedEnrichments[name] = append(_m.Edges.namedEnrichments[name], edges...)
 	}
 }
 

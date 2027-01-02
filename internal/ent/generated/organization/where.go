@@ -1743,6 +1743,29 @@ func HasEmailTemplateCreatorsWith(preds ...predicate.Group) predicate.Organizati
 	})
 }
 
+// HasEnrichmentCreators applies the HasEdge predicate on the "enrichment_creators" edge.
+func HasEnrichmentCreators() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EnrichmentCreatorsTable, EnrichmentCreatorsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEnrichmentCreatorsWith applies the HasEdge predicate on the "enrichment_creators" edge with a given conditions (other predicates).
+func HasEnrichmentCreatorsWith(preds ...predicate.Group) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newEnrichmentCreatorsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasEntityCreators applies the HasEdge predicate on the "entity_creators" edge.
 func HasEntityCreators() predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
@@ -5185,6 +5208,52 @@ func HasAccessGrants() predicate.Organization {
 func HasAccessGrantsWith(preds ...predicate.AccessGrant) predicate.Organization {
 	return predicate.Organization(func(s *sql.Selector) {
 		step := newAccessGrantsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasEnrichments applies the HasEdge predicate on the "enrichments" edge.
+func HasEnrichments() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, EnrichmentsTable, EnrichmentsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasEnrichmentsWith applies the HasEdge predicate on the "enrichments" edge with a given conditions (other predicates).
+func HasEnrichmentsWith(preds ...predicate.Enrichment) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newEnrichmentsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasAccessEvents applies the HasEdge predicate on the "access_events" edge.
+func HasAccessEvents() predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AccessEventsTable, AccessEventsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAccessEventsWith applies the HasEdge predicate on the "access_events" edge with a given conditions (other predicates).
+func HasAccessEventsWith(preds ...predicate.AccessEvent) predicate.Organization {
+	return predicate.Organization(func(s *sql.Selector) {
+		step := newAccessEventsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

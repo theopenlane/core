@@ -8,7 +8,9 @@ import (
 	"github.com/theopenlane/iam/auth"
 	"github.com/theopenlane/logx"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/hook"
 	"github.com/theopenlane/core/v2/internal/ent/hooks/contextx"
@@ -133,6 +135,15 @@ func AddAccessGrantDocuments(ctx context.Context, client *generated.Client, gran
 	if err := client.AccessGrantDocument.CreateBulk(builders...).Exec(contextx.WithAccessGrantDocumentBatch(auth.WithInternalOperationContext(ctx))); err != nil {
 		logx.FromContext(ctx).Error().Err(err).Msg("failed to add access grant documents")
 
+		return err
+	}
+
+	// documents added to an active grant are approved with it
+	if err := approveAccessGrantDocuments(ctx, client,
+		accessgrantdocument.AccessGrantID(grantID),
+		accessgrantdocument.TrustCenterDocIDIn(added...),
+		accessgrantdocument.HasAccessGrantWith(accessgrant.StatusEQ(enums.AccessGrantStatusActive)),
+	); err != nil {
 		return err
 	}
 

@@ -2,7 +2,9 @@ package auth
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
+	"net/http"
 	"sync"
 	"time"
 
@@ -14,10 +16,29 @@ import (
 	iamoauth "github.com/theopenlane/iam/oauthserver"
 	"github.com/theopenlane/iam/sessions"
 	"github.com/theopenlane/iam/tokens"
+	"github.com/theopenlane/logx"
 
 	api "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
 )
+
+// workerTrustSecretHeader carries the secret a worker presents to prove a request was sent by it
+const workerTrustSecretHeader = "X-Openlane-Worker-Trust-Secret" //nolint:gosec // header name, not a credential
+
+// WorkerTrustSecretPresented reports whether the request carries the worker secret, true when the check is not enabled
+func WorkerTrustSecretPresented(req *http.Request, enabled bool, secret string) bool {
+	if !enabled {
+		return true
+	}
+
+	if secret != "" && subtle.ConstantTimeCompare([]byte(req.Header.Get(workerTrustSecretHeader)), []byte(secret)) == 1 {
+		return true
+	}
+
+	logx.FromContext(req.Context()).Warn().Msg("worker trust secret mismatch")
+
+	return false
+}
 
 // Option allows users to optionally supply configuration to the Authorization middleware.
 type Option func(opts *Options)
@@ -67,6 +88,10 @@ type Options struct {
 	oauthTokens *iamoauth.TokenIssuer
 	// oauthResource is the resource URL OAuth access tokens must be issued for to be accepted
 	oauthResource string
+	// trustCenterWorkerTrustEnabled requires the worker secret alongside trust center credentials
+	trustCenterWorkerTrustEnabled bool
+	// trustCenterWorkerTrustSecret is the secret the trust center worker presents
+	trustCenterWorkerTrustSecret string
 }
 
 // Reauthenticator generates new access and refresh pair given a valid refresh token.
@@ -308,6 +333,14 @@ func WithRedisClient(redisClient *redis.Client) Option {
 func WithBlacklist(blacklist tokens.TokenBlacklist) Option {
 	return func(opts *Options) {
 		opts.blacklist = blacklist
+	}
+}
+
+// WithTrustCenterWorkerTrust sets whether the worker secret is required alongside trust center credentials, and the secret
+func WithTrustCenterWorkerTrust(enabled bool, secret string) Option {
+	return func(opts *Options) {
+		opts.trustCenterWorkerTrustEnabled = enabled
+		opts.trustCenterWorkerTrustSecret = secret
 	}
 }
 

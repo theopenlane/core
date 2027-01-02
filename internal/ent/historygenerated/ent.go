@@ -31,6 +31,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/discussionhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/documentdatahistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/emailtemplatehistory"
+	"github.com/theopenlane/core/v2/internal/ent/historygenerated/enrichmenthistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entityhistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/entitytypehistory"
 	"github.com/theopenlane/core/v2/internal/ent/historygenerated/evidencehistory"
@@ -163,6 +164,7 @@ func checkColumn(t, c string) error {
 			discussionhistory.Table:                  discussionhistory.ValidColumn,
 			documentdatahistory.Table:                documentdatahistory.ValidColumn,
 			emailtemplatehistory.Table:               emailtemplatehistory.ValidColumn,
+			enrichmenthistory.Table:                  enrichmenthistory.ValidColumn,
 			entityhistory.Table:                      entityhistory.ValidColumn,
 			entitytypehistory.Table:                  entitytypehistory.ValidColumn,
 			evidencehistory.Table:                    evidencehistory.ValidColumn,

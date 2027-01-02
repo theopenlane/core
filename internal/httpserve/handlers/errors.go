@@ -147,6 +147,18 @@ var (
 	ErrInvalidRefererURL = errors.New("invalid referer URL")
 	// ErrMissingSlugInPath is returned when the slug is missing from the path
 	ErrMissingSlugInPath = errors.New("slug is required in the path for default trust center domain")
+	// ErrAccessGrantTokensNotEnabled is returned when access grant tokens are not enabled
+	ErrAccessGrantTokensNotEnabled = errors.New("api tokens are not enabled")
+	// ErrAccessGrantTokenNotAllowed is returned when the grant email is not a FedRAMP access email
+	ErrAccessGrantTokenNotAllowed = errors.New("api tokens are available to fedramp.gov and gsa.gov email addresses")
+	// ErrAccessGrantLinkRequired is returned when the request lacks an active access grant link
+	ErrAccessGrantLinkRequired = errors.New("an api token can only be created from the access link the trust center emailed you")
+	// ErrTrustCenterCredentialRequired is returned when no trust center credential is presented
+	ErrTrustCenterCredentialRequired = errors.New("a trust center credential is required")
+	// ErrAccessRecordCredentialRequired is returned when the caller may not read an access record
+	ErrAccessRecordCredentialRequired = errors.New("the record of your access is available from the link the trust center emailed you or with an API token held by a federal agency address")
+	// ErrTrustCenterURLNotResolved is returned when no trust center URL can be built
+	ErrTrustCenterURLNotResolved = errors.New("trust center url could not be resolved")
 	// ErrTrustCenterNotFound is returned when the trust center is not found
 	ErrTrustCenterNotFound = errors.New("trust center not found")
 	// ErrAssessmentNotFound is returned when the assessment is not found

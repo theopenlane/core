@@ -19,12 +19,10 @@ import (
 	"github.com/theopenlane/core/common/enums"
 	models "github.com/theopenlane/core/common/openapi"
 	ent "github.com/theopenlane/core/v2/internal/ent/generated"
-	"github.com/theopenlane/core/v2/internal/ent/generated/organizationsetting"
 	"github.com/theopenlane/core/v2/internal/ent/generated/orgmembership"
 	"github.com/theopenlane/core/v2/internal/ent/generated/usersetting"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
 	"github.com/theopenlane/core/v2/internal/ent/validator"
-	"github.com/theopenlane/core/v2/internal/httpserve/serveropts"
 )
 
 // TestSwitchHandlerSSORestricted verifies an sso session cannot switch organizations
@@ -146,32 +144,6 @@ func TestVirtualEmailsRejected(t *testing.T) {
 			assert.ErrorIs(t, err, validator.ErrEmailNotAllowed)
 		})
 	}
-}
-
-// TestBackfillJoinRequestOptIn verifies the backfill turns matching domain joins off for organizations that had them on
-func TestBackfillJoinRequestOptIn(t *testing.T) {
-	suite := suite.setupParallelTest(t)
-
-	ctx := auth.WithInternalOperationContext(context.Background())
-
-	owner := suite.userBuilderWithInput(ctx, &userInput{confirmedUser: true})
-	ownerCtx := ent.NewContext(auth.WithInternalOperationContext(owner.UserCtx), suite.db)
-
-	updated, err := suite.db.OrganizationSetting.Update().
-		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
-		SetAllowMatchingDomainsAutojoin(true).
-		Save(ownerCtx)
-	assert.NilError(t, err)
-	assert.Assert(t, is.Equal(1, updated))
-
-	backfillCtx := ent.NewContext(auth.WithCaller(context.Background(), serveropts.BackfillCaller()), suite.db)
-	assert.NilError(t, serveropts.BackfillJoinRequestOptIn(backfillCtx, suite.db))
-
-	setting, err := suite.db.OrganizationSetting.Query().
-		Where(organizationsetting.OrganizationID(owner.OrganizationID)).
-		Only(ownerCtx)
-	assert.NilError(t, err)
-	assert.Check(t, !setting.AllowMatchingDomainsAutojoin)
 }
 
 // TestSSORestrictedAccountMutations verifies an sso session cannot change account credentials, delete the account, or mint tokens for other organizations

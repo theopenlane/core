@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
@@ -36,6 +37,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -134,6 +136,7 @@ type OrganizationQuery struct {
 	withDiscussionCreators                      *GroupQuery
 	withDocumentDataCreators                    *GroupQuery
 	withEmailTemplateCreators                   *GroupQuery
+	withEnrichmentCreators                      *GroupQuery
 	withEntityCreators                          *GroupQuery
 	withEntityTypeCreators                      *GroupQuery
 	withEvidenceCreators                        *GroupQuery
@@ -284,6 +287,8 @@ type OrganizationQuery struct {
 	withShareLinks                              *ShareLinkQuery
 	withShareLinkAccessEvents                   *ShareLinkAccessEventQuery
 	withAccessGrants                            *AccessGrantQuery
+	withEnrichments                             *EnrichmentQuery
+	withAccessEvents                            *AccessEventQuery
 	withMembers                                 *OrgMembershipQuery
 	loadTotal                                   []func(context.Context, []*Organization) error
 	modifiers                                   []func(*sql.Selector)
@@ -308,6 +313,7 @@ type OrganizationQuery struct {
 	withNamedDiscussionCreators                 map[string]*GroupQuery
 	withNamedDocumentDataCreators               map[string]*GroupQuery
 	withNamedEmailTemplateCreators              map[string]*GroupQuery
+	withNamedEnrichmentCreators                 map[string]*GroupQuery
 	withNamedEntityCreators                     map[string]*GroupQuery
 	withNamedEntityTypeCreators                 map[string]*GroupQuery
 	withNamedEvidenceCreators                   map[string]*GroupQuery
@@ -454,6 +460,8 @@ type OrganizationQuery struct {
 	withNamedShareLinks                         map[string]*ShareLinkQuery
 	withNamedShareLinkAccessEvents              map[string]*ShareLinkAccessEventQuery
 	withNamedAccessGrants                       map[string]*AccessGrantQuery
+	withNamedEnrichments                        map[string]*EnrichmentQuery
+	withNamedAccessEvents                       map[string]*AccessEventQuery
 	withNamedMembers                            map[string]*OrgMembershipQuery
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -946,6 +954,28 @@ func (_q *OrganizationQuery) QueryEmailTemplateCreators() *GroupQuery {
 			sqlgraph.From(organization.Table, organization.FieldID, selector),
 			sqlgraph.To(group.Table, group.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, organization.EmailTemplateCreatorsTable, organization.EmailTemplateCreatorsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryEnrichmentCreators chains the current query on the "enrichment_creators" edge.
+func (_q *OrganizationQuery) QueryEnrichmentCreators() *GroupQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(group.Table, group.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.EnrichmentCreatorsTable, organization.EnrichmentCreatorsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -4253,6 +4283,50 @@ func (_q *OrganizationQuery) QueryAccessGrants() *AccessGrantQuery {
 	return query
 }
 
+// QueryEnrichments chains the current query on the "enrichments" edge.
+func (_q *OrganizationQuery) QueryEnrichments() *EnrichmentQuery {
+	query := (&EnrichmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(enrichment.Table, enrichment.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.EnrichmentsTable, organization.EnrichmentsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryAccessEvents chains the current query on the "access_events" edge.
+func (_q *OrganizationQuery) QueryAccessEvents() *AccessEventQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(organization.Table, organization.FieldID, selector),
+			sqlgraph.To(accessevent.Table, accessevent.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, organization.AccessEventsTable, organization.AccessEventsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryMembers chains the current query on the "members" edge.
 func (_q *OrganizationQuery) QueryMembers() *OrgMembershipQuery {
 	query := (&OrgMembershipClient{config: _q.config}).Query()
@@ -4488,6 +4562,7 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withDiscussionCreators:                 _q.withDiscussionCreators.Clone(),
 		withDocumentDataCreators:               _q.withDocumentDataCreators.Clone(),
 		withEmailTemplateCreators:              _q.withEmailTemplateCreators.Clone(),
+		withEnrichmentCreators:                 _q.withEnrichmentCreators.Clone(),
 		withEntityCreators:                     _q.withEntityCreators.Clone(),
 		withEntityTypeCreators:                 _q.withEntityTypeCreators.Clone(),
 		withEvidenceCreators:                   _q.withEvidenceCreators.Clone(),
@@ -4638,6 +4713,8 @@ func (_q *OrganizationQuery) Clone() *OrganizationQuery {
 		withShareLinks:                         _q.withShareLinks.Clone(),
 		withShareLinkAccessEvents:              _q.withShareLinkAccessEvents.Clone(),
 		withAccessGrants:                       _q.withAccessGrants.Clone(),
+		withEnrichments:                        _q.withEnrichments.Clone(),
+		withAccessEvents:                       _q.withAccessEvents.Clone(),
 		withMembers:                            _q.withMembers.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -4874,6 +4951,17 @@ func (_q *OrganizationQuery) WithEmailTemplateCreators(opts ...func(*GroupQuery)
 		opt(query)
 	}
 	_q.withEmailTemplateCreators = query
+	return _q
+}
+
+// WithEnrichmentCreators tells the query-builder to eager-load the nodes that are connected to
+// the "enrichment_creators" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithEnrichmentCreators(opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEnrichmentCreators = query
 	return _q
 }
 
@@ -6527,6 +6615,28 @@ func (_q *OrganizationQuery) WithAccessGrants(opts ...func(*AccessGrantQuery)) *
 	return _q
 }
 
+// WithEnrichments tells the query-builder to eager-load the nodes that are connected to
+// the "enrichments" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithEnrichments(opts ...func(*EnrichmentQuery)) *OrganizationQuery {
+	query := (&EnrichmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEnrichments = query
+	return _q
+}
+
+// WithAccessEvents tells the query-builder to eager-load the nodes that are connected to
+// the "access_events" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithAccessEvents(opts ...func(*AccessEventQuery)) *OrganizationQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAccessEvents = query
+	return _q
+}
+
 // WithMembers tells the query-builder to eager-load the nodes that are connected to
 // the "members" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *OrganizationQuery) WithMembers(opts ...func(*OrgMembershipQuery)) *OrganizationQuery {
@@ -6622,7 +6732,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 	var (
 		nodes       = []*Organization{}
 		_spec       = _q.querySpec()
-		loadedTypes = [172]bool{
+		loadedTypes = [175]bool{
 			_q.withAccessGrantCreators != nil,
 			_q.withActionPlanCreators != nil,
 			_q.withAPITokenCreators != nil,
@@ -6644,6 +6754,7 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withDiscussionCreators != nil,
 			_q.withDocumentDataCreators != nil,
 			_q.withEmailTemplateCreators != nil,
+			_q.withEnrichmentCreators != nil,
 			_q.withEntityCreators != nil,
 			_q.withEntityTypeCreators != nil,
 			_q.withEvidenceCreators != nil,
@@ -6794,6 +6905,8 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			_q.withShareLinks != nil,
 			_q.withShareLinkAccessEvents != nil,
 			_q.withAccessGrants != nil,
+			_q.withEnrichments != nil,
+			_q.withAccessEvents != nil,
 			_q.withMembers != nil,
 		}
 	)
@@ -6984,6 +7097,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			func(n *Organization, e *Group) {
 				n.Edges.EmailTemplateCreators = append(n.Edges.EmailTemplateCreators, e)
 			}); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withEnrichmentCreators; query != nil {
+		if err := _q.loadEnrichmentCreators(ctx, query, nodes,
+			func(n *Organization) { n.Edges.EnrichmentCreators = []*Group{} },
+			func(n *Organization, e *Group) { n.Edges.EnrichmentCreators = append(n.Edges.EnrichmentCreators, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -8131,6 +8251,20 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	if query := _q.withEnrichments; query != nil {
+		if err := _q.loadEnrichments(ctx, query, nodes,
+			func(n *Organization) { n.Edges.Enrichments = []*Enrichment{} },
+			func(n *Organization, e *Enrichment) { n.Edges.Enrichments = append(n.Edges.Enrichments, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAccessEvents; query != nil {
+		if err := _q.loadAccessEvents(ctx, query, nodes,
+			func(n *Organization) { n.Edges.AccessEvents = []*AccessEvent{} },
+			func(n *Organization, e *AccessEvent) { n.Edges.AccessEvents = append(n.Edges.AccessEvents, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withMembers; query != nil {
 		if err := _q.loadMembers(ctx, query, nodes,
 			func(n *Organization) { n.Edges.Members = []*OrgMembership{} },
@@ -8282,6 +8416,13 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 		if err := _q.loadEmailTemplateCreators(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedEmailTemplateCreators(name) },
 			func(n *Organization, e *Group) { n.appendNamedEmailTemplateCreators(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedEnrichmentCreators {
+		if err := _q.loadEnrichmentCreators(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedEnrichmentCreators(name) },
+			func(n *Organization, e *Group) { n.appendNamedEnrichmentCreators(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -9309,6 +9450,20 @@ func (_q *OrganizationQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]
 			return nil, err
 		}
 	}
+	for name, query := range _q.withNamedEnrichments {
+		if err := _q.loadEnrichments(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedEnrichments(name) },
+			func(n *Organization, e *Enrichment) { n.appendNamedEnrichments(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedAccessEvents {
+		if err := _q.loadAccessEvents(ctx, query, nodes,
+			func(n *Organization) { n.appendNamedAccessEvents(name) },
+			func(n *Organization, e *AccessEvent) { n.appendNamedAccessEvents(name, e) }); err != nil {
+			return nil, err
+		}
+	}
 	for name, query := range _q.withNamedMembers {
 		if err := _q.loadMembers(ctx, query, nodes,
 			func(n *Organization) { n.appendNamedMembers(name) },
@@ -9970,6 +10125,37 @@ func (_q *OrganizationQuery) loadEmailTemplateCreators(ctx context.Context, quer
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "organization_email_template_creators" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadEnrichmentCreators(ctx context.Context, query *GroupQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Group)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	query.withFKs = true
+	query.Where(predicate.Group(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.EnrichmentCreatorsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.organization_enrichment_creators
+		if fk == nil {
+			return fmt.Errorf(`foreign-key "organization_enrichment_creators" is nil for node %v`, n.ID)
+		}
+		node, ok := nodeids[*fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "organization_enrichment_creators" returned %v for node %v`, *fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -14685,6 +14871,66 @@ func (_q *OrganizationQuery) loadAccessGrants(ctx context.Context, query *Access
 	}
 	return nil
 }
+func (_q *OrganizationQuery) loadEnrichments(ctx context.Context, query *EnrichmentQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *Enrichment)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(enrichment.FieldOwnerID)
+	}
+	query.Where(predicate.Enrichment(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.EnrichmentsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *OrganizationQuery) loadAccessEvents(ctx context.Context, query *AccessEventQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *AccessEvent)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Organization)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(accessevent.FieldOwnerID)
+	}
+	query.Where(predicate.AccessEvent(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(organization.AccessEventsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.OwnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "owner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
 func (_q *OrganizationQuery) loadMembers(ctx context.Context, query *OrgMembershipQuery, nodes []*Organization, init func(*Organization), assign func(*Organization, *OrgMembership)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[string]*Organization)
@@ -15107,6 +15353,20 @@ func (_q *OrganizationQuery) WithNamedEmailTemplateCreators(name string, opts ..
 		_q.withNamedEmailTemplateCreators = make(map[string]*GroupQuery)
 	}
 	_q.withNamedEmailTemplateCreators[name] = query
+	return _q
+}
+
+// WithNamedEnrichmentCreators tells the query-builder to eager-load the nodes that are connected to the "enrichment_creators"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedEnrichmentCreators(name string, opts ...func(*GroupQuery)) *OrganizationQuery {
+	query := (&GroupClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedEnrichmentCreators == nil {
+		_q.withNamedEnrichmentCreators = make(map[string]*GroupQuery)
+	}
+	_q.withNamedEnrichmentCreators[name] = query
 	return _q
 }
 
@@ -17151,6 +17411,34 @@ func (_q *OrganizationQuery) WithNamedAccessGrants(name string, opts ...func(*Ac
 		_q.withNamedAccessGrants = make(map[string]*AccessGrantQuery)
 	}
 	_q.withNamedAccessGrants[name] = query
+	return _q
+}
+
+// WithNamedEnrichments tells the query-builder to eager-load the nodes that are connected to the "enrichments"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedEnrichments(name string, opts ...func(*EnrichmentQuery)) *OrganizationQuery {
+	query := (&EnrichmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedEnrichments == nil {
+		_q.withNamedEnrichments = make(map[string]*EnrichmentQuery)
+	}
+	_q.withNamedEnrichments[name] = query
+	return _q
+}
+
+// WithNamedAccessEvents tells the query-builder to eager-load the nodes that are connected to the "access_events"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *OrganizationQuery) WithNamedAccessEvents(name string, opts ...func(*AccessEventQuery)) *OrganizationQuery {
+	query := (&AccessEventClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedAccessEvents == nil {
+		_q.withNamedAccessEvents = make(map[string]*AccessEventQuery)
+	}
+	_q.withNamedAccessEvents[name] = query
 	return _q
 }
 

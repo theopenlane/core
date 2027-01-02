@@ -64,6 +64,8 @@ var (
 		{Name: "email", Type: field.TypeString},
 		{Name: "name", Type: field.TypeString, Nullable: true},
 		{Name: "company_name", Type: field.TypeString, Nullable: true},
+		{Name: "agency", Type: field.TypeString, Nullable: true},
+		{Name: "sub_agency", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"PENDING", "ACTIVE", "REVOKED"}, Default: "PENDING"},
 		{Name: "scope", Type: field.TypeEnum, Enums: []string{"ALL", "SELECTED"}, Default: "ALL"},
 		{Name: "approval_method", Type: field.TypeEnum, Nullable: true, Enums: []string{"MANUAL", "AUTOMATIC"}},
@@ -564,7 +566,7 @@ var (
 		{Name: "auditor_reference_id", Type: field.TypeString, Nullable: true},
 		{Name: "responsible_party_id", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"DRAFT", "PREPARING", "NEEDS_APPROVAL", "CHANGES_REQUESTED", "APPROVED", "ARCHIVED", "NOT_IMPLEMENTED", "NOT_APPLICABLE"}, Default: "NOT_IMPLEMENTED"},
-		{Name: "implementation_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PLANNED", "IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "INHERITED", "NOT_APPLICABLE"}, Default: "PLANNED"},
+		{Name: "implementation_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PLANNED", "IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "INHERITED", "NOT_APPLICABLE", "ALTERNATIVE", "NOT_IMPLEMENTED"}, Default: "PLANNED"},
 		{Name: "implementation_description", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "public_representation", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "source", Type: field.TypeEnum, Nullable: true, Enums: []string{"FRAMEWORK", "TEMPLATE", "USER_DEFINED", "IMPORTED"}, Default: "USER_DEFINED"},
@@ -582,6 +584,12 @@ var (
 		{Name: "references", Type: field.TypeJSON, Nullable: true},
 		{Name: "testing_procedures", Type: field.TypeJSON, Nullable: true},
 		{Name: "evidence_requests", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"MUST", "MUST_NOT", "SHOULD", "SHOULD_NOT", "MAY"}},
+		{Name: "affected_parties", Type: field.TypeJSON, Nullable: true},
+		{Name: "applicable_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "required_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "class_requirements", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_details", Type: field.TypeJSON, Nullable: true},
 		{Name: "control_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
@@ -650,6 +658,7 @@ var (
 		{Name: "system_internal_id", Type: field.TypeString, Nullable: true},
 		{Name: "title", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLISHED", "DRAFT", "NEEDS_APPROVAL", "APPROVED", "ARCHIVED", "PENDING"}, Default: "DRAFT"},
+		{Name: "statement_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"IMPLEMENTATION", "VALIDATION", "ASSESSMENT"}, Default: "IMPLEMENTATION"},
 		{Name: "implementation_date", Type: field.TypeTime, Nullable: true},
 		{Name: "verified", Type: field.TypeBool, Nullable: true},
 		{Name: "verification_date", Type: field.TypeTime, Nullable: true},
@@ -880,6 +889,48 @@ var (
 			},
 		},
 	}
+	// EnrichmentHistoryColumns holds the columns for the "enrichment_history" table.
+	EnrichmentHistoryColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString},
+		{Name: "history_time", Type: field.TypeTime},
+		{Name: "ref", Type: field.TypeString, Nullable: true},
+		{Name: "operation", Type: field.TypeEnum, Enums: []string{"INSERT", "UPDATE", "DELETE"}},
+		{Name: "created_at", Type: field.TypeTime, Nullable: true},
+		{Name: "updated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by", Type: field.TypeString, Nullable: true},
+		{Name: "updated_by_impersonator", Type: field.TypeString, Nullable: true},
+		{Name: "deleted_at", Type: field.TypeTime, Nullable: true},
+		{Name: "deleted_by", Type: field.TypeString, Nullable: true},
+		{Name: "tags", Type: field.TypeJSON, Nullable: true},
+		{Name: "owner_id", Type: field.TypeString, Nullable: true},
+		{Name: "source", Type: field.TypeString},
+		{Name: "source_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "observed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "entity_id", Type: field.TypeString, Nullable: true},
+		{Name: "company", Type: field.TypeJSON, Nullable: true},
+		{Name: "contract", Type: field.TypeJSON, Nullable: true},
+		{Name: "security", Type: field.TypeJSON, Nullable: true},
+		{Name: "contacts", Type: field.TypeJSON, Nullable: true},
+		{Name: "products", Type: field.TypeJSON, Nullable: true},
+		{Name: "compliance", Type: field.TypeJSON, Nullable: true},
+		{Name: "documents", Type: field.TypeJSON, Nullable: true},
+		{Name: "links", Type: field.TypeJSON, Nullable: true},
+		{Name: "dependencies", Type: field.TypeJSON, Nullable: true},
+	}
+	// EnrichmentHistoryTable holds the schema information for the "enrichment_history" table.
+	EnrichmentHistoryTable = &schema.Table{
+		Name:       "enrichment_history",
+		Columns:    EnrichmentHistoryColumns,
+		PrimaryKey: []*schema.Column{EnrichmentHistoryColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "enrichmenthistory_history_time",
+				Unique:  false,
+				Columns: []*schema.Column{EnrichmentHistoryColumns[1]},
+			},
+		},
+	}
 	// EntityHistoryColumns holds the columns for the "entity_history" table.
 	EntityHistoryColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -1047,6 +1098,8 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "description", Type: field.TypeString, Nullable: true},
 		{Name: "collection_procedure", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "evidence_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"LOG", "REPORT", "SCREENSHOT", "CONFIGURATION", "POLICY", "PROCEDURE", "AUDIT_RECORD"}},
+		{Name: "content_text", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "creation_date", Type: field.TypeTime},
 		{Name: "renewal_date", Type: field.TypeTime, Nullable: true},
 		{Name: "source", Type: field.TypeString, Nullable: true},
@@ -1681,6 +1734,10 @@ var (
 		{Name: "is_edited", Type: field.TypeBool, Default: false},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
 		{Name: "notify_subscribers", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "update_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"GENERAL", "COMPLIANCE_PROGRESS", "SECURITY", "CHANGE", "SUBPROCESSOR", "PLANNED_CHANGE", "RECOMMENDATION"}, Default: "GENERAL"},
+		{Name: "display_date", Type: field.TypeTime, Nullable: true},
+		{Name: "is_public", Type: field.TypeBool, Nullable: true, Default: true},
+		{Name: "change_notice", Type: field.TypeJSON, Nullable: true},
 		{Name: "notified_at", Type: field.TypeTime, Nullable: true},
 	}
 	// NoteHistoryTable holds the schema information for the "note_history" table.
@@ -2557,6 +2614,7 @@ var (
 		{Name: "free_to_use", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "standard_type", Type: field.TypeString, Nullable: true},
 		{Name: "version", Type: field.TypeString, Nullable: true},
+		{Name: "definitions", Type: field.TypeJSON, Nullable: true},
 		{Name: "logo_file_id", Type: field.TypeString, Nullable: true},
 	}
 	// StandardHistoryTable holds the schema information for the "standard_history" table.
@@ -2603,7 +2661,7 @@ var (
 		{Name: "auditor_reference_id", Type: field.TypeString, Nullable: true},
 		{Name: "responsible_party_id", Type: field.TypeString, Nullable: true},
 		{Name: "status", Type: field.TypeEnum, Nullable: true, Enums: []string{"DRAFT", "PREPARING", "NEEDS_APPROVAL", "CHANGES_REQUESTED", "APPROVED", "ARCHIVED", "NOT_IMPLEMENTED", "NOT_APPLICABLE"}, Default: "NOT_IMPLEMENTED"},
-		{Name: "implementation_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PLANNED", "IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "INHERITED", "NOT_APPLICABLE"}, Default: "PLANNED"},
+		{Name: "implementation_status", Type: field.TypeEnum, Nullable: true, Enums: []string{"PLANNED", "IMPLEMENTED", "PARTIALLY_IMPLEMENTED", "INHERITED", "NOT_APPLICABLE", "ALTERNATIVE", "NOT_IMPLEMENTED"}, Default: "PLANNED"},
 		{Name: "implementation_description", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "public_representation", Type: field.TypeString, Nullable: true, Size: 2147483647},
 		{Name: "source", Type: field.TypeEnum, Nullable: true, Enums: []string{"FRAMEWORK", "TEMPLATE", "USER_DEFINED", "IMPORTED"}, Default: "USER_DEFINED"},
@@ -2621,6 +2679,12 @@ var (
 		{Name: "references", Type: field.TypeJSON, Nullable: true},
 		{Name: "testing_procedures", Type: field.TypeJSON, Nullable: true},
 		{Name: "evidence_requests", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"MUST", "MUST_NOT", "SHOULD", "SHOULD_NOT", "MAY"}},
+		{Name: "affected_parties", Type: field.TypeJSON, Nullable: true},
+		{Name: "applicable_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "required_classes", Type: field.TypeJSON, Nullable: true},
+		{Name: "class_requirements", Type: field.TypeJSON, Nullable: true},
+		{Name: "requirement_details", Type: field.TypeJSON, Nullable: true},
 		{Name: "control_owner_id", Type: field.TypeString, Nullable: true},
 		{Name: "delegate_id", Type: field.TypeString, Nullable: true},
 		{Name: "owner_id", Type: field.TypeString, Nullable: true},
@@ -2714,6 +2778,7 @@ var (
 		{Name: "sensitivity_level", Type: field.TypeEnum, Nullable: true, Enums: []string{"LOW", "MODERATE", "HIGH", "UNKNOWN"}, Default: "UNKNOWN"},
 		{Name: "last_reviewed", Type: field.TypeTime, Nullable: true},
 		{Name: "revision_history", Type: field.TypeJSON, Nullable: true},
+		{Name: "ports_and_protocols", Type: field.TypeJSON, Nullable: true},
 		{Name: "oscal_metadata_json", Type: field.TypeJSON, Nullable: true},
 	}
 	// SystemDetailHistoryTable holds the schema information for the "system_detail_history" table.
@@ -2858,6 +2923,7 @@ var (
 		{Name: "tags", Type: field.TypeJSON, Nullable: true},
 		{Name: "standard_id", Type: field.TypeString},
 		{Name: "trust_center_id", Type: field.TypeString, Nullable: true},
+		{Name: "date_attained", Type: field.TypeTime, Nullable: true},
 	}
 	// TrustCenterComplianceHistoryTable holds the schema information for the "trust_center_compliance_history" table.
 	TrustCenterComplianceHistoryTable = &schema.Table{
@@ -2898,6 +2964,7 @@ var (
 		{Name: "agreement_required", Type: field.TypeBool, Default: true},
 		{Name: "approval_method", Type: field.TypeEnum, Enums: []string{"MANUAL", "AUTOMATIC"}, Default: "AUTOMATIC"},
 		{Name: "standard_id", Type: field.TypeString, Nullable: true},
+		{Name: "last_updated", Type: field.TypeTime, Nullable: true},
 	}
 	// TrustCenterDocHistoryTable holds the schema information for the "trust_center_doc_history" table.
 	TrustCenterDocHistoryTable = &schema.Table{
@@ -3075,6 +3142,7 @@ var (
 		{Name: "company_name", Type: field.TypeString, Nullable: true, Size: 160},
 		{Name: "company_description", Type: field.TypeString, Nullable: true, Size: 1024},
 		{Name: "overview", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "overview_rich_text_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "logo_remote_url", Type: field.TypeString, Nullable: true, Size: 2048},
 		{Name: "logo_local_file_id", Type: field.TypeString, Nullable: true},
 		{Name: "favicon_remote_url", Type: field.TypeString, Nullable: true, Size: 2048},
@@ -3103,6 +3171,20 @@ var (
 		{Name: "noindex_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 		{Name: "enable_auto_approval", Type: field.TypeBool, Nullable: true},
 		{Name: "auto_approval_rules", Type: field.TypeJSON, Nullable: true},
+		{Name: "product_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "secure_configuration_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "programmatic_access_url", Type: field.TypeString, Nullable: true, Size: 2048},
+		{Name: "contacts", Type: field.TypeJSON, Nullable: true},
+		{Name: "service_overview", Type: field.TypeJSON, Nullable: true},
+		{Name: "service_model", Type: field.TypeEnum, Nullable: true, Enums: []string{"SAAS", "PAAS", "IAAS"}},
+		{Name: "deployment_model", Type: field.TypeEnum, Nullable: true, Enums: []string{"PUBLIC_CLOUD", "GOVERNMENT_ONLY_CLOUD", "HYBRID_CLOUD", "COMMUNITY_CLOUD", "GOVERNMENT_COMMUNITY_CLOUD"}},
+		{Name: "business_category", Type: field.TypeEnum, Nullable: true, Enums: []string{"ACCOUNTING", "ANALYTICS", "ARTIFICIAL_INTELLIGENCE", "COLLABORATION", "COMMUNICATION", "CONSTRUCTION", "CONTACT_CENTER", "CONTENT_MANAGEMENT_SYSTEM", "CUSTOMER_RELATIONS_MANAGEMENT", "CUSTOMER_SERVICE", "CYBERSECURITY_AND_RISK_MANAGEMENT", "DATA_MANAGEMENT", "DESIGN_AND_MULTIMEDIA", "DEVELOPMENT_TOOLS", "EDUCATION_AND_TRAINING", "FINANCE", "FLEET_MANAGEMENT", "GOVERNANCE_RISK_AND_COMPLIANCE", "GRANT_MANAGEMENT", "HEALTH_AND_WELLNESS", "HUMAN_RESOURCES", "LAW_ENFORCEMENT", "LEARNING_MANAGEMENT", "LEGAL_AND_POLICY", "MARKETING_AND_SALES", "MEDIA", "MOBILE_DEVICE_MANAGEMENT", "NETWORK_MANAGEMENT", "OPERATIONS_MANAGEMENT", "RESEARCH", "STORAGE", "SYSTEM_ADMINISTRATION", "TALENT_DEVELOPMENT", "TALENT_MANAGEMENT", "TRAVEL_MANAGEMENT", "VIRTUAL_PRIVATE_NETWORK"}},
+		{Name: "certification_type", Type: field.TypeEnum, Nullable: true, Enums: []string{"TWENTY_X", "REV5"}},
+		{Name: "certification_path", Type: field.TypeEnum, Nullable: true, Enums: []string{"PROGRAM", "AGENCY"}},
+		{Name: "certification_class", Type: field.TypeEnum, Nullable: true, Enums: []string{"A", "B", "C", "D"}},
+		{Name: "services", Type: field.TypeJSON, Nullable: true},
+		{Name: "api_access_enabled", Type: field.TypeBool, Nullable: true, Default: false},
+		{Name: "fedramp_checks_enabled", Type: field.TypeBool, Nullable: true, Default: false},
 		{Name: "disable_default_domain", Type: field.TypeBool, Nullable: true, Default: true},
 	}
 	// TrustCenterSettingHistoryTable holds the schema information for the "trust_center_setting_history" table.
@@ -3437,6 +3519,13 @@ var (
 		{Name: "dismissed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "dismissed_reason", Type: field.TypeString, Nullable: true},
 		{Name: "dismissed_comment", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "internet_reachable", Type: field.TypeBool, Nullable: true},
+		{Name: "likely_exploitable", Type: field.TypeBool, Nullable: true},
+		{Name: "evaluated_at", Type: field.TypeTime, Nullable: true},
+		{Name: "due_at", Type: field.TypeTime, Nullable: true},
+		{Name: "disposition", Type: field.TypeEnum, Nullable: true, Enums: []string{"FULLY_MITIGATED", "PARTIALLY_MITIGATED", "REMEDIATED", "FALSE_POSITIVE", "ACCEPTED"}},
+		{Name: "acceptance_rationale", Type: field.TypeString, Nullable: true, Size: 2147483647},
+		{Name: "impact_assessment", Type: field.TypeJSON, Nullable: true},
 		{Name: "fixed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "auto_dismissed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "external_uri", Type: field.TypeString, Nullable: true},
@@ -3607,6 +3696,7 @@ var (
 		DiscussionHistoryTable,
 		DocumentDataHistoryTable,
 		EmailTemplateHistoryTable,
+		EnrichmentHistoryTable,
 		EntityHistoryTable,
 		EntityTypeHistoryTable,
 		EvidenceHistoryTable,
@@ -3716,6 +3806,9 @@ func init() {
 	}
 	EmailTemplateHistoryTable.Annotation = &entsql.Annotation{
 		Table: "email_template_history",
+	}
+	EnrichmentHistoryTable.Annotation = &entsql.Annotation{
+		Table: "enrichment_history",
 	}
 	EntityHistoryTable.Annotation = &entsql.Annotation{
 		Table: "entity_history",

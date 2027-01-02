@@ -22,6 +22,9 @@ type TestGraphClient interface {
 	UpdateAccessGrant(ctx context.Context, updateAccessGrantID string, input UpdateAccessGrantInput, interceptors ...clientv2.RequestInterceptor) (*UpdateAccessGrant, error)
 	ApproveAccessGrant(ctx context.Context, approveAccessGrantID string, interceptors ...clientv2.RequestInterceptor) (*ApproveAccessGrant, error)
 	RevokeAccessGrant(ctx context.Context, revokeAccessGrantID string, interceptors ...clientv2.RequestInterceptor) (*RevokeAccessGrant, error)
+	ApproveAccessGrantDocuments(ctx context.Context, approveAccessGrantDocumentsID string, trustCenterDocIDs []string, interceptors ...clientv2.RequestInterceptor) (*ApproveAccessGrantDocuments, error)
+	DeclineAccessGrantDocuments(ctx context.Context, declineAccessGrantDocumentsID string, trustCenterDocIDs []string, interceptors ...clientv2.RequestInterceptor) (*DeclineAccessGrantDocuments, error)
+	ConfirmAccessRequest(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*ConfirmAccessRequest, error)
 	CreateActionPlan(ctx context.Context, input CreateActionPlanInput, interceptors ...clientv2.RequestInterceptor) (*CreateActionPlan, error)
 	CreateBulkActionPlan(ctx context.Context, input []*CreateActionPlanInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkActionPlan, error)
 	CreateBulkCSVActionPlan(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVActionPlan, error)
@@ -225,6 +228,17 @@ type TestGraphClient interface {
 	PreviewEmailTemplate(ctx context.Context, key string, defaults map[string]any, interceptors ...clientv2.RequestInterceptor) (*PreviewEmailTemplate, error)
 	UpdateBulkEmailTemplate(ctx context.Context, ids []string, input UpdateEmailTemplateInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkEmailTemplate, error)
 	UpdateEmailTemplate(ctx context.Context, updateEmailTemplateID string, input UpdateEmailTemplateInput, interceptors ...clientv2.RequestInterceptor) (*UpdateEmailTemplate, error)
+	CreateBulkCSVEnrichment(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVEnrichment, error)
+	CreateBulkEnrichment(ctx context.Context, input []*CreateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkEnrichment, error)
+	CreateEnrichment(ctx context.Context, input CreateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*CreateEnrichment, error)
+	DeleteBulkEnrichment(ctx context.Context, ids []string, interceptors ...clientv2.RequestInterceptor) (*DeleteBulkEnrichment, error)
+	DeleteEnrichment(ctx context.Context, deleteEnrichmentID string, interceptors ...clientv2.RequestInterceptor) (*DeleteEnrichment, error)
+	GetAllEnrichments(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*EnrichmentOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllEnrichments, error)
+	GetEnrichmentByID(ctx context.Context, enrichmentID string, interceptors ...clientv2.RequestInterceptor) (*GetEnrichmentByID, error)
+	GetEnrichments(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*EnrichmentOrder, where *EnrichmentWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEnrichments, error)
+	UpdateBulkCSVEnrichment(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkCSVEnrichment, error)
+	UpdateBulkEnrichment(ctx context.Context, ids []string, input UpdateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkEnrichment, error)
+	UpdateEnrichment(ctx context.Context, updateEnrichmentID string, input UpdateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*UpdateEnrichment, error)
 	CreateBulkCSVEntity(ctx context.Context, input graphql.Upload, entityTypeName *string, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVEntity, error)
 	CreateBulkEntity(ctx context.Context, input []*CreateEntityInput, entityTypeName *string, interceptors ...clientv2.RequestInterceptor) (*CreateBulkEntity, error)
 	CreateEntity(ctx context.Context, input CreateEntityInput, entityTypeName *string, entityFiles []*graphql.Upload, entityFilesMetadata []*FileMetadataInput, logoFile *graphql.Upload, logoFileMetadata *FileMetadataInput, interceptors ...clientv2.RequestInterceptor) (*CreateEntity, error)
@@ -826,6 +840,7 @@ func NewClient(cli clientv2.HttpClient, baseURL string, options *clientv2.Option
 }
 
 type CreateAccessGrant_CreateAccessGrant_AccessGrant struct {
+	Agency                *string                          `json:"agency,omitempty" graphql:"agency"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
@@ -843,12 +858,19 @@ type CreateAccessGrant_CreateAccessGrant_AccessGrant struct {
 	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
 	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
 	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
+	SubAgency             *string                          `json:"subAgency,omitempty" graphql:"subAgency"`
 	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
 	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
+func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetAgency() *string {
+	if t == nil {
+		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
+	}
+	return t.Agency
+}
 func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
@@ -951,6 +973,12 @@ func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetStatus() *enums.Acc
 	}
 	return &t.Status
 }
+func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetSubAgency() *string {
+	if t == nil {
+		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
+	}
+	return t.SubAgency
+}
 func (t *CreateAccessGrant_CreateAccessGrant_AccessGrant) GetTrustCenterID() *string {
 	if t == nil {
 		t = &CreateAccessGrant_CreateAccessGrant_AccessGrant{}
@@ -999,6 +1027,7 @@ func (t *DeleteAccessGrant_DeleteAccessGrant) GetDeletedID() string {
 }
 
 type GetAccessGrantByID_AccessGrant struct {
+	Agency                *string                          `json:"agency,omitempty" graphql:"agency"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
@@ -1016,12 +1045,19 @@ type GetAccessGrantByID_AccessGrant struct {
 	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
 	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
 	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
+	SubAgency             *string                          `json:"subAgency,omitempty" graphql:"subAgency"`
 	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
 	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
+func (t *GetAccessGrantByID_AccessGrant) GetAgency() *string {
+	if t == nil {
+		t = &GetAccessGrantByID_AccessGrant{}
+	}
+	return t.Agency
+}
 func (t *GetAccessGrantByID_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &GetAccessGrantByID_AccessGrant{}
@@ -1124,6 +1160,12 @@ func (t *GetAccessGrantByID_AccessGrant) GetStatus() *enums.AccessGrantStatus {
 	}
 	return &t.Status
 }
+func (t *GetAccessGrantByID_AccessGrant) GetSubAgency() *string {
+	if t == nil {
+		t = &GetAccessGrantByID_AccessGrant{}
+	}
+	return t.SubAgency
+}
 func (t *GetAccessGrantByID_AccessGrant) GetTrustCenterID() *string {
 	if t == nil {
 		t = &GetAccessGrantByID_AccessGrant{}
@@ -1182,6 +1224,7 @@ func (t *GetAccessGrants_AccessGrants_PageInfo) GetStartCursor() *string {
 }
 
 type GetAccessGrants_AccessGrants_Edges_Node struct {
+	Agency                *string                          `json:"agency,omitempty" graphql:"agency"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
@@ -1199,12 +1242,19 @@ type GetAccessGrants_AccessGrants_Edges_Node struct {
 	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
 	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
 	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
+	SubAgency             *string                          `json:"subAgency,omitempty" graphql:"subAgency"`
 	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
 	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
+func (t *GetAccessGrants_AccessGrants_Edges_Node) GetAgency() *string {
+	if t == nil {
+		t = &GetAccessGrants_AccessGrants_Edges_Node{}
+	}
+	return t.Agency
+}
 func (t *GetAccessGrants_AccessGrants_Edges_Node) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &GetAccessGrants_AccessGrants_Edges_Node{}
@@ -1307,6 +1357,12 @@ func (t *GetAccessGrants_AccessGrants_Edges_Node) GetStatus() *enums.AccessGrant
 	}
 	return &t.Status
 }
+func (t *GetAccessGrants_AccessGrants_Edges_Node) GetSubAgency() *string {
+	if t == nil {
+		t = &GetAccessGrants_AccessGrants_Edges_Node{}
+	}
+	return t.SubAgency
+}
 func (t *GetAccessGrants_AccessGrants_Edges_Node) GetTrustCenterID() *string {
 	if t == nil {
 		t = &GetAccessGrants_AccessGrants_Edges_Node{}
@@ -1401,6 +1457,7 @@ func (t *GetAllAccessGrants_AccessGrants_PageInfo) GetStartCursor() *string {
 }
 
 type GetAllAccessGrants_AccessGrants_Edges_Node struct {
+	Agency                *string                          `json:"agency,omitempty" graphql:"agency"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
@@ -1418,12 +1475,19 @@ type GetAllAccessGrants_AccessGrants_Edges_Node struct {
 	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
 	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
 	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
+	SubAgency             *string                          `json:"subAgency,omitempty" graphql:"subAgency"`
 	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
 	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
+func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetAgency() *string {
+	if t == nil {
+		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
+	}
+	return t.Agency
+}
 func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
@@ -1526,6 +1590,12 @@ func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetStatus() *enums.AccessGr
 	}
 	return &t.Status
 }
+func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetSubAgency() *string {
+	if t == nil {
+		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
+	}
+	return t.SubAgency
+}
 func (t *GetAllAccessGrants_AccessGrants_Edges_Node) GetTrustCenterID() *string {
 	if t == nil {
 		t = &GetAllAccessGrants_AccessGrants_Edges_Node{}
@@ -1588,6 +1658,7 @@ func (t *GetAllAccessGrants_AccessGrants) GetTotalCount() int64 {
 }
 
 type UpdateAccessGrant_UpdateAccessGrant_AccessGrant struct {
+	Agency                *string                          `json:"agency,omitempty" graphql:"agency"`
 	AgreementSignedAt     *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
 	ApprovalMethod        *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
 	CompanyName           *string                          `json:"companyName,omitempty" graphql:"companyName"`
@@ -1605,12 +1676,19 @@ type UpdateAccessGrant_UpdateAccessGrant_AccessGrant struct {
 	RevokedByUserID       *string                          `json:"revokedByUserID,omitempty" graphql:"revokedByUserID"`
 	Scope                 enums.AccessGrantScope           `json:"scope" graphql:"scope"`
 	Status                enums.AccessGrantStatus          `json:"status" graphql:"status"`
+	SubAgency             *string                          `json:"subAgency,omitempty" graphql:"subAgency"`
 	TrustCenterID         *string                          `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	UpdatedAt             *time.Time                       `json:"updatedAt,omitempty" graphql:"updatedAt"`
 	UpdatedBy             *string                          `json:"updatedBy,omitempty" graphql:"updatedBy"`
 	UpdatedByImpersonator *string                          `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
 }
 
+func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetAgency() *string {
+	if t == nil {
+		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
+	}
+	return t.Agency
+}
 func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetAgreementSignedAt() *time.Time {
 	if t == nil {
 		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
@@ -1712,6 +1790,12 @@ func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetStatus() *enums.Acc
 		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
 	}
 	return &t.Status
+}
+func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetSubAgency() *string {
+	if t == nil {
+		t = &UpdateAccessGrant_UpdateAccessGrant_AccessGrant{}
+	}
+	return t.SubAgency
 }
 func (t *UpdateAccessGrant_UpdateAccessGrant_AccessGrant) GetTrustCenterID() *string {
 	if t == nil {
@@ -1847,6 +1931,117 @@ func (t *RevokeAccessGrant_RevokeAccessGrant) GetAccessGrant() *RevokeAccessGran
 		t = &RevokeAccessGrant_RevokeAccessGrant{}
 	}
 	return &t.AccessGrant
+}
+
+type ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant struct {
+	AgreementSignedAt *time.Time                       `json:"agreementSignedAt,omitempty" graphql:"agreementSignedAt"`
+	ApprovalMethod    *enums.AccessGrantApprovalMethod `json:"approvalMethod,omitempty" graphql:"approvalMethod"`
+	GrantedAt         *time.Time                       `json:"grantedAt,omitempty" graphql:"grantedAt"`
+	GrantedByUserID   *string                          `json:"grantedByUserID,omitempty" graphql:"grantedByUserID"`
+	ID                string                           `json:"id" graphql:"id"`
+	Status            enums.AccessGrantStatus          `json:"status" graphql:"status"`
+}
+
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant) GetAgreementSignedAt() *time.Time {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant{}
+	}
+	return t.AgreementSignedAt
+}
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant) GetApprovalMethod() *enums.AccessGrantApprovalMethod {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant{}
+	}
+	return t.ApprovalMethod
+}
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant) GetGrantedAt() *time.Time {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant{}
+	}
+	return t.GrantedAt
+}
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant) GetGrantedByUserID() *string {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant{}
+	}
+	return t.GrantedByUserID
+}
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant) GetID() string {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant{}
+	}
+	return t.ID
+}
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant) GetStatus() *enums.AccessGrantStatus {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant{}
+	}
+	return &t.Status
+}
+
+type ApproveAccessGrantDocuments_ApproveAccessGrantDocuments struct {
+	AccessGrant ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant `json:"accessGrant" graphql:"accessGrant"`
+}
+
+func (t *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments) GetAccessGrant() *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments_AccessGrant {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments_ApproveAccessGrantDocuments{}
+	}
+	return &t.AccessGrant
+}
+
+type DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant struct {
+	ID     string                  `json:"id" graphql:"id"`
+	Status enums.AccessGrantStatus `json:"status" graphql:"status"`
+}
+
+func (t *DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant) GetID() string {
+	if t == nil {
+		t = &DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant{}
+	}
+	return t.ID
+}
+func (t *DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant) GetStatus() *enums.AccessGrantStatus {
+	if t == nil {
+		t = &DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant{}
+	}
+	return &t.Status
+}
+
+type DeclineAccessGrantDocuments_DeclineAccessGrantDocuments struct {
+	AccessGrant DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant `json:"accessGrant" graphql:"accessGrant"`
+}
+
+func (t *DeclineAccessGrantDocuments_DeclineAccessGrantDocuments) GetAccessGrant() *DeclineAccessGrantDocuments_DeclineAccessGrantDocuments_AccessGrant {
+	if t == nil {
+		t = &DeclineAccessGrantDocuments_DeclineAccessGrantDocuments{}
+	}
+	return &t.AccessGrant
+}
+
+type ConfirmAccessRequest_ConfirmAccessRequest struct {
+	AccessGranted     bool `json:"accessGranted" graphql:"accessGranted"`
+	AwaitingApproval  bool `json:"awaitingApproval" graphql:"awaitingApproval"`
+	SignatureRequired bool `json:"signatureRequired" graphql:"signatureRequired"`
+}
+
+func (t *ConfirmAccessRequest_ConfirmAccessRequest) GetAccessGranted() bool {
+	if t == nil {
+		t = &ConfirmAccessRequest_ConfirmAccessRequest{}
+	}
+	return t.AccessGranted
+}
+func (t *ConfirmAccessRequest_ConfirmAccessRequest) GetAwaitingApproval() bool {
+	if t == nil {
+		t = &ConfirmAccessRequest_ConfirmAccessRequest{}
+	}
+	return t.AwaitingApproval
+}
+func (t *ConfirmAccessRequest_ConfirmAccessRequest) GetSignatureRequired() bool {
+	if t == nil {
+		t = &ConfirmAccessRequest_ConfirmAccessRequest{}
+	}
+	return t.SignatureRequired
 }
 
 type CreateActionPlan_CreateActionPlan_ActionPlan struct {
@@ -21396,12 +21591,15 @@ func (t *UpdateContact_UpdateContact) GetContact() *UpdateContact_UpdateContact_
 }
 
 type CreateBulkCSVControl_CreateBulkCSVControl_Controls struct {
+	AffectedParties            []string                            `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                            `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                            `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod          `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective       `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                             `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                             `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                             `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement   `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlKindID              *string                             `json:"controlKindID,omitempty" graphql:"controlKindID"`
 	ControlKindName            *string                             `json:"controlKindName,omitempty" graphql:"controlKindName"`
 	ControlOriginID            *string                             `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
@@ -21436,6 +21634,9 @@ type CreateBulkCSVControl_CreateBulkCSVControl_Controls struct {
 	ReferenceFrameworkRevision *string                             `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                             `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                 `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                            `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails   `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel             `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                             `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                             `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                             `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -21459,11 +21660,23 @@ type CreateBulkCSVControl_CreateBulkCSVControl_Controls struct {
 	WorkflowEligibleMarker     *bool                               `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetAffectedParties() []string {
+	if t == nil {
+		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
+	}
+	return t.AffectedParties
+}
 func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetAliases() []string {
 	if t == nil {
 		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
 	}
 	return t.Aliases
+}
+func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetApplicableClasses() []string {
+	if t == nil {
+		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
+	}
+	return t.ApplicableClasses
 }
 func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -21494,6 +21707,12 @@ func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetCategoryID() *st
 		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
 	}
 	return t.CategoryID
+}
+func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
+	}
+	return t.ClassRequirements
 }
 func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetControlKindID() *string {
 	if t == nil {
@@ -21699,6 +21918,24 @@ func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetReferences() []*
 	}
 	return t.References
 }
+func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetRequiredClasses() []string {
+	if t == nil {
+		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
+	}
+	return t.RequiredClasses
+}
+func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
+	}
+	return t.RequirementDetails
+}
+func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
+	}
+	return t.RequirementLevel
+}
 func (t *CreateBulkCSVControl_CreateBulkCSVControl_Controls) GetResponsiblePartyID() *string {
 	if t == nil {
 		t = &CreateBulkCSVControl_CreateBulkCSVControl_Controls{}
@@ -21838,12 +22075,15 @@ func (t *CreateBulkCSVControl_CreateBulkCSVControl) GetControls() []*CreateBulkC
 }
 
 type CreateBulkControl_CreateBulkControl_Controls struct {
+	AffectedParties            []string                            `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                            `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                            `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod          `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective       `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                             `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                             `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                             `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement   `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlKindID              *string                             `json:"controlKindID,omitempty" graphql:"controlKindID"`
 	ControlKindName            *string                             `json:"controlKindName,omitempty" graphql:"controlKindName"`
 	ControlOriginID            *string                             `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
@@ -21878,6 +22118,9 @@ type CreateBulkControl_CreateBulkControl_Controls struct {
 	ReferenceFrameworkRevision *string                             `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                             `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                 `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                            `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails   `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel             `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                             `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                             `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                             `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -21901,11 +22144,23 @@ type CreateBulkControl_CreateBulkControl_Controls struct {
 	WorkflowEligibleMarker     *bool                               `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateBulkControl_CreateBulkControl_Controls) GetAffectedParties() []string {
+	if t == nil {
+		t = &CreateBulkControl_CreateBulkControl_Controls{}
+	}
+	return t.AffectedParties
+}
 func (t *CreateBulkControl_CreateBulkControl_Controls) GetAliases() []string {
 	if t == nil {
 		t = &CreateBulkControl_CreateBulkControl_Controls{}
 	}
 	return t.Aliases
+}
+func (t *CreateBulkControl_CreateBulkControl_Controls) GetApplicableClasses() []string {
+	if t == nil {
+		t = &CreateBulkControl_CreateBulkControl_Controls{}
+	}
+	return t.ApplicableClasses
 }
 func (t *CreateBulkControl_CreateBulkControl_Controls) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -21936,6 +22191,12 @@ func (t *CreateBulkControl_CreateBulkControl_Controls) GetCategoryID() *string {
 		t = &CreateBulkControl_CreateBulkControl_Controls{}
 	}
 	return t.CategoryID
+}
+func (t *CreateBulkControl_CreateBulkControl_Controls) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &CreateBulkControl_CreateBulkControl_Controls{}
+	}
+	return t.ClassRequirements
 }
 func (t *CreateBulkControl_CreateBulkControl_Controls) GetControlKindID() *string {
 	if t == nil {
@@ -22140,6 +22401,24 @@ func (t *CreateBulkControl_CreateBulkControl_Controls) GetReferences() []*models
 		t = &CreateBulkControl_CreateBulkControl_Controls{}
 	}
 	return t.References
+}
+func (t *CreateBulkControl_CreateBulkControl_Controls) GetRequiredClasses() []string {
+	if t == nil {
+		t = &CreateBulkControl_CreateBulkControl_Controls{}
+	}
+	return t.RequiredClasses
+}
+func (t *CreateBulkControl_CreateBulkControl_Controls) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &CreateBulkControl_CreateBulkControl_Controls{}
+	}
+	return t.RequirementDetails
+}
+func (t *CreateBulkControl_CreateBulkControl_Controls) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &CreateBulkControl_CreateBulkControl_Controls{}
+	}
+	return t.RequirementLevel
 }
 func (t *CreateBulkControl_CreateBulkControl_Controls) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -22490,13 +22769,16 @@ func (t *CreateControl_CreateControl_Control_BlockedGroups) GetEdges() []*Create
 }
 
 type CreateControl_CreateControl_Control struct {
+	AffectedParties            []string                                                   `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                   `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                   `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                 `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                              `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                    `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	BlockedGroups              CreateControl_CreateControl_Control_BlockedGroups          `json:"blockedGroups" graphql:"blockedGroups"`
 	Category                   *string                                                    `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                    `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                          `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlImplementations     CreateControl_CreateControl_Control_ControlImplementations `json:"controlImplementations" graphql:"controlImplementations"`
 	ControlKindID              *string                                                    `json:"controlKindID,omitempty" graphql:"controlKindID"`
 	ControlKindName            *string                                                    `json:"controlKindName,omitempty" graphql:"controlKindName"`
@@ -22536,6 +22818,9 @@ type CreateControl_CreateControl_Control struct {
 	ReferenceFrameworkRevision *string                                                    `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                    `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                        `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                   `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                          `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                    `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                    `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                                                    `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                                                    `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -22559,11 +22844,23 @@ type CreateControl_CreateControl_Control struct {
 	WorkflowEligibleMarker     *bool                                                      `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateControl_CreateControl_Control) GetAffectedParties() []string {
+	if t == nil {
+		t = &CreateControl_CreateControl_Control{}
+	}
+	return t.AffectedParties
+}
 func (t *CreateControl_CreateControl_Control) GetAliases() []string {
 	if t == nil {
 		t = &CreateControl_CreateControl_Control{}
 	}
 	return t.Aliases
+}
+func (t *CreateControl_CreateControl_Control) GetApplicableClasses() []string {
+	if t == nil {
+		t = &CreateControl_CreateControl_Control{}
+	}
+	return t.ApplicableClasses
 }
 func (t *CreateControl_CreateControl_Control) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -22600,6 +22897,12 @@ func (t *CreateControl_CreateControl_Control) GetCategoryID() *string {
 		t = &CreateControl_CreateControl_Control{}
 	}
 	return t.CategoryID
+}
+func (t *CreateControl_CreateControl_Control) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &CreateControl_CreateControl_Control{}
+	}
+	return t.ClassRequirements
 }
 func (t *CreateControl_CreateControl_Control) GetControlImplementations() *CreateControl_CreateControl_Control_ControlImplementations {
 	if t == nil {
@@ -22834,6 +23137,24 @@ func (t *CreateControl_CreateControl_Control) GetReferences() []*models.Referenc
 		t = &CreateControl_CreateControl_Control{}
 	}
 	return t.References
+}
+func (t *CreateControl_CreateControl_Control) GetRequiredClasses() []string {
+	if t == nil {
+		t = &CreateControl_CreateControl_Control{}
+	}
+	return t.RequiredClasses
+}
+func (t *CreateControl_CreateControl_Control) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &CreateControl_CreateControl_Control{}
+	}
+	return t.RequirementDetails
+}
+func (t *CreateControl_CreateControl_Control) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &CreateControl_CreateControl_Control{}
+	}
+	return t.RequirementLevel
 }
 func (t *CreateControl_CreateControl_Control) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -23972,13 +24293,16 @@ func (t *GetControlByID_Control_BlockedGroups) GetEdges() []*GetControlByID_Cont
 }
 
 type GetControlByID_Control struct {
+	AffectedParties            []string                                      `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                      `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                      `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                    `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                 `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                       `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	BlockedGroups              GetControlByID_Control_BlockedGroups          `json:"blockedGroups" graphql:"blockedGroups"`
 	Category                   *string                                       `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                       `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement             `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlImplementations     GetControlByID_Control_ControlImplementations `json:"controlImplementations" graphql:"controlImplementations"`
 	ControlKindID              *string                                       `json:"controlKindID,omitempty" graphql:"controlKindID"`
 	ControlKindName            *string                                       `json:"controlKindName,omitempty" graphql:"controlKindName"`
@@ -24019,6 +24343,9 @@ type GetControlByID_Control struct {
 	ReferenceID                *string                                       `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                           `json:"references,omitempty" graphql:"references"`
 	RelatedControls            []*GetControlByID_Control_RelatedControls     `json:"relatedControls,omitempty" graphql:"relatedControls"`
+	RequiredClasses            []string                                      `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails             `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                       `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                       `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                                       `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                                       `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -24044,11 +24371,23 @@ type GetControlByID_Control struct {
 	WorkflowEligibleMarker     *bool                                         `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *GetControlByID_Control) GetAffectedParties() []string {
+	if t == nil {
+		t = &GetControlByID_Control{}
+	}
+	return t.AffectedParties
+}
 func (t *GetControlByID_Control) GetAliases() []string {
 	if t == nil {
 		t = &GetControlByID_Control{}
 	}
 	return t.Aliases
+}
+func (t *GetControlByID_Control) GetApplicableClasses() []string {
+	if t == nil {
+		t = &GetControlByID_Control{}
+	}
+	return t.ApplicableClasses
 }
 func (t *GetControlByID_Control) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -24085,6 +24424,12 @@ func (t *GetControlByID_Control) GetCategoryID() *string {
 		t = &GetControlByID_Control{}
 	}
 	return t.CategoryID
+}
+func (t *GetControlByID_Control) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &GetControlByID_Control{}
+	}
+	return t.ClassRequirements
 }
 func (t *GetControlByID_Control) GetControlImplementations() *GetControlByID_Control_ControlImplementations {
 	if t == nil {
@@ -24325,6 +24670,24 @@ func (t *GetControlByID_Control) GetRelatedControls() []*GetControlByID_Control_
 		t = &GetControlByID_Control{}
 	}
 	return t.RelatedControls
+}
+func (t *GetControlByID_Control) GetRequiredClasses() []string {
+	if t == nil {
+		t = &GetControlByID_Control{}
+	}
+	return t.RequiredClasses
+}
+func (t *GetControlByID_Control) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &GetControlByID_Control{}
+	}
+	return t.RequirementDetails
+}
+func (t *GetControlByID_Control) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &GetControlByID_Control{}
+	}
+	return t.RequirementLevel
 }
 func (t *GetControlByID_Control) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -24787,13 +25150,16 @@ func (t *GetControls_Controls_Edges_Node_BlockedGroups) GetEdges() []*GetControl
 }
 
 type GetControls_Controls_Edges_Node struct {
+	AffectedParties            []string                                               `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                               `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                               `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                             `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                          `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	BlockedGroups              GetControls_Controls_Edges_Node_BlockedGroups          `json:"blockedGroups" graphql:"blockedGroups"`
 	Category                   *string                                                `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                      `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlImplementations     GetControls_Controls_Edges_Node_ControlImplementations `json:"controlImplementations" graphql:"controlImplementations"`
 	ControlKindID              *string                                                `json:"controlKindID,omitempty" graphql:"controlKindID"`
 	ControlKindName            *string                                                `json:"controlKindName,omitempty" graphql:"controlKindName"`
@@ -24833,6 +25199,9 @@ type GetControls_Controls_Edges_Node struct {
 	ReferenceFrameworkRevision *string                                                `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                    `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                               `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                      `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                                                `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                                                `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -24858,11 +25227,23 @@ type GetControls_Controls_Edges_Node struct {
 	WorkflowEligibleMarker     *bool                                                  `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *GetControls_Controls_Edges_Node) GetAffectedParties() []string {
+	if t == nil {
+		t = &GetControls_Controls_Edges_Node{}
+	}
+	return t.AffectedParties
+}
 func (t *GetControls_Controls_Edges_Node) GetAliases() []string {
 	if t == nil {
 		t = &GetControls_Controls_Edges_Node{}
 	}
 	return t.Aliases
+}
+func (t *GetControls_Controls_Edges_Node) GetApplicableClasses() []string {
+	if t == nil {
+		t = &GetControls_Controls_Edges_Node{}
+	}
+	return t.ApplicableClasses
 }
 func (t *GetControls_Controls_Edges_Node) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -24899,6 +25280,12 @@ func (t *GetControls_Controls_Edges_Node) GetCategoryID() *string {
 		t = &GetControls_Controls_Edges_Node{}
 	}
 	return t.CategoryID
+}
+func (t *GetControls_Controls_Edges_Node) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &GetControls_Controls_Edges_Node{}
+	}
+	return t.ClassRequirements
 }
 func (t *GetControls_Controls_Edges_Node) GetControlImplementations() *GetControls_Controls_Edges_Node_ControlImplementations {
 	if t == nil {
@@ -25133,6 +25520,24 @@ func (t *GetControls_Controls_Edges_Node) GetReferences() []*models.Reference {
 		t = &GetControls_Controls_Edges_Node{}
 	}
 	return t.References
+}
+func (t *GetControls_Controls_Edges_Node) GetRequiredClasses() []string {
+	if t == nil {
+		t = &GetControls_Controls_Edges_Node{}
+	}
+	return t.RequiredClasses
+}
+func (t *GetControls_Controls_Edges_Node) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &GetControls_Controls_Edges_Node{}
+	}
+	return t.RequirementDetails
+}
+func (t *GetControls_Controls_Edges_Node) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &GetControls_Controls_Edges_Node{}
+	}
+	return t.RequirementLevel
 }
 func (t *GetControls_Controls_Edges_Node) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -25722,13 +26127,16 @@ func (t *UpdateBulkControl_UpdateBulkControl_Controls_BlockedGroups) GetEdges() 
 }
 
 type UpdateBulkControl_UpdateBulkControl_Controls struct {
+	AffectedParties            []string                                                            `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                            `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                            `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                          `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                                       `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                             `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	BlockedGroups              UpdateBulkControl_UpdateBulkControl_Controls_BlockedGroups          `json:"blockedGroups" graphql:"blockedGroups"`
 	Category                   *string                                                             `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                             `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                                   `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlImplementations     UpdateBulkControl_UpdateBulkControl_Controls_ControlImplementations `json:"controlImplementations" graphql:"controlImplementations"`
 	ControlKindID              *string                                                             `json:"controlKindID,omitempty" graphql:"controlKindID"`
 	ControlKindName            *string                                                             `json:"controlKindName,omitempty" graphql:"controlKindName"`
@@ -25768,6 +26176,9 @@ type UpdateBulkControl_UpdateBulkControl_Controls struct {
 	ReferenceFrameworkRevision *string                                                             `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                             `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                                 `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                            `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                                   `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                             `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                             `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                                                             `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                                                             `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -25791,11 +26202,23 @@ type UpdateBulkControl_UpdateBulkControl_Controls struct {
 	WorkflowEligibleMarker     *bool                                                               `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetAffectedParties() []string {
+	if t == nil {
+		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
+	}
+	return t.AffectedParties
+}
 func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetAliases() []string {
 	if t == nil {
 		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
 	}
 	return t.Aliases
+}
+func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetApplicableClasses() []string {
+	if t == nil {
+		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
+	}
+	return t.ApplicableClasses
 }
 func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -25832,6 +26255,12 @@ func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetCategoryID() *string {
 		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
 	}
 	return t.CategoryID
+}
+func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
+	}
+	return t.ClassRequirements
 }
 func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetControlImplementations() *UpdateBulkControl_UpdateBulkControl_Controls_ControlImplementations {
 	if t == nil {
@@ -26066,6 +26495,24 @@ func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetReferences() []*models
 		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
 	}
 	return t.References
+}
+func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetRequiredClasses() []string {
+	if t == nil {
+		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
+	}
+	return t.RequiredClasses
+}
+func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
+	}
+	return t.RequirementDetails
+}
+func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &UpdateBulkControl_UpdateBulkControl_Controls{}
+	}
+	return t.RequirementLevel
 }
 func (t *UpdateBulkControl_UpdateBulkControl_Controls) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -26713,13 +27160,16 @@ func (t *UpdateControl_UpdateControl_Control_BlockedGroups) GetEdges() []*Update
 }
 
 type UpdateControl_UpdateControl_Control struct {
+	AffectedParties            []string                                                   `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                   `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                   `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                 `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                              `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                    `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	BlockedGroups              UpdateControl_UpdateControl_Control_BlockedGroups          `json:"blockedGroups" graphql:"blockedGroups"`
 	Category                   *string                                                    `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                    `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                          `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	Comments                   UpdateControl_UpdateControl_Control_Comments               `json:"comments" graphql:"comments"`
 	ControlImplementations     UpdateControl_UpdateControl_Control_ControlImplementations `json:"controlImplementations" graphql:"controlImplementations"`
 	ControlKindID              *string                                                    `json:"controlKindID,omitempty" graphql:"controlKindID"`
@@ -26761,6 +27211,9 @@ type UpdateControl_UpdateControl_Control struct {
 	ReferenceFrameworkRevision *string                                                    `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                    `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                        `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                   `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                          `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                    `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                    `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	ScopeID                    *string                                                    `json:"scopeID,omitempty" graphql:"scopeID"`
 	ScopeName                  *string                                                    `json:"scopeName,omitempty" graphql:"scopeName"`
@@ -26786,11 +27239,23 @@ type UpdateControl_UpdateControl_Control struct {
 	WorkflowEligibleMarker     *bool                                                      `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *UpdateControl_UpdateControl_Control) GetAffectedParties() []string {
+	if t == nil {
+		t = &UpdateControl_UpdateControl_Control{}
+	}
+	return t.AffectedParties
+}
 func (t *UpdateControl_UpdateControl_Control) GetAliases() []string {
 	if t == nil {
 		t = &UpdateControl_UpdateControl_Control{}
 	}
 	return t.Aliases
+}
+func (t *UpdateControl_UpdateControl_Control) GetApplicableClasses() []string {
+	if t == nil {
+		t = &UpdateControl_UpdateControl_Control{}
+	}
+	return t.ApplicableClasses
 }
 func (t *UpdateControl_UpdateControl_Control) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -26827,6 +27292,12 @@ func (t *UpdateControl_UpdateControl_Control) GetCategoryID() *string {
 		t = &UpdateControl_UpdateControl_Control{}
 	}
 	return t.CategoryID
+}
+func (t *UpdateControl_UpdateControl_Control) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &UpdateControl_UpdateControl_Control{}
+	}
+	return t.ClassRequirements
 }
 func (t *UpdateControl_UpdateControl_Control) GetComments() *UpdateControl_UpdateControl_Control_Comments {
 	if t == nil {
@@ -27073,6 +27544,24 @@ func (t *UpdateControl_UpdateControl_Control) GetReferences() []*models.Referenc
 		t = &UpdateControl_UpdateControl_Control{}
 	}
 	return t.References
+}
+func (t *UpdateControl_UpdateControl_Control) GetRequiredClasses() []string {
+	if t == nil {
+		t = &UpdateControl_UpdateControl_Control{}
+	}
+	return t.RequiredClasses
+}
+func (t *UpdateControl_UpdateControl_Control) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &UpdateControl_UpdateControl_Control{}
+	}
+	return t.RequirementDetails
+}
+func (t *UpdateControl_UpdateControl_Control) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &UpdateControl_UpdateControl_Control{}
+	}
+	return t.RequirementLevel
 }
 func (t *UpdateControl_UpdateControl_Control) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -28519,6 +29008,7 @@ type CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_Contr
 	SourceDefinitionVersion       *string                                                                                                  `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID              *string                                                                                                  `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
 	SourceKey                     *string                                                                                                  `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	StatementType                 *enums.ControlStatementType                                                                              `json:"statementType,omitempty" graphql:"statementType"`
 	Status                        *enums.DocumentStatus                                                                                    `json:"status,omitempty" graphql:"status"`
 	Subcontrols                   CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations_Subcontrols `json:"subcontrols" graphql:"subcontrols"`
 	SystemInternalID              *string                                                                                                  `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
@@ -28675,6 +29165,12 @@ func (t *CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_C
 		t = &CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations{}
 	}
 	return t.SourceKey
+}
+func (t *CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations) GetStatementType() *enums.ControlStatementType {
+	if t == nil {
+		t = &CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations{}
+	}
+	return t.StatementType
 }
 func (t *CreateBulkCSVControlImplementation_CreateBulkCSVControlImplementation_ControlImplementations) GetStatus() *enums.DocumentStatus {
 	if t == nil {
@@ -28873,6 +29369,7 @@ type CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImpl
 	SourceDefinitionVersion       *string                                                                                            `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID              *string                                                                                            `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
 	SourceKey                     *string                                                                                            `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	StatementType                 *enums.ControlStatementType                                                                        `json:"statementType,omitempty" graphql:"statementType"`
 	Status                        *enums.DocumentStatus                                                                              `json:"status,omitempty" graphql:"status"`
 	Subcontrols                   CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations_Subcontrols `json:"subcontrols" graphql:"subcontrols"`
 	SystemInternalID              *string                                                                                            `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
@@ -29029,6 +29526,12 @@ func (t *CreateBulkControlImplementation_CreateBulkControlImplementation_Control
 		t = &CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations{}
 	}
 	return t.SourceKey
+}
+func (t *CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations) GetStatementType() *enums.ControlStatementType {
+	if t == nil {
+		t = &CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations{}
+	}
+	return t.StatementType
 }
 func (t *CreateBulkControlImplementation_CreateBulkControlImplementation_ControlImplementations) GetStatus() *enums.DocumentStatus {
 	if t == nil {
@@ -29227,6 +29730,7 @@ type CreateControlImplementation_CreateControlImplementation_ControlImplementati
 	SourceDefinitionVersion       *string                                                                                   `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID              *string                                                                                   `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
 	SourceKey                     *string                                                                                   `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	StatementType                 *enums.ControlStatementType                                                               `json:"statementType,omitempty" graphql:"statementType"`
 	Status                        *enums.DocumentStatus                                                                     `json:"status,omitempty" graphql:"status"`
 	Subcontrols                   CreateControlImplementation_CreateControlImplementation_ControlImplementation_Subcontrols `json:"subcontrols" graphql:"subcontrols"`
 	SystemInternalID              *string                                                                                   `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
@@ -29383,6 +29887,12 @@ func (t *CreateControlImplementation_CreateControlImplementation_ControlImplemen
 		t = &CreateControlImplementation_CreateControlImplementation_ControlImplementation{}
 	}
 	return t.SourceKey
+}
+func (t *CreateControlImplementation_CreateControlImplementation_ControlImplementation) GetStatementType() *enums.ControlStatementType {
+	if t == nil {
+		t = &CreateControlImplementation_CreateControlImplementation_ControlImplementation{}
+	}
+	return t.StatementType
 }
 func (t *CreateControlImplementation_CreateControlImplementation_ControlImplementation) GetStatus() *enums.DocumentStatus {
 	if t == nil {
@@ -29849,6 +30359,7 @@ type GetControlImplementationByID_ControlImplementation struct {
 	SourceDefinitionVersion       *string                                                        `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID              *string                                                        `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
 	SourceKey                     *string                                                        `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	StatementType                 *enums.ControlStatementType                                    `json:"statementType,omitempty" graphql:"statementType"`
 	Status                        *enums.DocumentStatus                                          `json:"status,omitempty" graphql:"status"`
 	Subcontrols                   GetControlImplementationByID_ControlImplementation_Subcontrols `json:"subcontrols" graphql:"subcontrols"`
 	SystemInternalID              *string                                                        `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
@@ -30005,6 +30516,12 @@ func (t *GetControlImplementationByID_ControlImplementation) GetSourceKey() *str
 		t = &GetControlImplementationByID_ControlImplementation{}
 	}
 	return t.SourceKey
+}
+func (t *GetControlImplementationByID_ControlImplementation) GetStatementType() *enums.ControlStatementType {
+	if t == nil {
+		t = &GetControlImplementationByID_ControlImplementation{}
+	}
+	return t.StatementType
 }
 func (t *GetControlImplementationByID_ControlImplementation) GetStatus() *enums.DocumentStatus {
 	if t == nil {
@@ -30449,6 +30966,7 @@ type UpdateControlImplementation_UpdateControlImplementation_ControlImplementati
 	SourceDefinitionVersion       *string                                                                                   `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
 	SourceInstanceID              *string                                                                                   `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
 	SourceKey                     *string                                                                                   `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	StatementType                 *enums.ControlStatementType                                                               `json:"statementType,omitempty" graphql:"statementType"`
 	Status                        *enums.DocumentStatus                                                                     `json:"status,omitempty" graphql:"status"`
 	Subcontrols                   UpdateControlImplementation_UpdateControlImplementation_ControlImplementation_Subcontrols `json:"subcontrols" graphql:"subcontrols"`
 	SystemInternalID              *string                                                                                   `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
@@ -30605,6 +31123,12 @@ func (t *UpdateControlImplementation_UpdateControlImplementation_ControlImplemen
 		t = &UpdateControlImplementation_UpdateControlImplementation_ControlImplementation{}
 	}
 	return t.SourceKey
+}
+func (t *UpdateControlImplementation_UpdateControlImplementation_ControlImplementation) GetStatementType() *enums.ControlStatementType {
+	if t == nil {
+		t = &UpdateControlImplementation_UpdateControlImplementation_ControlImplementation{}
+	}
+	return t.StatementType
 }
 func (t *UpdateControlImplementation_UpdateControlImplementation_ControlImplementation) GetStatus() *enums.DocumentStatus {
 	if t == nil {
@@ -46640,6 +47164,1603 @@ func (t *UpdateEmailTemplate_UpdateEmailTemplate) GetEmailTemplate() *UpdateEmai
 	return &t.EmailTemplate
 }
 
+type CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Company
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Compliance
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Contacts
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Contract
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.CreatedAt
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetCreatedBy() *string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.CreatedBy
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Dependencies
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Documents
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetEntityID() *string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.EntityID
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetID() string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.ID
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Links
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.ObservedAt
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetOwnerID() *string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.OwnerID
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Products
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Security
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetSource() string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Source
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetSourceURL() *string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.SourceURL
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetTags() []string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Tags
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.UpdatedAt
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetUpdatedBy() *string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.UpdatedBy
+}
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type CreateBulkCSVEnrichment_CreateBulkCSVEnrichment struct {
+	Enrichments []*CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments `json:"enrichments,omitempty" graphql:"enrichments"`
+}
+
+func (t *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment) GetEnrichments() []*CreateBulkCSVEnrichment_CreateBulkCSVEnrichment_Enrichments {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment_CreateBulkCSVEnrichment{}
+	}
+	return t.Enrichments
+}
+
+type CreateBulkEnrichment_CreateBulkEnrichment_Enrichments struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Company
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Compliance
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Contacts
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Contract
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.CreatedAt
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetCreatedBy() *string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.CreatedBy
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Dependencies
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Documents
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetEntityID() *string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.EntityID
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetID() string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.ID
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Links
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.ObservedAt
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetOwnerID() *string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.OwnerID
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Products
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Security
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetSource() string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Source
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetSourceURL() *string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.SourceURL
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetTags() []string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.Tags
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.UpdatedAt
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetUpdatedBy() *string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.UpdatedBy
+}
+func (t *CreateBulkEnrichment_CreateBulkEnrichment_Enrichments) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment_Enrichments{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type CreateBulkEnrichment_CreateBulkEnrichment struct {
+	Enrichments []*CreateBulkEnrichment_CreateBulkEnrichment_Enrichments `json:"enrichments,omitempty" graphql:"enrichments"`
+}
+
+func (t *CreateBulkEnrichment_CreateBulkEnrichment) GetEnrichments() []*CreateBulkEnrichment_CreateBulkEnrichment_Enrichments {
+	if t == nil {
+		t = &CreateBulkEnrichment_CreateBulkEnrichment{}
+	}
+	return t.Enrichments
+}
+
+type CreateEnrichment_CreateEnrichment_Enrichment struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Company
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Compliance
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Contacts
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Contract
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.CreatedAt
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetCreatedBy() *string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.CreatedBy
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Dependencies
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Documents
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetEntityID() *string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.EntityID
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetID() string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.ID
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Links
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.ObservedAt
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetOwnerID() *string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.OwnerID
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Products
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Security
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetSource() string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Source
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetSourceURL() *string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.SourceURL
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetTags() []string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.Tags
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.UpdatedAt
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetUpdatedBy() *string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.UpdatedBy
+}
+func (t *CreateEnrichment_CreateEnrichment_Enrichment) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment_Enrichment{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type CreateEnrichment_CreateEnrichment struct {
+	Enrichment CreateEnrichment_CreateEnrichment_Enrichment `json:"enrichment" graphql:"enrichment"`
+}
+
+func (t *CreateEnrichment_CreateEnrichment) GetEnrichment() *CreateEnrichment_CreateEnrichment_Enrichment {
+	if t == nil {
+		t = &CreateEnrichment_CreateEnrichment{}
+	}
+	return &t.Enrichment
+}
+
+type DeleteBulkEnrichment_DeleteBulkEnrichment struct {
+	DeletedIDs []string `json:"deletedIDs" graphql:"deletedIDs"`
+}
+
+func (t *DeleteBulkEnrichment_DeleteBulkEnrichment) GetDeletedIDs() []string {
+	if t == nil {
+		t = &DeleteBulkEnrichment_DeleteBulkEnrichment{}
+	}
+	return t.DeletedIDs
+}
+
+type DeleteEnrichment_DeleteEnrichment struct {
+	DeletedID string `json:"deletedID" graphql:"deletedID"`
+}
+
+func (t *DeleteEnrichment_DeleteEnrichment) GetDeletedID() string {
+	if t == nil {
+		t = &DeleteEnrichment_DeleteEnrichment{}
+	}
+	return t.DeletedID
+}
+
+type GetAllEnrichments_Enrichments_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetAllEnrichments_Enrichments_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetAllEnrichments_Enrichments_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetAllEnrichments_Enrichments_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetAllEnrichments_Enrichments_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetAllEnrichments_Enrichments_Edges_Node struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Company
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Compliance
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Contacts
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Contract
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Dependencies
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Documents
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetEntityID() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.EntityID
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Links
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.ObservedAt
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Products
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Security
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetSource() string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Source
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetSourceURL() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.SourceURL
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetAllEnrichments_Enrichments_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type GetAllEnrichments_Enrichments_Edges struct {
+	Node *GetAllEnrichments_Enrichments_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetAllEnrichments_Enrichments_Edges) GetNode() *GetAllEnrichments_Enrichments_Edges_Node {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments_Edges{}
+	}
+	return t.Node
+}
+
+type GetAllEnrichments_Enrichments struct {
+	Edges      []*GetAllEnrichments_Enrichments_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetAllEnrichments_Enrichments_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                                  `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetAllEnrichments_Enrichments) GetEdges() []*GetAllEnrichments_Enrichments_Edges {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments{}
+	}
+	return t.Edges
+}
+func (t *GetAllEnrichments_Enrichments) GetPageInfo() *GetAllEnrichments_Enrichments_PageInfo {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments{}
+	}
+	return &t.PageInfo
+}
+func (t *GetAllEnrichments_Enrichments) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetAllEnrichments_Enrichments{}
+	}
+	return t.TotalCount
+}
+
+type GetEnrichmentByID_Enrichment struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *GetEnrichmentByID_Enrichment) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Company
+}
+func (t *GetEnrichmentByID_Enrichment) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Compliance
+}
+func (t *GetEnrichmentByID_Enrichment) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Contacts
+}
+func (t *GetEnrichmentByID_Enrichment) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Contract
+}
+func (t *GetEnrichmentByID_Enrichment) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.CreatedAt
+}
+func (t *GetEnrichmentByID_Enrichment) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.CreatedBy
+}
+func (t *GetEnrichmentByID_Enrichment) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Dependencies
+}
+func (t *GetEnrichmentByID_Enrichment) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Documents
+}
+func (t *GetEnrichmentByID_Enrichment) GetEntityID() *string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.EntityID
+}
+func (t *GetEnrichmentByID_Enrichment) GetID() string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.ID
+}
+func (t *GetEnrichmentByID_Enrichment) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Links
+}
+func (t *GetEnrichmentByID_Enrichment) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.ObservedAt
+}
+func (t *GetEnrichmentByID_Enrichment) GetOwnerID() *string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.OwnerID
+}
+func (t *GetEnrichmentByID_Enrichment) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Products
+}
+func (t *GetEnrichmentByID_Enrichment) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Security
+}
+func (t *GetEnrichmentByID_Enrichment) GetSource() string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Source
+}
+func (t *GetEnrichmentByID_Enrichment) GetSourceURL() *string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.SourceURL
+}
+func (t *GetEnrichmentByID_Enrichment) GetTags() []string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.Tags
+}
+func (t *GetEnrichmentByID_Enrichment) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetEnrichmentByID_Enrichment) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetEnrichmentByID_Enrichment) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetEnrichmentByID_Enrichment{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type GetEnrichments_Enrichments_PageInfo struct {
+	EndCursor       *string `json:"endCursor,omitempty" graphql:"endCursor"`
+	HasNextPage     bool    `json:"hasNextPage" graphql:"hasNextPage"`
+	HasPreviousPage bool    `json:"hasPreviousPage" graphql:"hasPreviousPage"`
+	StartCursor     *string `json:"startCursor,omitempty" graphql:"startCursor"`
+}
+
+func (t *GetEnrichments_Enrichments_PageInfo) GetEndCursor() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_PageInfo{}
+	}
+	return t.EndCursor
+}
+func (t *GetEnrichments_Enrichments_PageInfo) GetHasNextPage() bool {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_PageInfo{}
+	}
+	return t.HasNextPage
+}
+func (t *GetEnrichments_Enrichments_PageInfo) GetHasPreviousPage() bool {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_PageInfo{}
+	}
+	return t.HasPreviousPage
+}
+func (t *GetEnrichments_Enrichments_PageInfo) GetStartCursor() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_PageInfo{}
+	}
+	return t.StartCursor
+}
+
+type GetEnrichments_Enrichments_Edges_Node struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *GetEnrichments_Enrichments_Edges_Node) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Company
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Compliance
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Contacts
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Contract
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.CreatedAt
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetCreatedBy() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.CreatedBy
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Dependencies
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Documents
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetEntityID() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.EntityID
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetID() string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.ID
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Links
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.ObservedAt
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetOwnerID() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.OwnerID
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Products
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Security
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetSource() string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Source
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetSourceURL() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.SourceURL
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetTags() []string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.Tags
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.UpdatedAt
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetUpdatedBy() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.UpdatedBy
+}
+func (t *GetEnrichments_Enrichments_Edges_Node) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges_Node{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type GetEnrichments_Enrichments_Edges struct {
+	Node *GetEnrichments_Enrichments_Edges_Node `json:"node,omitempty" graphql:"node"`
+}
+
+func (t *GetEnrichments_Enrichments_Edges) GetNode() *GetEnrichments_Enrichments_Edges_Node {
+	if t == nil {
+		t = &GetEnrichments_Enrichments_Edges{}
+	}
+	return t.Node
+}
+
+type GetEnrichments_Enrichments struct {
+	Edges      []*GetEnrichments_Enrichments_Edges `json:"edges,omitempty" graphql:"edges"`
+	PageInfo   GetEnrichments_Enrichments_PageInfo `json:"pageInfo" graphql:"pageInfo"`
+	TotalCount int64                               `json:"totalCount" graphql:"totalCount"`
+}
+
+func (t *GetEnrichments_Enrichments) GetEdges() []*GetEnrichments_Enrichments_Edges {
+	if t == nil {
+		t = &GetEnrichments_Enrichments{}
+	}
+	return t.Edges
+}
+func (t *GetEnrichments_Enrichments) GetPageInfo() *GetEnrichments_Enrichments_PageInfo {
+	if t == nil {
+		t = &GetEnrichments_Enrichments{}
+	}
+	return &t.PageInfo
+}
+func (t *GetEnrichments_Enrichments) GetTotalCount() int64 {
+	if t == nil {
+		t = &GetEnrichments_Enrichments{}
+	}
+	return t.TotalCount
+}
+
+type UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Company
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Compliance
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Contacts
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Contract
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.CreatedAt
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetCreatedBy() *string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.CreatedBy
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Dependencies
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Documents
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetEntityID() *string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.EntityID
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetID() string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.ID
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Links
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.ObservedAt
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetOwnerID() *string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.OwnerID
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Products
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Security
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetSource() string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Source
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetSourceURL() *string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.SourceURL
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetTags() []string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.Tags
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.UpdatedAt
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetUpdatedBy() *string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.UpdatedBy
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment struct {
+	Enrichments []*UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments `json:"enrichments,omitempty" graphql:"enrichments"`
+	UpdatedIDs  []string                                                       `json:"updatedIDs,omitempty" graphql:"updatedIDs"`
+}
+
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment) GetEnrichments() []*UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment_Enrichments {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment{}
+	}
+	return t.Enrichments
+}
+func (t *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment) GetUpdatedIDs() []string {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment{}
+	}
+	return t.UpdatedIDs
+}
+
+type UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Company
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Compliance
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Contacts
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Contract
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.CreatedAt
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetCreatedBy() *string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.CreatedBy
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Dependencies
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Documents
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetEntityID() *string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.EntityID
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetID() string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.ID
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Links
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.ObservedAt
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetOwnerID() *string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.OwnerID
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Products
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Security
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetSource() string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Source
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetSourceURL() *string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.SourceURL
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetTags() []string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.Tags
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.UpdatedAt
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetUpdatedBy() *string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.UpdatedBy
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type UpdateBulkEnrichment_UpdateBulkEnrichment struct {
+	Enrichments []*UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments `json:"enrichments,omitempty" graphql:"enrichments"`
+	UpdatedIDs  []string                                                 `json:"updatedIDs,omitempty" graphql:"updatedIDs"`
+}
+
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment) GetEnrichments() []*UpdateBulkEnrichment_UpdateBulkEnrichment_Enrichments {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment{}
+	}
+	return t.Enrichments
+}
+func (t *UpdateBulkEnrichment_UpdateBulkEnrichment) GetUpdatedIDs() []string {
+	if t == nil {
+		t = &UpdateBulkEnrichment_UpdateBulkEnrichment{}
+	}
+	return t.UpdatedIDs
+}
+
+type UpdateEnrichment_UpdateEnrichment_Enrichment struct {
+	Company               *models.EnrichmentCompany      `json:"company,omitempty" graphql:"company"`
+	Compliance            []*models.EnrichmentCompliance `json:"compliance,omitempty" graphql:"compliance"`
+	Contacts              []*models.EnrichmentContact    `json:"contacts,omitempty" graphql:"contacts"`
+	Contract              *models.EnrichmentContract     `json:"contract,omitempty" graphql:"contract"`
+	CreatedAt             *time.Time                     `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy             *string                        `json:"createdBy,omitempty" graphql:"createdBy"`
+	Dependencies          []*models.EnrichmentDependency `json:"dependencies,omitempty" graphql:"dependencies"`
+	Documents             []*models.EnrichmentDocument   `json:"documents,omitempty" graphql:"documents"`
+	EntityID              *string                        `json:"entityID,omitempty" graphql:"entityID"`
+	ID                    string                         `json:"id" graphql:"id"`
+	Links                 []*models.EnrichmentLink       `json:"links,omitempty" graphql:"links"`
+	ObservedAt            *models.DateTime               `json:"observedAt,omitempty" graphql:"observedAt"`
+	OwnerID               *string                        `json:"ownerID,omitempty" graphql:"ownerID"`
+	Products              []*models.EnrichmentProduct    `json:"products,omitempty" graphql:"products"`
+	Security              *models.EnrichmentSecurity     `json:"security,omitempty" graphql:"security"`
+	Source                string                         `json:"source" graphql:"source"`
+	SourceURL             *string                        `json:"sourceURL,omitempty" graphql:"sourceURL"`
+	Tags                  []string                       `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt             *time.Time                     `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy             *string                        `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator *string                        `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+}
+
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetCompany() *models.EnrichmentCompany {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Company
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetCompliance() []*models.EnrichmentCompliance {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Compliance
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetContacts() []*models.EnrichmentContact {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Contacts
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetContract() *models.EnrichmentContract {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Contract
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetCreatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.CreatedAt
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetCreatedBy() *string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.CreatedBy
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetDependencies() []*models.EnrichmentDependency {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Dependencies
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetDocuments() []*models.EnrichmentDocument {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Documents
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetEntityID() *string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.EntityID
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetID() string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.ID
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetLinks() []*models.EnrichmentLink {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Links
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetObservedAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.ObservedAt
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetOwnerID() *string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.OwnerID
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetProducts() []*models.EnrichmentProduct {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Products
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetSecurity() *models.EnrichmentSecurity {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Security
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetSource() string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Source
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetSourceURL() *string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.SourceURL
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetTags() []string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.Tags
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetUpdatedAt() *time.Time {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.UpdatedAt
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetUpdatedBy() *string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.UpdatedBy
+}
+func (t *UpdateEnrichment_UpdateEnrichment_Enrichment) GetUpdatedByImpersonator() *string {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment_Enrichment{}
+	}
+	return t.UpdatedByImpersonator
+}
+
+type UpdateEnrichment_UpdateEnrichment struct {
+	Enrichment UpdateEnrichment_UpdateEnrichment_Enrichment `json:"enrichment" graphql:"enrichment"`
+}
+
+func (t *UpdateEnrichment_UpdateEnrichment) GetEnrichment() *UpdateEnrichment_UpdateEnrichment_Enrichment {
+	if t == nil {
+		t = &UpdateEnrichment_UpdateEnrichment{}
+	}
+	return &t.Enrichment
+}
+
 type CreateBulkCSVEntity_CreateBulkCSVEntity_Entities_Notes_Edges_Node struct {
 	Text      string     `json:"text" graphql:"text"`
 	UpdatedAt *time.Time `json:"updatedAt,omitempty" graphql:"updatedAt"`
@@ -50698,6 +52819,7 @@ func (t *UpdateEvent_UpdateEvent) GetEvent() *UpdateEvent_UpdateEvent_Event {
 type CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences struct {
 	AuditorReferenceID      *string               `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	CollectionProcedure     *string               `json:"collectionProcedure,omitempty" graphql:"collectionProcedure"`
+	ContentText             *string               `json:"contentText,omitempty" graphql:"contentText"`
 	CreatedAt               *time.Time            `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy               *string               `json:"createdBy,omitempty" graphql:"createdBy"`
 	CreationDate            models.DateTime       `json:"creationDate" graphql:"creationDate"`
@@ -50705,6 +52827,7 @@ type CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences struct {
 	DisplayID               string                `json:"displayID" graphql:"displayID"`
 	EnvironmentID           *string               `json:"environmentID,omitempty" graphql:"environmentID"`
 	EnvironmentName         *string               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvidenceType            *enums.EvidenceType   `json:"evidenceType,omitempty" graphql:"evidenceType"`
 	ExternalID              *string               `json:"externalID,omitempty" graphql:"externalID"`
 	ExternalUUID            *string               `json:"externalUUID,omitempty" graphql:"externalUUID"`
 	ID                      string                `json:"id" graphql:"id"`
@@ -50742,6 +52865,12 @@ func (t *CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences) GetCollectionPro
 		t = &CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences{}
 	}
 	return t.CollectionProcedure
+}
+func (t *CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences) GetContentText() *string {
+	if t == nil {
+		t = &CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences{}
+	}
+	return t.ContentText
 }
 func (t *CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences) GetCreatedAt() *time.Time {
 	if t == nil {
@@ -50784,6 +52913,12 @@ func (t *CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences) GetEnvironmentNa
 		t = &CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences{}
 	}
 	return t.EnvironmentName
+}
+func (t *CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences) GetEvidenceType() *enums.EvidenceType {
+	if t == nil {
+		t = &CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences{}
+	}
+	return t.EvidenceType
 }
 func (t *CreateBulkCSVEvidence_CreateBulkCSVEvidence_Evidences) GetExternalID() *string {
 	if t == nil {
@@ -52338,6 +54473,7 @@ func (t *GetEvidenceByID_Evidence_Procedures) GetEdges() []*GetEvidenceByID_Evid
 type GetEvidenceByID_Evidence struct {
 	AuditorReferenceID      *string                                    `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	CollectionProcedure     *string                                    `json:"collectionProcedure,omitempty" graphql:"collectionProcedure"`
+	ContentText             *string                                    `json:"contentText,omitempty" graphql:"contentText"`
 	ControlObjectives       GetEvidenceByID_Evidence_ControlObjectives `json:"controlObjectives" graphql:"controlObjectives"`
 	Controls                GetEvidenceByID_Evidence_Controls          `json:"controls" graphql:"controls"`
 	CreatedAt               *time.Time                                 `json:"createdAt,omitempty" graphql:"createdAt"`
@@ -52347,6 +54483,7 @@ type GetEvidenceByID_Evidence struct {
 	DisplayID               string                                     `json:"displayID" graphql:"displayID"`
 	EnvironmentID           *string                                    `json:"environmentID,omitempty" graphql:"environmentID"`
 	EnvironmentName         *string                                    `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvidenceType            *enums.EvidenceType                        `json:"evidenceType,omitempty" graphql:"evidenceType"`
 	ExternalID              *string                                    `json:"externalID,omitempty" graphql:"externalID"`
 	ExternalUUID            *string                                    `json:"externalUUID,omitempty" graphql:"externalUUID"`
 	Files                   GetEvidenceByID_Evidence_Files             `json:"files" graphql:"files"`
@@ -52390,6 +54527,12 @@ func (t *GetEvidenceByID_Evidence) GetCollectionProcedure() *string {
 		t = &GetEvidenceByID_Evidence{}
 	}
 	return t.CollectionProcedure
+}
+func (t *GetEvidenceByID_Evidence) GetContentText() *string {
+	if t == nil {
+		t = &GetEvidenceByID_Evidence{}
+	}
+	return t.ContentText
 }
 func (t *GetEvidenceByID_Evidence) GetControlObjectives() *GetEvidenceByID_Evidence_ControlObjectives {
 	if t == nil {
@@ -52444,6 +54587,12 @@ func (t *GetEvidenceByID_Evidence) GetEnvironmentName() *string {
 		t = &GetEvidenceByID_Evidence{}
 	}
 	return t.EnvironmentName
+}
+func (t *GetEvidenceByID_Evidence) GetEvidenceType() *enums.EvidenceType {
+	if t == nil {
+		t = &GetEvidenceByID_Evidence{}
+	}
+	return t.EvidenceType
 }
 func (t *GetEvidenceByID_Evidence) GetExternalID() *string {
 	if t == nil {
@@ -53084,6 +55233,7 @@ func (t *GetEvidences_Evidences) GetEdges() []*GetEvidences_Evidences_Edges {
 type UpdateBulkEvidence_UpdateBulkEvidence_Evidences struct {
 	AuditorReferenceID      *string               `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	CollectionProcedure     *string               `json:"collectionProcedure,omitempty" graphql:"collectionProcedure"`
+	ContentText             *string               `json:"contentText,omitempty" graphql:"contentText"`
 	CreatedAt               *time.Time            `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy               *string               `json:"createdBy,omitempty" graphql:"createdBy"`
 	CreationDate            models.DateTime       `json:"creationDate" graphql:"creationDate"`
@@ -53091,6 +55241,7 @@ type UpdateBulkEvidence_UpdateBulkEvidence_Evidences struct {
 	DisplayID               string                `json:"displayID" graphql:"displayID"`
 	EnvironmentID           *string               `json:"environmentID,omitempty" graphql:"environmentID"`
 	EnvironmentName         *string               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvidenceType            *enums.EvidenceType   `json:"evidenceType,omitempty" graphql:"evidenceType"`
 	ExternalID              *string               `json:"externalID,omitempty" graphql:"externalID"`
 	ExternalUUID            *string               `json:"externalUUID,omitempty" graphql:"externalUUID"`
 	ID                      string                `json:"id" graphql:"id"`
@@ -53128,6 +55279,12 @@ func (t *UpdateBulkEvidence_UpdateBulkEvidence_Evidences) GetCollectionProcedure
 		t = &UpdateBulkEvidence_UpdateBulkEvidence_Evidences{}
 	}
 	return t.CollectionProcedure
+}
+func (t *UpdateBulkEvidence_UpdateBulkEvidence_Evidences) GetContentText() *string {
+	if t == nil {
+		t = &UpdateBulkEvidence_UpdateBulkEvidence_Evidences{}
+	}
+	return t.ContentText
 }
 func (t *UpdateBulkEvidence_UpdateBulkEvidence_Evidences) GetCreatedAt() *time.Time {
 	if t == nil {
@@ -53170,6 +55327,12 @@ func (t *UpdateBulkEvidence_UpdateBulkEvidence_Evidences) GetEnvironmentName() *
 		t = &UpdateBulkEvidence_UpdateBulkEvidence_Evidences{}
 	}
 	return t.EnvironmentName
+}
+func (t *UpdateBulkEvidence_UpdateBulkEvidence_Evidences) GetEvidenceType() *enums.EvidenceType {
+	if t == nil {
+		t = &UpdateBulkEvidence_UpdateBulkEvidence_Evidences{}
+	}
+	return t.EvidenceType
 }
 func (t *UpdateBulkEvidence_UpdateBulkEvidence_Evidences) GetExternalID() *string {
 	if t == nil {
@@ -128865,6 +131028,7 @@ type GetStandardByID_Standard struct {
 	Controls              GetStandardByID_Standard_Controls `json:"controls" graphql:"controls"`
 	CreatedAt             *time.Time                        `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                           `json:"createdBy,omitempty" graphql:"createdBy"`
+	Definitions           []*models.StandardDefinition      `json:"definitions,omitempty" graphql:"definitions"`
 	Description           *string                           `json:"description,omitempty" graphql:"description"`
 	Domains               []string                          `json:"domains,omitempty" graphql:"domains"`
 	Framework             *string                           `json:"framework,omitempty" graphql:"framework"`
@@ -128908,6 +131072,12 @@ func (t *GetStandardByID_Standard) GetCreatedBy() *string {
 		t = &GetStandardByID_Standard{}
 	}
 	return t.CreatedBy
+}
+func (t *GetStandardByID_Standard) GetDefinitions() []*models.StandardDefinition {
+	if t == nil {
+		t = &GetStandardByID_Standard{}
+	}
+	return t.Definitions
 }
 func (t *GetStandardByID_Standard) GetDescription() *string {
 	if t == nil {
@@ -129718,12 +131888,15 @@ func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols_Delegate) G
 }
 
 type CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols struct {
+	AffectedParties            []string                                                                  `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                                  `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                                  `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                                `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                                             `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                                   `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                                                                   `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                                   `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                                         `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlID                  string                                                                    `json:"controlID" graphql:"controlID"`
 	ControlOriginID            *string                                                                   `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
 	ControlOriginName          *string                                                                   `json:"controlOriginName,omitempty" graphql:"controlOriginName"`
@@ -129756,6 +131929,9 @@ type CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols struct {
 	ReferenceFrameworkRevision *string                                                                   `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                                   `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                                       `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                                  `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                                         `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                                   `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                                   `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	Source                     *enums.ControlSource                                                      `json:"source,omitempty" graphql:"source"`
 	SourceDefinitionID         *string                                                                   `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -129777,11 +131953,23 @@ type CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols struct {
 	WorkflowEligibleMarker     *bool                                                                     `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetAffectedParties() []string {
+	if t == nil {
+		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
+	}
+	return t.AffectedParties
+}
 func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetAliases() []string {
 	if t == nil {
 		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
 	}
 	return t.Aliases
+}
+func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetApplicableClasses() []string {
+	if t == nil {
+		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
+	}
+	return t.ApplicableClasses
 }
 func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -129812,6 +132000,12 @@ func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetCategor
 		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
 	}
 	return t.CategoryID
+}
+func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
+	}
+	return t.ClassRequirements
 }
 func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetControlID() string {
 	if t == nil {
@@ -130005,6 +132199,24 @@ func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetReferen
 	}
 	return t.References
 }
+func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetRequiredClasses() []string {
+	if t == nil {
+		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
+	}
+	return t.RequiredClasses
+}
+func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
+	}
+	return t.RequirementDetails
+}
+func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
+	}
+	return t.RequirementLevel
+}
 func (t *CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols) GetResponsiblePartyID() *string {
 	if t == nil {
 		t = &CreateBulkCSVSubcontrol_CreateBulkCSVSubcontrol_Subcontrols{}
@@ -130168,12 +132380,15 @@ func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols_Delegate) GetName
 }
 
 type CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols struct {
+	AffectedParties            []string                                                            `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                            `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                            `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                          `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                                       `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                             `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                                                             `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                             `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                                   `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlID                  string                                                              `json:"controlID" graphql:"controlID"`
 	ControlOriginID            *string                                                             `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
 	ControlOriginName          *string                                                             `json:"controlOriginName,omitempty" graphql:"controlOriginName"`
@@ -130206,6 +132421,9 @@ type CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols struct {
 	ReferenceFrameworkRevision *string                                                             `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                             `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                                 `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                            `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                                   `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                             `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                             `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	Source                     *enums.ControlSource                                                `json:"source,omitempty" graphql:"source"`
 	SourceDefinitionID         *string                                                             `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -130227,11 +132445,23 @@ type CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols struct {
 	WorkflowEligibleMarker     *bool                                                               `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetAffectedParties() []string {
+	if t == nil {
+		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
+	}
+	return t.AffectedParties
+}
 func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetAliases() []string {
 	if t == nil {
 		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
 	}
 	return t.Aliases
+}
+func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetApplicableClasses() []string {
+	if t == nil {
+		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
+	}
+	return t.ApplicableClasses
 }
 func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -130262,6 +132492,12 @@ func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetCategoryID() 
 		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
 	}
 	return t.CategoryID
+}
+func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
+	}
+	return t.ClassRequirements
 }
 func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetControlID() string {
 	if t == nil {
@@ -130455,6 +132691,24 @@ func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetReferences() 
 	}
 	return t.References
 }
+func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetRequiredClasses() []string {
+	if t == nil {
+		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
+	}
+	return t.RequiredClasses
+}
+func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
+	}
+	return t.RequirementDetails
+}
+func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
+	}
+	return t.RequirementLevel
+}
 func (t *CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols) GetResponsiblePartyID() *string {
 	if t == nil {
 		t = &CreateBulkSubcontrol_CreateBulkSubcontrol_Subcontrols{}
@@ -130618,12 +132872,15 @@ func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol_Delegate) GetName() string
 }
 
 type CreateSubcontrol_CreateSubcontrol_Subcontrol struct {
+	AffectedParties            []string                                                   `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                   `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                   `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                 `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                              `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                    `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                                                    `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                    `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                          `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	ControlID                  string                                                     `json:"controlID" graphql:"controlID"`
 	ControlOriginID            *string                                                    `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
 	ControlOriginName          *string                                                    `json:"controlOriginName,omitempty" graphql:"controlOriginName"`
@@ -130656,6 +132913,9 @@ type CreateSubcontrol_CreateSubcontrol_Subcontrol struct {
 	ReferenceFrameworkRevision *string                                                    `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                    `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                        `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                   `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                          `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                    `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                    `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	Source                     *enums.ControlSource                                       `json:"source,omitempty" graphql:"source"`
 	SourceDefinitionID         *string                                                    `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -130677,11 +132937,23 @@ type CreateSubcontrol_CreateSubcontrol_Subcontrol struct {
 	WorkflowEligibleMarker     *bool                                                      `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetAffectedParties() []string {
+	if t == nil {
+		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
+	}
+	return t.AffectedParties
+}
 func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetAliases() []string {
 	if t == nil {
 		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
 	}
 	return t.Aliases
+}
+func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetApplicableClasses() []string {
+	if t == nil {
+		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
+	}
+	return t.ApplicableClasses
 }
 func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -130712,6 +132984,12 @@ func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetCategoryID() *string {
 		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
 	}
 	return t.CategoryID
+}
+func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
+	}
+	return t.ClassRequirements
 }
 func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetControlID() string {
 	if t == nil {
@@ -130904,6 +133182,24 @@ func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetReferences() []*models
 		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
 	}
 	return t.References
+}
+func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetRequiredClasses() []string {
+	if t == nil {
+		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
+	}
+	return t.RequiredClasses
+}
+func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
+	}
+	return t.RequirementDetails
+}
+func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &CreateSubcontrol_CreateSubcontrol_Subcontrol{}
+	}
+	return t.RequirementLevel
 }
 func (t *CreateSubcontrol_CreateSubcontrol_Subcontrol) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -131401,12 +133697,15 @@ func (t *GetSubcontrolByID_Subcontrol_Delegate) GetName() string {
 }
 
 type GetSubcontrolByID_Subcontrol struct {
+	AffectedParties            []string                                   `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                   `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                   `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                 `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective              `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                    `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                                    `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                    `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement          `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	Control                    GetSubcontrolByID_Subcontrol_Control       `json:"control" graphql:"control"`
 	ControlID                  string                                     `json:"controlID" graphql:"controlID"`
 	ControlOriginID            *string                                    `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
@@ -131440,6 +133739,9 @@ type GetSubcontrolByID_Subcontrol struct {
 	ReferenceFrameworkRevision *string                                    `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                    `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                        `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                   `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails          `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                    `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                    `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	Source                     *enums.ControlSource                       `json:"source,omitempty" graphql:"source"`
 	SourceDefinitionID         *string                                    `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -131461,11 +133763,23 @@ type GetSubcontrolByID_Subcontrol struct {
 	WorkflowEligibleMarker     *bool                                      `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *GetSubcontrolByID_Subcontrol) GetAffectedParties() []string {
+	if t == nil {
+		t = &GetSubcontrolByID_Subcontrol{}
+	}
+	return t.AffectedParties
+}
 func (t *GetSubcontrolByID_Subcontrol) GetAliases() []string {
 	if t == nil {
 		t = &GetSubcontrolByID_Subcontrol{}
 	}
 	return t.Aliases
+}
+func (t *GetSubcontrolByID_Subcontrol) GetApplicableClasses() []string {
+	if t == nil {
+		t = &GetSubcontrolByID_Subcontrol{}
+	}
+	return t.ApplicableClasses
 }
 func (t *GetSubcontrolByID_Subcontrol) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -131496,6 +133810,12 @@ func (t *GetSubcontrolByID_Subcontrol) GetCategoryID() *string {
 		t = &GetSubcontrolByID_Subcontrol{}
 	}
 	return t.CategoryID
+}
+func (t *GetSubcontrolByID_Subcontrol) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &GetSubcontrolByID_Subcontrol{}
+	}
+	return t.ClassRequirements
 }
 func (t *GetSubcontrolByID_Subcontrol) GetControl() *GetSubcontrolByID_Subcontrol_Control {
 	if t == nil {
@@ -131694,6 +134014,24 @@ func (t *GetSubcontrolByID_Subcontrol) GetReferences() []*models.Reference {
 		t = &GetSubcontrolByID_Subcontrol{}
 	}
 	return t.References
+}
+func (t *GetSubcontrolByID_Subcontrol) GetRequiredClasses() []string {
+	if t == nil {
+		t = &GetSubcontrolByID_Subcontrol{}
+	}
+	return t.RequiredClasses
+}
+func (t *GetSubcontrolByID_Subcontrol) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &GetSubcontrolByID_Subcontrol{}
+	}
+	return t.RequirementDetails
+}
+func (t *GetSubcontrolByID_Subcontrol) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &GetSubcontrolByID_Subcontrol{}
+	}
+	return t.RequirementLevel
 }
 func (t *GetSubcontrolByID_Subcontrol) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -132169,12 +134507,15 @@ func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol_Delegate) GetName() string
 }
 
 type UpdateSubcontrol_UpdateSubcontrol_Subcontrol struct {
+	AffectedParties            []string                                                   `json:"affectedParties,omitempty" graphql:"affectedParties"`
 	Aliases                    []string                                                   `json:"aliases,omitempty" graphql:"aliases"`
+	ApplicableClasses          []string                                                   `json:"applicableClasses,omitempty" graphql:"applicableClasses"`
 	AssessmentMethods          []*models.AssessmentMethod                                 `json:"assessmentMethods,omitempty" graphql:"assessmentMethods"`
 	AssessmentObjectives       []*models.AssessmentObjective                              `json:"assessmentObjectives,omitempty" graphql:"assessmentObjectives"`
 	AuditorReferenceID         *string                                                    `json:"auditorReferenceID,omitempty" graphql:"auditorReferenceID"`
 	Category                   *string                                                    `json:"category,omitempty" graphql:"category"`
 	CategoryID                 *string                                                    `json:"categoryID,omitempty" graphql:"categoryID"`
+	ClassRequirements          []*models.ControlClassRequirement                          `json:"classRequirements,omitempty" graphql:"classRequirements"`
 	Control                    UpdateSubcontrol_UpdateSubcontrol_Subcontrol_Control       `json:"control" graphql:"control"`
 	ControlID                  string                                                     `json:"controlID" graphql:"controlID"`
 	ControlOriginID            *string                                                    `json:"controlOriginID,omitempty" graphql:"controlOriginID"`
@@ -132208,6 +134549,9 @@ type UpdateSubcontrol_UpdateSubcontrol_Subcontrol struct {
 	ReferenceFrameworkRevision *string                                                    `json:"referenceFrameworkRevision,omitempty" graphql:"referenceFrameworkRevision"`
 	ReferenceID                *string                                                    `json:"referenceID,omitempty" graphql:"referenceID"`
 	References                 []*models.Reference                                        `json:"references,omitempty" graphql:"references"`
+	RequiredClasses            []string                                                   `json:"requiredClasses,omitempty" graphql:"requiredClasses"`
+	RequirementDetails         *models.ControlRequirementDetails                          `json:"requirementDetails,omitempty" graphql:"requirementDetails"`
+	RequirementLevel           *enums.RequirementLevel                                    `json:"requirementLevel,omitempty" graphql:"requirementLevel"`
 	ResponsiblePartyID         *string                                                    `json:"responsiblePartyID,omitempty" graphql:"responsiblePartyID"`
 	Source                     *enums.ControlSource                                       `json:"source,omitempty" graphql:"source"`
 	SourceDefinitionID         *string                                                    `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -132229,11 +134573,23 @@ type UpdateSubcontrol_UpdateSubcontrol_Subcontrol struct {
 	WorkflowEligibleMarker     *bool                                                      `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetAffectedParties() []string {
+	if t == nil {
+		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
+	}
+	return t.AffectedParties
+}
 func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetAliases() []string {
 	if t == nil {
 		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
 	}
 	return t.Aliases
+}
+func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetApplicableClasses() []string {
+	if t == nil {
+		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
+	}
+	return t.ApplicableClasses
 }
 func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetAssessmentMethods() []*models.AssessmentMethod {
 	if t == nil {
@@ -132264,6 +134620,12 @@ func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetCategoryID() *string {
 		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
 	}
 	return t.CategoryID
+}
+func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetClassRequirements() []*models.ControlClassRequirement {
+	if t == nil {
+		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
+	}
+	return t.ClassRequirements
 }
 func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetControl() *UpdateSubcontrol_UpdateSubcontrol_Subcontrol_Control {
 	if t == nil {
@@ -132462,6 +134824,24 @@ func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetReferences() []*models
 		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
 	}
 	return t.References
+}
+func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetRequiredClasses() []string {
+	if t == nil {
+		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
+	}
+	return t.RequiredClasses
+}
+func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetRequirementDetails() *models.ControlRequirementDetails {
+	if t == nil {
+		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
+	}
+	return t.RequirementDetails
+}
+func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetRequirementLevel() *enums.RequirementLevel {
+	if t == nil {
+		t = &UpdateSubcontrol_UpdateSubcontrol_Subcontrol{}
+	}
+	return t.RequirementLevel
 }
 func (t *UpdateSubcontrol_UpdateSubcontrol_Subcontrol) GetResponsiblePartyID() *string {
 	if t == nil {
@@ -134033,6 +136413,7 @@ type CreateBulkCSVSubscriber_CreateBulkCSVSubscriber_Subscribers struct {
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	PhoneNumber           *string    `json:"phoneNumber,omitempty" graphql:"phoneNumber"`
 	SendAttempts          int64      `json:"sendAttempts" graphql:"sendAttempts"`
+	SubscriptionTypes     []string   `json:"subscriptionTypes,omitempty" graphql:"subscriptionTypes"`
 	Tags                  []string   `json:"tags,omitempty" graphql:"tags"`
 	TrustCenterID         *string    `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	Unsubscribed          bool       `json:"unsubscribed" graphql:"unsubscribed"`
@@ -134097,6 +136478,12 @@ func (t *CreateBulkCSVSubscriber_CreateBulkCSVSubscriber_Subscribers) GetSendAtt
 		t = &CreateBulkCSVSubscriber_CreateBulkCSVSubscriber_Subscribers{}
 	}
 	return t.SendAttempts
+}
+func (t *CreateBulkCSVSubscriber_CreateBulkCSVSubscriber_Subscribers) GetSubscriptionTypes() []string {
+	if t == nil {
+		t = &CreateBulkCSVSubscriber_CreateBulkCSVSubscriber_Subscribers{}
+	}
+	return t.SubscriptionTypes
 }
 func (t *CreateBulkCSVSubscriber_CreateBulkCSVSubscriber_Subscribers) GetTags() []string {
 	if t == nil {
@@ -134174,6 +136561,7 @@ type CreateBulkSubscriber_CreateBulkSubscriber_Subscribers struct {
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	PhoneNumber           *string    `json:"phoneNumber,omitempty" graphql:"phoneNumber"`
 	SendAttempts          int64      `json:"sendAttempts" graphql:"sendAttempts"`
+	SubscriptionTypes     []string   `json:"subscriptionTypes,omitempty" graphql:"subscriptionTypes"`
 	Tags                  []string   `json:"tags,omitempty" graphql:"tags"`
 	TrustCenterID         *string    `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	Unsubscribed          bool       `json:"unsubscribed" graphql:"unsubscribed"`
@@ -134238,6 +136626,12 @@ func (t *CreateBulkSubscriber_CreateBulkSubscriber_Subscribers) GetSendAttempts(
 		t = &CreateBulkSubscriber_CreateBulkSubscriber_Subscribers{}
 	}
 	return t.SendAttempts
+}
+func (t *CreateBulkSubscriber_CreateBulkSubscriber_Subscribers) GetSubscriptionTypes() []string {
+	if t == nil {
+		t = &CreateBulkSubscriber_CreateBulkSubscriber_Subscribers{}
+	}
+	return t.SubscriptionTypes
 }
 func (t *CreateBulkSubscriber_CreateBulkSubscriber_Subscribers) GetTags() []string {
 	if t == nil {
@@ -134315,6 +136709,7 @@ type CreateSubscriber_CreateSubscriber_Subscriber struct {
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	PhoneNumber           *string    `json:"phoneNumber,omitempty" graphql:"phoneNumber"`
 	SendAttempts          int64      `json:"sendAttempts" graphql:"sendAttempts"`
+	SubscriptionTypes     []string   `json:"subscriptionTypes,omitempty" graphql:"subscriptionTypes"`
 	Tags                  []string   `json:"tags,omitempty" graphql:"tags"`
 	TrustCenterID         *string    `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	Unsubscribed          bool       `json:"unsubscribed" graphql:"unsubscribed"`
@@ -134379,6 +136774,12 @@ func (t *CreateSubscriber_CreateSubscriber_Subscriber) GetSendAttempts() int64 {
 		t = &CreateSubscriber_CreateSubscriber_Subscriber{}
 	}
 	return t.SendAttempts
+}
+func (t *CreateSubscriber_CreateSubscriber_Subscriber) GetSubscriptionTypes() []string {
+	if t == nil {
+		t = &CreateSubscriber_CreateSubscriber_Subscriber{}
+	}
+	return t.SubscriptionTypes
 }
 func (t *CreateSubscriber_CreateSubscriber_Subscriber) GetTags() []string {
 	if t == nil {
@@ -134499,6 +136900,7 @@ type GetAllSubscribers_Subscribers_Edges_Node struct {
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	PhoneNumber           *string    `json:"phoneNumber,omitempty" graphql:"phoneNumber"`
 	SendAttempts          int64      `json:"sendAttempts" graphql:"sendAttempts"`
+	SubscriptionTypes     []string   `json:"subscriptionTypes,omitempty" graphql:"subscriptionTypes"`
 	Tags                  []string   `json:"tags,omitempty" graphql:"tags"`
 	TrustCenterID         *string    `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	Unsubscribed          bool       `json:"unsubscribed" graphql:"unsubscribed"`
@@ -134563,6 +136965,12 @@ func (t *GetAllSubscribers_Subscribers_Edges_Node) GetSendAttempts() int64 {
 		t = &GetAllSubscribers_Subscribers_Edges_Node{}
 	}
 	return t.SendAttempts
+}
+func (t *GetAllSubscribers_Subscribers_Edges_Node) GetSubscriptionTypes() []string {
+	if t == nil {
+		t = &GetAllSubscribers_Subscribers_Edges_Node{}
+	}
+	return t.SubscriptionTypes
 }
 func (t *GetAllSubscribers_Subscribers_Edges_Node) GetTags() []string {
 	if t == nil {
@@ -134750,6 +137158,7 @@ type GetSubscribers_Subscribers_Edges_Node struct {
 	OwnerID               *string    `json:"ownerID,omitempty" graphql:"ownerID"`
 	PhoneNumber           *string    `json:"phoneNumber,omitempty" graphql:"phoneNumber"`
 	SendAttempts          int64      `json:"sendAttempts" graphql:"sendAttempts"`
+	SubscriptionTypes     []string   `json:"subscriptionTypes,omitempty" graphql:"subscriptionTypes"`
 	Tags                  []string   `json:"tags,omitempty" graphql:"tags"`
 	TrustCenterID         *string    `json:"trustCenterID,omitempty" graphql:"trustCenterID"`
 	Unsubscribed          bool       `json:"unsubscribed" graphql:"unsubscribed"`
@@ -134814,6 +137223,12 @@ func (t *GetSubscribers_Subscribers_Edges_Node) GetSendAttempts() int64 {
 		t = &GetSubscribers_Subscribers_Edges_Node{}
 	}
 	return t.SendAttempts
+}
+func (t *GetSubscribers_Subscribers_Edges_Node) GetSubscriptionTypes() []string {
+	if t == nil {
+		t = &GetSubscribers_Subscribers_Edges_Node{}
+	}
+	return t.SubscriptionTypes
 }
 func (t *GetSubscribers_Subscribers_Edges_Node) GetTags() []string {
 	if t == nil {
@@ -135011,6 +137426,7 @@ type CreateBulkCSVSystemDetail_CreateBulkCSVSystemDetail_SystemDetails struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -135096,6 +137512,12 @@ func (t *CreateBulkCSVSystemDetail_CreateBulkCSVSystemDetail_SystemDetails) GetO
 		t = &CreateBulkCSVSystemDetail_CreateBulkCSVSystemDetail_SystemDetails{}
 	}
 	return t.OwnerID
+}
+func (t *CreateBulkCSVSystemDetail_CreateBulkCSVSystemDetail_SystemDetails) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &CreateBulkCSVSystemDetail_CreateBulkCSVSystemDetail_SystemDetails{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *CreateBulkCSVSystemDetail_CreateBulkCSVSystemDetail_SystemDetails) GetRevisionHistory() []any {
 	if t == nil {
@@ -135194,6 +137616,7 @@ type CreateBulkSystemDetail_CreateBulkSystemDetail_SystemDetails struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -135279,6 +137702,12 @@ func (t *CreateBulkSystemDetail_CreateBulkSystemDetail_SystemDetails) GetOwnerID
 		t = &CreateBulkSystemDetail_CreateBulkSystemDetail_SystemDetails{}
 	}
 	return t.OwnerID
+}
+func (t *CreateBulkSystemDetail_CreateBulkSystemDetail_SystemDetails) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &CreateBulkSystemDetail_CreateBulkSystemDetail_SystemDetails{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *CreateBulkSystemDetail_CreateBulkSystemDetail_SystemDetails) GetRevisionHistory() []any {
 	if t == nil {
@@ -135377,6 +137806,7 @@ type CreateSystemDetail_CreateSystemDetail_SystemDetail struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -135462,6 +137892,12 @@ func (t *CreateSystemDetail_CreateSystemDetail_SystemDetail) GetOwnerID() *strin
 		t = &CreateSystemDetail_CreateSystemDetail_SystemDetail{}
 	}
 	return t.OwnerID
+}
+func (t *CreateSystemDetail_CreateSystemDetail_SystemDetail) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &CreateSystemDetail_CreateSystemDetail_SystemDetail{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *CreateSystemDetail_CreateSystemDetail_SystemDetail) GetRevisionHistory() []any {
 	if t == nil {
@@ -135628,6 +138064,7 @@ type GetAllSystemDetails_SystemDetails_Edges_Node struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -135713,6 +138150,12 @@ func (t *GetAllSystemDetails_SystemDetails_Edges_Node) GetOwnerID() *string {
 		t = &GetAllSystemDetails_SystemDetails_Edges_Node{}
 	}
 	return t.OwnerID
+}
+func (t *GetAllSystemDetails_SystemDetails_Edges_Node) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &GetAllSystemDetails_SystemDetails_Edges_Node{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *GetAllSystemDetails_SystemDetails_Edges_Node) GetRevisionHistory() []any {
 	if t == nil {
@@ -135836,6 +138279,7 @@ type GetSystemDetailByID_SystemDetail struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -135921,6 +138365,12 @@ func (t *GetSystemDetailByID_SystemDetail) GetOwnerID() *string {
 		t = &GetSystemDetailByID_SystemDetail{}
 	}
 	return t.OwnerID
+}
+func (t *GetSystemDetailByID_SystemDetail) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &GetSystemDetailByID_SystemDetail{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *GetSystemDetailByID_SystemDetail) GetRevisionHistory() []any {
 	if t == nil {
@@ -136040,6 +138490,7 @@ type GetSystemDetails_SystemDetails_Edges_Node struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -136125,6 +138576,12 @@ func (t *GetSystemDetails_SystemDetails_Edges_Node) GetOwnerID() *string {
 		t = &GetSystemDetails_SystemDetails_Edges_Node{}
 	}
 	return t.OwnerID
+}
+func (t *GetSystemDetails_SystemDetails_Edges_Node) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &GetSystemDetails_SystemDetails_Edges_Node{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *GetSystemDetails_SystemDetails_Edges_Node) GetRevisionHistory() []any {
 	if t == nil {
@@ -136248,6 +138705,7 @@ type UpdateBulkCSVSystemDetail_UpdateBulkCSVSystemDetail_SystemDetails struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -136333,6 +138791,12 @@ func (t *UpdateBulkCSVSystemDetail_UpdateBulkCSVSystemDetail_SystemDetails) GetO
 		t = &UpdateBulkCSVSystemDetail_UpdateBulkCSVSystemDetail_SystemDetails{}
 	}
 	return t.OwnerID
+}
+func (t *UpdateBulkCSVSystemDetail_UpdateBulkCSVSystemDetail_SystemDetails) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &UpdateBulkCSVSystemDetail_UpdateBulkCSVSystemDetail_SystemDetails{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *UpdateBulkCSVSystemDetail_UpdateBulkCSVSystemDetail_SystemDetails) GetRevisionHistory() []any {
 	if t == nil {
@@ -136452,6 +138916,7 @@ type UpdateBulkSystemDetail_UpdateBulkSystemDetail_SystemDetails struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -136537,6 +139002,12 @@ func (t *UpdateBulkSystemDetail_UpdateBulkSystemDetail_SystemDetails) GetOwnerID
 		t = &UpdateBulkSystemDetail_UpdateBulkSystemDetail_SystemDetails{}
 	}
 	return t.OwnerID
+}
+func (t *UpdateBulkSystemDetail_UpdateBulkSystemDetail_SystemDetails) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &UpdateBulkSystemDetail_UpdateBulkSystemDetail_SystemDetails{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *UpdateBulkSystemDetail_UpdateBulkSystemDetail_SystemDetails) GetRevisionHistory() []any {
 	if t == nil {
@@ -136656,6 +139127,7 @@ type UpdateSystemDetail_UpdateSystemDetail_SystemDetail struct {
 	ManagedBy               *string                       `json:"managedBy,omitempty" graphql:"managedBy"`
 	OscalMetadataJSON       map[string]any                `json:"oscalMetadataJSON,omitempty" graphql:"oscalMetadataJSON"`
 	OwnerID                 *string                       `json:"ownerID,omitempty" graphql:"ownerID"`
+	PortsAndProtocols       []*models.PortProtocol        `json:"portsAndProtocols,omitempty" graphql:"portsAndProtocols"`
 	RevisionHistory         []any                         `json:"revisionHistory,omitempty" graphql:"revisionHistory"`
 	SensitivityLevel        *enums.SystemSensitivityLevel `json:"sensitivityLevel,omitempty" graphql:"sensitivityLevel"`
 	SourceDefinitionID      *string                       `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
@@ -136741,6 +139213,12 @@ func (t *UpdateSystemDetail_UpdateSystemDetail_SystemDetail) GetOwnerID() *strin
 		t = &UpdateSystemDetail_UpdateSystemDetail_SystemDetail{}
 	}
 	return t.OwnerID
+}
+func (t *UpdateSystemDetail_UpdateSystemDetail_SystemDetail) GetPortsAndProtocols() []*models.PortProtocol {
+	if t == nil {
+		t = &UpdateSystemDetail_UpdateSystemDetail_SystemDetail{}
+	}
+	return t.PortsAndProtocols
 }
 func (t *UpdateSystemDetail_UpdateSystemDetail_SystemDetail) GetRevisionHistory() []any {
 	if t == nil {
@@ -146737,6 +149215,7 @@ func (t *CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_T
 type CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_TrustCenterCompliances struct {
 	CreatedAt             *time.Time                                                                                            `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                                                                                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	DateAttained          *models.DateTime                                                                                      `json:"dateAttained,omitempty" graphql:"dateAttained"`
 	ID                    string                                                                                                `json:"id" graphql:"id"`
 	Standard              CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_TrustCenterCompliances_Standard `json:"standard" graphql:"standard"`
 	StandardID            string                                                                                                `json:"standardID" graphql:"standardID"`
@@ -146758,6 +149237,12 @@ func (t *CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_T
 		t = &CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_TrustCenterCompliances{}
 	}
 	return t.CreatedBy
+}
+func (t *CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_TrustCenterCompliances) GetDateAttained() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_TrustCenterCompliances{}
+	}
+	return t.DateAttained
 }
 func (t *CreateBulkCSVTrustCenterCompliance_CreateBulkCSVTrustCenterCompliance_TrustCenterCompliances) GetID() string {
 	if t == nil {
@@ -146889,6 +149374,7 @@ func (t *CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCe
 type CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCenterCompliances struct {
 	CreatedAt             *time.Time                                                                                      `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                                                                                         `json:"createdBy,omitempty" graphql:"createdBy"`
+	DateAttained          *models.DateTime                                                                                `json:"dateAttained,omitempty" graphql:"dateAttained"`
 	ID                    string                                                                                          `json:"id" graphql:"id"`
 	Standard              CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCenterCompliances_Standard `json:"standard" graphql:"standard"`
 	StandardID            string                                                                                          `json:"standardID" graphql:"standardID"`
@@ -146910,6 +149396,12 @@ func (t *CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCe
 		t = &CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCenterCompliances{}
 	}
 	return t.CreatedBy
+}
+func (t *CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCenterCompliances) GetDateAttained() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCenterCompliances{}
+	}
+	return t.DateAttained
 }
 func (t *CreateBulkTrustCenterCompliance_CreateBulkTrustCenterCompliance_TrustCenterCompliances) GetID() string {
 	if t == nil {
@@ -147041,6 +149533,7 @@ func (t *CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterComp
 type CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterCompliance struct {
 	CreatedAt             *time.Time                                                                             `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                                                                                `json:"createdBy,omitempty" graphql:"createdBy"`
+	DateAttained          *models.DateTime                                                                       `json:"dateAttained,omitempty" graphql:"dateAttained"`
 	ID                    string                                                                                 `json:"id" graphql:"id"`
 	Standard              CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterCompliance_Standard `json:"standard" graphql:"standard"`
 	StandardID            string                                                                                 `json:"standardID" graphql:"standardID"`
@@ -147062,6 +149555,12 @@ func (t *CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterComp
 		t = &CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterCompliance{}
 	}
 	return t.CreatedBy
+}
+func (t *CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterCompliance) GetDateAttained() *models.DateTime {
+	if t == nil {
+		t = &CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterCompliance{}
+	}
+	return t.DateAttained
 }
 func (t *CreateTrustCenterCompliance_CreateTrustCenterCompliance_TrustCenterCompliance) GetID() string {
 	if t == nil {
@@ -147450,6 +149949,7 @@ func (t *GetTrustCenterComplianceByID_TrustCenterCompliance_Standard) GetVersion
 type GetTrustCenterComplianceByID_TrustCenterCompliance struct {
 	CreatedAt             *time.Time                                                  `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                                                     `json:"createdBy,omitempty" graphql:"createdBy"`
+	DateAttained          *models.DateTime                                            `json:"dateAttained,omitempty" graphql:"dateAttained"`
 	ID                    string                                                      `json:"id" graphql:"id"`
 	Standard              GetTrustCenterComplianceByID_TrustCenterCompliance_Standard `json:"standard" graphql:"standard"`
 	StandardID            string                                                      `json:"standardID" graphql:"standardID"`
@@ -147471,6 +149971,12 @@ func (t *GetTrustCenterComplianceByID_TrustCenterCompliance) GetCreatedBy() *str
 		t = &GetTrustCenterComplianceByID_TrustCenterCompliance{}
 	}
 	return t.CreatedBy
+}
+func (t *GetTrustCenterComplianceByID_TrustCenterCompliance) GetDateAttained() *models.DateTime {
+	if t == nil {
+		t = &GetTrustCenterComplianceByID_TrustCenterCompliance{}
+	}
+	return t.DateAttained
 }
 func (t *GetTrustCenterComplianceByID_TrustCenterCompliance) GetID() string {
 	if t == nil {
@@ -147779,6 +150285,7 @@ func (t *UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterComp
 type UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterCompliance struct {
 	CreatedAt             *time.Time                                                                             `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy             *string                                                                                `json:"createdBy,omitempty" graphql:"createdBy"`
+	DateAttained          *models.DateTime                                                                       `json:"dateAttained,omitempty" graphql:"dateAttained"`
 	ID                    string                                                                                 `json:"id" graphql:"id"`
 	Standard              UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterCompliance_Standard `json:"standard" graphql:"standard"`
 	StandardID            string                                                                                 `json:"standardID" graphql:"standardID"`
@@ -147800,6 +150307,12 @@ func (t *UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterComp
 		t = &UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterCompliance{}
 	}
 	return t.CreatedBy
+}
+func (t *UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterCompliance) GetDateAttained() *models.DateTime {
+	if t == nil {
+		t = &UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterCompliance{}
+	}
+	return t.DateAttained
 }
 func (t *UpdateTrustCenterCompliance_UpdateTrustCenterCompliance_TrustCenterCompliance) GetID() string {
 	if t == nil {
@@ -148398,6 +150911,7 @@ type GetTrustCenterDocByID_TrustCenterDoc struct {
 	File                   *GetTrustCenterDocByID_TrustCenterDoc_File         `json:"file,omitempty" graphql:"file"`
 	FileID                 *string                                            `json:"fileID,omitempty" graphql:"fileID"`
 	ID                     string                                             `json:"id" graphql:"id"`
+	LastUpdated            *models.DateTime                                   `json:"lastUpdated,omitempty" graphql:"lastUpdated"`
 	OriginalFile           *GetTrustCenterDocByID_TrustCenterDoc_OriginalFile `json:"originalFile,omitempty" graphql:"originalFile"`
 	OriginalFileID         *string                                            `json:"originalFileID,omitempty" graphql:"originalFileID"`
 	Standard               *GetTrustCenterDocByID_TrustCenterDoc_Standard     `json:"standard,omitempty" graphql:"standard"`
@@ -148456,6 +150970,12 @@ func (t *GetTrustCenterDocByID_TrustCenterDoc) GetID() string {
 		t = &GetTrustCenterDocByID_TrustCenterDoc{}
 	}
 	return t.ID
+}
+func (t *GetTrustCenterDocByID_TrustCenterDoc) GetLastUpdated() *models.DateTime {
+	if t == nil {
+		t = &GetTrustCenterDocByID_TrustCenterDoc{}
+	}
+	return t.LastUpdated
 }
 func (t *GetTrustCenterDocByID_TrustCenterDoc) GetOriginalFile() *GetTrustCenterDocByID_TrustCenterDoc_OriginalFile {
 	if t == nil {
@@ -153443,19 +155963,27 @@ type GetTrustCenterSettingByID_TrustCenterSetting struct {
 	AccessApprovalRules                   *models.TrustCenterNDARequestSetting                        `json:"accessApprovalRules,omitempty" graphql:"accessApprovalRules"`
 	AccessApproverGroupID                 *string                                                     `json:"accessApproverGroupID,omitempty" graphql:"accessApproverGroupID"`
 	AllowSubscribers                      *bool                                                       `json:"allowSubscribers,omitempty" graphql:"allowSubscribers"`
+	APIAccessEnabled                      *bool                                                       `json:"apiAccessEnabled,omitempty" graphql:"apiAccessEnabled"`
 	AutoApprovalRules                     *models.TrustCenterNDARequestSetting                        `json:"autoApprovalRules,omitempty" graphql:"autoApprovalRules"`
 	BackgroundColor                       *string                                                     `json:"backgroundColor,omitempty" graphql:"backgroundColor"`
+	BusinessCategory                      *enums.TrustCenterBusinessCategory                          `json:"businessCategory,omitempty" graphql:"businessCategory"`
+	CertificationClass                    *enums.TrustCenterCertificationClass                        `json:"certificationClass,omitempty" graphql:"certificationClass"`
+	CertificationPath                     *enums.TrustCenterCertificationPath                         `json:"certificationPath,omitempty" graphql:"certificationPath"`
+	CertificationType                     *enums.TrustCenterCertificationType                         `json:"certificationType,omitempty" graphql:"certificationType"`
 	CompanyDescription                    *string                                                     `json:"companyDescription,omitempty" graphql:"companyDescription"`
 	CompanyDomain                         *string                                                     `json:"companyDomain,omitempty" graphql:"companyDomain"`
 	CompanyName                           *string                                                     `json:"companyName,omitempty" graphql:"companyName"`
+	Contacts                              []*models.TrustCenterContact                                `json:"contacts,omitempty" graphql:"contacts"`
 	CreatedAt                             *time.Time                                                  `json:"createdAt,omitempty" graphql:"createdAt"`
 	CreatedBy                             *string                                                     `json:"createdBy,omitempty" graphql:"createdBy"`
+	DeploymentModel                       *enums.TrustCenterDeploymentModel                           `json:"deploymentModel,omitempty" graphql:"deploymentModel"`
 	DisableDefaultDomain                  *bool                                                       `json:"disableDefaultDomain,omitempty" graphql:"disableDefaultDomain"`
 	EnableAutoApproval                    *bool                                                       `json:"enableAutoApproval,omitempty" graphql:"enableAutoApproval"`
 	Environment                           *enums.TrustCenterEnvironment                               `json:"environment,omitempty" graphql:"environment"`
 	FaviconFile                           *GetTrustCenterSettingByID_TrustCenterSetting_FaviconFile   `json:"faviconFile,omitempty" graphql:"faviconFile"`
 	FaviconLocalFileID                    *string                                                     `json:"faviconLocalFileID,omitempty" graphql:"faviconLocalFileID"`
 	FaviconRemoteURL                      *string                                                     `json:"faviconRemoteURL,omitempty" graphql:"faviconRemoteURL"`
+	FedrampChecksEnabled                  *bool                                                       `json:"fedrampChecksEnabled,omitempty" graphql:"fedrampChecksEnabled"`
 	Font                                  *string                                                     `json:"font,omitempty" graphql:"font"`
 	ForegroundColor                       *string                                                     `json:"foregroundColor,omitempty" graphql:"foregroundColor"`
 	HeroImageFile                         *GetTrustCenterSettingByID_TrustCenterSetting_HeroImageFile `json:"heroImageFile,omitempty" graphql:"heroImageFile"`
@@ -153469,11 +155997,18 @@ type GetTrustCenterSettingByID_TrustCenterSetting struct {
 	NoindexDefaultDomain                  *bool                                                       `json:"noindexDefaultDomain,omitempty" graphql:"noindexDefaultDomain"`
 	NotifySubscribersOnSubprocessorChange *bool                                                       `json:"notifySubscribersOnSubprocessorChange,omitempty" graphql:"notifySubscribersOnSubprocessorChange"`
 	Overview                              *string                                                     `json:"overview,omitempty" graphql:"overview"`
+	OverviewRichTextEnabled               *bool                                                       `json:"overviewRichTextEnabled,omitempty" graphql:"overviewRichTextEnabled"`
 	PrimaryColor                          *string                                                     `json:"primaryColor,omitempty" graphql:"primaryColor"`
+	ProductURL                            *string                                                     `json:"productURL,omitempty" graphql:"productURL"`
+	ProgrammaticAccessURL                 *string                                                     `json:"programmaticAccessURL,omitempty" graphql:"programmaticAccessURL"`
 	RemoveBranding                        *bool                                                       `json:"removeBranding,omitempty" graphql:"removeBranding"`
 	SecondaryBackgroundColor              *string                                                     `json:"secondaryBackgroundColor,omitempty" graphql:"secondaryBackgroundColor"`
 	SecondaryForegroundColor              *string                                                     `json:"secondaryForegroundColor,omitempty" graphql:"secondaryForegroundColor"`
+	SecureConfigurationURL                *string                                                     `json:"secureConfigurationURL,omitempty" graphql:"secureConfigurationURL"`
 	SecurityContact                       *string                                                     `json:"securityContact,omitempty" graphql:"securityContact"`
+	ServiceModel                          *enums.TrustCenterServiceModel                              `json:"serviceModel,omitempty" graphql:"serviceModel"`
+	ServiceOverview                       *models.TrustCenterServiceOverview                          `json:"serviceOverview,omitempty" graphql:"serviceOverview"`
+	Services                              []*models.TrustCenterService                                `json:"services,omitempty" graphql:"services"`
 	StatusPageURL                         *string                                                     `json:"statusPageURL,omitempty" graphql:"statusPageURL"`
 	SubprocessorsNotifiedAt               *time.Time                                                  `json:"subprocessorsNotifiedAt,omitempty" graphql:"subprocessorsNotifiedAt"`
 	ThemeMode                             *enums.TrustCenterThemeMode                                 `json:"themeMode,omitempty" graphql:"themeMode"`
@@ -153508,6 +156043,12 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAllowSubscribers() *bo
 	}
 	return t.AllowSubscribers
 }
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAPIAccessEnabled() *bool {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.APIAccessEnabled
+}
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetAutoApprovalRules() *models.TrustCenterNDARequestSetting {
 	if t == nil {
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
@@ -153519,6 +156060,30 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetBackgroundColor() *str
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.BackgroundColor
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetBusinessCategory() *enums.TrustCenterBusinessCategory {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.BusinessCategory
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCertificationClass() *enums.TrustCenterCertificationClass {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.CertificationClass
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCertificationPath() *enums.TrustCenterCertificationPath {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.CertificationPath
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCertificationType() *enums.TrustCenterCertificationType {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.CertificationType
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCompanyDescription() *string {
 	if t == nil {
@@ -153538,6 +156103,12 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCompanyName() *string 
 	}
 	return t.CompanyName
 }
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetContacts() []*models.TrustCenterContact {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.Contacts
+}
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCreatedAt() *time.Time {
 	if t == nil {
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
@@ -153549,6 +156120,12 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetCreatedBy() *string {
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.CreatedBy
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetDeploymentModel() *enums.TrustCenterDeploymentModel {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.DeploymentModel
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetDisableDefaultDomain() *bool {
 	if t == nil {
@@ -153585,6 +156162,12 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetFaviconRemoteURL() *st
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.FaviconRemoteURL
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetFedrampChecksEnabled() *bool {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.FedrampChecksEnabled
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetFont() *string {
 	if t == nil {
@@ -153664,11 +156247,29 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetOverview() *string {
 	}
 	return t.Overview
 }
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetOverviewRichTextEnabled() *bool {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.OverviewRichTextEnabled
+}
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetPrimaryColor() *string {
 	if t == nil {
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.PrimaryColor
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetProductURL() *string {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.ProductURL
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetProgrammaticAccessURL() *string {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.ProgrammaticAccessURL
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetRemoveBranding() *bool {
 	if t == nil {
@@ -153688,11 +156289,35 @@ func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetSecondaryForegroundCol
 	}
 	return t.SecondaryForegroundColor
 }
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetSecureConfigurationURL() *string {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.SecureConfigurationURL
+}
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetSecurityContact() *string {
 	if t == nil {
 		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
 	}
 	return t.SecurityContact
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetServiceModel() *enums.TrustCenterServiceModel {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.ServiceModel
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetServiceOverview() *models.TrustCenterServiceOverview {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.ServiceOverview
+}
+func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetServices() []*models.TrustCenterService {
+	if t == nil {
+		t = &GetTrustCenterSettingByID_TrustCenterSetting{}
+	}
+	return t.Services
 }
 func (t *GetTrustCenterSettingByID_TrustCenterSetting) GetStatusPageURL() *string {
 	if t == nil {
@@ -161716,87 +164341,100 @@ func (t *UpdateVendorScoringConfig_UpdateVendorScoringConfig) GetVendorScoringCo
 }
 
 type CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetAssignedTo() *string {
 	if t == nil {
 		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
@@ -161911,6 +164549,18 @@ func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) 
 	}
 	return t.DisplayName
 }
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.Disposition
+}
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.DueAt
+}
 func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetEnvironmentID() *string {
 	if t == nil {
 		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
@@ -161922,6 +164572,12 @@ func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) 
 		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
 	}
 	return t.EnvironmentName
+}
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.EvaluatedAt
 }
 func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetExploitability() *float64 {
 	if t == nil {
@@ -161977,6 +164633,12 @@ func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) 
 	}
 	return t.Impact
 }
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.ImpactAssessment
+}
 func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetImpacts() []string {
 	if t == nil {
 		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
@@ -162018,6 +164680,18 @@ func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) 
 		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetInternetReachable() *bool {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.InternetReachable
+}
+func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.LikelyExploitable
 }
 func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability_Vulnerabilities) GetManagedBy() *string {
 	if t == nil {
@@ -162284,87 +164958,100 @@ func (t *CreateBulkCSVVulnerability_CreateBulkCSVVulnerability) GetVulnerabiliti
 }
 
 type CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetAssignedTo() *string {
 	if t == nil {
 		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
@@ -162479,6 +165166,18 @@ func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetDis
 	}
 	return t.DisplayName
 }
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.Disposition
+}
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.DueAt
+}
 func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetEnvironmentID() *string {
 	if t == nil {
 		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
@@ -162490,6 +165189,12 @@ func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetEnv
 		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
 	}
 	return t.EnvironmentName
+}
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.EvaluatedAt
 }
 func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetExploitability() *float64 {
 	if t == nil {
@@ -162545,6 +165250,12 @@ func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetImp
 	}
 	return t.Impact
 }
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.ImpactAssessment
+}
 func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetImpacts() []string {
 	if t == nil {
 		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
@@ -162586,6 +165297,18 @@ func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetInt
 		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetInternetReachable() *bool {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.InternetReachable
+}
+func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.LikelyExploitable
 }
 func (t *CreateBulkVulnerability_CreateBulkVulnerability_Vulnerabilities) GetManagedBy() *string {
 	if t == nil {
@@ -162852,87 +165575,100 @@ func (t *CreateBulkVulnerability_CreateBulkVulnerability) GetVulnerabilities() [
 }
 
 type CreateVulnerability_CreateVulnerability_Vulnerability struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetAssignedTo() *string {
 	if t == nil {
 		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
@@ -163047,6 +165783,18 @@ func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetDisplayName()
 	}
 	return t.DisplayName
 }
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.Disposition
+}
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.DueAt
+}
 func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetEnvironmentID() *string {
 	if t == nil {
 		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
@@ -163058,6 +165806,12 @@ func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetEnvironmentNa
 		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
 	}
 	return t.EnvironmentName
+}
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.EvaluatedAt
 }
 func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetExploitability() *float64 {
 	if t == nil {
@@ -163113,6 +165867,12 @@ func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetImpact() *flo
 	}
 	return t.Impact
 }
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.ImpactAssessment
+}
 func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetImpacts() []string {
 	if t == nil {
 		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
@@ -163154,6 +165914,18 @@ func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetInternalOwner
 		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetInternetReachable() *bool {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.InternetReachable
+}
+func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &CreateVulnerability_CreateVulnerability_Vulnerability{}
+	}
+	return t.LikelyExploitable
 }
 func (t *CreateVulnerability_CreateVulnerability_Vulnerability) GetManagedBy() *string {
 	if t == nil {
@@ -163805,87 +166577,100 @@ func (t *GetVulnerabilities_Vulnerabilities_PageInfo) GetStartCursor() *string {
 }
 
 type GetVulnerabilities_Vulnerabilities_Edges_Node struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetAssignedTo() *string {
 	if t == nil {
 		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
@@ -164000,6 +166785,18 @@ func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetDisplayName() *string
 	}
 	return t.DisplayName
 }
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.Disposition
+}
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.DueAt
+}
 func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetEnvironmentID() *string {
 	if t == nil {
 		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
@@ -164011,6 +166808,12 @@ func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetEnvironmentName() *st
 		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
 	}
 	return t.EnvironmentName
+}
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.EvaluatedAt
 }
 func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetExploitability() *float64 {
 	if t == nil {
@@ -164066,6 +166869,12 @@ func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetImpact() *float64 {
 	}
 	return t.Impact
 }
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.ImpactAssessment
+}
 func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetImpacts() []string {
 	if t == nil {
 		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
@@ -164107,6 +166916,18 @@ func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetInternalOwnerUserID()
 		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetInternetReachable() *bool {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.InternetReachable
+}
+func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &GetVulnerabilities_Vulnerabilities_Edges_Node{}
+	}
+	return t.LikelyExploitable
 }
 func (t *GetVulnerabilities_Vulnerabilities_Edges_Node) GetManagedBy() *string {
 	if t == nil {
@@ -164398,87 +167219,100 @@ func (t *GetVulnerabilities_Vulnerabilities) GetTotalCount() int64 {
 }
 
 type GetVulnerabilityByID_Vulnerability struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *GetVulnerabilityByID_Vulnerability) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *GetVulnerabilityByID_Vulnerability) GetAssignedTo() *string {
 	if t == nil {
 		t = &GetVulnerabilityByID_Vulnerability{}
@@ -164593,6 +167427,18 @@ func (t *GetVulnerabilityByID_Vulnerability) GetDisplayName() *string {
 	}
 	return t.DisplayName
 }
+func (t *GetVulnerabilityByID_Vulnerability) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.Disposition
+}
+func (t *GetVulnerabilityByID_Vulnerability) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.DueAt
+}
 func (t *GetVulnerabilityByID_Vulnerability) GetEnvironmentID() *string {
 	if t == nil {
 		t = &GetVulnerabilityByID_Vulnerability{}
@@ -164604,6 +167450,12 @@ func (t *GetVulnerabilityByID_Vulnerability) GetEnvironmentName() *string {
 		t = &GetVulnerabilityByID_Vulnerability{}
 	}
 	return t.EnvironmentName
+}
+func (t *GetVulnerabilityByID_Vulnerability) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.EvaluatedAt
 }
 func (t *GetVulnerabilityByID_Vulnerability) GetExploitability() *float64 {
 	if t == nil {
@@ -164659,6 +167511,12 @@ func (t *GetVulnerabilityByID_Vulnerability) GetImpact() *float64 {
 	}
 	return t.Impact
 }
+func (t *GetVulnerabilityByID_Vulnerability) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.ImpactAssessment
+}
 func (t *GetVulnerabilityByID_Vulnerability) GetImpacts() []string {
 	if t == nil {
 		t = &GetVulnerabilityByID_Vulnerability{}
@@ -164700,6 +167558,18 @@ func (t *GetVulnerabilityByID_Vulnerability) GetInternalOwnerUserID() *string {
 		t = &GetVulnerabilityByID_Vulnerability{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *GetVulnerabilityByID_Vulnerability) GetInternetReachable() *bool {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.InternetReachable
+}
+func (t *GetVulnerabilityByID_Vulnerability) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &GetVulnerabilityByID_Vulnerability{}
+	}
+	return t.LikelyExploitable
 }
 func (t *GetVulnerabilityByID_Vulnerability) GetManagedBy() *string {
 	if t == nil {
@@ -164955,87 +167825,100 @@ func (t *GetVulnerabilityByID_Vulnerability) GetWorkflowEligibleMarker() *bool {
 }
 
 type UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetAssignedTo() *string {
 	if t == nil {
 		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
@@ -165150,6 +168033,18 @@ func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) 
 	}
 	return t.DisplayName
 }
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.Disposition
+}
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.DueAt
+}
 func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetEnvironmentID() *string {
 	if t == nil {
 		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
@@ -165161,6 +168056,12 @@ func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) 
 		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
 	}
 	return t.EnvironmentName
+}
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.EvaluatedAt
 }
 func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetExploitability() *float64 {
 	if t == nil {
@@ -165216,6 +168117,12 @@ func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) 
 	}
 	return t.Impact
 }
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.ImpactAssessment
+}
 func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetImpacts() []string {
 	if t == nil {
 		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
@@ -165257,6 +168164,18 @@ func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) 
 		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetInternetReachable() *bool {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.InternetReachable
+}
+func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities{}
+	}
+	return t.LikelyExploitable
 }
 func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability_Vulnerabilities) GetManagedBy() *string {
 	if t == nil {
@@ -165544,87 +168463,100 @@ func (t *UpdateBulkCSVVulnerability_UpdateBulkCSVVulnerability) GetVulnerabiliti
 }
 
 type UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetAssignedTo() *string {
 	if t == nil {
 		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
@@ -165739,6 +168671,18 @@ func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetDis
 	}
 	return t.DisplayName
 }
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.Disposition
+}
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.DueAt
+}
 func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetEnvironmentID() *string {
 	if t == nil {
 		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
@@ -165750,6 +168694,12 @@ func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetEnv
 		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
 	}
 	return t.EnvironmentName
+}
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.EvaluatedAt
 }
 func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetExploitability() *float64 {
 	if t == nil {
@@ -165805,6 +168755,12 @@ func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetImp
 	}
 	return t.Impact
 }
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.ImpactAssessment
+}
 func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetImpacts() []string {
 	if t == nil {
 		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
@@ -165846,6 +168802,18 @@ func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetInt
 		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetInternetReachable() *bool {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.InternetReachable
+}
+func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities{}
+	}
+	return t.LikelyExploitable
 }
 func (t *UpdateBulkVulnerability_UpdateBulkVulnerability_Vulnerabilities) GetManagedBy() *string {
 	if t == nil {
@@ -166133,87 +169101,100 @@ func (t *UpdateBulkVulnerability_UpdateBulkVulnerability) GetVulnerabilities() [
 }
 
 type UpdateVulnerability_UpdateVulnerability_Vulnerability struct {
-	AssignedTo                    *string              `json:"assignedTo,omitempty" graphql:"assignedTo"`
-	AssignedToGroupID             *string              `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
-	AssignedToIdentityHolderID    *string              `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
-	AssignedToUserID              *string              `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
-	AutoDismissedAt               *models.DateTime     `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
-	Blocking                      *bool                `json:"blocking,omitempty" graphql:"blocking"`
-	Category                      *string              `json:"category,omitempty" graphql:"category"`
-	CreatedAt                     *time.Time           `json:"createdAt,omitempty" graphql:"createdAt"`
-	CreatedBy                     *string              `json:"createdBy,omitempty" graphql:"createdBy"`
-	CveID                         *string              `json:"cveID,omitempty" graphql:"cveID"`
-	CweIds                        []string             `json:"cweIds,omitempty" graphql:"cweIds"`
-	DependencyScope               *string              `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
-	Description                   *string              `json:"description,omitempty" graphql:"description"`
-	DiscoveredAt                  *models.DateTime     `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
-	DismissedAt                   *models.DateTime     `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
-	DismissedComment              *string              `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
-	DismissedReason               *string              `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
-	DisplayID                     string               `json:"displayID" graphql:"displayID"`
-	DisplayName                   *string              `json:"displayName,omitempty" graphql:"displayName"`
-	EnvironmentID                 *string              `json:"environmentID,omitempty" graphql:"environmentID"`
-	EnvironmentName               *string              `json:"environmentName,omitempty" graphql:"environmentName"`
-	Exploitability                *float64             `json:"exploitability,omitempty" graphql:"exploitability"`
-	ExternalID                    string               `json:"externalID" graphql:"externalID"`
-	ExternalOwnerID               *string              `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
-	ExternalURI                   *string              `json:"externalURI,omitempty" graphql:"externalURI"`
-	FirstPatchedVersion           *string              `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
-	FixAvailable                  *bool                `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
-	FixedAt                       *models.DateTime     `json:"fixedAt,omitempty" graphql:"fixedAt"`
-	ID                            string               `json:"id" graphql:"id"`
-	Impact                        *float64             `json:"impact,omitempty" graphql:"impact"`
-	Impacts                       []string             `json:"impacts,omitempty" graphql:"impacts"`
-	IntegrationRunID              *string              `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
-	InternalNotes                 *string              `json:"internalNotes,omitempty" graphql:"internalNotes"`
-	InternalOwner                 *string              `json:"internalOwner,omitempty" graphql:"internalOwner"`
-	InternalOwnerGroupID          *string              `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
-	InternalOwnerIdentityHolderID *string              `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
-	InternalOwnerUserID           *string              `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
-	ManagedBy                     *string              `json:"managedBy,omitempty" graphql:"managedBy"`
-	ManifestPath                  *string              `json:"manifestPath,omitempty" graphql:"manifestPath"`
-	Metadata                      map[string]any       `json:"metadata,omitempty" graphql:"metadata"`
-	Open                          *bool                `json:"open,omitempty" graphql:"open"`
-	OwnerID                       *string              `json:"ownerID,omitempty" graphql:"ownerID"`
-	PackageEcosystem              *string              `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
-	PackageName                   *string              `json:"packageName,omitempty" graphql:"packageName"`
-	Priority                      *string              `json:"priority,omitempty" graphql:"priority"`
-	Production                    *bool                `json:"production,omitempty" graphql:"production"`
-	Public                        *bool                `json:"public,omitempty" graphql:"public"`
-	PublishedAt                   *models.DateTime     `json:"publishedAt,omitempty" graphql:"publishedAt"`
-	RawPayload                    map[string]any       `json:"rawPayload,omitempty" graphql:"rawPayload"`
-	References                    []string             `json:"references,omitempty" graphql:"references"`
-	RemediationSLA                *int64               `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
-	ReviewedBy                    *string              `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
-	ReviewedByGroupID             *string              `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
-	ReviewedByIdentityHolderID    *string              `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
-	ReviewedByUserID              *string              `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
-	ScopeID                       *string              `json:"scopeID,omitempty" graphql:"scopeID"`
-	ScopeName                     *string              `json:"scopeName,omitempty" graphql:"scopeName"`
-	Score                         *float64             `json:"score,omitempty" graphql:"score"`
-	SecurityLevel                 *enums.SecurityLevel `json:"securityLevel,omitempty" graphql:"securityLevel"`
-	Severity                      *string              `json:"severity,omitempty" graphql:"severity"`
-	Source                        *string              `json:"source,omitempty" graphql:"source"`
-	SourceDefinitionID            *string              `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
-	SourceDefinitionVersion       *string              `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
-	SourceInstanceID              *string              `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
-	SourceKey                     *string              `json:"sourceKey,omitempty" graphql:"sourceKey"`
-	SourceUpdatedAt               *models.DateTime     `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
-	Summary                       *string              `json:"summary,omitempty" graphql:"summary"`
-	SystemInternalID              *string              `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
-	SystemOwned                   *bool                `json:"systemOwned,omitempty" graphql:"systemOwned"`
-	Tags                          []string             `json:"tags,omitempty" graphql:"tags"`
-	UpdatedAt                     *time.Time           `json:"updatedAt,omitempty" graphql:"updatedAt"`
-	UpdatedBy                     *string              `json:"updatedBy,omitempty" graphql:"updatedBy"`
-	UpdatedByImpersonator         *string              `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
-	Validated                     *bool                `json:"validated,omitempty" graphql:"validated"`
-	Vector                        *string              `json:"vector,omitempty" graphql:"vector"`
-	VulnerabilityStatusID         *string              `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
-	VulnerabilityStatusName       *string              `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
-	VulnerableVersionRange        *string              `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
-	WorkflowEligibleMarker        *bool                `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
+	AcceptanceRationale           *string                               `json:"acceptanceRationale,omitempty" graphql:"acceptanceRationale"`
+	AssignedTo                    *string                               `json:"assignedTo,omitempty" graphql:"assignedTo"`
+	AssignedToGroupID             *string                               `json:"assignedToGroupID,omitempty" graphql:"assignedToGroupID"`
+	AssignedToIdentityHolderID    *string                               `json:"assignedToIdentityHolderID,omitempty" graphql:"assignedToIdentityHolderID"`
+	AssignedToUserID              *string                               `json:"assignedToUserID,omitempty" graphql:"assignedToUserID"`
+	AutoDismissedAt               *models.DateTime                      `json:"autoDismissedAt,omitempty" graphql:"autoDismissedAt"`
+	Blocking                      *bool                                 `json:"blocking,omitempty" graphql:"blocking"`
+	Category                      *string                               `json:"category,omitempty" graphql:"category"`
+	CreatedAt                     *time.Time                            `json:"createdAt,omitempty" graphql:"createdAt"`
+	CreatedBy                     *string                               `json:"createdBy,omitempty" graphql:"createdBy"`
+	CveID                         *string                               `json:"cveID,omitempty" graphql:"cveID"`
+	CweIds                        []string                              `json:"cweIds,omitempty" graphql:"cweIds"`
+	DependencyScope               *string                               `json:"dependencyScope,omitempty" graphql:"dependencyScope"`
+	Description                   *string                               `json:"description,omitempty" graphql:"description"`
+	DiscoveredAt                  *models.DateTime                      `json:"discoveredAt,omitempty" graphql:"discoveredAt"`
+	DismissedAt                   *models.DateTime                      `json:"dismissedAt,omitempty" graphql:"dismissedAt"`
+	DismissedComment              *string                               `json:"dismissedComment,omitempty" graphql:"dismissedComment"`
+	DismissedReason               *string                               `json:"dismissedReason,omitempty" graphql:"dismissedReason"`
+	DisplayID                     string                                `json:"displayID" graphql:"displayID"`
+	DisplayName                   *string                               `json:"displayName,omitempty" graphql:"displayName"`
+	Disposition                   *enums.VulnerabilityDisposition       `json:"disposition,omitempty" graphql:"disposition"`
+	DueAt                         *models.DateTime                      `json:"dueAt,omitempty" graphql:"dueAt"`
+	EnvironmentID                 *string                               `json:"environmentID,omitempty" graphql:"environmentID"`
+	EnvironmentName               *string                               `json:"environmentName,omitempty" graphql:"environmentName"`
+	EvaluatedAt                   *models.DateTime                      `json:"evaluatedAt,omitempty" graphql:"evaluatedAt"`
+	Exploitability                *float64                              `json:"exploitability,omitempty" graphql:"exploitability"`
+	ExternalID                    string                                `json:"externalID" graphql:"externalID"`
+	ExternalOwnerID               *string                               `json:"externalOwnerID,omitempty" graphql:"externalOwnerID"`
+	ExternalURI                   *string                               `json:"externalURI,omitempty" graphql:"externalURI"`
+	FirstPatchedVersion           *string                               `json:"firstPatchedVersion,omitempty" graphql:"firstPatchedVersion"`
+	FixAvailable                  *bool                                 `json:"fixAvailable,omitempty" graphql:"fixAvailable"`
+	FixedAt                       *models.DateTime                      `json:"fixedAt,omitempty" graphql:"fixedAt"`
+	ID                            string                                `json:"id" graphql:"id"`
+	Impact                        *float64                              `json:"impact,omitempty" graphql:"impact"`
+	ImpactAssessment              *models.VulnerabilityImpactAssessment `json:"impactAssessment,omitempty" graphql:"impactAssessment"`
+	Impacts                       []string                              `json:"impacts,omitempty" graphql:"impacts"`
+	IntegrationRunID              *string                               `json:"integrationRunID,omitempty" graphql:"integrationRunID"`
+	InternalNotes                 *string                               `json:"internalNotes,omitempty" graphql:"internalNotes"`
+	InternalOwner                 *string                               `json:"internalOwner,omitempty" graphql:"internalOwner"`
+	InternalOwnerGroupID          *string                               `json:"internalOwnerGroupID,omitempty" graphql:"internalOwnerGroupID"`
+	InternalOwnerIdentityHolderID *string                               `json:"internalOwnerIdentityHolderID,omitempty" graphql:"internalOwnerIdentityHolderID"`
+	InternalOwnerUserID           *string                               `json:"internalOwnerUserID,omitempty" graphql:"internalOwnerUserID"`
+	InternetReachable             *bool                                 `json:"internetReachable,omitempty" graphql:"internetReachable"`
+	LikelyExploitable             *bool                                 `json:"likelyExploitable,omitempty" graphql:"likelyExploitable"`
+	ManagedBy                     *string                               `json:"managedBy,omitempty" graphql:"managedBy"`
+	ManifestPath                  *string                               `json:"manifestPath,omitempty" graphql:"manifestPath"`
+	Metadata                      map[string]any                        `json:"metadata,omitempty" graphql:"metadata"`
+	Open                          *bool                                 `json:"open,omitempty" graphql:"open"`
+	OwnerID                       *string                               `json:"ownerID,omitempty" graphql:"ownerID"`
+	PackageEcosystem              *string                               `json:"packageEcosystem,omitempty" graphql:"packageEcosystem"`
+	PackageName                   *string                               `json:"packageName,omitempty" graphql:"packageName"`
+	Priority                      *string                               `json:"priority,omitempty" graphql:"priority"`
+	Production                    *bool                                 `json:"production,omitempty" graphql:"production"`
+	Public                        *bool                                 `json:"public,omitempty" graphql:"public"`
+	PublishedAt                   *models.DateTime                      `json:"publishedAt,omitempty" graphql:"publishedAt"`
+	RawPayload                    map[string]any                        `json:"rawPayload,omitempty" graphql:"rawPayload"`
+	References                    []string                              `json:"references,omitempty" graphql:"references"`
+	RemediationSLA                *int64                                `json:"remediationSLA,omitempty" graphql:"remediationSLA"`
+	ReviewedBy                    *string                               `json:"reviewedBy,omitempty" graphql:"reviewedBy"`
+	ReviewedByGroupID             *string                               `json:"reviewedByGroupID,omitempty" graphql:"reviewedByGroupID"`
+	ReviewedByIdentityHolderID    *string                               `json:"reviewedByIdentityHolderID,omitempty" graphql:"reviewedByIdentityHolderID"`
+	ReviewedByUserID              *string                               `json:"reviewedByUserID,omitempty" graphql:"reviewedByUserID"`
+	ScopeID                       *string                               `json:"scopeID,omitempty" graphql:"scopeID"`
+	ScopeName                     *string                               `json:"scopeName,omitempty" graphql:"scopeName"`
+	Score                         *float64                              `json:"score,omitempty" graphql:"score"`
+	SecurityLevel                 *enums.SecurityLevel                  `json:"securityLevel,omitempty" graphql:"securityLevel"`
+	Severity                      *string                               `json:"severity,omitempty" graphql:"severity"`
+	Source                        *string                               `json:"source,omitempty" graphql:"source"`
+	SourceDefinitionID            *string                               `json:"sourceDefinitionID,omitempty" graphql:"sourceDefinitionID"`
+	SourceDefinitionVersion       *string                               `json:"sourceDefinitionVersion,omitempty" graphql:"sourceDefinitionVersion"`
+	SourceInstanceID              *string                               `json:"sourceInstanceID,omitempty" graphql:"sourceInstanceID"`
+	SourceKey                     *string                               `json:"sourceKey,omitempty" graphql:"sourceKey"`
+	SourceUpdatedAt               *models.DateTime                      `json:"sourceUpdatedAt,omitempty" graphql:"sourceUpdatedAt"`
+	Summary                       *string                               `json:"summary,omitempty" graphql:"summary"`
+	SystemInternalID              *string                               `json:"systemInternalID,omitempty" graphql:"systemInternalID"`
+	SystemOwned                   *bool                                 `json:"systemOwned,omitempty" graphql:"systemOwned"`
+	Tags                          []string                              `json:"tags,omitempty" graphql:"tags"`
+	UpdatedAt                     *time.Time                            `json:"updatedAt,omitempty" graphql:"updatedAt"`
+	UpdatedBy                     *string                               `json:"updatedBy,omitempty" graphql:"updatedBy"`
+	UpdatedByImpersonator         *string                               `json:"updatedByImpersonator,omitempty" graphql:"updatedByImpersonator"`
+	Validated                     *bool                                 `json:"validated,omitempty" graphql:"validated"`
+	Vector                        *string                               `json:"vector,omitempty" graphql:"vector"`
+	VulnerabilityStatusID         *string                               `json:"vulnerabilityStatusID,omitempty" graphql:"vulnerabilityStatusID"`
+	VulnerabilityStatusName       *string                               `json:"vulnerabilityStatusName,omitempty" graphql:"vulnerabilityStatusName"`
+	VulnerableVersionRange        *string                               `json:"vulnerableVersionRange,omitempty" graphql:"vulnerableVersionRange"`
+	WorkflowEligibleMarker        *bool                                 `json:"workflowEligibleMarker,omitempty" graphql:"workflowEligibleMarker"`
 }
 
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetAcceptanceRationale() *string {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.AcceptanceRationale
+}
 func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetAssignedTo() *string {
 	if t == nil {
 		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
@@ -166328,6 +169309,18 @@ func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetDisplayName()
 	}
 	return t.DisplayName
 }
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetDisposition() *enums.VulnerabilityDisposition {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.Disposition
+}
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetDueAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.DueAt
+}
 func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetEnvironmentID() *string {
 	if t == nil {
 		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
@@ -166339,6 +169332,12 @@ func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetEnvironmentNa
 		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
 	}
 	return t.EnvironmentName
+}
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetEvaluatedAt() *models.DateTime {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.EvaluatedAt
 }
 func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetExploitability() *float64 {
 	if t == nil {
@@ -166394,6 +169393,12 @@ func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetImpact() *flo
 	}
 	return t.Impact
 }
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetImpactAssessment() *models.VulnerabilityImpactAssessment {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.ImpactAssessment
+}
 func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetImpacts() []string {
 	if t == nil {
 		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
@@ -166435,6 +169440,18 @@ func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetInternalOwner
 		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
 	}
 	return t.InternalOwnerUserID
+}
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetInternetReachable() *bool {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.InternetReachable
+}
+func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetLikelyExploitable() *bool {
+	if t == nil {
+		t = &UpdateVulnerability_UpdateVulnerability_Vulnerability{}
+	}
+	return t.LikelyExploitable
 }
 func (t *UpdateVulnerability_UpdateVulnerability_Vulnerability) GetManagedBy() *string {
 	if t == nil {
@@ -180641,6 +183658,39 @@ func (t *RevokeAccessGrant) GetRevokeAccessGrant() *RevokeAccessGrant_RevokeAcce
 	return &t.RevokeAccessGrant
 }
 
+type ApproveAccessGrantDocuments struct {
+	ApproveAccessGrantDocuments ApproveAccessGrantDocuments_ApproveAccessGrantDocuments `json:"approveAccessGrantDocuments" graphql:"approveAccessGrantDocuments"`
+}
+
+func (t *ApproveAccessGrantDocuments) GetApproveAccessGrantDocuments() *ApproveAccessGrantDocuments_ApproveAccessGrantDocuments {
+	if t == nil {
+		t = &ApproveAccessGrantDocuments{}
+	}
+	return &t.ApproveAccessGrantDocuments
+}
+
+type DeclineAccessGrantDocuments struct {
+	DeclineAccessGrantDocuments DeclineAccessGrantDocuments_DeclineAccessGrantDocuments `json:"declineAccessGrantDocuments" graphql:"declineAccessGrantDocuments"`
+}
+
+func (t *DeclineAccessGrantDocuments) GetDeclineAccessGrantDocuments() *DeclineAccessGrantDocuments_DeclineAccessGrantDocuments {
+	if t == nil {
+		t = &DeclineAccessGrantDocuments{}
+	}
+	return &t.DeclineAccessGrantDocuments
+}
+
+type ConfirmAccessRequest struct {
+	ConfirmAccessRequest ConfirmAccessRequest_ConfirmAccessRequest `json:"confirmAccessRequest" graphql:"confirmAccessRequest"`
+}
+
+func (t *ConfirmAccessRequest) GetConfirmAccessRequest() *ConfirmAccessRequest_ConfirmAccessRequest {
+	if t == nil {
+		t = &ConfirmAccessRequest{}
+	}
+	return &t.ConfirmAccessRequest
+}
+
 type CreateActionPlan struct {
 	CreateActionPlan CreateActionPlan_CreateActionPlan `json:"createActionPlan" graphql:"createActionPlan"`
 }
@@ -182872,6 +185922,127 @@ func (t *UpdateEmailTemplate) GetUpdateEmailTemplate() *UpdateEmailTemplate_Upda
 		t = &UpdateEmailTemplate{}
 	}
 	return &t.UpdateEmailTemplate
+}
+
+type CreateBulkCSVEnrichment struct {
+	CreateBulkCSVEnrichment CreateBulkCSVEnrichment_CreateBulkCSVEnrichment `json:"createBulkCSVEnrichment" graphql:"createBulkCSVEnrichment"`
+}
+
+func (t *CreateBulkCSVEnrichment) GetCreateBulkCSVEnrichment() *CreateBulkCSVEnrichment_CreateBulkCSVEnrichment {
+	if t == nil {
+		t = &CreateBulkCSVEnrichment{}
+	}
+	return &t.CreateBulkCSVEnrichment
+}
+
+type CreateBulkEnrichment struct {
+	CreateBulkEnrichment CreateBulkEnrichment_CreateBulkEnrichment `json:"createBulkEnrichment" graphql:"createBulkEnrichment"`
+}
+
+func (t *CreateBulkEnrichment) GetCreateBulkEnrichment() *CreateBulkEnrichment_CreateBulkEnrichment {
+	if t == nil {
+		t = &CreateBulkEnrichment{}
+	}
+	return &t.CreateBulkEnrichment
+}
+
+type CreateEnrichment struct {
+	CreateEnrichment CreateEnrichment_CreateEnrichment `json:"createEnrichment" graphql:"createEnrichment"`
+}
+
+func (t *CreateEnrichment) GetCreateEnrichment() *CreateEnrichment_CreateEnrichment {
+	if t == nil {
+		t = &CreateEnrichment{}
+	}
+	return &t.CreateEnrichment
+}
+
+type DeleteBulkEnrichment struct {
+	DeleteBulkEnrichment DeleteBulkEnrichment_DeleteBulkEnrichment `json:"deleteBulkEnrichment" graphql:"deleteBulkEnrichment"`
+}
+
+func (t *DeleteBulkEnrichment) GetDeleteBulkEnrichment() *DeleteBulkEnrichment_DeleteBulkEnrichment {
+	if t == nil {
+		t = &DeleteBulkEnrichment{}
+	}
+	return &t.DeleteBulkEnrichment
+}
+
+type DeleteEnrichment struct {
+	DeleteEnrichment DeleteEnrichment_DeleteEnrichment `json:"deleteEnrichment" graphql:"deleteEnrichment"`
+}
+
+func (t *DeleteEnrichment) GetDeleteEnrichment() *DeleteEnrichment_DeleteEnrichment {
+	if t == nil {
+		t = &DeleteEnrichment{}
+	}
+	return &t.DeleteEnrichment
+}
+
+type GetAllEnrichments struct {
+	Enrichments GetAllEnrichments_Enrichments `json:"enrichments" graphql:"enrichments"`
+}
+
+func (t *GetAllEnrichments) GetEnrichments() *GetAllEnrichments_Enrichments {
+	if t == nil {
+		t = &GetAllEnrichments{}
+	}
+	return &t.Enrichments
+}
+
+type GetEnrichmentByID struct {
+	Enrichment GetEnrichmentByID_Enrichment `json:"enrichment" graphql:"enrichment"`
+}
+
+func (t *GetEnrichmentByID) GetEnrichment() *GetEnrichmentByID_Enrichment {
+	if t == nil {
+		t = &GetEnrichmentByID{}
+	}
+	return &t.Enrichment
+}
+
+type GetEnrichments struct {
+	Enrichments GetEnrichments_Enrichments `json:"enrichments" graphql:"enrichments"`
+}
+
+func (t *GetEnrichments) GetEnrichments() *GetEnrichments_Enrichments {
+	if t == nil {
+		t = &GetEnrichments{}
+	}
+	return &t.Enrichments
+}
+
+type UpdateBulkCSVEnrichment struct {
+	UpdateBulkCSVEnrichment UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment `json:"updateBulkCSVEnrichment" graphql:"updateBulkCSVEnrichment"`
+}
+
+func (t *UpdateBulkCSVEnrichment) GetUpdateBulkCSVEnrichment() *UpdateBulkCSVEnrichment_UpdateBulkCSVEnrichment {
+	if t == nil {
+		t = &UpdateBulkCSVEnrichment{}
+	}
+	return &t.UpdateBulkCSVEnrichment
+}
+
+type UpdateBulkEnrichment struct {
+	UpdateBulkEnrichment UpdateBulkEnrichment_UpdateBulkEnrichment `json:"updateBulkEnrichment" graphql:"updateBulkEnrichment"`
+}
+
+func (t *UpdateBulkEnrichment) GetUpdateBulkEnrichment() *UpdateBulkEnrichment_UpdateBulkEnrichment {
+	if t == nil {
+		t = &UpdateBulkEnrichment{}
+	}
+	return &t.UpdateBulkEnrichment
+}
+
+type UpdateEnrichment struct {
+	UpdateEnrichment UpdateEnrichment_UpdateEnrichment `json:"updateEnrichment" graphql:"updateEnrichment"`
+}
+
+func (t *UpdateEnrichment) GetUpdateEnrichment() *UpdateEnrichment_UpdateEnrichment {
+	if t == nil {
+		t = &UpdateEnrichment{}
+	}
+	return &t.UpdateEnrichment
 }
 
 type CreateBulkCSVEntity struct {
@@ -189374,6 +192545,7 @@ func (t *GetWorkflowObjectRefs) GetWorkflowObjectRefs() *GetWorkflowObjectRefs_W
 const CreateAccessGrantDocument = `mutation CreateAccessGrant ($input: CreateAccessGrantInput!) {
 	createAccessGrant(input: $input) {
 		accessGrant {
+			agency
 			agreementSignedAt
 			approvalMethod
 			companyName
@@ -189391,6 +192563,7 @@ const CreateAccessGrantDocument = `mutation CreateAccessGrant ($input: CreateAcc
 			revokedByUserID
 			scope
 			status
+			subAgency
 			trustCenterID
 			updatedAt
 			updatedBy
@@ -189443,6 +192616,7 @@ func (c *Client) DeleteAccessGrant(ctx context.Context, deleteAccessGrantID stri
 
 const GetAccessGrantByIDDocument = `query GetAccessGrantByID ($accessGrantId: ID!) {
 	accessGrant(id: $accessGrantId) {
+		agency
 		agreementSignedAt
 		approvalMethod
 		companyName
@@ -189460,6 +192634,7 @@ const GetAccessGrantByIDDocument = `query GetAccessGrantByID ($accessGrantId: ID
 		revokedByUserID
 		scope
 		status
+		subAgency
 		trustCenterID
 		updatedAt
 		updatedBy
@@ -189496,6 +192671,7 @@ const GetAccessGrantsDocument = `query GetAccessGrants ($first: Int, $last: Int,
 		}
 		edges {
 			node {
+				agency
 				agreementSignedAt
 				approvalMethod
 				companyName
@@ -189513,6 +192689,7 @@ const GetAccessGrantsDocument = `query GetAccessGrants ($first: Int, $last: Int,
 				revokedByUserID
 				scope
 				status
+				subAgency
 				trustCenterID
 				updatedAt
 				updatedBy
@@ -189556,6 +192733,7 @@ const GetAllAccessGrantsDocument = `query GetAllAccessGrants ($first: Int, $last
 		}
 		edges {
 			node {
+				agency
 				agreementSignedAt
 				approvalMethod
 				companyName
@@ -189573,6 +192751,7 @@ const GetAllAccessGrantsDocument = `query GetAllAccessGrants ($first: Int, $last
 				revokedByUserID
 				scope
 				status
+				subAgency
 				trustCenterID
 				updatedAt
 				updatedBy
@@ -189607,6 +192786,7 @@ func (c *Client) GetAllAccessGrants(ctx context.Context, first *int64, last *int
 const UpdateAccessGrantDocument = `mutation UpdateAccessGrant ($updateAccessGrantId: ID!, $input: UpdateAccessGrantInput!) {
 	updateAccessGrant(id: $updateAccessGrantId, input: $input) {
 		accessGrant {
+			agency
 			agreementSignedAt
 			approvalMethod
 			companyName
@@ -189624,6 +192804,7 @@ const UpdateAccessGrantDocument = `mutation UpdateAccessGrant ($updateAccessGran
 			revokedByUserID
 			scope
 			status
+			subAgency
 			trustCenterID
 			updatedAt
 			updatedBy
@@ -189701,6 +192882,90 @@ func (c *Client) RevokeAccessGrant(ctx context.Context, revokeAccessGrantID stri
 
 	var res RevokeAccessGrant
 	if err := c.Client.Post(ctx, "RevokeAccessGrant", RevokeAccessGrantDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const ApproveAccessGrantDocumentsDocument = `mutation ApproveAccessGrantDocuments ($approveAccessGrantDocumentsId: ID!, $trustCenterDocIDs: [ID!]!) {
+	approveAccessGrantDocuments(id: $approveAccessGrantDocumentsId, trustCenterDocIDs: $trustCenterDocIDs) {
+		accessGrant {
+			id
+			status
+			approvalMethod
+			grantedAt
+			grantedByUserID
+			agreementSignedAt
+		}
+	}
+}
+`
+
+func (c *Client) ApproveAccessGrantDocuments(ctx context.Context, approveAccessGrantDocumentsID string, trustCenterDocIDs []string, interceptors ...clientv2.RequestInterceptor) (*ApproveAccessGrantDocuments, error) {
+	vars := map[string]any{
+		"approveAccessGrantDocumentsId": approveAccessGrantDocumentsID,
+		"trustCenterDocIDs":             trustCenterDocIDs,
+	}
+
+	var res ApproveAccessGrantDocuments
+	if err := c.Client.Post(ctx, "ApproveAccessGrantDocuments", ApproveAccessGrantDocumentsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const DeclineAccessGrantDocumentsDocument = `mutation DeclineAccessGrantDocuments ($declineAccessGrantDocumentsId: ID!, $trustCenterDocIDs: [ID!]!) {
+	declineAccessGrantDocuments(id: $declineAccessGrantDocumentsId, trustCenterDocIDs: $trustCenterDocIDs) {
+		accessGrant {
+			id
+			status
+		}
+	}
+}
+`
+
+func (c *Client) DeclineAccessGrantDocuments(ctx context.Context, declineAccessGrantDocumentsID string, trustCenterDocIDs []string, interceptors ...clientv2.RequestInterceptor) (*DeclineAccessGrantDocuments, error) {
+	vars := map[string]any{
+		"declineAccessGrantDocumentsId": declineAccessGrantDocumentsID,
+		"trustCenterDocIDs":             trustCenterDocIDs,
+	}
+
+	var res DeclineAccessGrantDocuments
+	if err := c.Client.Post(ctx, "DeclineAccessGrantDocuments", DeclineAccessGrantDocumentsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const ConfirmAccessRequestDocument = `mutation ConfirmAccessRequest {
+	confirmAccessRequest {
+		signatureRequired
+		awaitingApproval
+		accessGranted
+	}
+}
+`
+
+func (c *Client) ConfirmAccessRequest(ctx context.Context, interceptors ...clientv2.RequestInterceptor) (*ConfirmAccessRequest, error) {
+	vars := map[string]any{}
+
+	var res ConfirmAccessRequest
+	if err := c.Client.Post(ctx, "ConfirmAccessRequest", ConfirmAccessRequestDocument, &res, vars, interceptors...); err != nil {
 		if c.Client.ParseDataWhenErrors {
 			return &res, err
 		}
@@ -194680,12 +197945,15 @@ func (c *Client) UpdateContact(ctx context.Context, updateContactID string, inpu
 const CreateBulkCSVControlDocument = `mutation CreateBulkCSVControl ($input: Upload!) {
 	createBulkCSVControl(input: $input) {
 		controls {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -194720,6 +197988,9 @@ const CreateBulkCSVControlDocument = `mutation CreateBulkCSVControl ($input: Upl
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -194766,12 +198037,15 @@ func (c *Client) CreateBulkCSVControl(ctx context.Context, input graphql.Upload,
 const CreateBulkControlDocument = `mutation CreateBulkControl ($input: [CreateControlInput!]) {
 	createBulkControl(input: $input) {
 		controls {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -194806,6 +198080,9 @@ const CreateBulkControlDocument = `mutation CreateBulkControl ($input: [CreateCo
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -194852,12 +198129,15 @@ func (c *Client) CreateBulkControl(ctx context.Context, input []*CreateControlIn
 const CreateControlDocument = `mutation CreateControl ($input: CreateControlInput!) {
 	createControl(input: $input) {
 		control {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -194892,6 +198172,9 @@ const CreateControlDocument = `mutation CreateControl ($input: CreateControlInpu
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -195147,12 +198430,15 @@ func (c *Client) GetAllControls(ctx context.Context, interceptors ...clientv2.Re
 
 const GetControlByIDDocument = `query GetControlByID ($controlId: ID!) {
 	control(id: $controlId) {
+		affectedParties
 		aliases
+		applicableClasses
 		assessmentMethods
 		assessmentObjectives
 		auditorReferenceID
 		category
 		categoryID
+		classRequirements
 		controlKindID
 		controlKindName
 		controlOriginID
@@ -195187,6 +198473,9 @@ const GetControlByIDDocument = `query GetControlByID ($controlId: ID!) {
 		referenceFrameworkRevision
 		referenceID
 		references
+		requiredClasses
+		requirementDetails
+		requirementLevel
 		responsiblePartyID
 		scopeID
 		scopeName
@@ -195306,12 +198595,15 @@ const GetControlsDocument = `query GetControls ($first: Int, $last: Int, $after:
 		}
 		edges {
 			node {
+				affectedParties
 				aliases
+				applicableClasses
 				assessmentMethods
 				assessmentObjectives
 				auditorReferenceID
 				category
 				categoryID
+				classRequirements
 				controlKindID
 				controlKindName
 				controlOriginID
@@ -195346,6 +198638,9 @@ const GetControlsDocument = `query GetControls ($first: Int, $last: Int, $after:
 				referenceFrameworkRevision
 				referenceID
 				references
+				requiredClasses
+				requirementDetails
+				requirementLevel
 				responsiblePartyID
 				scopeID
 				scopeName
@@ -195528,12 +198823,15 @@ func (c *Client) GetTrustCenterControls(ctx context.Context, interceptors ...cli
 const UpdateBulkControlDocument = `mutation UpdateBulkControl ($ids: [ID!]!, $input: UpdateControlInput!) {
 	updateBulkControl(ids: $ids, input: $input) {
 		controls {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -195568,6 +198866,9 @@ const UpdateBulkControlDocument = `mutation UpdateBulkControl ($ids: [ID!]!, $in
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -195660,12 +198961,15 @@ func (c *Client) UpdateBulkControl(ctx context.Context, ids []string, input Upda
 const UpdateControlDocument = `mutation UpdateControl ($updateControlId: ID!, $input: UpdateControlInput!) {
 	updateControl(id: $updateControlId, input: $input) {
 		control {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlKindID
 			controlKindName
 			controlOriginID
@@ -195700,6 +199004,9 @@ const UpdateControlDocument = `mutation UpdateControl ($updateControlId: ID!, $i
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			scopeID
 			scopeName
@@ -196190,6 +199497,7 @@ const CreateBulkCSVControlImplementationDocument = `mutation CreateBulkCSVContro
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -196266,6 +199574,7 @@ const CreateBulkControlImplementationDocument = `mutation CreateBulkControlImple
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -196342,6 +199651,7 @@ const CreateControlImplementationDocument = `mutation CreateControlImplementatio
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -196502,6 +199812,7 @@ const GetControlImplementationByIDDocument = `query GetControlImplementationByID
 		sourceDefinitionVersion
 		sourceInstanceID
 		sourceKey
+		statementType
 		status
 		systemInternalID
 		systemOwned
@@ -196640,6 +199951,7 @@ const UpdateControlImplementationDocument = `mutation UpdateControlImplementatio
 			sourceDefinitionVersion
 			sourceInstanceID
 			sourceKey
+			statementType
 			status
 			systemInternalID
 			systemOwned
@@ -200992,6 +204304,497 @@ func (c *Client) UpdateEmailTemplate(ctx context.Context, updateEmailTemplateID 
 	return &res, nil
 }
 
+const CreateBulkCSVEnrichmentDocument = `mutation CreateBulkCSVEnrichment ($input: Upload!) {
+	createBulkCSVEnrichment(input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+`
+
+func (c *Client) CreateBulkCSVEnrichment(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*CreateBulkCSVEnrichment, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res CreateBulkCSVEnrichment
+	if err := c.Client.Post(ctx, "CreateBulkCSVEnrichment", CreateBulkCSVEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const CreateBulkEnrichmentDocument = `mutation CreateBulkEnrichment ($input: [CreateEnrichmentInput!]) {
+	createBulkEnrichment(input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+`
+
+func (c *Client) CreateBulkEnrichment(ctx context.Context, input []*CreateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*CreateBulkEnrichment, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res CreateBulkEnrichment
+	if err := c.Client.Post(ctx, "CreateBulkEnrichment", CreateBulkEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const CreateEnrichmentDocument = `mutation CreateEnrichment ($input: CreateEnrichmentInput!) {
+	createEnrichment(input: $input) {
+		enrichment {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+`
+
+func (c *Client) CreateEnrichment(ctx context.Context, input CreateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*CreateEnrichment, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res CreateEnrichment
+	if err := c.Client.Post(ctx, "CreateEnrichment", CreateEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const DeleteBulkEnrichmentDocument = `mutation DeleteBulkEnrichment ($ids: [ID!]!) {
+	deleteBulkEnrichment(ids: $ids) {
+		deletedIDs
+	}
+}
+`
+
+func (c *Client) DeleteBulkEnrichment(ctx context.Context, ids []string, interceptors ...clientv2.RequestInterceptor) (*DeleteBulkEnrichment, error) {
+	vars := map[string]any{
+		"ids": ids,
+	}
+
+	var res DeleteBulkEnrichment
+	if err := c.Client.Post(ctx, "DeleteBulkEnrichment", DeleteBulkEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const DeleteEnrichmentDocument = `mutation DeleteEnrichment ($deleteEnrichmentId: ID!) {
+	deleteEnrichment(id: $deleteEnrichmentId) {
+		deletedID
+	}
+}
+`
+
+func (c *Client) DeleteEnrichment(ctx context.Context, deleteEnrichmentID string, interceptors ...clientv2.RequestInterceptor) (*DeleteEnrichment, error) {
+	vars := map[string]any{
+		"deleteEnrichmentId": deleteEnrichmentID,
+	}
+
+	var res DeleteEnrichment
+	if err := c.Client.Post(ctx, "DeleteEnrichment", DeleteEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetAllEnrichmentsDocument = `query GetAllEnrichments ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [EnrichmentOrder!]) {
+	enrichments(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				company
+				compliance
+				contacts
+				contract
+				createdAt
+				createdBy
+				dependencies
+				documents
+				entityID
+				id
+				links
+				observedAt
+				ownerID
+				products
+				security
+				source
+				sourceURL
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetAllEnrichments(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*EnrichmentOrder, interceptors ...clientv2.RequestInterceptor) (*GetAllEnrichments, error) {
+	vars := map[string]any{
+		"first":   first,
+		"last":    last,
+		"after":   after,
+		"before":  before,
+		"orderBy": orderBy,
+	}
+
+	var res GetAllEnrichments
+	if err := c.Client.Post(ctx, "GetAllEnrichments", GetAllEnrichmentsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetEnrichmentByIDDocument = `query GetEnrichmentByID ($enrichmentId: ID!) {
+	enrichment(id: $enrichmentId) {
+		company
+		compliance
+		contacts
+		contract
+		createdAt
+		createdBy
+		dependencies
+		documents
+		entityID
+		id
+		links
+		observedAt
+		ownerID
+		products
+		security
+		source
+		sourceURL
+		tags
+		updatedAt
+		updatedBy
+		updatedByImpersonator
+	}
+}
+`
+
+func (c *Client) GetEnrichmentByID(ctx context.Context, enrichmentID string, interceptors ...clientv2.RequestInterceptor) (*GetEnrichmentByID, error) {
+	vars := map[string]any{
+		"enrichmentId": enrichmentID,
+	}
+
+	var res GetEnrichmentByID
+	if err := c.Client.Post(ctx, "GetEnrichmentByID", GetEnrichmentByIDDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const GetEnrichmentsDocument = `query GetEnrichments ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [EnrichmentOrder!], $where: EnrichmentWhereInput) {
+	enrichments(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy, where: $where) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				company
+				compliance
+				contacts
+				contract
+				createdAt
+				createdBy
+				dependencies
+				documents
+				entityID
+				id
+				links
+				observedAt
+				ownerID
+				products
+				security
+				source
+				sourceURL
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+`
+
+func (c *Client) GetEnrichments(ctx context.Context, first *int64, last *int64, after *string, before *string, orderBy []*EnrichmentOrder, where *EnrichmentWhereInput, interceptors ...clientv2.RequestInterceptor) (*GetEnrichments, error) {
+	vars := map[string]any{
+		"first":   first,
+		"last":    last,
+		"after":   after,
+		"before":  before,
+		"orderBy": orderBy,
+		"where":   where,
+	}
+
+	var res GetEnrichments
+	if err := c.Client.Post(ctx, "GetEnrichments", GetEnrichmentsDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const UpdateBulkCSVEnrichmentDocument = `mutation UpdateBulkCSVEnrichment ($input: Upload!) {
+	updateBulkCSVEnrichment(input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+		updatedIDs
+	}
+}
+`
+
+func (c *Client) UpdateBulkCSVEnrichment(ctx context.Context, input graphql.Upload, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkCSVEnrichment, error) {
+	vars := map[string]any{
+		"input": input,
+	}
+
+	var res UpdateBulkCSVEnrichment
+	if err := c.Client.Post(ctx, "UpdateBulkCSVEnrichment", UpdateBulkCSVEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const UpdateBulkEnrichmentDocument = `mutation UpdateBulkEnrichment ($ids: [ID!]!, $input: UpdateEnrichmentInput!) {
+	updateBulkEnrichment(ids: $ids, input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+		updatedIDs
+	}
+}
+`
+
+func (c *Client) UpdateBulkEnrichment(ctx context.Context, ids []string, input UpdateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*UpdateBulkEnrichment, error) {
+	vars := map[string]any{
+		"ids":   ids,
+		"input": input,
+	}
+
+	var res UpdateBulkEnrichment
+	if err := c.Client.Post(ctx, "UpdateBulkEnrichment", UpdateBulkEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
+const UpdateEnrichmentDocument = `mutation UpdateEnrichment ($updateEnrichmentId: ID!, $input: UpdateEnrichmentInput!) {
+	updateEnrichment(id: $updateEnrichmentId, input: $input) {
+		enrichment {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+`
+
+func (c *Client) UpdateEnrichment(ctx context.Context, updateEnrichmentID string, input UpdateEnrichmentInput, interceptors ...clientv2.RequestInterceptor) (*UpdateEnrichment, error) {
+	vars := map[string]any{
+		"updateEnrichmentId": updateEnrichmentID,
+		"input":              input,
+	}
+
+	var res UpdateEnrichment
+	if err := c.Client.Post(ctx, "UpdateEnrichment", UpdateEnrichmentDocument, &res, vars, interceptors...); err != nil {
+		if c.Client.ParseDataWhenErrors {
+			return &res, err
+		}
+
+		return nil, err
+	}
+
+	return &res, nil
+}
+
 const CreateBulkCSVEntityDocument = `mutation CreateBulkCSVEntity ($input: Upload!, $entityTypeName: String) {
 	createBulkCSVEntity(input: $input, entityTypeName: $entityTypeName) {
 		entities {
@@ -202205,6 +206008,7 @@ const CreateBulkCSVEvidenceDocument = `mutation CreateBulkCSVEvidence ($input: U
 		evidences {
 			auditorReferenceID
 			collectionProcedure
+			contentText
 			createdAt
 			createdBy
 			creationDate
@@ -202212,6 +206016,7 @@ const CreateBulkCSVEvidenceDocument = `mutation CreateBulkCSVEvidence ($input: U
 			displayID
 			environmentID
 			environmentName
+			evidenceType
 			externalID
 			externalUUID
 			id
@@ -202495,6 +206300,7 @@ const GetEvidenceByIDDocument = `query GetEvidenceByID ($evidenceId: ID!) {
 	evidence(id: $evidenceId) {
 		auditorReferenceID
 		collectionProcedure
+		contentText
 		createdAt
 		createdBy
 		creationDate
@@ -202502,6 +206308,7 @@ const GetEvidenceByIDDocument = `query GetEvidenceByID ($evidenceId: ID!) {
 		displayID
 		environmentID
 		environmentName
+		evidenceType
 		externalID
 		externalUUID
 		id
@@ -202718,6 +206525,7 @@ const UpdateBulkEvidenceDocument = `mutation UpdateBulkEvidence ($ids: [ID!]!, $
 		evidences {
 			auditorReferenceID
 			collectionProcedure
+			contentText
 			createdAt
 			createdBy
 			creationDate
@@ -202725,6 +206533,7 @@ const UpdateBulkEvidenceDocument = `mutation UpdateBulkEvidence ($ids: [ID!]!, $
 			displayID
 			environmentID
 			environmentName
+			evidenceType
 			externalID
 			externalUUID
 			id
@@ -221088,6 +224897,7 @@ const GetStandardByIDDocument = `query GetStandardByID ($standardId: ID!) {
 	standard(id: $standardId) {
 		createdAt
 		createdBy
+		definitions
 		description
 		domains
 		framework
@@ -221297,12 +225107,15 @@ func (c *Client) UpdateStandard(ctx context.Context, updateStandardID string, in
 const CreateBulkCSVSubcontrolDocument = `mutation CreateBulkCSVSubcontrol ($input: Upload!) {
 	createBulkCSVSubcontrol(input: $input) {
 		subcontrols {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -221333,6 +225146,9 @@ const CreateBulkCSVSubcontrolDocument = `mutation CreateBulkCSVSubcontrol ($inpu
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -221385,12 +225201,15 @@ func (c *Client) CreateBulkCSVSubcontrol(ctx context.Context, input graphql.Uplo
 const CreateBulkSubcontrolDocument = `mutation CreateBulkSubcontrol ($input: [CreateSubcontrolInput!]) {
 	createBulkSubcontrol(input: $input) {
 		subcontrols {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -221421,6 +225240,9 @@ const CreateBulkSubcontrolDocument = `mutation CreateBulkSubcontrol ($input: [Cr
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -221473,12 +225295,15 @@ func (c *Client) CreateBulkSubcontrol(ctx context.Context, input []*CreateSubcon
 const CreateSubcontrolDocument = `mutation CreateSubcontrol ($input: CreateSubcontrolInput!) {
 	createSubcontrol(input: $input) {
 		subcontrol {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -221509,6 +225334,9 @@ const CreateSubcontrolDocument = `mutation CreateSubcontrol ($input: CreateSubco
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -221648,12 +225476,15 @@ func (c *Client) GetAllSubcontrols(ctx context.Context, interceptors ...clientv2
 
 const GetSubcontrolByIDDocument = `query GetSubcontrolByID ($subcontrolId: ID!) {
 	subcontrol(id: $subcontrolId) {
+		affectedParties
 		aliases
+		applicableClasses
 		assessmentMethods
 		assessmentObjectives
 		auditorReferenceID
 		category
 		categoryID
+		classRequirements
 		controlID
 		controlOriginID
 		controlOriginName
@@ -221684,6 +225515,9 @@ const GetSubcontrolByIDDocument = `query GetSubcontrolByID ($subcontrolId: ID!) 
 		referenceFrameworkRevision
 		referenceID
 		references
+		requiredClasses
+		requirementDetails
+		requirementLevel
 		responsiblePartyID
 		source
 		sourceDefinitionID
@@ -221807,12 +225641,15 @@ func (c *Client) GetSubcontrols(ctx context.Context, where *SubcontrolWhereInput
 const UpdateSubcontrolDocument = `mutation UpdateSubcontrol ($updateSubcontrolId: ID!, $input: UpdateSubcontrolInput!) {
 	updateSubcontrol(id: $updateSubcontrolId, input: $input) {
 		subcontrol {
+			affectedParties
 			aliases
+			applicableClasses
 			assessmentMethods
 			assessmentObjectives
 			auditorReferenceID
 			category
 			categoryID
+			classRequirements
 			controlID
 			controlOriginID
 			controlOriginName
@@ -221843,6 +225680,9 @@ const UpdateSubcontrolDocument = `mutation UpdateSubcontrol ($updateSubcontrolId
 			referenceFrameworkRevision
 			referenceID
 			references
+			requiredClasses
+			requirementDetails
+			requirementLevel
 			responsiblePartyID
 			source
 			sourceDefinitionID
@@ -222359,6 +226199,7 @@ const CreateBulkCSVSubscriberDocument = `mutation CreateBulkCSVSubscriber ($inpu
 			ownerID
 			phoneNumber
 			sendAttempts
+			subscriptionTypes
 			tags
 			trustCenterID
 			unsubscribed
@@ -222402,6 +226243,7 @@ const CreateBulkSubscriberDocument = `mutation CreateBulkSubscriber ($input: [Cr
 			ownerID
 			phoneNumber
 			sendAttempts
+			subscriptionTypes
 			tags
 			trustCenterID
 			unsubscribed
@@ -222445,6 +226287,7 @@ const CreateSubscriberDocument = `mutation CreateSubscriber ($input: CreateSubsc
 			ownerID
 			phoneNumber
 			sendAttempts
+			subscriptionTypes
 			tags
 			trustCenterID
 			unsubscribed
@@ -222521,6 +226364,7 @@ const GetAllSubscribersDocument = `query GetAllSubscribers ($first: Int, $last: 
 				ownerID
 				phoneNumber
 				sendAttempts
+				subscriptionTypes
 				tags
 				trustCenterID
 				unsubscribed
@@ -222607,6 +226451,7 @@ const GetSubscribersDocument = `query GetSubscribers ($first: Int, $last: Int, $
 				ownerID
 				phoneNumber
 				sendAttempts
+				subscriptionTypes
 				tags
 				trustCenterID
 				unsubscribed
@@ -222696,6 +226541,7 @@ const CreateBulkCSVSystemDetailDocument = `mutation CreateBulkCSVSystemDetail ($
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -222745,6 +226591,7 @@ const CreateBulkSystemDetailDocument = `mutation CreateBulkSystemDetail ($input:
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -222794,6 +226641,7 @@ const CreateSystemDetailDocument = `mutation CreateSystemDetail ($input: CreateS
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -222901,6 +226749,7 @@ const GetAllSystemDetailsDocument = `query GetAllSystemDetails ($first: Int, $la
 				managedBy
 				oscalMetadataJSON
 				ownerID
+				portsAndProtocols
 				revisionHistory
 				sensitivityLevel
 				sourceDefinitionID
@@ -222954,6 +226803,7 @@ const GetSystemDetailByIDDocument = `query GetSystemDetailByID ($systemDetailId:
 		managedBy
 		oscalMetadataJSON
 		ownerID
+		portsAndProtocols
 		revisionHistory
 		sensitivityLevel
 		sourceDefinitionID
@@ -223010,6 +226860,7 @@ const GetSystemDetailsDocument = `query GetSystemDetails ($first: Int, $last: In
 				managedBy
 				oscalMetadataJSON
 				ownerID
+				portsAndProtocols
 				revisionHistory
 				sensitivityLevel
 				sourceDefinitionID
@@ -223065,6 +226916,7 @@ const UpdateBulkCSVSystemDetailDocument = `mutation UpdateBulkCSVSystemDetail ($
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -223117,6 +226969,7 @@ const UpdateBulkSystemDetailDocument = `mutation UpdateBulkSystemDetail ($ids: [
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -223170,6 +227023,7 @@ const UpdateSystemDetailDocument = `mutation UpdateSystemDetail ($updateSystemDe
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -225502,6 +229356,7 @@ const CreateBulkCSVTrustCenterComplianceDocument = `mutation CreateBulkCSVTrustC
 		trustCenterCompliances {
 			createdAt
 			createdBy
+			dateAttained
 			id
 			standardID
 			tags
@@ -225547,6 +229402,7 @@ const CreateBulkTrustCenterComplianceDocument = `mutation CreateBulkTrustCenterC
 		trustCenterCompliances {
 			createdAt
 			createdBy
+			dateAttained
 			id
 			standardID
 			tags
@@ -225592,6 +229448,7 @@ const CreateTrustCenterComplianceDocument = `mutation CreateTrustCenterComplianc
 		trustCenterCompliance {
 			createdAt
 			createdBy
+			dateAttained
 			id
 			standardID
 			tags
@@ -225741,6 +229598,7 @@ const GetTrustCenterComplianceByIDDocument = `query GetTrustCenterComplianceByID
 	trustCenterCompliance(id: $trustCenterComplianceId) {
 		createdAt
 		createdBy
+		dateAttained
 		id
 		standardID
 		tags
@@ -225838,6 +229696,7 @@ const UpdateTrustCenterComplianceDocument = `mutation UpdateTrustCenterComplianc
 		trustCenterCompliance {
 			createdAt
 			createdBy
+			dateAttained
 			id
 			standardID
 			tags
@@ -226021,6 +229880,7 @@ const GetTrustCenterDocByIDDocument = `query GetTrustCenterDocByID ($trustCenter
 		createdBy
 		fileID
 		id
+		lastUpdated
 		originalFileID
 		standardID
 		tags
@@ -227755,18 +231615,26 @@ const GetTrustCenterSettingByIDDocument = `query GetTrustCenterSettingByID ($tru
 		accessApprovalRules
 		accessApproverGroupID
 		allowSubscribers
+		apiAccessEnabled
 		autoApprovalRules
 		backgroundColor
+		businessCategory
+		certificationClass
+		certificationPath
+		certificationType
 		companyDescription
 		companyDomain
 		companyName
+		contacts
 		createdAt
 		createdBy
+		deploymentModel
 		disableDefaultDomain
 		enableAutoApproval
 		environment
 		faviconLocalFileID
 		faviconRemoteURL
+		fedrampChecksEnabled
 		font
 		foregroundColor
 		heroImageLocalFileID
@@ -227778,11 +231646,18 @@ const GetTrustCenterSettingByIDDocument = `query GetTrustCenterSettingByID ($tru
 		noindexDefaultDomain
 		notifySubscribersOnSubprocessorChange
 		overview
+		overviewRichTextEnabled
 		primaryColor
+		productURL
+		programmaticAccessURL
 		removeBranding
 		secondaryBackgroundColor
 		secondaryForegroundColor
+		secureConfigurationURL
 		securityContact
+		serviceModel
+		serviceOverview
+		services
 		statusPageURL
 		subprocessorsNotifiedAt
 		themeMode
@@ -230173,6 +234048,7 @@ func (c *Client) UpdateVendorScoringConfig(ctx context.Context, updateVendorScor
 const CreateBulkCSVVulnerabilityDocument = `mutation CreateBulkCSVVulnerability ($input: Upload!) {
 	createBulkCSVVulnerability(input: $input) {
 		vulnerabilities {
+			acceptanceRationale
 			assignedTo
 			assignedToGroupID
 			assignedToIdentityHolderID
@@ -230192,8 +234068,11 @@ const CreateBulkCSVVulnerabilityDocument = `mutation CreateBulkCSVVulnerability 
 			dismissedReason
 			displayID
 			displayName
+			disposition
+			dueAt
 			environmentID
 			environmentName
+			evaluatedAt
 			exploitability
 			externalID
 			externalOwnerID
@@ -230203,6 +234082,7 @@ const CreateBulkCSVVulnerabilityDocument = `mutation CreateBulkCSVVulnerability 
 			fixedAt
 			id
 			impact
+			impactAssessment
 			impacts
 			integrationRunID
 			internalNotes
@@ -230210,6 +234090,8 @@ const CreateBulkCSVVulnerabilityDocument = `mutation CreateBulkCSVVulnerability 
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
 			internalOwnerUserID
+			internetReachable
+			likelyExploitable
 			managedBy
 			manifestPath
 			metadata
@@ -230277,6 +234159,7 @@ func (c *Client) CreateBulkCSVVulnerability(ctx context.Context, input graphql.U
 const CreateBulkVulnerabilityDocument = `mutation CreateBulkVulnerability ($input: [CreateVulnerabilityInput!]) {
 	createBulkVulnerability(input: $input) {
 		vulnerabilities {
+			acceptanceRationale
 			assignedTo
 			assignedToGroupID
 			assignedToIdentityHolderID
@@ -230296,8 +234179,11 @@ const CreateBulkVulnerabilityDocument = `mutation CreateBulkVulnerability ($inpu
 			dismissedReason
 			displayID
 			displayName
+			disposition
+			dueAt
 			environmentID
 			environmentName
+			evaluatedAt
 			exploitability
 			externalID
 			externalOwnerID
@@ -230307,6 +234193,7 @@ const CreateBulkVulnerabilityDocument = `mutation CreateBulkVulnerability ($inpu
 			fixedAt
 			id
 			impact
+			impactAssessment
 			impacts
 			integrationRunID
 			internalNotes
@@ -230314,6 +234201,8 @@ const CreateBulkVulnerabilityDocument = `mutation CreateBulkVulnerability ($inpu
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
 			internalOwnerUserID
+			internetReachable
+			likelyExploitable
 			managedBy
 			manifestPath
 			metadata
@@ -230381,6 +234270,7 @@ func (c *Client) CreateBulkVulnerability(ctx context.Context, input []*CreateVul
 const CreateVulnerabilityDocument = `mutation CreateVulnerability ($input: CreateVulnerabilityInput!) {
 	createVulnerability(input: $input) {
 		vulnerability {
+			acceptanceRationale
 			assignedTo
 			assignedToGroupID
 			assignedToIdentityHolderID
@@ -230400,8 +234290,11 @@ const CreateVulnerabilityDocument = `mutation CreateVulnerability ($input: Creat
 			dismissedReason
 			displayID
 			displayName
+			disposition
+			dueAt
 			environmentID
 			environmentName
+			evaluatedAt
 			exploitability
 			externalID
 			externalOwnerID
@@ -230411,6 +234304,7 @@ const CreateVulnerabilityDocument = `mutation CreateVulnerability ($input: Creat
 			fixedAt
 			id
 			impact
+			impactAssessment
 			impacts
 			integrationRunID
 			internalNotes
@@ -230418,6 +234312,8 @@ const CreateVulnerabilityDocument = `mutation CreateVulnerability ($input: Creat
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
 			internalOwnerUserID
+			internetReachable
+			likelyExploitable
 			managedBy
 			manifestPath
 			metadata
@@ -230610,6 +234506,7 @@ const GetVulnerabilitiesDocument = `query GetVulnerabilities ($first: Int, $last
 		}
 		edges {
 			node {
+				acceptanceRationale
 				assignedTo
 				assignedToGroupID
 				assignedToIdentityHolderID
@@ -230629,8 +234526,11 @@ const GetVulnerabilitiesDocument = `query GetVulnerabilities ($first: Int, $last
 				dismissedReason
 				displayID
 				displayName
+				disposition
+				dueAt
 				environmentID
 				environmentName
+				evaluatedAt
 				exploitability
 				externalID
 				externalOwnerID
@@ -230640,6 +234540,7 @@ const GetVulnerabilitiesDocument = `query GetVulnerabilities ($first: Int, $last
 				fixedAt
 				id
 				impact
+				impactAssessment
 				impacts
 				integrationRunID
 				internalNotes
@@ -230647,6 +234548,8 @@ const GetVulnerabilitiesDocument = `query GetVulnerabilities ($first: Int, $last
 				internalOwnerGroupID
 				internalOwnerIdentityHolderID
 				internalOwnerUserID
+				internetReachable
+				likelyExploitable
 				managedBy
 				manifestPath
 				metadata
@@ -230719,6 +234622,7 @@ func (c *Client) GetVulnerabilities(ctx context.Context, first *int64, last *int
 
 const GetVulnerabilityByIDDocument = `query GetVulnerabilityByID ($vulnerabilityId: ID!) {
 	vulnerability(id: $vulnerabilityId) {
+		acceptanceRationale
 		assignedTo
 		assignedToGroupID
 		assignedToIdentityHolderID
@@ -230738,8 +234642,11 @@ const GetVulnerabilityByIDDocument = `query GetVulnerabilityByID ($vulnerability
 		dismissedReason
 		displayID
 		displayName
+		disposition
+		dueAt
 		environmentID
 		environmentName
+		evaluatedAt
 		exploitability
 		externalID
 		externalOwnerID
@@ -230749,6 +234656,7 @@ const GetVulnerabilityByIDDocument = `query GetVulnerabilityByID ($vulnerability
 		fixedAt
 		id
 		impact
+		impactAssessment
 		impacts
 		integrationRunID
 		internalNotes
@@ -230756,6 +234664,8 @@ const GetVulnerabilityByIDDocument = `query GetVulnerabilityByID ($vulnerability
 		internalOwnerGroupID
 		internalOwnerIdentityHolderID
 		internalOwnerUserID
+		internetReachable
+		likelyExploitable
 		managedBy
 		manifestPath
 		metadata
@@ -230822,6 +234732,7 @@ func (c *Client) GetVulnerabilityByID(ctx context.Context, vulnerabilityID strin
 const UpdateBulkCSVVulnerabilityDocument = `mutation UpdateBulkCSVVulnerability ($input: Upload!) {
 	updateBulkCSVVulnerability(input: $input) {
 		vulnerabilities {
+			acceptanceRationale
 			assignedTo
 			assignedToGroupID
 			assignedToIdentityHolderID
@@ -230841,8 +234752,11 @@ const UpdateBulkCSVVulnerabilityDocument = `mutation UpdateBulkCSVVulnerability 
 			dismissedReason
 			displayID
 			displayName
+			disposition
+			dueAt
 			environmentID
 			environmentName
+			evaluatedAt
 			exploitability
 			externalID
 			externalOwnerID
@@ -230852,6 +234766,7 @@ const UpdateBulkCSVVulnerabilityDocument = `mutation UpdateBulkCSVVulnerability 
 			fixedAt
 			id
 			impact
+			impactAssessment
 			impacts
 			integrationRunID
 			internalNotes
@@ -230859,6 +234774,8 @@ const UpdateBulkCSVVulnerabilityDocument = `mutation UpdateBulkCSVVulnerability 
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
 			internalOwnerUserID
+			internetReachable
+			likelyExploitable
 			managedBy
 			manifestPath
 			metadata
@@ -230929,6 +234846,7 @@ func (c *Client) UpdateBulkCSVVulnerability(ctx context.Context, input graphql.U
 const UpdateBulkVulnerabilityDocument = `mutation UpdateBulkVulnerability ($ids: [ID!]!, $input: UpdateVulnerabilityInput!) {
 	updateBulkVulnerability(ids: $ids, input: $input) {
 		vulnerabilities {
+			acceptanceRationale
 			assignedTo
 			assignedToGroupID
 			assignedToIdentityHolderID
@@ -230948,8 +234866,11 @@ const UpdateBulkVulnerabilityDocument = `mutation UpdateBulkVulnerability ($ids:
 			dismissedReason
 			displayID
 			displayName
+			disposition
+			dueAt
 			environmentID
 			environmentName
+			evaluatedAt
 			exploitability
 			externalID
 			externalOwnerID
@@ -230959,6 +234880,7 @@ const UpdateBulkVulnerabilityDocument = `mutation UpdateBulkVulnerability ($ids:
 			fixedAt
 			id
 			impact
+			impactAssessment
 			impacts
 			integrationRunID
 			internalNotes
@@ -230966,6 +234888,8 @@ const UpdateBulkVulnerabilityDocument = `mutation UpdateBulkVulnerability ($ids:
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
 			internalOwnerUserID
+			internetReachable
+			likelyExploitable
 			managedBy
 			manifestPath
 			metadata
@@ -231037,6 +234961,7 @@ func (c *Client) UpdateBulkVulnerability(ctx context.Context, ids []string, inpu
 const UpdateVulnerabilityDocument = `mutation UpdateVulnerability ($updateVulnerabilityId: ID!, $input: UpdateVulnerabilityInput!) {
 	updateVulnerability(id: $updateVulnerabilityId, input: $input) {
 		vulnerability {
+			acceptanceRationale
 			assignedTo
 			assignedToGroupID
 			assignedToIdentityHolderID
@@ -231056,8 +234981,11 @@ const UpdateVulnerabilityDocument = `mutation UpdateVulnerability ($updateVulner
 			dismissedReason
 			displayID
 			displayName
+			disposition
+			dueAt
 			environmentID
 			environmentName
+			evaluatedAt
 			exploitability
 			externalID
 			externalOwnerID
@@ -231067,6 +234995,7 @@ const UpdateVulnerabilityDocument = `mutation UpdateVulnerability ($updateVulner
 			fixedAt
 			id
 			impact
+			impactAssessment
 			impacts
 			integrationRunID
 			internalNotes
@@ -231074,6 +235003,8 @@ const UpdateVulnerabilityDocument = `mutation UpdateVulnerability ($updateVulner
 			internalOwnerGroupID
 			internalOwnerIdentityHolderID
 			internalOwnerUserID
+			internetReachable
+			likelyExploitable
 			managedBy
 			manifestPath
 			metadata
@@ -234772,6 +238703,9 @@ var DocumentOperationNames = map[string]string{
 	UpdateAccessGrantDocument:                           "UpdateAccessGrant",
 	ApproveAccessGrantDocument:                          "ApproveAccessGrant",
 	RevokeAccessGrantDocument:                           "RevokeAccessGrant",
+	ApproveAccessGrantDocumentsDocument:                 "ApproveAccessGrantDocuments",
+	DeclineAccessGrantDocumentsDocument:                 "DeclineAccessGrantDocuments",
+	ConfirmAccessRequestDocument:                        "ConfirmAccessRequest",
 	CreateActionPlanDocument:                            "CreateActionPlan",
 	CreateBulkActionPlanDocument:                        "CreateBulkActionPlan",
 	CreateBulkCSVActionPlanDocument:                     "CreateBulkCSVActionPlan",
@@ -234975,6 +238909,17 @@ var DocumentOperationNames = map[string]string{
 	PreviewEmailTemplateDocument:                        "PreviewEmailTemplate",
 	UpdateBulkEmailTemplateDocument:                     "UpdateBulkEmailTemplate",
 	UpdateEmailTemplateDocument:                         "UpdateEmailTemplate",
+	CreateBulkCSVEnrichmentDocument:                     "CreateBulkCSVEnrichment",
+	CreateBulkEnrichmentDocument:                        "CreateBulkEnrichment",
+	CreateEnrichmentDocument:                            "CreateEnrichment",
+	DeleteBulkEnrichmentDocument:                        "DeleteBulkEnrichment",
+	DeleteEnrichmentDocument:                            "DeleteEnrichment",
+	GetAllEnrichmentsDocument:                           "GetAllEnrichments",
+	GetEnrichmentByIDDocument:                           "GetEnrichmentByID",
+	GetEnrichmentsDocument:                              "GetEnrichments",
+	UpdateBulkCSVEnrichmentDocument:                     "UpdateBulkCSVEnrichment",
+	UpdateBulkEnrichmentDocument:                        "UpdateBulkEnrichment",
+	UpdateEnrichmentDocument:                            "UpdateEnrichment",
 	CreateBulkCSVEntityDocument:                         "CreateBulkCSVEntity",
 	CreateBulkEntityDocument:                            "CreateBulkEntity",
 	CreateEntityDocument:                                "CreateEntity",

@@ -4,6 +4,7 @@ package features
 import "github.com/theopenlane/core/common/models"
 
 var FeatureOfType = map[string][]models.OrgModule{
+	"AccessEvent":                 {models.CatalogAnyModule},
 	"AccessGrant":                 {models.CatalogAnyModule},
 	"AccessGrantDocument":         {models.CatalogAnyModule},
 	"ActionPlan":                  {models.CatalogComplianceModule, models.CatalogPolicyManagementAddon, models.CatalogRiskManagementAddon, models.CatalogEntityManagementModule},
@@ -25,6 +26,7 @@ var FeatureOfType = map[string][]models.OrgModule{
 	"DocumentData":                {models.CatalogComplianceModule},
 	"EmailTemplate":               {models.CatalogAnyModule},
 	"EmailVerificationToken":      {models.CatalogBaseModule},
+	"Enrichment":                  {models.CatalogEntityManagementModule, models.CatalogAnyModule},
 	"Entity":                      {models.CatalogEntityManagementModule, models.CatalogComplianceModule, models.CatalogRegistryModule},
 	"EntityType":                  {models.CatalogAnyModule},
 	"Event":                       {models.CatalogBaseModule},

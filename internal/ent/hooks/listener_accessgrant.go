@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/entityops"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	emaildef "github.com/theopenlane/core/v2/internal/integrations/definitions/email"
 	intruntime "github.com/theopenlane/core/v2/internal/integrations/runtime"
 	"github.com/theopenlane/core/v2/pkg/gala"
@@ -18,8 +19,12 @@ import (
 
 func init() { registerListeners(AccessGrantListeners) }
 
-// accessGrantLinkKeyPrefix scopes the access link cooldown to one grant
-const accessGrantLinkKeyPrefix = "accessgrant:link:"
+const (
+	// accessGrantLinkKeyPrefix scopes the access link cooldown to one grant
+	accessGrantLinkKeyPrefix = "accessgrant:link:"
+	// accessGrantApprovalKeyPrefix scopes the approver notification cooldown to one grant
+	accessGrantApprovalKeyPrefix = "accessgrant:approval:"
+)
 
 // accessGrantSource marks access grant mutations whose grantee is notified by the flow that made them
 type accessGrantSource struct {
@@ -78,7 +83,29 @@ func handleAccessGrantActivated(inv entityops.Invocation, payload entityops.Muta
 		return err
 	}
 
+	released, err := accessGrantDocumentsReleased(inv.Context, inv.Client, grant.ID)
+	if err != nil || !released {
+		return err
+	}
+
 	return SendAccessGrantLink(inv.Context, &grant)
+}
+
+// accessGrantDocumentsReleased reports whether no document of the grant waits for an approval or a signature
+func accessGrantDocumentsReleased(ctx context.Context, client *generated.Client, grantID string) (bool, error) {
+	waiting, err := client.AccessGrantDocument.Query().
+		Where(
+			accessgrantdocument.AccessGrantID(grantID),
+			accessgrantdocument.StatusEQ(enums.AccessGrantStatusPending),
+		).
+		Exist(auth.WithInternalReadContext(ctx))
+	if err != nil {
+		logx.FromContext(ctx).Error().Err(err).Msg("failed to check access grant for documents waiting to be released")
+
+		return false, err
+	}
+
+	return !waiting, nil
 }
 
 // SendAccessGrantLink emails the grantee a link carrying a credential for the grant, at most once per cooldown

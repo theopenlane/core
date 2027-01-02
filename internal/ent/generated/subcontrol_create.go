@@ -546,6 +546,58 @@ func (_c *SubcontrolCreate) SetEvidenceRequests(v []models.EvidenceRequests) *Su
 	return _c
 }
 
+// SetRequirementLevel sets the "requirement_level" field.
+func (_c *SubcontrolCreate) SetRequirementLevel(v enums.RequirementLevel) *SubcontrolCreate {
+	_c.mutation.SetRequirementLevel(v)
+	return _c
+}
+
+// SetNillableRequirementLevel sets the "requirement_level" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableRequirementLevel(v *enums.RequirementLevel) *SubcontrolCreate {
+	if v != nil {
+		_c.SetRequirementLevel(*v)
+	}
+	return _c
+}
+
+// SetAffectedParties sets the "affected_parties" field.
+func (_c *SubcontrolCreate) SetAffectedParties(v []string) *SubcontrolCreate {
+	_c.mutation.SetAffectedParties(v)
+	return _c
+}
+
+// SetApplicableClasses sets the "applicable_classes" field.
+func (_c *SubcontrolCreate) SetApplicableClasses(v []string) *SubcontrolCreate {
+	_c.mutation.SetApplicableClasses(v)
+	return _c
+}
+
+// SetRequiredClasses sets the "required_classes" field.
+func (_c *SubcontrolCreate) SetRequiredClasses(v []string) *SubcontrolCreate {
+	_c.mutation.SetRequiredClasses(v)
+	return _c
+}
+
+// SetClassRequirements sets the "class_requirements" field.
+func (_c *SubcontrolCreate) SetClassRequirements(v []models.ControlClassRequirement) *SubcontrolCreate {
+	_c.mutation.SetClassRequirements(v)
+	return _c
+}
+
+// SetRequirementDetails sets the "requirement_details" field.
+func (_c *SubcontrolCreate) SetRequirementDetails(v models.ControlRequirementDetails) *SubcontrolCreate {
+	_c.mutation.SetRequirementDetails(v)
+	return _c
+}
+
+// SetNillableRequirementDetails sets the "requirement_details" field if the given value is not nil.
+func (_c *SubcontrolCreate) SetNillableRequirementDetails(v *models.ControlRequirementDetails) *SubcontrolCreate {
+	if v != nil {
+		_c.SetRequirementDetails(*v)
+	}
+	return _c
+}
+
 // SetControlOwnerID sets the "control_owner_id" field.
 func (_c *SubcontrolCreate) SetControlOwnerID(v string) *SubcontrolCreate {
 	_c.mutation.SetControlOwnerID(v)
@@ -1221,6 +1273,11 @@ func (_c *SubcontrolCreate) check() error {
 			return &ValidationError{Name: "reference_framework_revision", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.reference_framework_revision": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.RequirementLevel(); ok {
+		if err := subcontrol.RequirementLevelValidator(v); err != nil {
+			return &ValidationError{Name: "requirement_level", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.requirement_level": %w`, err)}
+		}
+	}
 	if v, ok := _c.mutation.OwnerID(); ok {
 		if err := subcontrol.OwnerIDValidator(v); err != nil {
 			return &ValidationError{Name: "owner_id", err: fmt.Errorf(`generated: validator failed for field "Subcontrol.owner_id": %w`, err)}
@@ -1447,6 +1504,30 @@ func (_c *SubcontrolCreate) createSpec() (*Subcontrol, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.EvidenceRequests(); ok {
 		_spec.SetField(subcontrol.FieldEvidenceRequests, field.TypeJSON, value)
 		_node.EvidenceRequests = value
+	}
+	if value, ok := _c.mutation.RequirementLevel(); ok {
+		_spec.SetField(subcontrol.FieldRequirementLevel, field.TypeEnum, value)
+		_node.RequirementLevel = &value
+	}
+	if value, ok := _c.mutation.AffectedParties(); ok {
+		_spec.SetField(subcontrol.FieldAffectedParties, field.TypeJSON, value)
+		_node.AffectedParties = value
+	}
+	if value, ok := _c.mutation.ApplicableClasses(); ok {
+		_spec.SetField(subcontrol.FieldApplicableClasses, field.TypeJSON, value)
+		_node.ApplicableClasses = value
+	}
+	if value, ok := _c.mutation.RequiredClasses(); ok {
+		_spec.SetField(subcontrol.FieldRequiredClasses, field.TypeJSON, value)
+		_node.RequiredClasses = value
+	}
+	if value, ok := _c.mutation.ClassRequirements(); ok {
+		_spec.SetField(subcontrol.FieldClassRequirements, field.TypeJSON, value)
+		_node.ClassRequirements = value
+	}
+	if value, ok := _c.mutation.RequirementDetails(); ok {
+		_spec.SetField(subcontrol.FieldRequirementDetails, field.TypeJSON, value)
+		_node.RequirementDetails = value
 	}
 	if value, ok := _c.mutation.SystemOwned(); ok {
 		_spec.SetField(subcontrol.FieldSystemOwned, field.TypeBool, value)

@@ -9,6 +9,9 @@ import (
 // APIToken is the predicate function for apitoken builders.
 type APIToken func(*sql.Selector)
 
+// AccessEvent is the predicate function for accessevent builders.
+type AccessEvent func(*sql.Selector)
+
 // AccessGrant is the predicate function for accessgrant builders.
 type AccessGrant func(*sql.Selector)
 
@@ -80,6 +83,9 @@ type EmailTemplate func(*sql.Selector)
 
 // EmailVerificationToken is the predicate function for emailverificationtoken builders.
 type EmailVerificationToken func(*sql.Selector)
+
+// Enrichment is the predicate function for enrichment builders.
+type Enrichment func(*sql.Selector)
 
 // Entity is the predicate function for entity builders.
 type Entity func(*sql.Selector)

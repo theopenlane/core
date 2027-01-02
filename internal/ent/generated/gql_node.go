@@ -9,6 +9,7 @@ import (
 	"entgo.io/contrib/entgql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/hashicorp/go-multierror"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrantdocument"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
@@ -33,6 +34,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -120,6 +122,11 @@ var apitokenImplementors = []string{"APIToken", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*APIToken) IsNode() {}
+
+var accesseventImplementors = []string{"AccessEvent", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*AccessEvent) IsNode() {}
 
 var accessgrantImplementors = []string{"AccessGrant", "Node"}
 
@@ -235,6 +242,11 @@ var emailtemplateImplementors = []string{"EmailTemplate", "Node"}
 
 // IsNode implements the Node interface check for GQLGen.
 func (*EmailTemplate) IsNode() {}
+
+var enrichmentImplementors = []string{"Enrichment", "Node"}
+
+// IsNode implements the Node interface check for GQLGen.
+func (*Enrichment) IsNode() {}
 
 var entityImplementors = []string{"Entity", "Node"}
 
@@ -683,6 +695,15 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			}
 		}
 		return query.Only(ctx)
+	case accessevent.Table:
+		query := c.AccessEvent.Query().
+			Where(accessevent.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, accesseventImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
 	case accessgrant.Table:
 		query := c.AccessGrant.Query().
 			Where(accessgrant.ID(id))
@@ -886,6 +907,15 @@ func (c *Client) noder(ctx context.Context, table string, id string) (Noder, err
 			Where(emailtemplate.ID(id))
 		if fc := graphql.GetFieldContext(ctx); fc != nil {
 			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, emailtemplateImplementors...); err != nil {
+				return nil, err
+			}
+		}
+		return query.Only(ctx)
+	case enrichment.Table:
+		query := c.Enrichment.Query().
+			Where(enrichment.ID(id))
+		if fc := graphql.GetFieldContext(ctx); fc != nil {
+			if err := query.collectField(ctx, true, graphql.GetOperationContext(ctx), fc.Field, nil, enrichmentImplementors...); err != nil {
 				return nil, err
 			}
 		}
@@ -1663,6 +1693,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 				*noder = node
 			}
 		}
+	case accessevent.Table:
+		query := c.AccessEvent.Query().
+			Where(accessevent.IDIn(ids...))
+		query, err := query.CollectFields(ctx, accesseventImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
 	case accessgrant.Table:
 		query := c.AccessGrant.Query().
 			Where(accessgrant.IDIn(ids...))
@@ -2019,6 +2065,22 @@ func (c *Client) noders(ctx context.Context, table string, ids []string) ([]Node
 		query := c.EmailTemplate.Query().
 			Where(emailtemplate.IDIn(ids...))
 		query, err := query.CollectFields(ctx, emailtemplateImplementors...)
+		if err != nil {
+			return nil, err
+		}
+		nodes, err := query.All(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, node := range nodes {
+			for _, noder := range idmap[node.ID] {
+				*noder = node
+			}
+		}
+	case enrichment.Table:
+		query := c.Enrichment.Query().
+			Where(enrichment.IDIn(ids...))
+		query, err := query.CollectFields(ctx, enrichmentImplementors...)
 		if err != nil {
 			return nil, err
 		}

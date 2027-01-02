@@ -13,6 +13,7 @@ mutation CreateBulkCSVSystemDetail ($input: Upload!) {
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -43,6 +44,7 @@ mutation CreateBulkSystemDetail ($input: [CreateSystemDetailInput!]) {
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -73,6 +75,7 @@ mutation CreateSystemDetail ($input: CreateSystemDetailInput!) {
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -123,6 +126,7 @@ query GetAllSystemDetails ($first: Int, $last: Int, $after: Cursor, $before: Cur
 				managedBy
 				oscalMetadataJSON
 				ownerID
+				portsAndProtocols
 				revisionHistory
 				sensitivityLevel
 				sourceDefinitionID
@@ -153,6 +157,7 @@ query GetSystemDetailByID ($systemDetailId: ID!) {
 		managedBy
 		oscalMetadataJSON
 		ownerID
+		portsAndProtocols
 		revisionHistory
 		sensitivityLevel
 		sourceDefinitionID
@@ -190,6 +195,7 @@ query GetSystemDetails ($first: Int, $last: Int, $after: Cursor, $before: Cursor
 				managedBy
 				oscalMetadataJSON
 				ownerID
+				portsAndProtocols
 				revisionHistory
 				sensitivityLevel
 				sourceDefinitionID
@@ -221,6 +227,7 @@ mutation UpdateBulkCSVSystemDetail ($input: Upload!) {
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -254,6 +261,7 @@ mutation UpdateBulkSystemDetail ($ids: [ID!]!, $input: UpdateSystemDetailInput!)
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID
@@ -287,6 +295,7 @@ mutation UpdateSystemDetail ($updateSystemDetailId: ID!, $input: UpdateSystemDet
 			managedBy
 			oscalMetadataJSON
 			ownerID
+			portsAndProtocols
 			revisionHistory
 			sensitivityLevel
 			sourceDefinitionID

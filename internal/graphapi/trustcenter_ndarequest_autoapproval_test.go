@@ -442,6 +442,7 @@ func TestNDAAutoApprovalRules(t *testing.T) {
 			assert.NilError(t, err)
 
 			input := testclient.CreateTrustCenterNDARequestInput{
+				CompanyName:   new("Test Company"),
 				TrustCenterID: &tcOrg.TrustCenter.ID,
 				FirstName:     gofakeit.FirstName(),
 				LastName:      gofakeit.LastName(),
@@ -461,6 +462,11 @@ func TestNDAAutoApprovalRules(t *testing.T) {
 
 			assert.Equal(t, *req.Status, initialStatus)
 			assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+			if initialStatus == enums.TrustCenterNDARequestStatusRequested {
+				th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tcOrg.TrustCenter.OwnerID, tt.email)
+				assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+			}
 
 			// an anonymous create does not return the request id
 			result, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, th.NDARequestID(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tt.email))
@@ -503,6 +509,9 @@ func TestNDAAutoApproval_Update(t *testing.T) {
 	assert.NilError(t, err)
 	assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
 
+	th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tcOrg.TrustCenter.OwnerID, contact.Email)
+	assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
 	request, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, autoApprovedRequest.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID)
 	assert.NilError(t, err)
 	assert.Equal(t, *request.TrustCenterNDARequest.Status, enums.TrustCenterNDARequestStatusApproved)
@@ -516,6 +525,9 @@ func TestNDAAutoApproval_Update(t *testing.T) {
 		Email:         email,
 	})
 	assert.NilError(t, err)
+	assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+	th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tcOrg.TrustCenter.OwnerID, email)
 	assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
 
 	requestID := unmatched.CreateTrustCenterNDARequest.TrustCenterNDARequest.ID
@@ -533,6 +545,9 @@ func TestNDAAutoApproval_Update(t *testing.T) {
 		Status: new(enums.TrustCenterNDARequestStatusRequested),
 	})
 	assert.NilError(t, err)
+	assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
+
+	th.ConfirmAccessRequest(tcOrg.Owner.UserCtx, t, tcOrg.TrustCenter.ID, tcOrg.TrustCenter.OwnerID, email)
 	assert.NilError(t, suite.GalaRuntime.WaitIdle(t.Context()))
 
 	result, err := suite.Client.API.GetTrustCenterNDARequestByID(tcOrg.Owner.UserCtx, requestID)

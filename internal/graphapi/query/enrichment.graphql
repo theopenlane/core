@@ -1,0 +1,271 @@
+mutation CreateBulkCSVEnrichment ($input: Upload!) {
+	createBulkCSVEnrichment(input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+mutation CreateBulkEnrichment ($input: [CreateEnrichmentInput!]) {
+	createBulkEnrichment(input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+mutation CreateEnrichment ($input: CreateEnrichmentInput!) {
+	createEnrichment(input: $input) {
+		enrichment {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}
+mutation DeleteBulkEnrichment ($ids: [ID!]!) {
+	deleteBulkEnrichment(ids: $ids) {
+		deletedIDs
+	}
+}
+mutation DeleteEnrichment ($deleteEnrichmentId: ID!) {
+	deleteEnrichment(id: $deleteEnrichmentId) {
+		deletedID
+	}
+}
+query GetAllEnrichments ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [EnrichmentOrder!]) {
+	enrichments(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				company
+				compliance
+				contacts
+				contract
+				createdAt
+				createdBy
+				dependencies
+				documents
+				entityID
+				id
+				links
+				observedAt
+				ownerID
+				products
+				security
+				source
+				sourceURL
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+query GetEnrichmentByID ($enrichmentId: ID!) {
+	enrichment(id: $enrichmentId) {
+		company
+		compliance
+		contacts
+		contract
+		createdAt
+		createdBy
+		dependencies
+		documents
+		entityID
+		id
+		links
+		observedAt
+		ownerID
+		products
+		security
+		source
+		sourceURL
+		tags
+		updatedAt
+		updatedBy
+		updatedByImpersonator
+	}
+}
+query GetEnrichments ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [EnrichmentOrder!], $where: EnrichmentWhereInput) {
+	enrichments(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy, where: $where) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				company
+				compliance
+				contacts
+				contract
+				createdAt
+				createdBy
+				dependencies
+				documents
+				entityID
+				id
+				links
+				observedAt
+				ownerID
+				products
+				security
+				source
+				sourceURL
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+mutation UpdateBulkCSVEnrichment ($input: Upload!) {
+	updateBulkCSVEnrichment(input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+		updatedIDs
+	}
+}
+mutation UpdateBulkEnrichment ($ids: [ID!]!, $input: UpdateEnrichmentInput!) {
+	updateBulkEnrichment(ids: $ids, input: $input) {
+		enrichments {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+		updatedIDs
+	}
+}
+mutation UpdateEnrichment ($updateEnrichmentId: ID!, $input: UpdateEnrichmentInput!) {
+	updateEnrichment(id: $updateEnrichmentId, input: $input) {
+		enrichment {
+			company
+			compliance
+			contacts
+			contract
+			createdAt
+			createdBy
+			dependencies
+			documents
+			entityID
+			id
+			links
+			observedAt
+			ownerID
+			products
+			security
+			source
+			sourceURL
+			tags
+			updatedAt
+			updatedBy
+			updatedByImpersonator
+		}
+	}
+}

@@ -115,6 +115,18 @@ func (_u *NoteHistoryUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if _u.mutation.NotifySubscribersCleared() {
 		_spec.ClearField(notehistory.FieldNotifySubscribers, field.TypeBool)
 	}
+	if _u.mutation.UpdateTypeCleared() {
+		_spec.ClearField(notehistory.FieldUpdateType, field.TypeEnum)
+	}
+	if _u.mutation.DisplayDateCleared() {
+		_spec.ClearField(notehistory.FieldDisplayDate, field.TypeTime)
+	}
+	if _u.mutation.IsPublicCleared() {
+		_spec.ClearField(notehistory.FieldIsPublic, field.TypeBool)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(notehistory.FieldChangeNotice, field.TypeJSON)
+	}
 	if _u.mutation.NotifiedAtCleared() {
 		_spec.ClearField(notehistory.FieldNotifiedAt, field.TypeTime)
 	}
@@ -253,6 +265,18 @@ func (_u *NoteHistoryUpdateOne) sqlSave(ctx context.Context) (_node *NoteHistory
 	}
 	if _u.mutation.NotifySubscribersCleared() {
 		_spec.ClearField(notehistory.FieldNotifySubscribers, field.TypeBool)
+	}
+	if _u.mutation.UpdateTypeCleared() {
+		_spec.ClearField(notehistory.FieldUpdateType, field.TypeEnum)
+	}
+	if _u.mutation.DisplayDateCleared() {
+		_spec.ClearField(notehistory.FieldDisplayDate, field.TypeTime)
+	}
+	if _u.mutation.IsPublicCleared() {
+		_spec.ClearField(notehistory.FieldIsPublic, field.TypeBool)
+	}
+	if _u.mutation.ChangeNoticeCleared() {
+		_spec.ClearField(notehistory.FieldChangeNotice, field.TypeJSON)
 	}
 	if _u.mutation.NotifiedAtCleared() {
 		_spec.ClearField(notehistory.FieldNotifiedAt, field.TypeTime)

@@ -84,6 +84,7 @@ query GetTrustCenterDocByID ($trustCenterDocId: ID!) {
 		createdBy
 		fileID
 		id
+		lastUpdated
 		originalFileID
 		standardID
 		tags

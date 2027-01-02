@@ -41,6 +41,7 @@ func TestSystemEmailSubjects(t *testing.T) {
 	tcNDARequest := testDispatcher[TrustCenterNDARequestEmail](t, "TrustCenterNDARequestEmail")
 	tcNDASigned := testDispatcher[TrustCenterNDASignedEmail](t, "TrustCenterNDASignedEmail")
 	tcAuth := testDispatcher[TrustCenterAuthEmail](t, "TrustCenterAuthEmail")
+	tcAccessRecord := testDispatcher[TrustCenterAccessRecordEmail](t, "TrustCenterAccessRecordEmail")
 	questionnaireAuth := testDispatcher[QuestionnaireAuthEmail](t, "QuestionnaireAuthEmail")
 	billingChanged := testDispatcher[BillingEmailChangedEmail](t, "BillingEmailChangedEmail")
 	orgDeletion := testDispatcher[OrgDeletionNoticeEmail](t, "OrgDeletionNoticeEmail")
@@ -110,7 +111,7 @@ func TestSystemEmailSubjects(t *testing.T) {
 			subject: tcNDARequest.Subject(cfg, TrustCenterNDARequestEmail{
 				OrgName: "SecureCorp",
 			}),
-			contains: []string{"SecureCorp", "NDA"},
+			contains: []string{"SecureCorp", "Access Request"},
 		},
 		{
 			name: "tc nda signed",
@@ -125,6 +126,13 @@ func TestSystemEmailSubjects(t *testing.T) {
 				OrgName: "SecureCorp",
 			}),
 			contains: []string{"SecureCorp", "Trust Center"},
+		},
+		{
+			name: "tc access record",
+			subject: tcAccessRecord.Subject(cfg, TrustCenterAccessRecordEmail{
+				OrgName: "SecureCorp",
+			}),
+			contains: []string{"SecureCorp", "record of access"},
 		},
 		{
 			name: "questionnaire auth",
@@ -518,6 +526,45 @@ func TestOrgDeletionNoticeContent(t *testing.T) {
 	// matches the questionnaire email treatment: trust center teal button on the base theme
 	assert.Check(t, is.Equal(tcButtonColor, body.Actions[0].Button.Color))
 	assert.Check(t, is.Equal(tcButtonTextColor, body.Actions[0].Button.TextColor))
+}
+
+// TestTrustCenterAccessRecordBody verifies the access record email body
+func TestTrustCenterAccessRecordBody(t *testing.T) {
+	op := testDispatcher[TrustCenterAccessRecordEmail](t, "TrustCenterAccessRecordEmail")
+
+	body := op.Build(RuntimeEmailConfig{}, TrustCenterAccessRecordEmail{
+		OrgName:          "SecureCorp",
+		RecordURL:        "https://trust.securecorp.com/access/events?token=tok",
+		ExpiresInMinutes: 60,
+	})
+
+	assert.Check(t, is.Contains(body.Title, "SecureCorp"))
+	assert.Check(t, is.Contains(body.Intros.Paragraphs[0], "record of the access this email address had"))
+
+	assert.Assert(t, is.Len(body.Actions, 1))
+	assert.Check(t, is.Contains(body.Actions[0].Instructions, "60 minutes"))
+	assert.Check(t, is.Equal("Download Access Record", body.Actions[0].Button.Text))
+	assert.Check(t, is.Equal("https://trust.securecorp.com/access/events?token=tok", body.Actions[0].Button.Link))
+	assert.Check(t, is.Equal(tcButtonColor, body.Actions[0].Button.Color))
+	assert.Check(t, is.Equal(tcButtonTextColor, body.Actions[0].Button.TextColor))
+}
+
+// TestTrustCenterAuthBodyAPIToken verifies the API token link is only offered when one was resolved
+func TestTrustCenterAuthBodyAPIToken(t *testing.T) {
+	op := testDispatcher[TrustCenterAuthEmail](t, "TrustCenterAuthEmail")
+
+	body := op.Build(RuntimeEmailConfig{}, TrustCenterAuthEmail{OrgName: "SecureCorp", AuthURL: "https://trust.securecorp.com?token=tok"})
+	assert.Assert(t, is.Len(body.Actions, 1))
+
+	body = op.Build(RuntimeEmailConfig{}, TrustCenterAuthEmail{
+		OrgName:     "SecureCorp",
+		AuthURL:     "https://trust.securecorp.com?token=tok",
+		APITokenURL: "https://trust.securecorp.com/access/api-token?token=tok",
+	})
+	assert.Assert(t, is.Len(body.Actions, 2))
+	assert.Check(t, is.Equal("Access Trust Center", body.Actions[0].Button.Text))
+	assert.Check(t, is.Equal("Get API Token", body.Actions[1].Button.Text))
+	assert.Check(t, is.Equal("https://trust.securecorp.com/access/api-token?token=tok", body.Actions[1].Button.Link))
 }
 
 // TestAllEmailOperationsCount verifies every dispatcher surfaces exactly one registration

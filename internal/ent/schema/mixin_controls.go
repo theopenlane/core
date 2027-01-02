@@ -411,6 +411,45 @@ var controlFields = []ent.Field{
 	field.JSON("evidence_requests", []models.EvidenceRequests{}).
 		Optional().
 		Comment("list of common evidence requests for the control"),
+	field.Enum("requirement_level").
+		GoType(enums.RequirementLevel("")).
+		Optional().
+		Nillable().
+		Annotations(
+			entgql.OrderField("REQUIREMENT_LEVEL"),
+			directives.ExternalSourceDirectiveAnnotation,
+		).
+		Comment("RFC 2119 requirement level"),
+	field.Strings("affected_parties").
+		Optional().
+		Annotations(
+			directives.ExternalSourceDirectiveAnnotation,
+		).
+		Comment("parties the control applies to"),
+	field.Strings("applicable_classes").
+		Optional().
+		Annotations(
+			directives.ExternalSourceDirectiveAnnotation,
+		).
+		Comment("classes the control applies to"),
+	field.Strings("required_classes").
+		Optional().
+		Annotations(
+			directives.ExternalSourceDirectiveAnnotation,
+		).
+		Comment("classes where the control is mandatory"),
+	field.JSON("class_requirements", []models.ControlClassRequirement{}).
+		Optional().
+		Annotations(
+			directives.ExternalSourceDirectiveAnnotation,
+		).
+		Comment("per-class requirements"),
+	field.JSON("requirement_details", models.ControlRequirementDetails{}).
+		Optional().
+		Annotations(
+			directives.ExternalSourceDirectiveAnnotation,
+		).
+		Comment("structured requirement details"),
 	field.String("control_owner_id").
 		Optional().
 		Nillable().

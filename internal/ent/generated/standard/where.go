@@ -1721,6 +1721,16 @@ func VersionContainsFold(v string) predicate.Standard {
 	return predicate.Standard(sql.FieldContainsFold(FieldVersion, v))
 }
 
+// DefinitionsIsNil applies the IsNil predicate on the "definitions" field.
+func DefinitionsIsNil() predicate.Standard {
+	return predicate.Standard(sql.FieldIsNull(FieldDefinitions))
+}
+
+// DefinitionsNotNil applies the NotNil predicate on the "definitions" field.
+func DefinitionsNotNil() predicate.Standard {
+	return predicate.Standard(sql.FieldNotNull(FieldDefinitions))
+}
+
 // LogoFileIDEQ applies the EQ predicate on the "logo_file_id" field.
 func LogoFileIDEQ(v string) predicate.Standard {
 	return predicate.Standard(sql.FieldEQ(FieldLogoFileID, v))

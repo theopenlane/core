@@ -59,6 +59,11 @@ func (TrustCenterCompliance) Fields() []ent.Field {
 			NotEmpty().
 			Immutable().
 			Optional(),
+		field.Time("date_attained").
+			Comment("date the compliance with the standard was attained").
+			GoType(models.DateTime{}).
+			Optional().
+			Nillable(),
 	}
 }
 

@@ -1,0 +1,78 @@
+query GetAllEnrichmentHistories ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [EnrichmentHistoryOrder!]) {
+	enrichmentHistories(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				company
+				compliance
+				contacts
+				contract
+				createdAt
+				createdBy
+				dependencies
+				documents
+				entityID
+				historyTime
+				id
+				links
+				observedAt
+				operation
+				ownerID
+				products
+				ref
+				security
+				source
+				sourceURL
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}
+query GetEnrichmentHistories ($first: Int, $last: Int, $after: Cursor, $before: Cursor, $orderBy: [EnrichmentHistoryOrder!], $where: EnrichmentHistoryWhereInput) {
+	enrichmentHistories(first: $first, last: $last, after: $after, before: $before, orderBy: $orderBy, where: $where) {
+		totalCount
+		pageInfo {
+			startCursor
+			endCursor
+			hasPreviousPage
+			hasNextPage
+		}
+		edges {
+			node {
+				company
+				compliance
+				contacts
+				contract
+				createdAt
+				createdBy
+				dependencies
+				documents
+				entityID
+				historyTime
+				id
+				links
+				observedAt
+				operation
+				ownerID
+				products
+				ref
+				security
+				source
+				sourceURL
+				tags
+				updatedAt
+				updatedBy
+				updatedByImpersonator
+			}
+		}
+	}
+}

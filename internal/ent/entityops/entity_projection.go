@@ -9,6 +9,74 @@ import (
 	"github.com/theopenlane/core/common/models"
 )
 
+// AccessEventProjection is the flat, CEL- and jsonschema-facing view of a AccessEvent: its
+// readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
+// names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
+// the full generated.AccessEvent whose edge graph cannot be reflected
+type AccessEventProjection struct {
+	// ID is the entity identifier, exposed to expressions as "id"
+	ID                      string                  `json:"id,omitempty"`
+	AccessGrantID           string                  `json:"access_grant_id,omitempty"`
+	Action                  enums.AccessEventAction `json:"action,omitempty"`
+	CreatedAt               time.Time               `json:"created_at,omitempty"`
+	CreatedBy               string                  `json:"created_by,omitempty"`
+	EventID                 string                  `json:"event_id,omitempty"`
+	FileID                  string                  `json:"file_id,omitempty"`
+	Host                    string                  `json:"host,omitempty"`
+	IntegrationRunID        string                  `json:"integration_run_id,omitempty"`
+	IPAddress               string                  `json:"ip_address,omitempty"`
+	ManagedBy               string                  `json:"managed_by,omitempty"`
+	OccurredAt              time.Time               `json:"occurred_at,omitempty"`
+	OwnerID                 string                  `json:"owner_id,omitempty"`
+	ResourceID              string                  `json:"resource_id,omitempty"`
+	ResourcePath            string                  `json:"resource_path,omitempty"`
+	ResourceType            string                  `json:"resource_type,omitempty"`
+	SourceDefinitionID      string                  `json:"source_definition_id,omitempty"`
+	SourceDefinitionVersion string                  `json:"source_definition_version,omitempty"`
+	SourceInstanceID        string                  `json:"source_instance_id,omitempty"`
+	SourceKey               string                  `json:"source_key,omitempty"`
+	SubjectEmail            string                  `json:"subject_email,omitempty"`
+	SubjectID               string                  `json:"subject_id,omitempty"`
+	SubjectName             string                  `json:"subject_name,omitempty"`
+	TokenID                 string                  `json:"token_id,omitempty"`
+	TrustCenterID           string                  `json:"trust_center_id,omitempty"`
+	UpdatedAt               time.Time               `json:"updated_at,omitempty"`
+	UpdatedBy               string                  `json:"updated_by,omitempty"`
+	UpdatedByImpersonator   string                  `json:"updated_by_impersonator,omitempty"`
+	UserAgent               string                  `json:"user_agent,omitempty"`
+}
+
+// AccessGrantProjection is the flat, CEL- and jsonschema-facing view of a AccessGrant: its
+// readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
+// names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
+// the full generated.AccessGrant whose edge graph cannot be reflected
+type AccessGrantProjection struct {
+	// ID is the entity identifier, exposed to expressions as "id"
+	ID                    string                          `json:"id,omitempty"`
+	Agency                string                          `json:"agency,omitempty"`
+	AgreementSignedAt     time.Time                       `json:"agreement_signed_at,omitempty"`
+	ApprovalMethod        enums.AccessGrantApprovalMethod `json:"approval_method,omitempty"`
+	CompanyName           string                          `json:"company_name,omitempty"`
+	CreatedAt             time.Time                       `json:"created_at,omitempty"`
+	CreatedBy             string                          `json:"created_by,omitempty"`
+	Email                 string                          `json:"email,omitempty"`
+	EmailVerifiedAt       time.Time                       `json:"email_verified_at,omitempty"`
+	ExpiresAt             time.Time                       `json:"expires_at,omitempty"`
+	GrantedAt             time.Time                       `json:"granted_at,omitempty"`
+	GrantedByUserID       string                          `json:"granted_by_user_id,omitempty"`
+	Name                  string                          `json:"name,omitempty"`
+	OwnerID               string                          `json:"owner_id,omitempty"`
+	RevokedAt             time.Time                       `json:"revoked_at,omitempty"`
+	RevokedByUserID       string                          `json:"revoked_by_user_id,omitempty"`
+	Scope                 enums.AccessGrantScope          `json:"scope,omitempty"`
+	Status                enums.AccessGrantStatus         `json:"status,omitempty"`
+	SubAgency             string                          `json:"sub_agency,omitempty"`
+	TrustCenterID         string                          `json:"trust_center_id,omitempty"`
+	UpdatedAt             time.Time                       `json:"updated_at,omitempty"`
+	UpdatedBy             string                          `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                          `json:"updated_by_impersonator,omitempty"`
+}
+
 // ActionPlanProjection is the flat, CEL- and jsonschema-facing view of a ActionPlan: its
 // readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
 // names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
@@ -388,12 +456,15 @@ type ContactProjection struct {
 type ControlProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                         string                             `json:"id,omitempty"`
+	AffectedParties            []string                           `json:"affected_parties,omitempty"`
 	Aliases                    []string                           `json:"aliases,omitempty"`
+	ApplicableClasses          []string                           `json:"applicable_classes,omitempty"`
 	AssessmentMethods          []models.AssessmentMethod          `json:"assessment_methods,omitempty"`
 	AssessmentObjectives       []models.AssessmentObjective       `json:"assessment_objectives,omitempty"`
 	AuditorReferenceID         string                             `json:"auditor_reference_id,omitempty"`
 	Category                   string                             `json:"category,omitempty"`
 	CategoryID                 string                             `json:"category_id,omitempty"`
+	ClassRequirements          []models.ControlClassRequirement   `json:"class_requirements,omitempty"`
 	ControlKindID              string                             `json:"control_kind_id,omitempty"`
 	ControlKindName            string                             `json:"control_kind_name,omitempty"`
 	ControlOriginID            string                             `json:"control_origin_id,omitempty"`
@@ -427,6 +498,9 @@ type ControlProjection struct {
 	ReferenceFrameworkRevision string                             `json:"reference_framework_revision,omitempty"`
 	ReferenceID                string                             `json:"reference_id,omitempty"`
 	References                 []models.Reference                 `json:"references,omitempty"`
+	RequiredClasses            []string                           `json:"required_classes,omitempty"`
+	RequirementDetails         models.ControlRequirementDetails   `json:"requirement_details,omitempty"`
+	RequirementLevel           enums.RequirementLevel             `json:"requirement_level,omitempty"`
 	ResponsiblePartyID         string                             `json:"responsible_party_id,omitempty"`
 	ScopeID                    string                             `json:"scope_id,omitempty"`
 	ScopeName                  string                             `json:"scope_name,omitempty"`
@@ -456,39 +530,40 @@ type ControlProjection struct {
 // the full generated.ControlImplementation whose edge graph cannot be reflected
 type ControlImplementationProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                            string               `json:"id,omitempty"`
-	CreatedAt                     time.Time            `json:"created_at,omitempty"`
-	CreatedBy                     string               `json:"created_by,omitempty"`
-	DelegateGroupID               string               `json:"delegate_group_id,omitempty"`
-	DelegateIdentityHolderID      string               `json:"delegate_identity_holder_id,omitempty"`
-	DelegateName                  string               `json:"delegate_name,omitempty"`
-	DelegateUserID                string               `json:"delegate_user_id,omitempty"`
-	Details                       string               `json:"details,omitempty"`
-	DetailsJSON                   []interface{}        `json:"details_json,omitempty"`
-	ExternalID                    string               `json:"external_id,omitempty"`
-	ImplementationDate            time.Time            `json:"implementation_date,omitempty"`
-	IntegrationRunID              string               `json:"integration_run_id,omitempty"`
-	InternalNotes                 string               `json:"internal_notes,omitempty"`
-	InternalOwner                 string               `json:"internal_owner,omitempty"`
-	InternalOwnerGroupID          string               `json:"internal_owner_group_id,omitempty"`
-	InternalOwnerIdentityHolderID string               `json:"internal_owner_identity_holder_id,omitempty"`
-	InternalOwnerUserID           string               `json:"internal_owner_user_id,omitempty"`
-	ManagedBy                     string               `json:"managed_by,omitempty"`
-	OwnerID                       string               `json:"owner_id,omitempty"`
-	SourceDefinitionID            string               `json:"source_definition_id,omitempty"`
-	SourceDefinitionVersion       string               `json:"source_definition_version,omitempty"`
-	SourceInstanceID              string               `json:"source_instance_id,omitempty"`
-	SourceKey                     string               `json:"source_key,omitempty"`
-	Status                        enums.DocumentStatus `json:"status,omitempty"`
-	SystemInternalID              string               `json:"system_internal_id,omitempty"`
-	SystemOwned                   bool                 `json:"system_owned,omitempty"`
-	Tags                          []string             `json:"tags,omitempty"`
-	Title                         string               `json:"title,omitempty"`
-	UpdatedAt                     time.Time            `json:"updated_at,omitempty"`
-	UpdatedBy                     string               `json:"updated_by,omitempty"`
-	UpdatedByImpersonator         string               `json:"updated_by_impersonator,omitempty"`
-	VerificationDate              time.Time            `json:"verification_date,omitempty"`
-	Verified                      bool                 `json:"verified,omitempty"`
+	ID                            string                     `json:"id,omitempty"`
+	CreatedAt                     time.Time                  `json:"created_at,omitempty"`
+	CreatedBy                     string                     `json:"created_by,omitempty"`
+	DelegateGroupID               string                     `json:"delegate_group_id,omitempty"`
+	DelegateIdentityHolderID      string                     `json:"delegate_identity_holder_id,omitempty"`
+	DelegateName                  string                     `json:"delegate_name,omitempty"`
+	DelegateUserID                string                     `json:"delegate_user_id,omitempty"`
+	Details                       string                     `json:"details,omitempty"`
+	DetailsJSON                   []interface{}              `json:"details_json,omitempty"`
+	ExternalID                    string                     `json:"external_id,omitempty"`
+	ImplementationDate            time.Time                  `json:"implementation_date,omitempty"`
+	IntegrationRunID              string                     `json:"integration_run_id,omitempty"`
+	InternalNotes                 string                     `json:"internal_notes,omitempty"`
+	InternalOwner                 string                     `json:"internal_owner,omitempty"`
+	InternalOwnerGroupID          string                     `json:"internal_owner_group_id,omitempty"`
+	InternalOwnerIdentityHolderID string                     `json:"internal_owner_identity_holder_id,omitempty"`
+	InternalOwnerUserID           string                     `json:"internal_owner_user_id,omitempty"`
+	ManagedBy                     string                     `json:"managed_by,omitempty"`
+	OwnerID                       string                     `json:"owner_id,omitempty"`
+	SourceDefinitionID            string                     `json:"source_definition_id,omitempty"`
+	SourceDefinitionVersion       string                     `json:"source_definition_version,omitempty"`
+	SourceInstanceID              string                     `json:"source_instance_id,omitempty"`
+	SourceKey                     string                     `json:"source_key,omitempty"`
+	StatementType                 enums.ControlStatementType `json:"statement_type,omitempty"`
+	Status                        enums.DocumentStatus       `json:"status,omitempty"`
+	SystemInternalID              string                     `json:"system_internal_id,omitempty"`
+	SystemOwned                   bool                       `json:"system_owned,omitempty"`
+	Tags                          []string                   `json:"tags,omitempty"`
+	Title                         string                     `json:"title,omitempty"`
+	UpdatedAt                     time.Time                  `json:"updated_at,omitempty"`
+	UpdatedBy                     string                     `json:"updated_by,omitempty"`
+	UpdatedByImpersonator         string                     `json:"updated_by_impersonator,omitempty"`
+	VerificationDate              time.Time                  `json:"verification_date,omitempty"`
+	Verified                      bool                       `json:"verified,omitempty"`
 }
 
 // ControlObjectiveProjection is the flat, CEL- and jsonschema-facing view of a ControlObjective: its
@@ -776,6 +851,35 @@ type EmailTemplateProjection struct {
 	WorkflowInstanceID      string                           `json:"workflow_instance_id,omitempty"`
 }
 
+// EnrichmentProjection is the flat, CEL- and jsonschema-facing view of a Enrichment: its
+// readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
+// names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
+// the full generated.Enrichment whose edge graph cannot be reflected
+type EnrichmentProjection struct {
+	// ID is the entity identifier, exposed to expressions as "id"
+	ID                    string                        `json:"id,omitempty"`
+	Company               models.EnrichmentCompany      `json:"company,omitempty"`
+	Compliance            []models.EnrichmentCompliance `json:"compliance,omitempty"`
+	Contacts              []models.EnrichmentContact    `json:"contacts,omitempty"`
+	Contract              models.EnrichmentContract     `json:"contract,omitempty"`
+	CreatedAt             time.Time                     `json:"created_at,omitempty"`
+	CreatedBy             string                        `json:"created_by,omitempty"`
+	Dependencies          []models.EnrichmentDependency `json:"dependencies,omitempty"`
+	Documents             []models.EnrichmentDocument   `json:"documents,omitempty"`
+	EntityID              string                        `json:"entity_id,omitempty"`
+	Links                 []models.EnrichmentLink       `json:"links,omitempty"`
+	ObservedAt            models.DateTime               `json:"observed_at,omitempty"`
+	OwnerID               string                        `json:"owner_id,omitempty"`
+	Products              []models.EnrichmentProduct    `json:"products,omitempty"`
+	Security              models.EnrichmentSecurity     `json:"security,omitempty"`
+	Source                string                        `json:"source,omitempty"`
+	SourceURL             string                        `json:"source_url,omitempty"`
+	Tags                  []string                      `json:"tags,omitempty"`
+	UpdatedAt             time.Time                     `json:"updated_at,omitempty"`
+	UpdatedBy             string                        `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                        `json:"updated_by_impersonator,omitempty"`
+}
+
 // EntityProjection is the flat, CEL- and jsonschema-facing view of a Entity: its
 // readable scalar fields (id, columns, foreign-key ids) with snake_case json tags matching the field
 // names used in expressions. It deliberately omits edges so it registers as a CEL native type, unlike
@@ -912,6 +1016,7 @@ type EvidenceProjection struct {
 	ID                      string               `json:"id,omitempty"`
 	AuditorReferenceID      string               `json:"auditor_reference_id,omitempty"`
 	CollectionProcedure     string               `json:"collection_procedure,omitempty"`
+	ContentText             string               `json:"content_text,omitempty"`
 	CreatedAt               time.Time            `json:"created_at,omitempty"`
 	CreatedBy               string               `json:"created_by,omitempty"`
 	CreationDate            models.DateTime      `json:"creation_date,omitempty"`
@@ -919,6 +1024,7 @@ type EvidenceProjection struct {
 	DisplayID               string               `json:"display_id,omitempty"`
 	EnvironmentID           string               `json:"environment_id,omitempty"`
 	EnvironmentName         string               `json:"environment_name,omitempty"`
+	EvidenceType            enums.EvidenceType   `json:"evidence_type,omitempty"`
 	ExternalID              string               `json:"external_id,omitempty"`
 	ExternalUUID            string               `json:"external_uuid,omitempty"`
 	IntegrationRunID        string               `json:"integration_run_id,omitempty"`
@@ -1433,23 +1539,27 @@ type NarrativeProjection struct {
 // the full generated.Note whose edge graph cannot be reflected
 type NoteProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                    string        `json:"id,omitempty"`
-	CreatedAt             time.Time     `json:"created_at,omitempty"`
-	CreatedBy             string        `json:"created_by,omitempty"`
-	DiscussionID          string        `json:"discussion_id,omitempty"`
-	DisplayID             string        `json:"display_id,omitempty"`
-	IsEdited              bool          `json:"is_edited,omitempty"`
-	NoteRef               string        `json:"note_ref,omitempty"`
-	NotifiedAt            time.Time     `json:"notified_at,omitempty"`
-	NotifySubscribers     bool          `json:"notify_subscribers,omitempty"`
-	OwnerID               string        `json:"owner_id,omitempty"`
-	Text                  string        `json:"text,omitempty"`
-	TextJSON              []interface{} `json:"text_json,omitempty"`
-	Title                 string        `json:"title,omitempty"`
-	TrustCenterID         string        `json:"trust_center_id,omitempty"`
-	UpdatedAt             time.Time     `json:"updated_at,omitempty"`
-	UpdatedBy             string        `json:"updated_by,omitempty"`
-	UpdatedByImpersonator string        `json:"updated_by_impersonator,omitempty"`
+	ID                    string                      `json:"id,omitempty"`
+	ChangeNotice          models.ChangeNotice         `json:"change_notice,omitempty"`
+	CreatedAt             time.Time                   `json:"created_at,omitempty"`
+	CreatedBy             string                      `json:"created_by,omitempty"`
+	DiscussionID          string                      `json:"discussion_id,omitempty"`
+	DisplayDate           models.DateTime             `json:"display_date,omitempty"`
+	DisplayID             string                      `json:"display_id,omitempty"`
+	IsEdited              bool                        `json:"is_edited,omitempty"`
+	IsPublic              bool                        `json:"is_public,omitempty"`
+	NoteRef               string                      `json:"note_ref,omitempty"`
+	NotifiedAt            time.Time                   `json:"notified_at,omitempty"`
+	NotifySubscribers     bool                        `json:"notify_subscribers,omitempty"`
+	OwnerID               string                      `json:"owner_id,omitempty"`
+	Text                  string                      `json:"text,omitempty"`
+	TextJSON              []interface{}               `json:"text_json,omitempty"`
+	Title                 string                      `json:"title,omitempty"`
+	TrustCenterID         string                      `json:"trust_center_id,omitempty"`
+	UpdateType            enums.TrustCenterUpdateType `json:"update_type,omitempty"`
+	UpdatedAt             time.Time                   `json:"updated_at,omitempty"`
+	UpdatedBy             string                      `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                      `json:"updated_by_impersonator,omitempty"`
 }
 
 // NotificationTemplateProjection is the flat, CEL- and jsonschema-facing view of a NotificationTemplate: its
@@ -1969,32 +2079,33 @@ type ScanProjection struct {
 // the full generated.Standard whose edge graph cannot be reflected
 type StandardProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                    string               `json:"id,omitempty"`
-	CreatedAt             time.Time            `json:"created_at,omitempty"`
-	CreatedBy             string               `json:"created_by,omitempty"`
-	Description           string               `json:"description,omitempty"`
-	Domains               []string             `json:"domains,omitempty"`
-	Framework             string               `json:"framework,omitempty"`
-	FreeToUse             bool                 `json:"free_to_use,omitempty"`
-	GoverningBody         string               `json:"governing_body,omitempty"`
-	GoverningBodyLogoURL  string               `json:"governing_body_logo_url,omitempty"`
-	InternalNotes         string               `json:"internal_notes,omitempty"`
-	IsPublic              bool                 `json:"is_public,omitempty"`
-	Link                  string               `json:"link,omitempty"`
-	LogoFileID            string               `json:"logo_file_id,omitempty"`
-	Name                  string               `json:"name,omitempty"`
-	OwnerID               string               `json:"owner_id,omitempty"`
-	Revision              string               `json:"revision,omitempty"`
-	ShortName             string               `json:"short_name,omitempty"`
-	StandardType          string               `json:"standard_type,omitempty"`
-	Status                enums.StandardStatus `json:"status,omitempty"`
-	SystemInternalID      string               `json:"system_internal_id,omitempty"`
-	SystemOwned           bool                 `json:"system_owned,omitempty"`
-	Tags                  []string             `json:"tags,omitempty"`
-	UpdatedAt             time.Time            `json:"updated_at,omitempty"`
-	UpdatedBy             string               `json:"updated_by,omitempty"`
-	UpdatedByImpersonator string               `json:"updated_by_impersonator,omitempty"`
-	Version               string               `json:"version,omitempty"`
+	ID                    string                      `json:"id,omitempty"`
+	CreatedAt             time.Time                   `json:"created_at,omitempty"`
+	CreatedBy             string                      `json:"created_by,omitempty"`
+	Definitions           []models.StandardDefinition `json:"definitions,omitempty"`
+	Description           string                      `json:"description,omitempty"`
+	Domains               []string                    `json:"domains,omitempty"`
+	Framework             string                      `json:"framework,omitempty"`
+	FreeToUse             bool                        `json:"free_to_use,omitempty"`
+	GoverningBody         string                      `json:"governing_body,omitempty"`
+	GoverningBodyLogoURL  string                      `json:"governing_body_logo_url,omitempty"`
+	InternalNotes         string                      `json:"internal_notes,omitempty"`
+	IsPublic              bool                        `json:"is_public,omitempty"`
+	Link                  string                      `json:"link,omitempty"`
+	LogoFileID            string                      `json:"logo_file_id,omitempty"`
+	Name                  string                      `json:"name,omitempty"`
+	OwnerID               string                      `json:"owner_id,omitempty"`
+	Revision              string                      `json:"revision,omitempty"`
+	ShortName             string                      `json:"short_name,omitempty"`
+	StandardType          string                      `json:"standard_type,omitempty"`
+	Status                enums.StandardStatus        `json:"status,omitempty"`
+	SystemInternalID      string                      `json:"system_internal_id,omitempty"`
+	SystemOwned           bool                        `json:"system_owned,omitempty"`
+	Tags                  []string                    `json:"tags,omitempty"`
+	UpdatedAt             time.Time                   `json:"updated_at,omitempty"`
+	UpdatedBy             string                      `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                      `json:"updated_by_impersonator,omitempty"`
+	Version               string                      `json:"version,omitempty"`
 }
 
 // SubcontrolProjection is the flat, CEL- and jsonschema-facing view of a Subcontrol: its
@@ -2004,12 +2115,15 @@ type StandardProjection struct {
 type SubcontrolProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
 	ID                         string                            `json:"id,omitempty"`
+	AffectedParties            []string                          `json:"affected_parties,omitempty"`
 	Aliases                    []string                          `json:"aliases,omitempty"`
+	ApplicableClasses          []string                          `json:"applicable_classes,omitempty"`
 	AssessmentMethods          []models.AssessmentMethod         `json:"assessment_methods,omitempty"`
 	AssessmentObjectives       []models.AssessmentObjective      `json:"assessment_objectives,omitempty"`
 	AuditorReferenceID         string                            `json:"auditor_reference_id,omitempty"`
 	Category                   string                            `json:"category,omitempty"`
 	CategoryID                 string                            `json:"category_id,omitempty"`
+	ClassRequirements          []models.ControlClassRequirement  `json:"class_requirements,omitempty"`
 	ControlID                  string                            `json:"control_id,omitempty"`
 	ControlOriginID            string                            `json:"control_origin_id,omitempty"`
 	ControlOriginName          string                            `json:"control_origin_name,omitempty"`
@@ -2039,6 +2153,9 @@ type SubcontrolProjection struct {
 	ReferenceFrameworkRevision string                            `json:"reference_framework_revision,omitempty"`
 	ReferenceID                string                            `json:"reference_id,omitempty"`
 	References                 []models.Reference                `json:"references,omitempty"`
+	RequiredClasses            []string                          `json:"required_classes,omitempty"`
+	RequirementDetails         models.ControlRequirementDetails  `json:"requirement_details,omitempty"`
+	RequirementLevel           enums.RequirementLevel            `json:"requirement_level,omitempty"`
 	ResponsiblePartyID         string                            `json:"responsible_party_id,omitempty"`
 	Source                     enums.ControlSource               `json:"source,omitempty"`
 	SourceDefinitionID         string                            `json:"source_definition_id,omitempty"`
@@ -2089,24 +2206,25 @@ type SubprocessorProjection struct {
 // the full generated.Subscriber whose edge graph cannot be reflected
 type SubscriberProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                    string    `json:"id,omitempty"`
-	Active                bool      `json:"active,omitempty"`
-	ContactID             string    `json:"contact_id,omitempty"`
-	CreatedAt             time.Time `json:"created_at,omitempty"`
-	CreatedBy             string    `json:"created_by,omitempty"`
-	Email                 string    `json:"email,omitempty"`
-	OwnerID               string    `json:"owner_id,omitempty"`
-	PhoneNumber           string    `json:"phone_number,omitempty"`
-	SendAttempts          int       `json:"send_attempts,omitempty"`
-	Tags                  []string  `json:"tags,omitempty"`
-	TrustCenterID         string    `json:"trust_center_id,omitempty"`
-	Unsubscribed          bool      `json:"unsubscribed,omitempty"`
-	UpdatedAt             time.Time `json:"updated_at,omitempty"`
-	UpdatedBy             string    `json:"updated_by,omitempty"`
-	UpdatedByImpersonator string    `json:"updated_by_impersonator,omitempty"`
-	UserID                string    `json:"user_id,omitempty"`
-	VerifiedEmail         bool      `json:"verified_email,omitempty"`
-	VerifiedPhone         bool      `json:"verified_phone,omitempty"`
+	ID                    string                        `json:"id,omitempty"`
+	Active                bool                          `json:"active,omitempty"`
+	ContactID             string                        `json:"contact_id,omitempty"`
+	CreatedAt             time.Time                     `json:"created_at,omitempty"`
+	CreatedBy             string                        `json:"created_by,omitempty"`
+	Email                 string                        `json:"email,omitempty"`
+	OwnerID               string                        `json:"owner_id,omitempty"`
+	PhoneNumber           string                        `json:"phone_number,omitempty"`
+	SendAttempts          int                           `json:"send_attempts,omitempty"`
+	SubscriptionTypes     []enums.TrustCenterUpdateType `json:"subscription_types,omitempty"`
+	Tags                  []string                      `json:"tags,omitempty"`
+	TrustCenterID         string                        `json:"trust_center_id,omitempty"`
+	Unsubscribed          bool                          `json:"unsubscribed,omitempty"`
+	UpdatedAt             time.Time                     `json:"updated_at,omitempty"`
+	UpdatedBy             string                        `json:"updated_by,omitempty"`
+	UpdatedByImpersonator string                        `json:"updated_by_impersonator,omitempty"`
+	UserID                string                        `json:"user_id,omitempty"`
+	VerifiedEmail         bool                          `json:"verified_email,omitempty"`
+	VerifiedPhone         bool                          `json:"verified_phone,omitempty"`
 }
 
 // SystemDetailProjection is the flat, CEL- and jsonschema-facing view of a SystemDetail: its
@@ -2127,6 +2245,7 @@ type SystemDetailProjection struct {
 	ManagedBy               string                       `json:"managed_by,omitempty"`
 	OscalMetadataJSON       map[string]interface{}       `json:"oscal_metadata_json,omitempty"`
 	OwnerID                 string                       `json:"owner_id,omitempty"`
+	PortsAndProtocols       []models.PortProtocol        `json:"ports_and_protocols,omitempty"`
 	RevisionHistory         []interface{}                `json:"revision_history,omitempty"`
 	SensitivityLevel        enums.SystemSensitivityLevel `json:"sensitivity_level,omitempty"`
 	SourceDefinitionID      string                       `json:"source_definition_id,omitempty"`
@@ -2375,85 +2494,92 @@ type VendorScoringConfigProjection struct {
 // the full generated.Vulnerability whose edge graph cannot be reflected
 type VulnerabilityProjection struct {
 	// ID is the entity identifier, exposed to expressions as "id"
-	ID                            string                 `json:"id,omitempty"`
-	AssignedTo                    string                 `json:"assigned_to,omitempty"`
-	AssignedToGroupID             string                 `json:"assigned_to_group_id,omitempty"`
-	AssignedToIdentityHolderID    string                 `json:"assigned_to_identity_holder_id,omitempty"`
-	AssignedToUserID              string                 `json:"assigned_to_user_id,omitempty"`
-	AutoDismissedAt               models.DateTime        `json:"auto_dismissed_at,omitempty"`
-	Blocking                      bool                   `json:"blocking,omitempty"`
-	Category                      string                 `json:"category,omitempty"`
-	CreatedAt                     time.Time              `json:"created_at,omitempty"`
-	CreatedBy                     string                 `json:"created_by,omitempty"`
-	CveID                         string                 `json:"cve_id,omitempty"`
-	CweIds                        []string               `json:"cwe_ids,omitempty"`
-	DependencyScope               string                 `json:"dependency_scope,omitempty"`
-	Description                   string                 `json:"description,omitempty"`
-	DiscoveredAt                  models.DateTime        `json:"discovered_at,omitempty"`
-	DismissedAt                   models.DateTime        `json:"dismissed_at,omitempty"`
-	DismissedComment              string                 `json:"dismissed_comment,omitempty"`
-	DismissedReason               string                 `json:"dismissed_reason,omitempty"`
-	DisplayID                     string                 `json:"display_id,omitempty"`
-	DisplayName                   string                 `json:"display_name,omitempty"`
-	EnvironmentID                 string                 `json:"environment_id,omitempty"`
-	EnvironmentName               string                 `json:"environment_name,omitempty"`
-	Exploitability                float64                `json:"exploitability,omitempty"`
-	ExternalID                    string                 `json:"external_id,omitempty"`
-	ExternalOwnerID               string                 `json:"external_owner_id,omitempty"`
-	ExternalURI                   string                 `json:"external_uri,omitempty"`
-	FirstPatchedVersion           string                 `json:"first_patched_version,omitempty"`
-	FixAvailable                  bool                   `json:"fix_available,omitempty"`
-	FixedAt                       models.DateTime        `json:"fixed_at,omitempty"`
-	Impact                        float64                `json:"impact,omitempty"`
-	Impacts                       []string               `json:"impacts,omitempty"`
-	IntegrationRunID              string                 `json:"integration_run_id,omitempty"`
-	InternalNotes                 string                 `json:"internal_notes,omitempty"`
-	InternalOwner                 string                 `json:"internal_owner,omitempty"`
-	InternalOwnerGroupID          string                 `json:"internal_owner_group_id,omitempty"`
-	InternalOwnerIdentityHolderID string                 `json:"internal_owner_identity_holder_id,omitempty"`
-	InternalOwnerUserID           string                 `json:"internal_owner_user_id,omitempty"`
-	ManagedBy                     string                 `json:"managed_by,omitempty"`
-	ManifestPath                  string                 `json:"manifest_path,omitempty"`
-	Metadata                      map[string]interface{} `json:"metadata,omitempty"`
-	Open                          bool                   `json:"open,omitempty"`
-	OwnerID                       string                 `json:"owner_id,omitempty"`
-	PackageEcosystem              string                 `json:"package_ecosystem,omitempty"`
-	PackageName                   string                 `json:"package_name,omitempty"`
-	Priority                      string                 `json:"priority,omitempty"`
-	Production                    bool                   `json:"production,omitempty"`
-	Public                        bool                   `json:"public,omitempty"`
-	PublishedAt                   models.DateTime        `json:"published_at,omitempty"`
-	RawPayload                    map[string]interface{} `json:"raw_payload,omitempty"`
-	References                    []string               `json:"references,omitempty"`
-	RemediationSLA                int                    `json:"remediation_sla,omitempty"`
-	ReviewedBy                    string                 `json:"reviewed_by,omitempty"`
-	ReviewedByGroupID             string                 `json:"reviewed_by_group_id,omitempty"`
-	ReviewedByIdentityHolderID    string                 `json:"reviewed_by_identity_holder_id,omitempty"`
-	ReviewedByUserID              string                 `json:"reviewed_by_user_id,omitempty"`
-	ScopeID                       string                 `json:"scope_id,omitempty"`
-	ScopeName                     string                 `json:"scope_name,omitempty"`
-	Score                         float64                `json:"score,omitempty"`
-	SecurityLevel                 enums.SecurityLevel    `json:"security_level,omitempty"`
-	Severity                      string                 `json:"severity,omitempty"`
-	Source                        string                 `json:"source,omitempty"`
-	SourceDefinitionID            string                 `json:"source_definition_id,omitempty"`
-	SourceDefinitionVersion       string                 `json:"source_definition_version,omitempty"`
-	SourceInstanceID              string                 `json:"source_instance_id,omitempty"`
-	SourceKey                     string                 `json:"source_key,omitempty"`
-	SourceUpdatedAt               models.DateTime        `json:"source_updated_at,omitempty"`
-	Summary                       string                 `json:"summary,omitempty"`
-	SystemInternalID              string                 `json:"system_internal_id,omitempty"`
-	SystemOwned                   bool                   `json:"system_owned,omitempty"`
-	Tags                          []string               `json:"tags,omitempty"`
-	UpdatedAt                     time.Time              `json:"updated_at,omitempty"`
-	UpdatedBy                     string                 `json:"updated_by,omitempty"`
-	UpdatedByImpersonator         string                 `json:"updated_by_impersonator,omitempty"`
-	Validated                     bool                   `json:"validated,omitempty"`
-	Vector                        string                 `json:"vector,omitempty"`
-	VulnerabilityStatusID         string                 `json:"vulnerability_status_id,omitempty"`
-	VulnerabilityStatusName       string                 `json:"vulnerability_status_name,omitempty"`
-	VulnerableVersionRange        string                 `json:"vulnerable_version_range,omitempty"`
-	WorkflowEligibleMarker        bool                   `json:"workflow_eligible_marker,omitempty"`
+	ID                            string                               `json:"id,omitempty"`
+	AcceptanceRationale           string                               `json:"acceptance_rationale,omitempty"`
+	AssignedTo                    string                               `json:"assigned_to,omitempty"`
+	AssignedToGroupID             string                               `json:"assigned_to_group_id,omitempty"`
+	AssignedToIdentityHolderID    string                               `json:"assigned_to_identity_holder_id,omitempty"`
+	AssignedToUserID              string                               `json:"assigned_to_user_id,omitempty"`
+	AutoDismissedAt               models.DateTime                      `json:"auto_dismissed_at,omitempty"`
+	Blocking                      bool                                 `json:"blocking,omitempty"`
+	Category                      string                               `json:"category,omitempty"`
+	CreatedAt                     time.Time                            `json:"created_at,omitempty"`
+	CreatedBy                     string                               `json:"created_by,omitempty"`
+	CveID                         string                               `json:"cve_id,omitempty"`
+	CweIds                        []string                             `json:"cwe_ids,omitempty"`
+	DependencyScope               string                               `json:"dependency_scope,omitempty"`
+	Description                   string                               `json:"description,omitempty"`
+	DiscoveredAt                  models.DateTime                      `json:"discovered_at,omitempty"`
+	DismissedAt                   models.DateTime                      `json:"dismissed_at,omitempty"`
+	DismissedComment              string                               `json:"dismissed_comment,omitempty"`
+	DismissedReason               string                               `json:"dismissed_reason,omitempty"`
+	DisplayID                     string                               `json:"display_id,omitempty"`
+	DisplayName                   string                               `json:"display_name,omitempty"`
+	Disposition                   enums.VulnerabilityDisposition       `json:"disposition,omitempty"`
+	DueAt                         models.DateTime                      `json:"due_at,omitempty"`
+	EnvironmentID                 string                               `json:"environment_id,omitempty"`
+	EnvironmentName               string                               `json:"environment_name,omitempty"`
+	EvaluatedAt                   models.DateTime                      `json:"evaluated_at,omitempty"`
+	Exploitability                float64                              `json:"exploitability,omitempty"`
+	ExternalID                    string                               `json:"external_id,omitempty"`
+	ExternalOwnerID               string                               `json:"external_owner_id,omitempty"`
+	ExternalURI                   string                               `json:"external_uri,omitempty"`
+	FirstPatchedVersion           string                               `json:"first_patched_version,omitempty"`
+	FixAvailable                  bool                                 `json:"fix_available,omitempty"`
+	FixedAt                       models.DateTime                      `json:"fixed_at,omitempty"`
+	Impact                        float64                              `json:"impact,omitempty"`
+	ImpactAssessment              models.VulnerabilityImpactAssessment `json:"impact_assessment,omitempty"`
+	Impacts                       []string                             `json:"impacts,omitempty"`
+	IntegrationRunID              string                               `json:"integration_run_id,omitempty"`
+	InternalNotes                 string                               `json:"internal_notes,omitempty"`
+	InternalOwner                 string                               `json:"internal_owner,omitempty"`
+	InternalOwnerGroupID          string                               `json:"internal_owner_group_id,omitempty"`
+	InternalOwnerIdentityHolderID string                               `json:"internal_owner_identity_holder_id,omitempty"`
+	InternalOwnerUserID           string                               `json:"internal_owner_user_id,omitempty"`
+	InternetReachable             bool                                 `json:"internet_reachable,omitempty"`
+	LikelyExploitable             bool                                 `json:"likely_exploitable,omitempty"`
+	ManagedBy                     string                               `json:"managed_by,omitempty"`
+	ManifestPath                  string                               `json:"manifest_path,omitempty"`
+	Metadata                      map[string]interface{}               `json:"metadata,omitempty"`
+	Open                          bool                                 `json:"open,omitempty"`
+	OwnerID                       string                               `json:"owner_id,omitempty"`
+	PackageEcosystem              string                               `json:"package_ecosystem,omitempty"`
+	PackageName                   string                               `json:"package_name,omitempty"`
+	Priority                      string                               `json:"priority,omitempty"`
+	Production                    bool                                 `json:"production,omitempty"`
+	Public                        bool                                 `json:"public,omitempty"`
+	PublishedAt                   models.DateTime                      `json:"published_at,omitempty"`
+	RawPayload                    map[string]interface{}               `json:"raw_payload,omitempty"`
+	References                    []string                             `json:"references,omitempty"`
+	RemediationSLA                int                                  `json:"remediation_sla,omitempty"`
+	ReviewedBy                    string                               `json:"reviewed_by,omitempty"`
+	ReviewedByGroupID             string                               `json:"reviewed_by_group_id,omitempty"`
+	ReviewedByIdentityHolderID    string                               `json:"reviewed_by_identity_holder_id,omitempty"`
+	ReviewedByUserID              string                               `json:"reviewed_by_user_id,omitempty"`
+	ScopeID                       string                               `json:"scope_id,omitempty"`
+	ScopeName                     string                               `json:"scope_name,omitempty"`
+	Score                         float64                              `json:"score,omitempty"`
+	SecurityLevel                 enums.SecurityLevel                  `json:"security_level,omitempty"`
+	Severity                      string                               `json:"severity,omitempty"`
+	Source                        string                               `json:"source,omitempty"`
+	SourceDefinitionID            string                               `json:"source_definition_id,omitempty"`
+	SourceDefinitionVersion       string                               `json:"source_definition_version,omitempty"`
+	SourceInstanceID              string                               `json:"source_instance_id,omitempty"`
+	SourceKey                     string                               `json:"source_key,omitempty"`
+	SourceUpdatedAt               models.DateTime                      `json:"source_updated_at,omitempty"`
+	Summary                       string                               `json:"summary,omitempty"`
+	SystemInternalID              string                               `json:"system_internal_id,omitempty"`
+	SystemOwned                   bool                                 `json:"system_owned,omitempty"`
+	Tags                          []string                             `json:"tags,omitempty"`
+	UpdatedAt                     time.Time                            `json:"updated_at,omitempty"`
+	UpdatedBy                     string                               `json:"updated_by,omitempty"`
+	UpdatedByImpersonator         string                               `json:"updated_by_impersonator,omitempty"`
+	Validated                     bool                                 `json:"validated,omitempty"`
+	Vector                        string                               `json:"vector,omitempty"`
+	VulnerabilityStatusID         string                               `json:"vulnerability_status_id,omitempty"`
+	VulnerabilityStatusName       string                               `json:"vulnerability_status_name,omitempty"`
+	VulnerableVersionRange        string                               `json:"vulnerable_version_range,omitempty"`
+	WorkflowEligibleMarker        bool                                 `json:"workflow_eligible_marker,omitempty"`
 }
 
 // WorkflowDefinitionProjection is the flat, CEL- and jsonschema-facing view of a WorkflowDefinition: its

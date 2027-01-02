@@ -1,0 +1,115 @@
+package handlers
+
+import (
+	"strings"
+	"time"
+
+	echo "github.com/theopenlane/echox"
+	"github.com/theopenlane/iam/auth"
+	iamoauth "github.com/theopenlane/iam/oauthserver"
+	"github.com/theopenlane/logx"
+	"github.com/theopenlane/utils/rout"
+
+	"github.com/theopenlane/core/common/enums"
+	models "github.com/theopenlane/core/common/openapi"
+	ent "github.com/theopenlane/core/v2/internal/ent/generated"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
+	"github.com/theopenlane/core/v2/internal/ent/generated/trustcentersetting"
+	"github.com/theopenlane/core/v2/internal/ent/privacy/utils"
+	"github.com/theopenlane/core/v2/internal/httpserve/authmanager"
+	"github.com/theopenlane/core/v2/pkg/federaldomains"
+)
+
+// accessGrantTokenTTL is the maximum validity of an access grant token
+const accessGrantTokenTTL = 365 * 24 * time.Hour
+
+// CreateAccessGrantToken issues an API token for an active access grant with a FedRAMP access email
+func (h *Handler) CreateAccessGrantToken(ctx echo.Context) error {
+	reqCtx := ctx.Request().Context()
+
+	if h.OAuthTokens == nil {
+		return h.BadRequest(ctx, ErrAccessGrantTokensNotEnabled)
+	}
+
+	caller, trustCenterID, ok := auth.GetTrustCenterUserCaller(reqCtx)
+	if !ok {
+		return h.Unauthorized(ctx, ErrAccessGrantLinkRequired)
+	}
+
+	// a token cannot renew itself
+	bearer, err := auth.GetBearerToken(ctx)
+	if err != nil || iamoauth.IsAccessToken(bearer) {
+		return h.Unauthorized(ctx, ErrAccessGrantLinkRequired)
+	}
+
+	grantID, held := strings.CutPrefix(caller.SubjectID, authmanager.AnonAccessGrantJWTPrefix)
+	if !held {
+		return h.Unauthorized(ctx, ErrAccessGrantLinkRequired)
+	}
+
+	grant, err := h.DBClient.AccessGrant.Query().
+		Where(
+			accessgrant.ID(grantID),
+			accessgrant.TrustCenterID(trustCenterID),
+			accessgrant.StatusEQ(enums.AccessGrantStatusActive),
+		).
+		Only(utils.WithOrgInternalReadCaller(reqCtx, caller.OrganizationID))
+
+	switch {
+	case ent.IsNotFound(err):
+		return h.Unauthorized(ctx, ErrAccessGrantLinkRequired)
+	case err != nil:
+		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to load access grant to issue a token for")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if !federaldomains.AccessEmail(grant.Email) {
+		return h.Forbidden(ctx, ErrAccessGrantTokenNotAllowed)
+	}
+
+	enabled, err := h.DBClient.TrustCenterSetting.Query().
+		Where(
+			trustcentersetting.TrustCenterID(trustCenterID),
+			trustcentersetting.EnvironmentEQ(enums.TrustCenterEnvironmentLive),
+			trustcentersetting.APIAccessEnabled(true),
+		).
+		Exist(utils.WithOrgInternalReadCaller(reqCtx, caller.OrganizationID))
+
+	switch {
+	case err != nil:
+		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to check whether api access is enabled for the trust center")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	case !enabled:
+		return h.BadRequest(ctx, ErrAccessGrantTokensNotEnabled)
+	}
+
+	expiresAt := time.Now().Add(accessGrantTokenTTL)
+	if grant.ExpiresAt != nil && grant.ExpiresAt.Before(expiresAt) {
+		expiresAt = *grant.ExpiresAt
+	}
+
+	raw, create, err := h.newOAuthToken(iamoauth.KindAccess, iamoauth.WithExpiresAt(expiresAt))
+	if err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to issue access grant token")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	if err := create.
+		SetClientID(trustCenterID).
+		SetAccessGrantID(grant.ID).
+		Exec(auth.WithInternalOperationContext(reqCtx)); err != nil {
+		logx.FromContext(reqCtx).Error().Err(err).Msg("failed to store access grant token")
+
+		return h.InternalServerError(ctx, ErrProcessingRequest)
+	}
+
+	return h.Created(ctx, models.AccessGrantTokenReply{
+		Reply:       rout.Reply{Success: true},
+		AccessToken: raw,
+		TokenType:   iamoauth.TokenTypeBearer,
+		ExpiresAt:   expiresAt,
+	})
+}

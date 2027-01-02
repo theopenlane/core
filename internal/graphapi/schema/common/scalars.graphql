@@ -46,6 +46,78 @@ The EvidenceRequests scalar type that represents documents or artifacts that can
 """
 scalar EvidenceRequests
 """
+ControlClassRequirement JSON object
+"""
+scalar ControlClassRequirement
+"""
+ControlRequirementDetails JSON object
+"""
+scalar ControlRequirementDetails
+"""
+StandardDefinition JSON object
+"""
+scalar StandardDefinition
+"""
+EnrichmentCompany JSON object
+"""
+scalar EnrichmentCompany
+"""
+EnrichmentContract JSON object
+"""
+scalar EnrichmentContract
+"""
+EnrichmentSecurity JSON object
+"""
+scalar EnrichmentSecurity
+"""
+EnrichmentContact JSON object
+"""
+scalar EnrichmentContact
+"""
+TrustCenterContact JSON object
+"""
+scalar TrustCenterContact
+"""
+TrustCenterServiceOverview JSON object
+"""
+scalar TrustCenterServiceOverview
+"""
+TrustCenterService JSON object
+"""
+scalar TrustCenterService
+"""
+VulnerabilityImpactAssessment JSON object
+"""
+scalar VulnerabilityImpactAssessment
+"""
+PortProtocol JSON object
+"""
+scalar PortProtocol
+"""
+ChangeNotice JSON object
+"""
+scalar ChangeNotice
+"""
+EnrichmentProduct JSON object
+"""
+scalar EnrichmentProduct
+"""
+EnrichmentCompliance JSON object
+"""
+scalar EnrichmentCompliance
+"""
+EnrichmentDocument JSON object
+"""
+scalar EnrichmentDocument
+"""
+EnrichmentLink JSON object
+"""
+scalar EnrichmentLink
+"""
+EnrichmentDependency JSON object
+"""
+scalar EnrichmentDependency
+"""
 VersionBump allows a revision to automatically be bumped based on "Major", "Minor", "Patch", or "Draft"
 """
 scalar VersionBump
@@ -119,6 +191,10 @@ scalar WorkflowProposedChanges
 Channel notifications will be sent to including in-app, slack, etc
 """
 scalar Channel
+"""
+TrustCenterUpdateType is a kind of update posted to a trust center and offered to its subscribers
+"""
+scalar TrustCenterUpdateType
 """
 ExportMetadata contains metadata for an export record
 """

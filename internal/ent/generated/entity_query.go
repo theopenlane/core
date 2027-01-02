@@ -20,6 +20,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/control"
 	"github.com/theopenlane/core/v2/internal/ent/generated/customtypeenum"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/file"
@@ -82,6 +83,7 @@ type EntityQuery struct {
 	withCampaigns                         *CampaignQuery
 	withAssessmentResponses               *AssessmentResponseQuery
 	withVendorRiskScores                  *VendorRiskScoreQuery
+	withEnrichments                       *EnrichmentQuery
 	withIntegrations                      *IntegrationQuery
 	withSubprocessors                     *SubprocessorQuery
 	withAuthMethods                       *CustomTypeEnumQuery
@@ -117,6 +119,7 @@ type EntityQuery struct {
 	withNamedCampaigns                    map[string]*CampaignQuery
 	withNamedAssessmentResponses          map[string]*AssessmentResponseQuery
 	withNamedVendorRiskScores             map[string]*VendorRiskScoreQuery
+	withNamedEnrichments                  map[string]*EnrichmentQuery
 	withNamedIntegrations                 map[string]*IntegrationQuery
 	withNamedSubprocessors                map[string]*SubprocessorQuery
 	withNamedAuthMethods                  map[string]*CustomTypeEnumQuery
@@ -785,6 +788,28 @@ func (_q *EntityQuery) QueryVendorRiskScores() *VendorRiskScoreQuery {
 	return query
 }
 
+// QueryEnrichments chains the current query on the "enrichments" edge.
+func (_q *EntityQuery) QueryEnrichments() *EnrichmentQuery {
+	query := (&EnrichmentClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(entity.Table, entity.FieldID, selector),
+			sqlgraph.To(enrichment.Table, enrichment.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, entity.EnrichmentsTable, entity.EnrichmentsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryIntegrations chains the current query on the "integrations" edge.
 func (_q *EntityQuery) QueryIntegrations() *IntegrationQuery {
 	query := (&IntegrationClient{config: _q.config}).Query()
@@ -1401,6 +1426,7 @@ func (_q *EntityQuery) Clone() *EntityQuery {
 		withCampaigns:                         _q.withCampaigns.Clone(),
 		withAssessmentResponses:               _q.withAssessmentResponses.Clone(),
 		withVendorRiskScores:                  _q.withVendorRiskScores.Clone(),
+		withEnrichments:                       _q.withEnrichments.Clone(),
 		withIntegrations:                      _q.withIntegrations.Clone(),
 		withSubprocessors:                     _q.withSubprocessors.Clone(),
 		withAuthMethods:                       _q.withAuthMethods.Clone(),
@@ -1734,6 +1760,17 @@ func (_q *EntityQuery) WithVendorRiskScores(opts ...func(*VendorRiskScoreQuery))
 	return _q
 }
 
+// WithEnrichments tells the query-builder to eager-load the nodes that are connected to
+// the "enrichments" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithEnrichments(opts ...func(*EnrichmentQuery)) *EntityQuery {
+	query := (&EnrichmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withEnrichments = query
+	return _q
+}
+
 // WithIntegrations tells the query-builder to eager-load the nodes that are connected to
 // the "integrations" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *EntityQuery) WithIntegrations(opts ...func(*IntegrationQuery)) *EntityQuery {
@@ -2017,7 +2054,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		nodes       = []*Entity{}
 		withFKs     = _q.withFKs
 		_spec       = _q.querySpec()
-		loadedTypes = [46]bool{
+		loadedTypes = [47]bool{
 			_q.withIntegrationRuns != nil,
 			_q.withOwner != nil,
 			_q.withBlockedGroups != nil,
@@ -2046,6 +2083,7 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			_q.withCampaigns != nil,
 			_q.withAssessmentResponses != nil,
 			_q.withVendorRiskScores != nil,
+			_q.withEnrichments != nil,
 			_q.withIntegrations != nil,
 			_q.withSubprocessors != nil,
 			_q.withAuthMethods != nil,
@@ -2274,6 +2312,13 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 			return nil, err
 		}
 	}
+	if query := _q.withEnrichments; query != nil {
+		if err := _q.loadEnrichments(ctx, query, nodes,
+			func(n *Entity) { n.Edges.Enrichments = []*Enrichment{} },
+			func(n *Entity, e *Enrichment) { n.Edges.Enrichments = append(n.Edges.Enrichments, e) }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withIntegrations; query != nil {
 		if err := _q.loadIntegrations(ctx, query, nodes,
 			func(n *Entity) { n.Edges.Integrations = []*Integration{} },
@@ -2495,6 +2540,13 @@ func (_q *EntityQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Entit
 		if err := _q.loadVendorRiskScores(ctx, query, nodes,
 			func(n *Entity) { n.appendNamedVendorRiskScores(name) },
 			func(n *Entity, e *VendorRiskScore) { n.appendNamedVendorRiskScores(name, e) }); err != nil {
+			return nil, err
+		}
+	}
+	for name, query := range _q.withNamedEnrichments {
+		if err := _q.loadEnrichments(ctx, query, nodes,
+			func(n *Entity) { n.appendNamedEnrichments(name) },
+			func(n *Entity, e *Enrichment) { n.appendNamedEnrichments(name, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -3721,6 +3773,36 @@ func (_q *EntityQuery) loadVendorRiskScores(ctx context.Context, query *VendorRi
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "entity_vendor_risk_scores" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *EntityQuery) loadEnrichments(ctx context.Context, query *EnrichmentQuery, nodes []*Entity, init func(*Entity), assign func(*Entity, *Enrichment)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[string]*Entity)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(enrichment.FieldEntityID)
+	}
+	query.Where(predicate.Enrichment(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(entity.EnrichmentsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.EntityID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "entity_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}
@@ -5038,6 +5120,20 @@ func (_q *EntityQuery) WithNamedVendorRiskScores(name string, opts ...func(*Vend
 		_q.withNamedVendorRiskScores = make(map[string]*VendorRiskScoreQuery)
 	}
 	_q.withNamedVendorRiskScores[name] = query
+	return _q
+}
+
+// WithNamedEnrichments tells the query-builder to eager-load the nodes that are connected to the "enrichments"
+// edge with the given name. The optional arguments are used to configure the query builder of the edge.
+func (_q *EntityQuery) WithNamedEnrichments(name string, opts ...func(*EnrichmentQuery)) *EntityQuery {
+	query := (&EnrichmentClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	if _q.withNamedEnrichments == nil {
+		_q.withNamedEnrichments = make(map[string]*EnrichmentQuery)
+	}
+	_q.withNamedEnrichments[name] = query
 	return _q
 }
 

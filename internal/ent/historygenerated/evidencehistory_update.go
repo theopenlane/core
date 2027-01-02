@@ -145,6 +145,12 @@ func (_u *EvidenceHistoryUpdate) sqlSave(ctx context.Context) (_node int, err er
 	if _u.mutation.CollectionProcedureCleared() {
 		_spec.ClearField(evidencehistory.FieldCollectionProcedure, field.TypeString)
 	}
+	if _u.mutation.EvidenceTypeCleared() {
+		_spec.ClearField(evidencehistory.FieldEvidenceType, field.TypeEnum)
+	}
+	if _u.mutation.ContentTextCleared() {
+		_spec.ClearField(evidencehistory.FieldContentText, field.TypeString)
+	}
 	if _u.mutation.RenewalDateCleared() {
 		_spec.ClearField(evidencehistory.FieldRenewalDate, field.TypeTime)
 	}
@@ -331,6 +337,12 @@ func (_u *EvidenceHistoryUpdateOne) sqlSave(ctx context.Context) (_node *Evidenc
 	}
 	if _u.mutation.CollectionProcedureCleared() {
 		_spec.ClearField(evidencehistory.FieldCollectionProcedure, field.TypeString)
+	}
+	if _u.mutation.EvidenceTypeCleared() {
+		_spec.ClearField(evidencehistory.FieldEvidenceType, field.TypeEnum)
+	}
+	if _u.mutation.ContentTextCleared() {
+		_spec.ClearField(evidencehistory.FieldContentText, field.TypeString)
 	}
 	if _u.mutation.RenewalDateCleared() {
 		_spec.ClearField(evidencehistory.FieldRenewalDate, field.TypeTime)

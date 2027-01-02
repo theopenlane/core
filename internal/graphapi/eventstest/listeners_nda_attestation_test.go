@@ -14,6 +14,7 @@ import (
 	is "gotest.tools/v3/assert/cmp"
 
 	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 
 	"github.com/theopenlane/core/v2/internal/ent/generated/trustcenterndarequest"
 	"github.com/theopenlane/core/v2/internal/ent/hooks"
@@ -36,6 +37,11 @@ func TestNDAAttestationListener(t *testing.T) {
 		_, err := suite.Client.API.UpdateTrustCenter(tcOrg.Owner.UserCtx, trustCenter.ID, testclient.UpdateTrustCenterInput{
 			UpdateTrustCenterSetting: &testclient.UpdateTrustCenterSettingInput{
 				EnableAutoApproval: new(true),
+				AccessApprovalRules: &models.TrustCenterNDARequestSetting{
+					UseDomainAllowlist:      true,
+					DomainAllowlist:         []string{"listenerpin.io"},
+					ManualApprovalOnFailure: true,
+				},
 			},
 		})
 		assert.NilError(t, err)

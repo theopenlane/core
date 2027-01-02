@@ -471,6 +471,46 @@ func (_u *EvidenceUpdate) ClearCollectionProcedure() *EvidenceUpdate {
 	return _u
 }
 
+// SetEvidenceType sets the "evidence_type" field.
+func (_u *EvidenceUpdate) SetEvidenceType(v enums.EvidenceType) *EvidenceUpdate {
+	_u.mutation.SetEvidenceType(v)
+	return _u
+}
+
+// SetNillableEvidenceType sets the "evidence_type" field if the given value is not nil.
+func (_u *EvidenceUpdate) SetNillableEvidenceType(v *enums.EvidenceType) *EvidenceUpdate {
+	if v != nil {
+		_u.SetEvidenceType(*v)
+	}
+	return _u
+}
+
+// ClearEvidenceType clears the value of the "evidence_type" field.
+func (_u *EvidenceUpdate) ClearEvidenceType() *EvidenceUpdate {
+	_u.mutation.ClearEvidenceType()
+	return _u
+}
+
+// SetContentText sets the "content_text" field.
+func (_u *EvidenceUpdate) SetContentText(v string) *EvidenceUpdate {
+	_u.mutation.SetContentText(v)
+	return _u
+}
+
+// SetNillableContentText sets the "content_text" field if the given value is not nil.
+func (_u *EvidenceUpdate) SetNillableContentText(v *string) *EvidenceUpdate {
+	if v != nil {
+		_u.SetContentText(*v)
+	}
+	return _u
+}
+
+// ClearContentText clears the value of the "content_text" field.
+func (_u *EvidenceUpdate) ClearContentText() *EvidenceUpdate {
+	_u.mutation.ClearContentText()
+	return _u
+}
+
 // SetCreationDate sets the "creation_date" field.
 func (_u *EvidenceUpdate) SetCreationDate(v models.DateTime) *EvidenceUpdate {
 	_u.mutation.SetCreationDate(v)
@@ -1205,6 +1245,11 @@ func (_u *EvidenceUpdate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Evidence.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.EvidenceType(); ok {
+		if err := evidence.EvidenceTypeValidator(v); err != nil {
+			return &ValidationError{Name: "evidence_type", err: fmt.Errorf(`generated: validator failed for field "Evidence.evidence_type": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.URL(); ok {
 		if err := evidence.URLValidator(v); err != nil {
 			return &ValidationError{Name: "url", err: fmt.Errorf(`generated: validator failed for field "Evidence.url": %w`, err)}
@@ -1368,6 +1413,18 @@ func (_u *EvidenceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if _u.mutation.CollectionProcedureCleared() {
 		_spec.ClearField(evidence.FieldCollectionProcedure, field.TypeString)
+	}
+	if value, ok := _u.mutation.EvidenceType(); ok {
+		_spec.SetField(evidence.FieldEvidenceType, field.TypeEnum, value)
+	}
+	if _u.mutation.EvidenceTypeCleared() {
+		_spec.ClearField(evidence.FieldEvidenceType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ContentText(); ok {
+		_spec.SetField(evidence.FieldContentText, field.TypeString, value)
+	}
+	if _u.mutation.ContentTextCleared() {
+		_spec.ClearField(evidence.FieldContentText, field.TypeString)
 	}
 	if value, ok := _u.mutation.CreationDate(); ok {
 		_spec.SetField(evidence.FieldCreationDate, field.TypeTime, value)
@@ -2548,6 +2605,46 @@ func (_u *EvidenceUpdateOne) ClearCollectionProcedure() *EvidenceUpdateOne {
 	return _u
 }
 
+// SetEvidenceType sets the "evidence_type" field.
+func (_u *EvidenceUpdateOne) SetEvidenceType(v enums.EvidenceType) *EvidenceUpdateOne {
+	_u.mutation.SetEvidenceType(v)
+	return _u
+}
+
+// SetNillableEvidenceType sets the "evidence_type" field if the given value is not nil.
+func (_u *EvidenceUpdateOne) SetNillableEvidenceType(v *enums.EvidenceType) *EvidenceUpdateOne {
+	if v != nil {
+		_u.SetEvidenceType(*v)
+	}
+	return _u
+}
+
+// ClearEvidenceType clears the value of the "evidence_type" field.
+func (_u *EvidenceUpdateOne) ClearEvidenceType() *EvidenceUpdateOne {
+	_u.mutation.ClearEvidenceType()
+	return _u
+}
+
+// SetContentText sets the "content_text" field.
+func (_u *EvidenceUpdateOne) SetContentText(v string) *EvidenceUpdateOne {
+	_u.mutation.SetContentText(v)
+	return _u
+}
+
+// SetNillableContentText sets the "content_text" field if the given value is not nil.
+func (_u *EvidenceUpdateOne) SetNillableContentText(v *string) *EvidenceUpdateOne {
+	if v != nil {
+		_u.SetContentText(*v)
+	}
+	return _u
+}
+
+// ClearContentText clears the value of the "content_text" field.
+func (_u *EvidenceUpdateOne) ClearContentText() *EvidenceUpdateOne {
+	_u.mutation.ClearContentText()
+	return _u
+}
+
 // SetCreationDate sets the "creation_date" field.
 func (_u *EvidenceUpdateOne) SetCreationDate(v models.DateTime) *EvidenceUpdateOne {
 	_u.mutation.SetCreationDate(v)
@@ -3295,6 +3392,11 @@ func (_u *EvidenceUpdateOne) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`generated: validator failed for field "Evidence.name": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.EvidenceType(); ok {
+		if err := evidence.EvidenceTypeValidator(v); err != nil {
+			return &ValidationError{Name: "evidence_type", err: fmt.Errorf(`generated: validator failed for field "Evidence.evidence_type": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.URL(); ok {
 		if err := evidence.URLValidator(v); err != nil {
 			return &ValidationError{Name: "url", err: fmt.Errorf(`generated: validator failed for field "Evidence.url": %w`, err)}
@@ -3475,6 +3577,18 @@ func (_u *EvidenceUpdateOne) sqlSave(ctx context.Context) (_node *Evidence, err 
 	}
 	if _u.mutation.CollectionProcedureCleared() {
 		_spec.ClearField(evidence.FieldCollectionProcedure, field.TypeString)
+	}
+	if value, ok := _u.mutation.EvidenceType(); ok {
+		_spec.SetField(evidence.FieldEvidenceType, field.TypeEnum, value)
+	}
+	if _u.mutation.EvidenceTypeCleared() {
+		_spec.ClearField(evidence.FieldEvidenceType, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.ContentText(); ok {
+		_spec.SetField(evidence.FieldContentText, field.TypeString, value)
+	}
+	if _u.mutation.ContentTextCleared() {
+		_spec.ClearField(evidence.FieldContentText, field.TypeString)
 	}
 	if value, ok := _u.mutation.CreationDate(); ok {
 		_spec.SetField(evidence.FieldCreationDate, field.TypeTime, value)

@@ -328,6 +328,7 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 
 	t.Run("limited access without a document is rejected", func(t *testing.T) {
 		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:   new("Test Company"),
 			FirstName:     gofakeit.FirstName(),
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
@@ -339,6 +340,7 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 
 	t.Run("a document that is not protected cannot be requested", func(t *testing.T) {
 		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:       new("Test Company"),
 			FirstName:         gofakeit.FirstName(),
 			LastName:          gofakeit.LastName(),
 			Email:             gofakeit.Email(),
@@ -358,6 +360,7 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 		}).MustNew(otherOrg.Owner.UserCtx, t)
 
 		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:       new("Test Company"),
 			FirstName:         gofakeit.FirstName(),
 			LastName:          gofakeit.LastName(),
 			Email:             gofakeit.Email(),
@@ -374,9 +377,10 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 		omittedCtx, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter.ID, trustCenter.OwnerID, omittedEmail)
 
 		resp, err := suite.Client.API.CreateTrustCenterNDARequest(omittedCtx, testclient.CreateTrustCenterNDARequestInput{
-			FirstName: gofakeit.FirstName(),
-			LastName:  gofakeit.LastName(),
-			Email:     omittedEmail,
+			CompanyName: new("Test Company"),
+			FirstName:   gofakeit.FirstName(),
+			LastName:    gofakeit.LastName(),
+			Email:       omittedEmail,
 		})
 		assert.NilError(t, err)
 		assert.Check(t, lo.FromPtr(resp.CreateTrustCenterNDARequest.TrustCenterNDARequest.TrustCenterID) == trustCenter.ID)
@@ -384,6 +388,7 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 
 	t.Run("anon TC user cannot use another trust center", func(t *testing.T) {
 		_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtx, testclient.CreateTrustCenterNDARequestInput{
+			CompanyName:   new("Test Company"),
 			FirstName:     gofakeit.FirstName(),
 			LastName:      gofakeit.LastName(),
 			Email:         gofakeit.Email(),
@@ -398,11 +403,11 @@ func TestTrustCenterNDARequestAnonymousAllowedFields(t *testing.T) {
 		name  string
 		input testclient.CreateTrustCenterNDARequestInput
 	}{
-		{name: "status", input: testclient.CreateTrustCenterNDARequestInput{Status: new(enums.TrustCenterNDARequestStatusRequested)}},
-		{name: "approved at", input: testclient.CreateTrustCenterNDARequestInput{ApprovedAt: &now}},
-		{name: "signed at", input: testclient.CreateTrustCenterNDARequestInput{SignedAt: &now}},
-		{name: "approved by user", input: testclient.CreateTrustCenterNDARequestInput{ApprovedByUserID: &tcOrg.Owner.ID}},
-		{name: "tags", input: testclient.CreateTrustCenterNDARequestInput{Tags: []string{"injected"}}},
+		{name: "status", input: testclient.CreateTrustCenterNDARequestInput{CompanyName: new("Test Company"), Status: new(enums.TrustCenterNDARequestStatusRequested)}},
+		{name: "approved at", input: testclient.CreateTrustCenterNDARequestInput{CompanyName: new("Test Company"), ApprovedAt: &now}},
+		{name: "signed at", input: testclient.CreateTrustCenterNDARequestInput{CompanyName: new("Test Company"), SignedAt: &now}},
+		{name: "approved by user", input: testclient.CreateTrustCenterNDARequestInput{CompanyName: new("Test Company"), ApprovedByUserID: &tcOrg.Owner.ID}},
+		{name: "tags", input: testclient.CreateTrustCenterNDARequestInput{CompanyName: new("Test Company"), Tags: []string{"injected"}}},
 	}
 
 	for _, tc := range testCases {
@@ -463,6 +468,7 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	anonCtxOrg2, _ := th.CreateAnonymousTrustCenterContextWithEmail(trustCenter2.ID, trustCenter2.OwnerID, anonEmail2)
 
 	_, err := suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg1, testclient.CreateTrustCenterNDARequestInput{
+		CompanyName:   new("Test Company"),
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail1,
@@ -471,6 +477,7 @@ func TestTrustCenterNDARequestAnonymousDataIsolation(t *testing.T) {
 	assert.NilError(t, err)
 
 	_, err = suite.Client.API.CreateTrustCenterNDARequest(anonCtxOrg2, testclient.CreateTrustCenterNDARequestInput{
+		CompanyName:   new("Test Company"),
 		FirstName:     gofakeit.FirstName(),
 		LastName:      gofakeit.LastName(),
 		Email:         anonEmail2,

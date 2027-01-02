@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/dialect/sql/sqljson"
 	"entgo.io/ent/schema/field"
+	"github.com/theopenlane/core/v2/internal/ent/generated/accessevent"
 	"github.com/theopenlane/core/v2/internal/ent/generated/accessgrant"
 	"github.com/theopenlane/core/v2/internal/ent/generated/actionplan"
 	"github.com/theopenlane/core/v2/internal/ent/generated/apitoken"
@@ -35,6 +36,7 @@ import (
 	"github.com/theopenlane/core/v2/internal/ent/generated/dnsverification"
 	"github.com/theopenlane/core/v2/internal/ent/generated/documentdata"
 	"github.com/theopenlane/core/v2/internal/ent/generated/emailtemplate"
+	"github.com/theopenlane/core/v2/internal/ent/generated/enrichment"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entity"
 	"github.com/theopenlane/core/v2/internal/ent/generated/entitytype"
 	"github.com/theopenlane/core/v2/internal/ent/generated/event"
@@ -672,6 +674,21 @@ func (_u *OrganizationUpdate) AddEmailTemplateCreators(v ...*Group) *Organizatio
 		ids[i] = v[i].ID
 	}
 	return _u.AddEmailTemplateCreatorIDs(ids...)
+}
+
+// AddEnrichmentCreatorIDs adds the "enrichment_creators" edge to the Group entity by IDs.
+func (_u *OrganizationUpdate) AddEnrichmentCreatorIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.AddEnrichmentCreatorIDs(ids...)
+	return _u
+}
+
+// AddEnrichmentCreators adds the "enrichment_creators" edges to the Group entity.
+func (_u *OrganizationUpdate) AddEnrichmentCreators(v ...*Group) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEnrichmentCreatorIDs(ids...)
 }
 
 // AddEntityCreatorIDs adds the "entity_creators" edge to the Group entity by IDs.
@@ -2883,6 +2900,36 @@ func (_u *OrganizationUpdate) AddAccessGrants(v ...*AccessGrant) *OrganizationUp
 	return _u.AddAccessGrantIDs(ids...)
 }
 
+// AddEnrichmentIDs adds the "enrichments" edge to the Enrichment entity by IDs.
+func (_u *OrganizationUpdate) AddEnrichmentIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.AddEnrichmentIDs(ids...)
+	return _u
+}
+
+// AddEnrichments adds the "enrichments" edges to the Enrichment entity.
+func (_u *OrganizationUpdate) AddEnrichments(v ...*Enrichment) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEnrichmentIDs(ids...)
+}
+
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_u *OrganizationUpdate) AddAccessEventIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.AddAccessEventIDs(ids...)
+	return _u
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_u *OrganizationUpdate) AddAccessEvents(v ...*AccessEvent) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessEventIDs(ids...)
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
 func (_u *OrganizationUpdate) AddMemberIDs(ids ...string) *OrganizationUpdate {
 	_u.mutation.AddMemberIDs(ids...)
@@ -3342,6 +3389,27 @@ func (_u *OrganizationUpdate) RemoveEmailTemplateCreators(v ...*Group) *Organiza
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEmailTemplateCreatorIDs(ids...)
+}
+
+// ClearEnrichmentCreators clears all "enrichment_creators" edges to the Group entity.
+func (_u *OrganizationUpdate) ClearEnrichmentCreators() *OrganizationUpdate {
+	_u.mutation.ClearEnrichmentCreators()
+	return _u
+}
+
+// RemoveEnrichmentCreatorIDs removes the "enrichment_creators" edge to Group entities by IDs.
+func (_u *OrganizationUpdate) RemoveEnrichmentCreatorIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.RemoveEnrichmentCreatorIDs(ids...)
+	return _u
+}
+
+// RemoveEnrichmentCreators removes "enrichment_creators" edges to Group entities.
+func (_u *OrganizationUpdate) RemoveEnrichmentCreators(v ...*Group) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEnrichmentCreatorIDs(ids...)
 }
 
 // ClearEntityCreators clears all "entity_creators" edges to the Group entity.
@@ -6416,6 +6484,48 @@ func (_u *OrganizationUpdate) RemoveAccessGrants(v ...*AccessGrant) *Organizatio
 	return _u.RemoveAccessGrantIDs(ids...)
 }
 
+// ClearEnrichments clears all "enrichments" edges to the Enrichment entity.
+func (_u *OrganizationUpdate) ClearEnrichments() *OrganizationUpdate {
+	_u.mutation.ClearEnrichments()
+	return _u
+}
+
+// RemoveEnrichmentIDs removes the "enrichments" edge to Enrichment entities by IDs.
+func (_u *OrganizationUpdate) RemoveEnrichmentIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.RemoveEnrichmentIDs(ids...)
+	return _u
+}
+
+// RemoveEnrichments removes "enrichments" edges to Enrichment entities.
+func (_u *OrganizationUpdate) RemoveEnrichments(v ...*Enrichment) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEnrichmentIDs(ids...)
+}
+
+// ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
+func (_u *OrganizationUpdate) ClearAccessEvents() *OrganizationUpdate {
+	_u.mutation.ClearAccessEvents()
+	return _u
+}
+
+// RemoveAccessEventIDs removes the "access_events" edge to AccessEvent entities by IDs.
+func (_u *OrganizationUpdate) RemoveAccessEventIDs(ids ...string) *OrganizationUpdate {
+	_u.mutation.RemoveAccessEventIDs(ids...)
+	return _u
+}
+
+// RemoveAccessEvents removes "access_events" edges to AccessEvent entities.
+func (_u *OrganizationUpdate) RemoveAccessEvents(v ...*AccessEvent) *OrganizationUpdate {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessEventIDs(ids...)
+}
+
 // ClearMembers clears all "members" edges to the OrgMembership entity.
 func (_u *OrganizationUpdate) ClearMembers() *OrganizationUpdate {
 	_u.mutation.ClearMembers()
@@ -7535,6 +7645,51 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 			Inverse: false,
 			Table:   organization.EmailTemplateCreatorsTable,
 			Columns: []string{organization.EmailTemplateCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EnrichmentCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEnrichmentCreatorsIDs(); len(nodes) > 0 && !_u.mutation.EnrichmentCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EnrichmentCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -14165,6 +14320,96 @@ func (_u *OrganizationUpdate) sqlSave(ctx context.Context) (_node int, err error
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEnrichmentsIDs(); len(nodes) > 0 && !_u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EnrichmentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessEventsIDs(); len(nodes) > 0 && !_u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.MembersCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -14789,6 +15034,21 @@ func (_u *OrganizationUpdateOne) AddEmailTemplateCreators(v ...*Group) *Organiza
 		ids[i] = v[i].ID
 	}
 	return _u.AddEmailTemplateCreatorIDs(ids...)
+}
+
+// AddEnrichmentCreatorIDs adds the "enrichment_creators" edge to the Group entity by IDs.
+func (_u *OrganizationUpdateOne) AddEnrichmentCreatorIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.AddEnrichmentCreatorIDs(ids...)
+	return _u
+}
+
+// AddEnrichmentCreators adds the "enrichment_creators" edges to the Group entity.
+func (_u *OrganizationUpdateOne) AddEnrichmentCreators(v ...*Group) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEnrichmentCreatorIDs(ids...)
 }
 
 // AddEntityCreatorIDs adds the "entity_creators" edge to the Group entity by IDs.
@@ -17000,6 +17260,36 @@ func (_u *OrganizationUpdateOne) AddAccessGrants(v ...*AccessGrant) *Organizatio
 	return _u.AddAccessGrantIDs(ids...)
 }
 
+// AddEnrichmentIDs adds the "enrichments" edge to the Enrichment entity by IDs.
+func (_u *OrganizationUpdateOne) AddEnrichmentIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.AddEnrichmentIDs(ids...)
+	return _u
+}
+
+// AddEnrichments adds the "enrichments" edges to the Enrichment entity.
+func (_u *OrganizationUpdateOne) AddEnrichments(v ...*Enrichment) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddEnrichmentIDs(ids...)
+}
+
+// AddAccessEventIDs adds the "access_events" edge to the AccessEvent entity by IDs.
+func (_u *OrganizationUpdateOne) AddAccessEventIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.AddAccessEventIDs(ids...)
+	return _u
+}
+
+// AddAccessEvents adds the "access_events" edges to the AccessEvent entity.
+func (_u *OrganizationUpdateOne) AddAccessEvents(v ...*AccessEvent) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAccessEventIDs(ids...)
+}
+
 // AddMemberIDs adds the "members" edge to the OrgMembership entity by IDs.
 func (_u *OrganizationUpdateOne) AddMemberIDs(ids ...string) *OrganizationUpdateOne {
 	_u.mutation.AddMemberIDs(ids...)
@@ -17459,6 +17749,27 @@ func (_u *OrganizationUpdateOne) RemoveEmailTemplateCreators(v ...*Group) *Organ
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveEmailTemplateCreatorIDs(ids...)
+}
+
+// ClearEnrichmentCreators clears all "enrichment_creators" edges to the Group entity.
+func (_u *OrganizationUpdateOne) ClearEnrichmentCreators() *OrganizationUpdateOne {
+	_u.mutation.ClearEnrichmentCreators()
+	return _u
+}
+
+// RemoveEnrichmentCreatorIDs removes the "enrichment_creators" edge to Group entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveEnrichmentCreatorIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.RemoveEnrichmentCreatorIDs(ids...)
+	return _u
+}
+
+// RemoveEnrichmentCreators removes "enrichment_creators" edges to Group entities.
+func (_u *OrganizationUpdateOne) RemoveEnrichmentCreators(v ...*Group) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEnrichmentCreatorIDs(ids...)
 }
 
 // ClearEntityCreators clears all "entity_creators" edges to the Group entity.
@@ -20533,6 +20844,48 @@ func (_u *OrganizationUpdateOne) RemoveAccessGrants(v ...*AccessGrant) *Organiza
 	return _u.RemoveAccessGrantIDs(ids...)
 }
 
+// ClearEnrichments clears all "enrichments" edges to the Enrichment entity.
+func (_u *OrganizationUpdateOne) ClearEnrichments() *OrganizationUpdateOne {
+	_u.mutation.ClearEnrichments()
+	return _u
+}
+
+// RemoveEnrichmentIDs removes the "enrichments" edge to Enrichment entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveEnrichmentIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.RemoveEnrichmentIDs(ids...)
+	return _u
+}
+
+// RemoveEnrichments removes "enrichments" edges to Enrichment entities.
+func (_u *OrganizationUpdateOne) RemoveEnrichments(v ...*Enrichment) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveEnrichmentIDs(ids...)
+}
+
+// ClearAccessEvents clears all "access_events" edges to the AccessEvent entity.
+func (_u *OrganizationUpdateOne) ClearAccessEvents() *OrganizationUpdateOne {
+	_u.mutation.ClearAccessEvents()
+	return _u
+}
+
+// RemoveAccessEventIDs removes the "access_events" edge to AccessEvent entities by IDs.
+func (_u *OrganizationUpdateOne) RemoveAccessEventIDs(ids ...string) *OrganizationUpdateOne {
+	_u.mutation.RemoveAccessEventIDs(ids...)
+	return _u
+}
+
+// RemoveAccessEvents removes "access_events" edges to AccessEvent entities.
+func (_u *OrganizationUpdateOne) RemoveAccessEvents(v ...*AccessEvent) *OrganizationUpdateOne {
+	ids := make([]string, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAccessEventIDs(ids...)
+}
+
 // ClearMembers clears all "members" edges to the OrgMembership entity.
 func (_u *OrganizationUpdateOne) ClearMembers() *OrganizationUpdateOne {
 	_u.mutation.ClearMembers()
@@ -21682,6 +22035,51 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Inverse: false,
 			Table:   organization.EmailTemplateCreatorsTable,
 			Columns: []string{organization.EmailTemplateCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EnrichmentCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEnrichmentCreatorsIDs(); len(nodes) > 0 && !_u.mutation.EnrichmentCreatorsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EnrichmentCreatorsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentCreatorsTable,
+			Columns: []string{organization.EnrichmentCreatorsColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(group.FieldID, field.TypeString),
@@ -28305,6 +28703,96 @@ func (_u *OrganizationUpdateOne) sqlSave(ctx context.Context) (_node *Organizati
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(accessgrant.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedEnrichmentsIDs(); len(nodes) > 0 && !_u.mutation.EnrichmentsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.EnrichmentsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.EnrichmentsTable,
+			Columns: []string{organization.EnrichmentsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(enrichment.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAccessEventsIDs(); len(nodes) > 0 && !_u.mutation.AccessEventsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AccessEventsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   organization.AccessEventsTable,
+			Columns: []string{organization.AccessEventsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(accessevent.FieldID, field.TypeString),
 			},
 		}
 		for _, k := range nodes {

@@ -378,6 +378,12 @@ func (e Entity) Edges() []ent.Edge {
 		defaultEdgeToWithPagination(e, AssessmentResponse{}),
 		defaultEdgeToWithPagination(e, VendorRiskScore{}),
 		edgeToWithPagination(&edgeDefinition{
+			fromSchema:    e,
+			edgeSchema:    Enrichment{},
+			comment:       "enrichments",
+			cascadeDelete: "Entity",
+		}),
+		edgeToWithPagination(&edgeDefinition{
 			fromSchema: e,
 			edgeSchema: Integration{},
 			annotations: []schema.Annotation{

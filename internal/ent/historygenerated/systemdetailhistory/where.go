@@ -1834,6 +1834,16 @@ func RevisionHistoryNotNil() predicate.SystemDetailHistory {
 	return predicate.SystemDetailHistory(sql.FieldNotNull(FieldRevisionHistory))
 }
 
+// PortsAndProtocolsIsNil applies the IsNil predicate on the "ports_and_protocols" field.
+func PortsAndProtocolsIsNil() predicate.SystemDetailHistory {
+	return predicate.SystemDetailHistory(sql.FieldIsNull(FieldPortsAndProtocols))
+}
+
+// PortsAndProtocolsNotNil applies the NotNil predicate on the "ports_and_protocols" field.
+func PortsAndProtocolsNotNil() predicate.SystemDetailHistory {
+	return predicate.SystemDetailHistory(sql.FieldNotNull(FieldPortsAndProtocols))
+}
+
 // OscalMetadataJSONIsNil applies the IsNil predicate on the "oscal_metadata_json" field.
 func OscalMetadataJSONIsNil() predicate.SystemDetailHistory {
 	return predicate.SystemDetailHistory(sql.FieldIsNull(FieldOscalMetadataJSON))

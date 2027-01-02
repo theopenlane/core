@@ -11,7 +11,8 @@
 set -euo pipefail
 
 MODULE_PREFIX='github\.com/theopenlane/core/v2'
-DEFAULT_EXCLUDE="^${MODULE_PREFIX}/(cmd|internal/testutils|internal/ent/(generated|historygenerated|schema|entityops|csvgenerated|authzgenerated)|internal/graphapi/(generated|historygenerated|model|historymodel|testclient)|pkg/(objects|entitlements)/mocks)/"
+COMMON_PREFIX='github\.com/theopenlane/core/common'
+DEFAULT_EXCLUDE="^(${MODULE_PREFIX}/(cmd|internal/testutils|internal/ent/(generated|historygenerated|schema|entityops|csvgenerated|authzgenerated)|internal/graphapi/(generated|historygenerated|model|historymodel|testclient)|pkg/(objects|entitlements)/mocks)|${COMMON_PREFIX}/(models|openapi))/"
 EXCLUDE_REGEX="${SONAR_COVERAGE_EXCLUDE_REGEX:-$DEFAULT_EXCLUDE}"
 
 shopt -s nullglob

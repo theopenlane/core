@@ -7,6 +7,8 @@ import (
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"github.com/theopenlane/core/common/enums"
+	"github.com/theopenlane/core/common/models"
 	"github.com/theopenlane/core/v2/internal/ent/generated/predicate"
 )
 
@@ -143,6 +145,16 @@ func TrustCenterID(v string) predicate.Note {
 // NotifySubscribers applies equality check predicate on the "notify_subscribers" field. It's identical to NotifySubscribersEQ.
 func NotifySubscribers(v bool) predicate.Note {
 	return predicate.Note(sql.FieldEQ(FieldNotifySubscribers, v))
+}
+
+// DisplayDate applies equality check predicate on the "display_date" field. It's identical to DisplayDateEQ.
+func DisplayDate(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldEQ(FieldDisplayDate, v))
+}
+
+// IsPublic applies equality check predicate on the "is_public" field. It's identical to IsPublicEQ.
+func IsPublic(v bool) predicate.Note {
+	return predicate.Note(sql.FieldEQ(FieldIsPublic, v))
 }
 
 // NotifiedAt applies equality check predicate on the "notified_at" field. It's identical to NotifiedAtEQ.
@@ -1143,6 +1155,126 @@ func NotifySubscribersIsNil() predicate.Note {
 // NotifySubscribersNotNil applies the NotNil predicate on the "notify_subscribers" field.
 func NotifySubscribersNotNil() predicate.Note {
 	return predicate.Note(sql.FieldNotNull(FieldNotifySubscribers))
+}
+
+// UpdateTypeEQ applies the EQ predicate on the "update_type" field.
+func UpdateTypeEQ(v enums.TrustCenterUpdateType) predicate.Note {
+	vc := v
+	return predicate.Note(sql.FieldEQ(FieldUpdateType, vc))
+}
+
+// UpdateTypeNEQ applies the NEQ predicate on the "update_type" field.
+func UpdateTypeNEQ(v enums.TrustCenterUpdateType) predicate.Note {
+	vc := v
+	return predicate.Note(sql.FieldNEQ(FieldUpdateType, vc))
+}
+
+// UpdateTypeIn applies the In predicate on the "update_type" field.
+func UpdateTypeIn(vs ...enums.TrustCenterUpdateType) predicate.Note {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Note(sql.FieldIn(FieldUpdateType, v...))
+}
+
+// UpdateTypeNotIn applies the NotIn predicate on the "update_type" field.
+func UpdateTypeNotIn(vs ...enums.TrustCenterUpdateType) predicate.Note {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Note(sql.FieldNotIn(FieldUpdateType, v...))
+}
+
+// UpdateTypeIsNil applies the IsNil predicate on the "update_type" field.
+func UpdateTypeIsNil() predicate.Note {
+	return predicate.Note(sql.FieldIsNull(FieldUpdateType))
+}
+
+// UpdateTypeNotNil applies the NotNil predicate on the "update_type" field.
+func UpdateTypeNotNil() predicate.Note {
+	return predicate.Note(sql.FieldNotNull(FieldUpdateType))
+}
+
+// DisplayDateEQ applies the EQ predicate on the "display_date" field.
+func DisplayDateEQ(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldEQ(FieldDisplayDate, v))
+}
+
+// DisplayDateNEQ applies the NEQ predicate on the "display_date" field.
+func DisplayDateNEQ(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldNEQ(FieldDisplayDate, v))
+}
+
+// DisplayDateIn applies the In predicate on the "display_date" field.
+func DisplayDateIn(vs ...models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldIn(FieldDisplayDate, vs...))
+}
+
+// DisplayDateNotIn applies the NotIn predicate on the "display_date" field.
+func DisplayDateNotIn(vs ...models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldNotIn(FieldDisplayDate, vs...))
+}
+
+// DisplayDateGT applies the GT predicate on the "display_date" field.
+func DisplayDateGT(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldGT(FieldDisplayDate, v))
+}
+
+// DisplayDateGTE applies the GTE predicate on the "display_date" field.
+func DisplayDateGTE(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldGTE(FieldDisplayDate, v))
+}
+
+// DisplayDateLT applies the LT predicate on the "display_date" field.
+func DisplayDateLT(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldLT(FieldDisplayDate, v))
+}
+
+// DisplayDateLTE applies the LTE predicate on the "display_date" field.
+func DisplayDateLTE(v models.DateTime) predicate.Note {
+	return predicate.Note(sql.FieldLTE(FieldDisplayDate, v))
+}
+
+// DisplayDateIsNil applies the IsNil predicate on the "display_date" field.
+func DisplayDateIsNil() predicate.Note {
+	return predicate.Note(sql.FieldIsNull(FieldDisplayDate))
+}
+
+// DisplayDateNotNil applies the NotNil predicate on the "display_date" field.
+func DisplayDateNotNil() predicate.Note {
+	return predicate.Note(sql.FieldNotNull(FieldDisplayDate))
+}
+
+// IsPublicEQ applies the EQ predicate on the "is_public" field.
+func IsPublicEQ(v bool) predicate.Note {
+	return predicate.Note(sql.FieldEQ(FieldIsPublic, v))
+}
+
+// IsPublicNEQ applies the NEQ predicate on the "is_public" field.
+func IsPublicNEQ(v bool) predicate.Note {
+	return predicate.Note(sql.FieldNEQ(FieldIsPublic, v))
+}
+
+// IsPublicIsNil applies the IsNil predicate on the "is_public" field.
+func IsPublicIsNil() predicate.Note {
+	return predicate.Note(sql.FieldIsNull(FieldIsPublic))
+}
+
+// IsPublicNotNil applies the NotNil predicate on the "is_public" field.
+func IsPublicNotNil() predicate.Note {
+	return predicate.Note(sql.FieldNotNull(FieldIsPublic))
+}
+
+// ChangeNoticeIsNil applies the IsNil predicate on the "change_notice" field.
+func ChangeNoticeIsNil() predicate.Note {
+	return predicate.Note(sql.FieldIsNull(FieldChangeNotice))
+}
+
+// ChangeNoticeNotNil applies the NotNil predicate on the "change_notice" field.
+func ChangeNoticeNotNil() predicate.Note {
+	return predicate.Note(sql.FieldNotNull(FieldChangeNotice))
 }
 
 // NotifiedAtEQ applies the EQ predicate on the "notified_at" field.

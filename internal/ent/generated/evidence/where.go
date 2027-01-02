@@ -192,6 +192,11 @@ func CollectionProcedure(v string) predicate.Evidence {
 	return predicate.Evidence(sql.FieldEQ(FieldCollectionProcedure, v))
 }
 
+// ContentText applies equality check predicate on the "content_text" field. It's identical to ContentTextEQ.
+func ContentText(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldEQ(FieldContentText, v))
+}
+
 // CreationDate applies equality check predicate on the "creation_date" field. It's identical to CreationDateEQ.
 func CreationDate(v models.DateTime) predicate.Evidence {
 	return predicate.Evidence(sql.FieldEQ(FieldCreationDate, v))
@@ -1955,6 +1960,121 @@ func CollectionProcedureEqualFold(v string) predicate.Evidence {
 // CollectionProcedureContainsFold applies the ContainsFold predicate on the "collection_procedure" field.
 func CollectionProcedureContainsFold(v string) predicate.Evidence {
 	return predicate.Evidence(sql.FieldContainsFold(FieldCollectionProcedure, v))
+}
+
+// EvidenceTypeEQ applies the EQ predicate on the "evidence_type" field.
+func EvidenceTypeEQ(v enums.EvidenceType) predicate.Evidence {
+	vc := v
+	return predicate.Evidence(sql.FieldEQ(FieldEvidenceType, vc))
+}
+
+// EvidenceTypeNEQ applies the NEQ predicate on the "evidence_type" field.
+func EvidenceTypeNEQ(v enums.EvidenceType) predicate.Evidence {
+	vc := v
+	return predicate.Evidence(sql.FieldNEQ(FieldEvidenceType, vc))
+}
+
+// EvidenceTypeIn applies the In predicate on the "evidence_type" field.
+func EvidenceTypeIn(vs ...enums.EvidenceType) predicate.Evidence {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Evidence(sql.FieldIn(FieldEvidenceType, v...))
+}
+
+// EvidenceTypeNotIn applies the NotIn predicate on the "evidence_type" field.
+func EvidenceTypeNotIn(vs ...enums.EvidenceType) predicate.Evidence {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = vs[i]
+	}
+	return predicate.Evidence(sql.FieldNotIn(FieldEvidenceType, v...))
+}
+
+// EvidenceTypeIsNil applies the IsNil predicate on the "evidence_type" field.
+func EvidenceTypeIsNil() predicate.Evidence {
+	return predicate.Evidence(sql.FieldIsNull(FieldEvidenceType))
+}
+
+// EvidenceTypeNotNil applies the NotNil predicate on the "evidence_type" field.
+func EvidenceTypeNotNil() predicate.Evidence {
+	return predicate.Evidence(sql.FieldNotNull(FieldEvidenceType))
+}
+
+// ContentTextEQ applies the EQ predicate on the "content_text" field.
+func ContentTextEQ(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldEQ(FieldContentText, v))
+}
+
+// ContentTextNEQ applies the NEQ predicate on the "content_text" field.
+func ContentTextNEQ(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldNEQ(FieldContentText, v))
+}
+
+// ContentTextIn applies the In predicate on the "content_text" field.
+func ContentTextIn(vs ...string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldIn(FieldContentText, vs...))
+}
+
+// ContentTextNotIn applies the NotIn predicate on the "content_text" field.
+func ContentTextNotIn(vs ...string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldNotIn(FieldContentText, vs...))
+}
+
+// ContentTextGT applies the GT predicate on the "content_text" field.
+func ContentTextGT(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldGT(FieldContentText, v))
+}
+
+// ContentTextGTE applies the GTE predicate on the "content_text" field.
+func ContentTextGTE(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldGTE(FieldContentText, v))
+}
+
+// ContentTextLT applies the LT predicate on the "content_text" field.
+func ContentTextLT(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldLT(FieldContentText, v))
+}
+
+// ContentTextLTE applies the LTE predicate on the "content_text" field.
+func ContentTextLTE(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldLTE(FieldContentText, v))
+}
+
+// ContentTextContains applies the Contains predicate on the "content_text" field.
+func ContentTextContains(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldContains(FieldContentText, v))
+}
+
+// ContentTextHasPrefix applies the HasPrefix predicate on the "content_text" field.
+func ContentTextHasPrefix(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldHasPrefix(FieldContentText, v))
+}
+
+// ContentTextHasSuffix applies the HasSuffix predicate on the "content_text" field.
+func ContentTextHasSuffix(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldHasSuffix(FieldContentText, v))
+}
+
+// ContentTextIsNil applies the IsNil predicate on the "content_text" field.
+func ContentTextIsNil() predicate.Evidence {
+	return predicate.Evidence(sql.FieldIsNull(FieldContentText))
+}
+
+// ContentTextNotNil applies the NotNil predicate on the "content_text" field.
+func ContentTextNotNil() predicate.Evidence {
+	return predicate.Evidence(sql.FieldNotNull(FieldContentText))
+}
+
+// ContentTextEqualFold applies the EqualFold predicate on the "content_text" field.
+func ContentTextEqualFold(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldEqualFold(FieldContentText, v))
+}
+
+// ContentTextContainsFold applies the ContainsFold predicate on the "content_text" field.
+func ContentTextContainsFold(v string) predicate.Evidence {
+	return predicate.Evidence(sql.FieldContainsFold(FieldContentText, v))
 }
 
 // CreationDateEQ applies the EQ predicate on the "creation_date" field.

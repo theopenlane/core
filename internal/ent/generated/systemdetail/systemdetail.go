@@ -66,6 +66,8 @@ const (
 	FieldLastReviewed = "last_reviewed"
 	// FieldRevisionHistory holds the string denoting the revision_history field in the database.
 	FieldRevisionHistory = "revision_history"
+	// FieldPortsAndProtocols holds the string denoting the ports_and_protocols field in the database.
+	FieldPortsAndProtocols = "ports_and_protocols"
 	// FieldOscalMetadataJSON holds the string denoting the oscal_metadata_json field in the database.
 	FieldOscalMetadataJSON = "oscal_metadata_json"
 	// EdgeIntegrationRuns holds the string denoting the integration_runs edge name in mutations.
@@ -159,6 +161,7 @@ var Columns = []string{
 	FieldSensitivityLevel,
 	FieldLastReviewed,
 	FieldRevisionHistory,
+	FieldPortsAndProtocols,
 	FieldOscalMetadataJSON,
 }
 
