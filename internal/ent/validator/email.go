@@ -11,6 +11,7 @@ import (
 	"github.com/theopenlane/utils/rout"
 
 	"github.com/theopenlane/core/v2/pkg/metrics"
+	"github.com/theopenlane/core/v2/pkg/ssoutils"
 )
 
 // ValidateNormalizedEmail validates that an email is a bare, lower case address with no display name
@@ -168,6 +169,11 @@ func (c *EmailVerifier) isBlockedSubdomain(domain string) bool {
 		// already matches by domain alone
 		return strings.HasSuffix(domain, "."+blocked)
 	})
+}
+
+// IsBlockedDomain reports whether the domain is an explicitly blocked domain or a subdomain of one
+func (c *EmailVerifier) IsBlockedDomain(domain string) bool {
+	return ssoutils.DomainMatches(domain, c.blockedDomains) || c.isBlockedSubdomain(domain)
 }
 
 // IsFreeDomain checks if the domain of the given email is a free email domain

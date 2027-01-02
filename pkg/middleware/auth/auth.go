@@ -445,6 +445,10 @@ func isValidPersonalAccessToken(ctx context.Context, dbClient *ent.Client,
 		return nil, "", ErrTokenRevoked
 	}
 
+	if setting := pat.Edges.Owner.Edges.Setting; setting == nil || setting.Status != enums.UserStatusActive {
+		return nil, "", ErrTokenOwnerNotActive
+	}
+
 	// gather the authorized organization IDs
 	var orgIDs []string
 
@@ -783,7 +787,7 @@ var (
 
 	fetchPATFunc = func(ctx context.Context, db *ent.Client, token string) (*ent.PersonalAccessToken, error) {
 		return db.PersonalAccessToken.Query().Where(personalaccesstoken.Token(token)).
-			WithOwner().
+			WithOwner(func(q *ent.UserQuery) { q.WithSetting() }).
 			WithOrganizations().
 			Only(ctx)
 	}

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/theopenlane/core/common/enums"
 	"github.com/theopenlane/core/v2/internal/ent/generated"
 	"github.com/theopenlane/iam/auth"
 )
@@ -29,6 +30,16 @@ func TestCreateTokenPairSSORestricted(t *testing.T) {
 	for _, targetOrgID := range []string{"org2", ""} {
 		if _, err := (&Client{}).createTokenPair(ctx, user, targetOrgID, false); !errors.Is(err, auth.ErrSSOSessionRestricted) {
 			t.Fatalf("target %q: expected sso restricted error, got %v", targetOrgID, err)
+		}
+	}
+}
+
+func TestCreateTokenPairUserNotActive(t *testing.T) {
+	for _, status := range []enums.UserStatus{enums.UserStatusSuspended, enums.UserStatusDeactivated, enums.UserStatusInactive} {
+		user := &generated.User{ID: "u1", Edges: generated.UserEdges{Setting: &generated.UserSetting{Status: status}}}
+
+		if _, err := (&Client{}).createTokenPair(context.Background(), user, "org1", false); !errors.Is(err, ErrUserNotActive) {
+			t.Fatalf("status %q: expected user not active error, got %v", status, err)
 		}
 	}
 }

@@ -162,6 +162,7 @@ func (UserSetting) Policy() ent.Policy {
 			ent.OpUpdateOne|ent.OpUpdate,
 			rule.AllowIfContextHasPrivacyTokenOfType[*token.VerifyToken](),
 			rule.AllowIfContextHasPrivacyTokenOfType[*token.OauthTooToken](),
+			rule.AllowSystemAdminFields("status", "suspended_at", "updated_at"),
 			rule.AllowIfSelf(),
 		),
 	)

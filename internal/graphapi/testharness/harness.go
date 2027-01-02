@@ -195,6 +195,8 @@ func (suite *GraphTestSuite) SetupSuite(t *testing.T) {
 	sm := coreutils.CreateSessionManager()
 	rc := coreutils.NewRedisClient()
 
+	tm.WithBlacklist(tokens.NewRedisTokenBlacklist(rc, ""))
+
 	sessionConfig := sessions.NewSessionConfig(
 		sm,
 		sessions.WithPersistence(rc),
@@ -331,6 +333,9 @@ func (suite *GraphTestSuite) SetupSuite(t *testing.T) {
 	RequireNoError(t, err)
 
 	_, err = gala.Register(galaInstance, hooks.IntegrationCleanupListeners()...)
+	RequireNoError(t, err)
+
+	_, err = gala.Register(galaInstance, hooks.UserAccessListeners()...)
 	RequireNoError(t, err)
 
 	// wire integration runtime with mock email and slack providers

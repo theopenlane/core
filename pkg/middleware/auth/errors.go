@@ -39,6 +39,8 @@ var (
 	ErrAccessGrantInactive = errors.New("access to this trust center is no longer active, request access from the trust center again")
 	// ErrTokenRevoked is returned when a personal access or API token has been revoked
 	ErrTokenRevoked = errors.New("token has been revoked")
+	// ErrTokenOwnerNotActive is returned when the owner of a personal access token is not active
+	ErrTokenOwnerNotActive = errors.New("token owner is not active")
 	// ErrOAuthUserNotMember is returned when a personal connection's user has left the organization
 	ErrOAuthUserNotMember = errors.New("the user who connected this application is no longer a member of the organization")
 	// ErrOAuthObjectLimited is returned when an application limited to specific objects calls outside the GraphQL API
